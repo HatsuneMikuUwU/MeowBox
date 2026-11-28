@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -65,6 +66,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -193,6 +195,11 @@ fun ConfigurationScreen(
     }
 
     var groups by remember { mutableStateOf(initialSnapshot.first) }
+    var groupCounts by remember {
+        mutableStateOf(
+            initialSnapshot.first.associate { it.id to SagerDatabase.proxyDao.countByGroup(it.id) }
+        )
+    }
     var selectedGroupId by remember { mutableLongStateOf(initialSnapshot.second) }
     var profiles by remember { mutableStateOf(initialSnapshot.third) }
     var selectedProxyId by remember { mutableLongStateOf(DataStore.selectedProxy) }
@@ -212,15 +219,17 @@ fun ConfigurationScreen(
 
     fun reloadData() {
         scope.launch {
-            val loadedGroups = withContext(Dispatchers.IO) {
+            val (loadedGroups, loadedCounts) = withContext(Dispatchers.IO) {
                 var all = SagerDatabase.groupDao.allGroups()
                 if (all.isEmpty()) {
                     SagerDatabase.groupDao.createGroup(ProxyGroup(ungrouped = true))
                     all = SagerDatabase.groupDao.allGroups()
                 }
-                all
+                val counts = all.associate { it.id to SagerDatabase.proxyDao.countByGroup(it.id) }
+                all to counts
             }
             groups = loadedGroups
+            groupCounts = loadedCounts
             val activeGroup = loadedGroups.firstOrNull { it.id == selectedGroupId }
                 ?: loadedGroups.firstOrNull()
             if (activeGroup != null) {
@@ -435,11 +444,34 @@ fun ConfigurationScreen(
                                         checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                                     ),
                                 ) {
+                                    val count = if (selected) profiles.size.toLong() else (groupCounts[group.id] ?: 0L)
                                     Text(
                                         text = group.displayName(),
                                         fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                                         maxLines = 1,
                                     )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Surface(
+                                        shape = CircleShape,
+                                        color = if (selected) {
+                                            MaterialTheme.colorScheme.primary.copy(alpha = 0.20f)
+                                        } else {
+                                            MaterialTheme.colorScheme.surfaceContainerHighest
+                                        },
+                                    ) {
+                                        Text(
+                                            text = count.toString(),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = if (selected) {
+                                                MaterialTheme.colorScheme.onPrimaryContainer
+                                            } else {
+                                                MaterialTheme.colorScheme.onSurfaceVariant
+                                            },
+                                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                            maxLines = 1,
+                                        )
+                                    }
                                 }
                             }
                         }
