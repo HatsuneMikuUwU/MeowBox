@@ -219,13 +219,10 @@ func migrateConfig(input string) ([]byte, error) {
 			in["tag"] = tag
 		}
 		sniff := take(in, "sniff")
-		override := take(in, "sniff_override_destination")
+		take(in, "sniff_override_destination")
 		timeout := take(in, "sniff_timeout")
 		if sniff == true {
 			rule := configObject{"inbound": []any{tag}, "action": "sniff"}
-			if override == true {
-				rule["override_destination"] = true
-			}
 			if timeout != nil {
 				rule["timeout"] = timeout
 			}
@@ -286,6 +283,24 @@ func migrateConfig(input string) ([]byte, error) {
 	}
 	if root["outbounds"] != nil {
 		root["outbounds"] = outbounds
+	}
+	for _, raw := range array(root["endpoints"]) {
+		ep := object(raw)
+		if ep == nil {
+			continue
+		}
+		if strategy := str(take(ep, "domain_strategy")); strategy != "" && strategy != "as_is" && ep["domain_resolver"] == nil {
+			resolver := str(route["default_domain_resolver"])
+			if resolver == "" {
+				resolver = str(object(route["default_domain_resolver"])["server"])
+			}
+			if resolver == "" && dns != nil {
+				resolver = str(dns["final"])
+			}
+			if resolver != "" {
+				ep["domain_resolver"] = configObject{"server": resolver, "strategy": strategy}
+			}
+		}
 	}
 	rules := array(route["rules"])
 	for _, r := range rules {
@@ -370,13 +385,13 @@ func migrateRouteRule(rule configObject, special map[string]string) {
 }
 func migrateWireguard(out configObject) configObject {
 	e := configObject{"type": "wireguard", "tag": out["tag"], "address": out["local_address"], "private_key": out["private_key"]}
-	for _, k := range []string{"mtu", "workers", "detour", "domain_resolver", "bind_interface", "routing_mark", "connect_timeout"} {
+	for _, k := range []string{"mtu", "workers", "listen_port", "detour", "domain_resolver", "bind_interface", "routing_mark", "connect_timeout", "disable_tcp_keep_alive", "tcp_keep_alive", "tcp_keep_alive_interval", "network_strategy", "network_type"} {
 		if out[k] != nil {
 			e[k] = out[k]
 		}
 	}
 	peer := configObject{"address": out["server"], "port": out["server_port"], "public_key": out["peer_public_key"], "allowed_ips": []any{"0.0.0.0/0", "::/0"}}
-	for _, k := range []string{"pre_shared_key", "reserved"} {
+	for _, k := range []string{"pre_shared_key", "reserved", "persistent_keepalive_interval"} {
 		if out[k] != nil {
 			peer[k] = out[k]
 		}

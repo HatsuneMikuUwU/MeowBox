@@ -57,9 +57,13 @@ public final class AdvancedOptions {
             int capacity = Math.max(1024, Math.min(65536, options.dnsCapacity));
             JsonObject dns = root.getAsJsonObject("dns");
             dns.addProperty("disable_cache", !options.dnsCache);
-            dns.addProperty("optimistic", options.dnsCache && options.optimistic);
             if (options.optimistic && options.dnsCache) {
+                JsonObject opt = new JsonObject();
+                opt.addProperty("enabled", true);
+                dns.add("optimistic", opt);
                 dns.remove("disable_expire");
+            } else {
+                dns.remove("optimistic");
             }
             dns.addProperty("cache_capacity", capacity);
             dns.addProperty("timeout", timeout + "s");

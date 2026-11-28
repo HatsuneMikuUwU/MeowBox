@@ -9,10 +9,12 @@ import (
 	"github.com/sagernet/sing-box/protocol/masque"
 	"github.com/sagernet/sing-box/protocol/openconnect"
 	"github.com/sagernet/sing-box/protocol/openvpn"
+	"github.com/sagernet/sing-box/protocol/snell"
 	"github.com/sagernet/sing-box/protocol/tailscale"
 )
 
 func registerPreviewOutbounds(registry *outbound.Registry) {
+	snell.RegisterOutbound(registry)
 	tailscale.RegisterTailcatOutbound(registry)
 }
 

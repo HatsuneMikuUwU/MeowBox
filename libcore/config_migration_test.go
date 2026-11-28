@@ -77,7 +77,7 @@ func TestLegacyDNSAndTunMigration(t *testing.T) {
 	if len(array(in["address"])) != 1 || in["sniff"] != nil {
 		t.Fatal("legacy TUN remains")
 	}
-	if object(array(route["rules"])[0])["override_destination"] != true {
+	if object(array(route["rules"])[0])["action"] != "sniff" {
 		t.Fatal("lost sniff override")
 	}
 	again, err := migrateConfig(string(mustJSON(m)))
