@@ -25,7 +25,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccountTree
-import androidx.compose.material.icons.rounded.AltRoute
+import androidx.compose.material.icons.automirrored.rounded.AltRoute
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.CallSplit
@@ -297,7 +297,7 @@ fun SettingsScreen(
                     StoreSwitchPref(
                         store = store,
                         key = Key.ALLOW_APPS_BYPASS_VPN,
-                        icon = Icons.Rounded.AltRoute,
+                        icon = Icons.AutoMirrored.Rounded.AltRoute,
                         titleRes = R.string.allow_apps_bypass_vpn,
                         summaryRes = R.string.allow_apps_bypass_vpn_help,
                         onChanged = { notifyNeedReload(); true },
@@ -475,7 +475,7 @@ fun SettingsScreen(
                         entriesRes = R.array.network_strategy_entries,
                         entryValuesRes = R.array.network_strategy_values,
                         defaultValue = "",
-                        icon = Icons.Rounded.AltRoute,
+                        icon = Icons.AutoMirrored.Rounded.AltRoute,
                         onChanged = { notifyNeedReload() },
                     )
                     StoreEditTextPref(
@@ -559,7 +559,7 @@ fun SettingsScreen(
                         icon = Icons.Rounded.Dns,
                         onChanged = { notifyNeedReload() },
                     )
-                    StoreListPref(store = store, key = "domain_strategy_for_direct", titleRes = R.string.domain_strategy_for_direct, entriesRes = R.array.dns_network_select, defaultValue = "auto", icon = Icons.Rounded.AltRoute)
+                    StoreListPref(store = store, key = "domain_strategy_for_direct", titleRes = R.string.domain_strategy_for_direct, entriesRes = R.array.dns_network_select, defaultValue = "auto", icon = Icons.AutoMirrored.Rounded.AltRoute)
                     StoreListPref(store = store, key = "domain_strategy_for_server", titleRes = R.string.domain_strategy_for_server, entriesRes = R.array.dns_network_select, defaultValue = "auto", icon = Icons.Rounded.Domain)
                     StoreEditTextPref(
                         store = store,

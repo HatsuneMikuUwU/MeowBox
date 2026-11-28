@@ -45,7 +45,7 @@ import androidx.compose.ui.unit.dp
 import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.ui.profile.ConfigEditActivity
 import androidx.compose.material.icons.rounded.AdminPanelSettings
-import androidx.compose.material.icons.rounded.AltRoute
+import androidx.compose.material.icons.automirrored.rounded.AltRoute
 import androidx.compose.material.icons.rounded.AvTimer
 import androidx.compose.material.icons.rounded.Badge
 import androidx.compose.material.icons.rounded.BlurOn
@@ -559,7 +559,7 @@ object ProtocolPreferenceSchemas {
             items = listOf(
             PrefFieldSpec(type = PrefFieldType.SWITCH, key = "enableMux", title = PrefText.Res(R.string.enable_mux), icon = Icons.Rounded.CallSplit, summary = PrefText.Res(R.string.mux_sum), defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
             PrefFieldSpec(type = PrefFieldType.LIST, key = "muxType", title = PrefText.Res(R.string.mux_type), icon = Icons.Rounded.Category, summary = null, defaultValue = "0", entriesRes = R.array.mux_type, entryValuesRes = R.array.int_array_3, dependency = null),
-            PrefFieldSpec(type = PrefFieldType.LIST, key = "muxMode", title = PrefText.Res(R.string.mux_mode), icon = Icons.Rounded.AltRoute, summary = null, defaultValue = "0", entriesRes = R.array.mux_mode, entryValuesRes = R.array.int_array_2, dependency = null),
+            PrefFieldSpec(type = PrefFieldType.LIST, key = "muxMode", title = PrefText.Res(R.string.mux_mode), icon = Icons.AutoMirrored.Rounded.AltRoute, summary = null, defaultValue = "0", entriesRes = R.array.mux_mode, entryValuesRes = R.array.int_array_2, dependency = null),
             PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "muxConcurrency", title = PrefText.Res(R.string.mux_concurrency), icon = Icons.Rounded.GridView, summary = null, defaultValue = "8", entriesRes = null, entryValuesRes = null, dependency = null),
             PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "muxMaxConnections", title = PrefText.Res(R.string.mux_max_connections), icon = Icons.Rounded.DeviceHub, summary = null, defaultValue = "4", entriesRes = null, entryValuesRes = null, dependency = null),
             PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "muxMinStreams", title = PrefText.Res(R.string.mux_min_streams), icon = Icons.Rounded.Stream, summary = null, defaultValue = "4", entriesRes = null, entryValuesRes = null, dependency = null),
@@ -791,7 +791,7 @@ object ProtocolPreferenceSchemas {
             items = listOf(
             PrefFieldSpec(type = PrefFieldType.SWITCH, key = "enableMux", title = PrefText.Res(R.string.enable_mux), icon = Icons.Rounded.CallSplit, summary = PrefText.Res(R.string.mux_sum), defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
             PrefFieldSpec(type = PrefFieldType.LIST, key = "muxType", title = PrefText.Res(R.string.mux_type), icon = Icons.Rounded.Category, summary = null, defaultValue = "0", entriesRes = R.array.mux_type, entryValuesRes = R.array.int_array_3, dependency = null),
-            PrefFieldSpec(type = PrefFieldType.LIST, key = "muxMode", title = PrefText.Res(R.string.mux_mode), icon = Icons.Rounded.AltRoute, summary = null, defaultValue = "0", entriesRes = R.array.mux_mode, entryValuesRes = R.array.int_array_2, dependency = null),
+            PrefFieldSpec(type = PrefFieldType.LIST, key = "muxMode", title = PrefText.Res(R.string.mux_mode), icon = Icons.AutoMirrored.Rounded.AltRoute, summary = null, defaultValue = "0", entriesRes = R.array.mux_mode, entryValuesRes = R.array.int_array_2, dependency = null),
             PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "muxConcurrency", title = PrefText.Res(R.string.mux_concurrency), icon = Icons.Rounded.GridView, summary = null, defaultValue = "8", entriesRes = null, entryValuesRes = null, dependency = null),
             PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "muxMaxConnections", title = PrefText.Res(R.string.mux_max_connections), icon = Icons.Rounded.DeviceHub, summary = null, defaultValue = "4", entriesRes = null, entryValuesRes = null, dependency = null),
             PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "muxMinStreams", title = PrefText.Res(R.string.mux_min_streams), icon = Icons.Rounded.Stream, summary = null, defaultValue = "4", entriesRes = null, entryValuesRes = null, dependency = null),

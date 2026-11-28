@@ -38,7 +38,7 @@ import androidx.compose.material.icons.rounded.Router
 import androidx.compose.material.icons.rounded.RuleFolder
 import androidx.compose.material.icons.rounded.SettingsInputComponent
 import androidx.compose.material.icons.rounded.Title
-import androidx.compose.material.icons.rounded.AltRoute
+import androidx.compose.material.icons.automirrored.rounded.AltRoute
 import androidx.compose.material.icons.rounded.Dns
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Shield
@@ -449,14 +449,14 @@ class RouteSettingsActivity : ThemedActivity() {
                                 StoreSwitchPref(
                                     store = store,
                                     key = "routeInvert",
-                                    icon = Icons.Rounded.AltRoute,
+                                    icon = Icons.AutoMirrored.Rounded.AltRoute,
                                     titleRes = R.string.route_invert,
                                 )
                                 val currentAction = store.getString("routeAction", "route").ifBlank { "route" }
                                 StoreListPref(
                                     store = store,
                                     key = "routeAction",
-                                    icon = Icons.Rounded.AltRoute,
+                                    icon = Icons.AutoMirrored.Rounded.AltRoute,
                                     titleRes = R.string.route_action,
                                     entriesRes = R.array.route_action_entries,
                                     entryValuesRes = R.array.route_action_values,
