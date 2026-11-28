@@ -76,7 +76,7 @@ fun LogcatScreen(
             val maxLines = DataStore.logMaxLine.coerceIn(64, 50000)
             val maxBytes = (maxLines * 256).coerceIn(50 * 1024, 2 * 1024 * 1024)
             val raw = withContext(Dispatchers.IO) {
-                runCatching { String(SendLog.getNekoLog(maxBytes)) }.getOrDefault("")
+                runCatching { String(SendLog.getNekoLog(maxBytes.toLong())) }.getOrDefault("")
             }
             val parsed = raw.lines().filter { it.isNotBlank() }
             logLines = if (parsed.size > maxLines) parsed.takeLast(maxLines) else parsed
