@@ -237,6 +237,9 @@ fun buildConfig(
                     _hack_config_map["debug"] = mapOf("listen" to listenAddr)
                 }
             }
+            DataStore.certProvider.trim().takeIf { it.isNotEmpty() && it != "system" }?.let { store ->
+                _hack_config_map["certificate"] = mapOf("store" to store)
+            }
             if (DataStore.ntpEnable) {
                 val ntpHost = DataStore.ntpAddress.trim().ifEmpty { "time.apple.com" }
                 val ntpPort = DataStore.ntpPort.takeIf { it in 1..65535 } ?: 123
@@ -1149,6 +1152,16 @@ fun buildConfig(
                     dns.rules.add(fakeRule)
                 }
             }
+            if (DataStore.mdnsInterfaces.isNotBlank()) {
+                dns.servers.add(DNSServerOptions().apply {
+                    tag = "dns-mdns"
+                    _hack_config_map["type"] = "mdns"
+                })
+                dns.rules.add(0, DNSRule_DefaultOptions().apply {
+                    domain_suffix = listOf(".local")
+                    server = "dns-mdns"
+                })
+            }
             if (dnsHosts.isNotEmpty()) {
                 dns.rules.add(0, DNSRule_DefaultOptions().apply {
                     server = TAG_DNS_HOSTS
@@ -1209,6 +1222,7 @@ fun buildConfig(
                 AdvancedOptions.Settings().apply {
                     dnsCache = DataStore.dnsCache
                     optimistic = DataStore.dnsOptimistic
+                    optimisticTimeout = DataStore.dnsOptimisticCache.trim()
                     dnsCapacity = DataStore.dnsCacheCapacity
                     dnsTimeout = DataStore.dnsQueryTimeout
                     blockAAAA = DataStore.dnsBlockAAAA

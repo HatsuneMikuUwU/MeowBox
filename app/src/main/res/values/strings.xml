@@ -1049,4 +1049,23 @@
     <string name="assets_url">Download URL</string>
     <string name="assets_updating">Updating assets…</string>
     <string name="assets_updated">Assets updated</string>
+
+    <!-- Additional husi-dev settings -->
+    <string name="allow_apps_bypass_vpn">Allow Apps to Bypass VPN</string>
+    <string name="allow_apps_bypass_vpn_help">Allow applications to explicitly bypass the VPN service via Android VpnService.Builder.allowBypass().</string>
+    <string name="vpn_session_name">VPN Session Name</string>
+    <string name="show_group_in_notification">Show Group in Notification</string>
+    <string name="always_show_address">Always Show Server Address</string>
+    <string name="blurred_address">Blur Server Address</string>
+    <string name="privacy_mode">Privacy Mode</string>
+    <string name="log_max_line">Max Log Lines</string>
+    <string name="security_advisory">Security Advisory</string>
+    <string name="dns_optimistic_timeout">Optimistic Cache Timeout</string>
+    <string name="dns_optimistic_timeout_help">Go duration format (e.g. 30m, 3d). Applied when Optimistic DNS Cache is enabled.</string>
+    <string name="mdns_interfaces">mDNS Interfaces</string>
+    <string name="mdns_interfaces_help">Enable mDNS resolver for .local domains (e.g. wlan0 or any non-empty value). Leave empty to disable.</string>
+    <string name="cert_provider">TLS Certificate Store</string>
+    <string name="default_upload_speed">Default Upload Speed (Mbps)</string>
+    <string name="default_download_speed">Default Download Speed (Mbps)</string>
+    <string name="connection_test_unified_delay">Unified Delay Test</string>
 </resources>

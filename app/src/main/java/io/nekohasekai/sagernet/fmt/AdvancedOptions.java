@@ -28,6 +28,7 @@ public final class AdvancedOptions {
         public String fingerprint = "";
         public String tunDnsMode = "";
         public String tlsCertSha256 = "";
+        public String optimisticTimeout = "";
     }
 
     public static void validateIp(String value) {
@@ -60,6 +61,9 @@ public final class AdvancedOptions {
             if (options.optimistic && options.dnsCache) {
                 JsonObject opt = new JsonObject();
                 opt.addProperty("enabled", true);
+                if (options.optimisticTimeout != null && !options.optimisticTimeout.isBlank()) {
+                    opt.addProperty("timeout", options.optimisticTimeout.trim());
+                }
                 dns.add("optimistic", opt);
                 dns.remove("disable_expire");
             } else {

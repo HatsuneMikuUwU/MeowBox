@@ -5,6 +5,7 @@ import (
 	"github.com/sagernet/sing-box/adapter/outbound"
 	C "github.com/sagernet/sing-box/constant"
 	"github.com/sagernet/sing-box/dns"
+	"github.com/sagernet/sing-box/dns/transport/mdns"
 	"github.com/sagernet/sing-box/option"
 	"github.com/sagernet/sing-box/protocol/masque"
 	"github.com/sagernet/sing-box/protocol/openconnect"
@@ -26,6 +27,7 @@ func registerPreviewEndpoints(registry *endpoint.Registry) {
 }
 
 func registerPreviewDNSTransports(registry *dns.TransportRegistry) {
+	mdns.RegisterTransport(registry)
 	tailscale.RegistryTransport(registry)
 	openvpn.RegisterDNSTransport(registry)
 	openconnect.RegisterDNSTransport(registry)

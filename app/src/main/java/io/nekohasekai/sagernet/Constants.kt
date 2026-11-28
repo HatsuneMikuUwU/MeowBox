@@ -226,6 +226,20 @@ object Key {
     const val TCP_KEEP_ALIVE_IDLE = "tcpKeepAliveIdle"
     const val TCP_KEEP_ALIVE_INTERVAL = "tcpKeepAliveInterval"
     const val DEBUG_LISTEN = "debugListen"
+    const val ALLOW_APPS_BYPASS_VPN = "allowAppsBypassVpn"
+    const val VPN_SESSION_NAME = "vpnSessionName"
+    const val SHOW_GROUP_IN_NOTIFICATION = "showGroupInNotification"
+    const val ALWAYS_SHOW_ADDRESS = "alwaysShowAddress"
+    const val BLURRED_ADDRESS = "blurredAddress"
+    const val PRIVACY_MODE = "privacyMode"
+    const val LOG_MAX_LINE = "logMaxLine"
+    const val SECURITY_ADVISORY = "securityAdvisory"
+    const val DNS_OPTIMISTIC_CACHE = "dnsOptimisticCache"
+    const val MDNS_INTERFACES = "mdnsInterfaces"
+    const val DEFAULT_UPLOAD_SPEED = "defaultUploadSpeed"
+    const val DEFAULT_DOWNLOAD_SPEED = "defaultDownloadSpeed"
+    const val CERT_PROVIDER = "certProvider"
+    const val CONNECTION_TEST_UNIFIED_DELAY = "connectionTestUnifiedDelay"
 }
 
 object TunImplementation {

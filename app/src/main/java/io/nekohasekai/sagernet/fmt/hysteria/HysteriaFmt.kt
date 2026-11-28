@@ -323,8 +323,8 @@ fun buildSingBoxOutboundHysteriaBean(bean: HysteriaBean): SingBoxOptions.SingBox
                 server_ports = hopPortsToSingboxList(bean.serverPorts)
             }
             hop_interval = "${bean.hopInterval}s"
-            up_mbps = bean.uploadMbps
-            down_mbps = bean.downloadMbps
+            up_mbps = if (bean.uploadMbps > 0) bean.uploadMbps else DataStore.defaultUploadSpeed
+            down_mbps = if (bean.downloadMbps > 0) bean.downloadMbps else DataStore.defaultDownloadSpeed
             if (bean.obfuscation.isNotBlank()) {
                 obfs = SingBoxOptions.Hysteria2Obfs().apply {
                     type = "salamander"

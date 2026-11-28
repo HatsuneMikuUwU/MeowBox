@@ -76,6 +76,8 @@ import androidx.compose.material.icons.rounded.RuleFolder
 import androidx.compose.material.icons.rounded.SettingsEthernet
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.SettingsInputComponent
+import androidx.compose.material.icons.rounded.Badge
+import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Terminal
 import androidx.compose.material.icons.rounded.Tune
@@ -290,6 +292,61 @@ fun SettingsScreen(
                         titleRes = R.string.acquire_wake_lock,
                         summaryRes = R.string.acquire_wake_lock_summary,
                         onChanged = { notifyNeedReload(); true },
+                    )
+                    StoreSwitchPref(
+                        store = store,
+                        key = Key.ALLOW_APPS_BYPASS_VPN,
+                        icon = Icons.Rounded.AltRoute,
+                        titleRes = R.string.allow_apps_bypass_vpn,
+                        summaryRes = R.string.allow_apps_bypass_vpn_help,
+                        onChanged = { notifyNeedReload(); true },
+                    )
+                    StoreEditTextPref(
+                        store = store,
+                        key = Key.VPN_SESSION_NAME,
+                        icon = Icons.Rounded.Badge,
+                        titleRes = R.string.vpn_session_name,
+                        defaultValue = "",
+                        onChanged = { notifyNeedReload() },
+                    )
+                    StoreSwitchPref(
+                        store = store,
+                        key = Key.SHOW_GROUP_IN_NOTIFICATION,
+                        icon = Icons.Rounded.Notifications,
+                        titleRes = R.string.show_group_in_notification,
+                    )
+                    StoreSwitchPref(
+                        store = store,
+                        key = Key.ALWAYS_SHOW_ADDRESS,
+                        icon = Icons.Rounded.Visibility,
+                        titleRes = R.string.always_show_address,
+                    )
+                    StoreSwitchPref(
+                        store = store,
+                        key = Key.BLURRED_ADDRESS,
+                        icon = Icons.Rounded.VisibilityOff,
+                        titleRes = R.string.blurred_address,
+                    )
+                    StoreSwitchPref(
+                        store = store,
+                        key = Key.PRIVACY_MODE,
+                        icon = Icons.Rounded.Shield,
+                        titleRes = R.string.privacy_mode,
+                    )
+                    StoreEditTextPref(
+                        store = store,
+                        key = Key.LOG_MAX_LINE,
+                        icon = Icons.Rounded.Storage,
+                        titleRes = R.string.log_max_line,
+                        defaultValue = "64",
+                        isNumber = true,
+                    )
+                    StoreSwitchPref(
+                        store = store,
+                        key = Key.SECURITY_ADVISORY,
+                        icon = Icons.Rounded.VerifiedUser,
+                        titleRes = R.string.security_advisory,
+                        defaultValue = true,
                     )
                     StoreSwitchPref(
                         store = store,
@@ -620,6 +677,24 @@ fun SettingsScreen(
                         defaultValue = "fc00::/18",
                         onChanged = { notifyNeedReload() },
                     )
+                    StoreEditTextPref(
+                        store = store,
+                        key = Key.DNS_OPTIMISTIC_CACHE,
+                        icon = Icons.Rounded.Timer,
+                        titleRes = R.string.dns_optimistic_timeout,
+                        dialogMessageRes = R.string.dns_optimistic_timeout_help,
+                        defaultValue = "",
+                        onChanged = { notifyNeedReload() },
+                    )
+                    StoreEditTextPref(
+                        store = store,
+                        key = Key.MDNS_INTERFACES,
+                        icon = Icons.Rounded.Router,
+                        titleRes = R.string.mdns_interfaces,
+                        dialogMessageRes = R.string.mdns_interfaces_help,
+                        defaultValue = "",
+                        onChanged = { notifyNeedReload() },
+                    )
                     StoreListPref(
                         store = store,
                         key = Key.DOMAIN_STRATEGY_FOR_DIRECT,
@@ -847,6 +922,40 @@ fun SettingsScreen(
                         dialogMessageRes = R.string.debug_listen_help,
                         defaultValue = "",
                         onChanged = { notifyNeedReload() },
+                    )
+                    StoreListPref(
+                        store = store,
+                        key = Key.CERT_PROVIDER,
+                        titleRes = R.string.cert_provider,
+                        entriesRes = R.array.cert_provider_entries,
+                        entryValuesRes = R.array.cert_provider_values,
+                        defaultValue = "system",
+                        icon = Icons.Rounded.VerifiedUser,
+                        onChanged = { notifyNeedReload() },
+                    )
+                    StoreEditTextPref(
+                        store = store,
+                        key = Key.DEFAULT_UPLOAD_SPEED,
+                        icon = Icons.Rounded.Speed,
+                        titleRes = R.string.default_upload_speed,
+                        defaultValue = "0",
+                        isNumber = true,
+                        onChanged = { notifyNeedReload() },
+                    )
+                    StoreEditTextPref(
+                        store = store,
+                        key = Key.DEFAULT_DOWNLOAD_SPEED,
+                        icon = Icons.Rounded.Speed,
+                        titleRes = R.string.default_download_speed,
+                        defaultValue = "0",
+                        isNumber = true,
+                        onChanged = { notifyNeedReload() },
+                    )
+                    StoreSwitchPref(
+                        store = store,
+                        key = Key.CONNECTION_TEST_UNIFIED_DELAY,
+                        icon = Icons.Rounded.NetworkCheck,
+                        titleRes = R.string.connection_test_unified_delay,
                     )
                     PrefActionRow(title = stringResource(R.string.reset_settings), icon = Icons.Rounded.Restore, onClick = { showResetConfirm = true })
                     PrefActionRow(

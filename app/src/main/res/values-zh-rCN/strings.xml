@@ -965,4 +965,23 @@
     <string name="assets_url">下载链接</string>
     <string name="assets_updating">正在更新规则资源…</string>
     <string name="assets_updated">规则资源已更新</string>
+
+    <!-- Additional husi-dev settings -->
+    <string name="allow_apps_bypass_vpn">允许应用绕过 VPN</string>
+    <string name="allow_apps_bypass_vpn_help">允许应用通过 Android VpnService.Builder.allowBypass() 主动绕过 VPN。</string>
+    <string name="vpn_session_name">VPN 会话名称</string>
+    <string name="show_group_in_notification">在通知栏显示分组名</string>
+    <string name="always_show_address">始终显示服务器地址</string>
+    <string name="blurred_address">模糊服务器地址</string>
+    <string name="privacy_mode">隐私模式</string>
+    <string name="log_max_line">日志最大行数</string>
+    <string name="security_advisory">安全提示</string>
+    <string name="dns_optimistic_timeout">乐观缓存超时</string>
+    <string name="dns_optimistic_timeout_help">Go 时长格式（如 30m、3d），开启乐观 DNS 缓存时生效。</string>
+    <string name="mdns_interfaces">mDNS 接口</string>
+    <string name="mdns_interfaces_help">为 .local 域名启用 mDNS 解析（填入接口名或任意非空值启用，留空禁用）。</string>
+    <string name="cert_provider">TLS 证书存储</string>
+    <string name="default_upload_speed">默认上传带宽 (Mbps)</string>
+    <string name="default_download_speed">默认下载带宽 (Mbps)</string>
+    <string name="connection_test_unified_delay">统一延迟测试</string>
 </resources>

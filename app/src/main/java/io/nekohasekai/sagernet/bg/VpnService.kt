@@ -104,8 +104,11 @@ class VpnService : BaseVpnService(),
 
     fun establishTun(): Int {
         val builder = Builder().setConfigureIntent(SagerNet.configureIntent(this))
-            .setSession(getString(R.string.app_name))
+            .setSession(DataStore.vpnSessionName.trim().ifEmpty { getString(R.string.app_name) })
             .setMtu(DataStore.mtu)
+        if (DataStore.allowAppsBypassVpn) {
+            builder.allowBypass()
+        }
         val ipv6Mode = DataStore.ipv6Mode
 
         // address

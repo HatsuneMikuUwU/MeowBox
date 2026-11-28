@@ -359,6 +359,20 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var tcpKeepAliveIdle by configurationStore.string(Key.TCP_KEEP_ALIVE_IDLE) { "" }
     var tcpKeepAliveInterval by configurationStore.string(Key.TCP_KEEP_ALIVE_INTERVAL) { "" }
     var debugListen by configurationStore.string(Key.DEBUG_LISTEN) { "" }
+    var allowAppsBypassVpn by configurationStore.boolean(Key.ALLOW_APPS_BYPASS_VPN) { false }
+    var vpnSessionName by configurationStore.string(Key.VPN_SESSION_NAME) { "" }
+    var showGroupInNotification by configurationStore.boolean(Key.SHOW_GROUP_IN_NOTIFICATION) { false }
+    var alwaysShowAddress by configurationStore.boolean(Key.ALWAYS_SHOW_ADDRESS) { false }
+    var blurredAddress by configurationStore.boolean(Key.BLURRED_ADDRESS) { false }
+    var privacyMode by configurationStore.boolean(Key.PRIVACY_MODE) { false }
+    var logMaxLine by configurationStore.stringToInt(Key.LOG_MAX_LINE) { 64 }
+    var securityAdvisory by configurationStore.boolean(Key.SECURITY_ADVISORY) { true }
+    var dnsOptimisticCache by configurationStore.string(Key.DNS_OPTIMISTIC_CACHE) { "" }
+    var mdnsInterfaces by configurationStore.string(Key.MDNS_INTERFACES) { "" }
+    var defaultUploadSpeed by configurationStore.stringToInt(Key.DEFAULT_UPLOAD_SPEED) { 0 }
+    var defaultDownloadSpeed by configurationStore.stringToInt(Key.DEFAULT_DOWNLOAD_SPEED) { 0 }
+    var certProvider by configurationStore.string(Key.CERT_PROVIDER) { "system" }
+    var connectionTestUnifiedDelay by configurationStore.boolean(Key.CONNECTION_TEST_UNIFIED_DELAY) { false }
 
     override fun onPreferenceDataStoreChanged(store: PreferenceDataStore, key: String) {
     }
