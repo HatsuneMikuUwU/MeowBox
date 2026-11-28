@@ -81,6 +81,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -298,9 +301,13 @@ fun ConfigurationScreen(
                 }
             }
             override suspend fun onUpdated(profile: ProxyEntity, noTraffic: Boolean) {
-                onMainDispatcher {
-                    val updated = profile.copy()
-                    profiles = profiles.map { if (it.id == updated.id) updated else it }
+                if (!noTraffic) {
+                    reloadData()
+                } else {
+                    onMainDispatcher {
+                        val updated = profile.copy()
+                        profiles = profiles.map { if (it.id == updated.id) updated else it }
+                    }
                 }
             }
             override suspend fun onRemoved(groupId: Long, profileId: Long) = reloadData()
@@ -316,6 +323,19 @@ fun ConfigurationScreen(
         onDispose {
             ProfileManager.removeListener(profileListener)
             GroupManager.removeListener(groupListener)
+        }
+    }
+
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                reloadData()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
         }
     }
 
@@ -958,22 +978,20 @@ private fun ProfileExpressiveCard(
                 .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            val rawBean = remember(entity) { runCatching { entity.requireBean() }.getOrNull() }
+            val rawBean = runCatching { entity.requireBean() }.getOrNull()
             val showAddress = DataStore.alwaysShowAddress
             val blurAddr = DataStore.blurredAddress
-            val isInsecureProfile = remember(entity, DataStore.securityAdvisory) {
-                if (!DataStore.securityAdvisory || rawBean == null) false else isBeanInsecure(rawBean)
+            val isInsecureProfile = if (!DataStore.securityAdvisory || rawBean == null) false else isBeanInsecure(rawBean)
+            val displayTitle = if (rawBean?.name.isNullOrBlank() && blurAddr) {
+                blurProxyAddress(entity.displayAddress())
+            } else {
+                entity.displayName()
             }
-            val displayTitle = remember(entity, blurAddr) {
-                val n = rawBean?.name.orEmpty()
-                if (n.isBlank() && blurAddr) blurProxyAddress(entity.displayAddress()) else entity.displayName()
-            }
-            val displayAddr = remember(entity, showAddress, blurAddr) {
-                if (!showAddress) null
-                else {
-                    val addr = entity.displayAddress()
-                    if (blurAddr) blurProxyAddress(addr) else addr
-                }
+            val displayAddr = if (!showAddress) {
+                null
+            } else {
+                val addr = entity.displayAddress()
+                if (blurAddr) blurProxyAddress(addr) else addr
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
