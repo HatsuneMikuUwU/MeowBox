@@ -6,6 +6,7 @@
 
 package io.nekohasekai.sagernet.ui.settings
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -99,7 +100,6 @@ internal fun UiScaleGroup() {
     var showDensityDialog by rememberSaveable { mutableStateOf(false) }
     var showFontDialog by rememberSaveable { mutableStateOf(false) }
 
-    val scaleCount = if (settings.autoScaleUi) 1 else 3
     SettingGroup(
         icon = Icons.Outlined.ZoomIn,
         title = stringResource(R.string.ui_scale_group),
@@ -109,35 +109,45 @@ internal fun UiScaleGroup() {
             icon = Icons.Outlined.AspectRatio,
             title = stringResource(R.string.ui_auto_scale),
             subtitle = stringResource(R.string.ui_auto_scale_desc),
-            shape = itemShape(0, scaleCount),
+            shape = itemShape(0, 3),
             checked = settings.autoScaleUi,
             enabled = true,
             onChange = Appearance::setAutoScaleUi,
         )
-        if (!settings.autoScaleUi) {
-            PrefItem(
-                icon = Icons.Outlined.ZoomIn,
-                title = stringResource(R.string.ui_display_scale),
-                subtitle = stringResource(R.string.ui_display_scale_desc, settings.uiScale.toUiScalePercent()),
-                shape = itemShape(1, scaleCount),
-                container = itemContainer(),
-                content = cs.onSurface,
-                badge = cs.primary,
-                badgeTint = cs.onPrimary,
-                onClick = { showDensityDialog = true },
-            )
-            PrefItem(
-                icon = Icons.Outlined.FormatSize,
-                title = stringResource(R.string.ui_font_size),
-                subtitle = stringResource(R.string.ui_font_size_desc, settings.fontScale.toUiScalePercent()),
-                shape = itemShape(2, scaleCount),
-                container = itemContainer(),
-                content = cs.onSurface,
-                badge = cs.primary,
-                badgeTint = cs.onPrimary,
-                onClick = { showFontDialog = true },
-            )
-        }
+        PrefItem(
+            icon = Icons.Outlined.ZoomIn,
+            title = stringResource(R.string.ui_display_scale),
+            subtitle =
+                if (settings.autoScaleUi) {
+                    stringResource(R.string.ui_scale_disabled_auto)
+                } else {
+                    stringResource(R.string.ui_display_scale_desc, settings.uiScale.toUiScalePercent())
+                },
+            shape = itemShape(1, 3),
+            container = itemContainer(),
+            content = cs.onSurface,
+            enabled = !settings.autoScaleUi,
+            badge = cs.primary,
+            badgeTint = cs.onPrimary,
+            onClick = { showDensityDialog = true },
+        )
+        PrefItem(
+            icon = Icons.Outlined.FormatSize,
+            title = stringResource(R.string.ui_font_size),
+            subtitle =
+                if (settings.autoScaleUi) {
+                    stringResource(R.string.ui_scale_disabled_auto)
+                } else {
+                    stringResource(R.string.ui_font_size_desc, settings.fontScale.toUiScalePercent())
+                },
+            shape = itemShape(2, 3),
+            container = itemContainer(),
+            content = cs.onSurface,
+            enabled = !settings.autoScaleUi,
+            badge = cs.primary,
+            badgeTint = cs.onPrimary,
+            onClick = { showFontDialog = true },
+        )
     }
 
     if (showDensityDialog) {
@@ -192,91 +202,89 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
     var showContrastDialog by rememberSaveable { mutableStateOf(false) }
     var showRoleSheet by rememberSaveable { mutableStateOf(false) }
     var showColorAnimDialog by rememberSaveable { mutableStateOf(false) }
+    val animExtra = if (settings.animateColorChange) 1 else 0
+    val itemCount = 13 + animExtra
     val barEffectEnabled = settings.blur && BlurSupported
-    val showSeedColors = !dynamicActive
-    val showColorSpec = !settings.paletteStyle.forcesSpec2026
-    val showAnimDuration = settings.animateColorChange
-    val showDynamicToggle = DynamicColorSupported
-    val showBlurToggle = BlurSupported
-    val showBarEffect = barEffectEnabled
-    val itemCount = 7 +
-        (if (showSeedColors) 2 else 0) +
-        (if (showColorSpec) 1 else 0) +
-        (if (showAnimDuration) 1 else 0) +
-        (if (showDynamicToggle) 1 else 0) +
-        (if (showBlurToggle) 1 else 0) +
-        (if (showBarEffect) 1 else 0)
 
     SettingGroup(
         icon = Icons.Outlined.DesignServices,
         title = stringResource(R.string.ui_customization),
         initiallyExpanded = initiallyExpanded,
     ) {
-        var idx = 0
-        if (showSeedColors) {
-            PrefItem(
-                icon = Icons.Outlined.Palette,
-                title = stringResource(R.string.ui_color_scheme),
-                subtitle = stringResource(R.string.ui_color_scheme_desc),
-                shape = itemShape(idx++, itemCount),
-                container = itemContainer(),
-                content = cs.onSurface,
-                onClick = { showAccentSheet = true },
-                badge = cs.primary,
-                badgeTint = cs.onPrimary,
-                end = { ColorSchemePreview() },
-            )
-            PrefItem(
-                icon = Icons.Outlined.Colorize,
-                title = stringResource(R.string.ui_custom_color),
-                subtitle =
-                    if (settings.customSeed != 0) {
-                        stringResource(R.string.ui_custom_color_active, settings.seedColor.toHexString())
-                    } else {
-                        stringResource(R.string.ui_custom_color_desc)
-                    },
-                shape = itemShape(idx++, itemCount),
-                container = itemContainer(),
-                content = cs.onSurface,
-                onClick = { showCustomColorSheet = true },
-                badge = cs.primary,
-                badgeTint = cs.onPrimary,
-            )
-        }
+        PrefItem(
+            icon = Icons.Outlined.Palette,
+            title = stringResource(R.string.ui_color_scheme),
+            subtitle = stringResource(R.string.ui_color_scheme_desc),
+            shape = itemShape(0, itemCount),
+            container = itemContainer(),
+            content = cs.onSurface,
+            enabled = !dynamicActive,
+            onDisabledClick = {
+                Toast.makeText(ctx, R.string.ui_color_scheme_disable_dynamic_toast, Toast.LENGTH_SHORT).show()
+            },
+            onClick = { showAccentSheet = true },
+            badge = cs.primary,
+            badgeTint = cs.onPrimary,
+            end = { ColorSchemePreview() },
+        )
+        PrefItem(
+            icon = Icons.Outlined.Colorize,
+            title = stringResource(R.string.ui_custom_color),
+            subtitle =
+                if (settings.customSeed != 0) {
+                    stringResource(R.string.ui_custom_color_active, settings.seedColor.toHexString())
+                } else {
+                    stringResource(R.string.ui_custom_color_desc)
+                },
+            shape = itemShape(1, itemCount),
+            container = itemContainer(),
+            content = cs.onSurface,
+            enabled = !dynamicActive,
+            onDisabledClick = {
+                Toast.makeText(ctx, R.string.ui_custom_color_disable_dynamic_toast, Toast.LENGTH_SHORT).show()
+            },
+            onClick = { showCustomColorSheet = true },
+            badge = cs.primary,
+            badgeTint = cs.onPrimary,
+        )
         PrefItem(
             icon = Icons.Outlined.Style,
             title = stringResource(R.string.ui_palette_style),
             subtitle = stringResource(settings.paletteStyle.labelRes),
-            shape = itemShape(idx++, itemCount),
+            shape = itemShape(2, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             badge = cs.primary,
             badgeTint = cs.onPrimary,
             onClick = { showStyleDialog = true },
         )
-        if (showColorSpec) {
-            PrefItem(
-                icon = Icons.Outlined.Tune,
-                title = stringResource(R.string.ui_color_spec),
-                subtitle =
-                    if (runningSpec != settings.colorSpec) {
-                        stringResource(R.string.ui_color_spec_fallback, stringResource(settings.colorSpec.labelRes), stringResource(runningSpec.labelRes), stringResource(settings.paletteStyle.labelRes))
-                    } else {
-                        stringResource(settings.colorSpec.labelRes)
-                    },
-                shape = itemShape(idx++, itemCount),
-                container = itemContainer(),
-                content = cs.onSurface,
-                onClick = { showSpecDialog = true },
-                badge = cs.primary,
-                badgeTint = cs.onPrimary,
-            )
-        }
+        PrefItem(
+            icon = Icons.Outlined.Tune,
+            title = stringResource(R.string.ui_color_spec),
+            subtitle =
+                if (settings.paletteStyle.forcesSpec2026) {
+                    stringResource(R.string.ui_color_spec_cmf_auto)
+                } else if (runningSpec != settings.colorSpec) {
+                    stringResource(R.string.ui_color_spec_fallback, stringResource(settings.colorSpec.labelRes), stringResource(runningSpec.labelRes), stringResource(settings.paletteStyle.labelRes))
+                } else {
+                    stringResource(settings.colorSpec.labelRes)
+                },
+            shape = itemShape(3, itemCount),
+            container = itemContainer(),
+            content = cs.onSurface,
+            enabled = !settings.paletteStyle.forcesSpec2026,
+            onDisabledClick = {
+                Toast.makeText(ctx, R.string.ui_color_spec_cmf_toast, Toast.LENGTH_SHORT).show()
+            },
+            onClick = { showSpecDialog = true },
+            badge = cs.primary,
+            badgeTint = cs.onPrimary,
+        )
         PrefItem(
             icon = Icons.Outlined.Contrast,
             title = stringResource(R.string.ui_contrast),
             subtitle = settings.contrast.contrastLabel(ctx),
-            shape = itemShape(idx++, itemCount),
+            shape = itemShape(4, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             badge = cs.primary,
@@ -292,7 +300,7 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
                 } else {
                     stringResource(R.string.ui_per_role_colors_count, settings.roleOverrides.count)
                 },
-            shape = itemShape(idx++, itemCount),
+            shape = itemShape(5, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             badge = cs.primary,
@@ -303,17 +311,17 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
             icon = Icons.Outlined.Animation,
             title = stringResource(R.string.ui_animate_color),
             subtitle = stringResource(R.string.ui_animate_color_desc),
-            shape = itemShape(idx++, itemCount),
+            shape = itemShape(6, itemCount),
             checked = settings.animateColorChange,
             enabled = true,
             onChange = Appearance::setAnimateColorChange,
         )
-        if (showAnimDuration) {
+        if (settings.animateColorChange) {
             PrefItem(
                 icon = Icons.Outlined.Timer,
                 title = stringResource(R.string.ui_animation_duration),
                 subtitle = stringResource(R.string.ui_animation_duration_ms, settings.colorAnimationMs),
-                shape = itemShape(idx++, itemCount),
+                shape = itemShape(7, itemCount),
                 container = itemContainer(),
                 content = cs.onSurface,
                 badge = cs.primary,
@@ -321,66 +329,79 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
                 onClick = { showColorAnimDialog = true },
             )
         }
-        if (showDynamicToggle) {
-            SwitchItem(
-                icon = Icons.Outlined.FormatColorFill,
-                title = stringResource(R.string.ui_dynamic_colors),
-                subtitle = stringResource(R.string.ui_dynamic_colors_desc),
-                shape = itemShape(idx++, itemCount),
-                checked = dynamicActive,
-                enabled = true,
-                onChange = Appearance::setDynamicColor,
-            )
-        }
+        SwitchItem(
+            icon = Icons.Outlined.FormatColorFill,
+            title = stringResource(R.string.ui_dynamic_colors),
+            subtitle =
+                if (DynamicColorSupported) {
+                    stringResource(R.string.ui_dynamic_colors_desc)
+                } else {
+                    stringResource(R.string.ui_requires_android_12)
+                },
+            shape = itemShape(7 + animExtra, itemCount),
+            checked = dynamicActive,
+            enabled = DynamicColorSupported,
+            onChange = Appearance::setDynamicColor,
+        )
         SwitchItem(
             icon = Icons.Outlined.Contrast,
             title = stringResource(R.string.ui_amoled_mode),
             subtitle = stringResource(R.string.ui_amoled_mode_desc),
-            shape = itemShape(idx++, itemCount),
+            shape = itemShape(8 + animExtra, itemCount),
             checked = settings.amoled,
             enabled = true,
             onChange = Appearance::setAmoled,
         )
-        if (showBlurToggle) {
-            SwitchItem(
-                icon = Icons.Outlined.BlurOn,
-                title = stringResource(R.string.ui_blur_effect),
-                subtitle = stringResource(R.string.ui_blur_effect_desc),
-                shape = itemShape(idx++, itemCount),
-                checked = settings.blur && BlurSupported,
-                enabled = true,
-                onChange = Appearance::setBlur,
-            )
-        }
+        SwitchItem(
+            icon = Icons.Outlined.BlurOn,
+            title = stringResource(R.string.ui_blur_effect),
+            subtitle =
+                if (BlurSupported) {
+                    stringResource(R.string.ui_blur_effect_desc)
+                } else {
+                    stringResource(R.string.ui_requires_android_13)
+                },
+            shape = itemShape(9 + animExtra, itemCount),
+            checked = settings.blur && BlurSupported,
+            enabled = BlurSupported,
+            onChange = Appearance::setBlur,
+        )
         PrefItem(
             icon = Icons.Outlined.CallToAction,
             title = stringResource(R.string.ui_nav_bar_style),
             subtitle = stringResource(settings.navigationBarStyle.labelRes),
-            shape = itemShape(idx++, itemCount),
+            shape = itemShape(10 + animExtra, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             onClick = { showNavBarStyleDialog = true },
             badge = cs.primary,
             badgeTint = cs.onPrimary,
         )
-        if (showBarEffect) {
-            PrefItem(
-                icon = Icons.Outlined.Tab,
-                title = stringResource(R.string.ui_bar_effect),
-                subtitle = stringResource(R.string.ui_bar_effect_desc, stringResource(settings.barEffect.labelRes)),
-                shape = itemShape(idx++, itemCount),
-                container = itemContainer(),
-                content = cs.onSurface,
-                onClick = { showBarEffectDialog = true },
-                badge = cs.primary,
-                badgeTint = cs.onPrimary,
-            )
-        }
+        PrefItem(
+            icon = Icons.Outlined.Tab,
+            title = stringResource(R.string.ui_bar_effect),
+            subtitle =
+                if (barEffectEnabled) {
+                    stringResource(R.string.ui_bar_effect_desc, stringResource(settings.barEffect.labelRes))
+                } else {
+                    stringResource(R.string.ui_bar_effect_enable_blur)
+                },
+            shape = itemShape(11 + animExtra, itemCount),
+            container = itemContainer(),
+            content = cs.onSurface,
+            enabled = barEffectEnabled,
+            onDisabledClick = {
+                Toast.makeText(ctx, R.string.ui_bar_effect_enable_blur_toast, Toast.LENGTH_SHORT).show()
+            },
+            onClick = { showBarEffectDialog = true },
+            badge = cs.primary,
+            badgeTint = cs.onPrimary,
+        )
         SwitchItem(
             icon = Icons.Outlined.TouchApp,
             title = stringResource(R.string.ui_haptics),
             subtitle = stringResource(R.string.ui_haptics_desc),
-            shape = itemShape(idx++, itemCount),
+            shape = itemShape(12 + animExtra, itemCount),
             checked = settings.hapticsEnabled,
             enabled = true,
             onChange = Appearance::setHapticsEnabled,
@@ -562,11 +583,7 @@ internal fun BackgroundGroup() {
     var showIntervalDialog by rememberSaveable { mutableStateOf(false) }
     val none = settings.backgroundType == BackgroundType.NONE
     val random = settings.backgroundType == BackgroundType.RANDOM
-    val count = when {
-        none -> 1
-        random -> 4
-        else -> 3
-    }
+    val count = if (random) 4 else 3
     val types = remember { BackgroundType.entries.filter { it !in BackgroundType.SEASONAL } }
 
     SettingGroup(
@@ -598,31 +615,34 @@ internal fun BackgroundGroup() {
                 onClick = { showIntervalDialog = true },
             )
         }
-        if (!none) {
-            SwitchItem(
-                icon = Icons.Outlined.Layers,
-                title = stringResource(R.string.ui_background_parallax),
-                subtitle = stringResource(R.string.ui_background_parallax_desc),
-                shape = itemShape(count - 2, count),
-                checked = settings.backgroundParallax,
-                enabled = true,
-                onChange = Appearance::setBackgroundParallax,
-            )
-            SwitchItem(
-                icon = Icons.Outlined.Celebration,
-                title = stringResource(R.string.ui_seasonal_themes),
-                subtitle =
-                    if (event != null) {
-                        stringResource(R.string.ui_seasonal_themes_active, stringResource(event.labelRes), event.endLabel)
-                    } else {
-                        stringResource(R.string.ui_seasonal_themes_desc)
-                    },
-                shape = itemShape(count - 1, count),
-                checked = settings.seasonalThemes,
-                enabled = true,
-                onChange = Appearance::setSeasonalThemes,
-            )
-        }
+        SwitchItem(
+            icon = Icons.Outlined.Layers,
+            title = stringResource(R.string.ui_background_parallax),
+            subtitle =
+                if (none) {
+                    stringResource(R.string.ui_background_pick_first)
+                } else {
+                    stringResource(R.string.ui_background_parallax_desc)
+                },
+            shape = itemShape(count - 2, count),
+            checked = settings.backgroundParallax,
+            enabled = !none,
+            onChange = Appearance::setBackgroundParallax,
+        )
+        SwitchItem(
+            icon = Icons.Outlined.Celebration,
+            title = stringResource(R.string.ui_seasonal_themes),
+            subtitle =
+                when {
+                    none -> stringResource(R.string.ui_background_pick_first)
+                    event != null -> stringResource(R.string.ui_seasonal_themes_active, stringResource(event.labelRes), event.endLabel)
+                    else -> stringResource(R.string.ui_seasonal_themes_desc)
+                },
+            shape = itemShape(count - 1, count),
+            checked = settings.seasonalThemes,
+            enabled = !none,
+            onChange = Appearance::setSeasonalThemes,
+        )
     }
 
     if (showPicker) {
