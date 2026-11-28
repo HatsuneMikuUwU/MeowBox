@@ -1011,4 +1011,27 @@
     <string name="route_tls_fragment_summary">对匹配此规则的连接启用 TLS ClientHello 分片</string>
     <string name="route_tls_record_fragment_summary">对匹配此规则的连接启用 TLS 记录分片</string>
     <string name="route_resolve_disable_cache_summary">解析匹配此规则的域名时跳过 DNS 缓存</string>
+    <string name="reset_settings_summary">将所有应用设置恢复为默认值</string>
+    <string name="use_selector_summary">在 Clash API 中将此分组作为可切换的出站选择器</string>
+    <string name="auto_update_summary">在后台按设定间隔自动更新此订阅</string>
+    <string name="pref_sum_disable_sni">TLS 握手时不发送服务器名称指示（SNI）</string>
+    <string name="pref_sum_allow_insecure">跳过此服务器的 TLS 证书验证（不安全）</string>
+    <string name="pref_sum_tls_fragment">分片发送 TLS ClientHello 数据包以绕过 SNI 检测</string>
+    <string name="pref_sum_tls_record_fragment">在握手期间将 TLS 记录拆分为更小的分片</string>
+    <string name="pref_sum_is_outbound_only">仅将 JSON 视为单个出站配置，而非完整配置</string>
+    <string name="pref_sum_disable_mtu_discovery">禁用 QUIC 路径 MTU 发现以避免受限网络下的丢包</string>
+    <string name="pref_sum_enable_ech">使用加密客户端问候（ECH）加密 TLS SNI</string>
+    <string name="pref_sum_uot">通过 TCP 流传输 UDP 数据包而非原生 UDP</string>
+    <string name="pref_sum_mux_padding">为多路复用流添加随机长度填充</string>
+    <string name="pref_sum_mux_brutal">在多路复用连接上启用 TCP Brutal 拥塞控制</string>
+    <string name="pref_sum_disable_version_fallback">禁止将 HTTP/2 或 HTTP/3 连接回退到 HTTP/1.1</string>
+    <string name="pref_sum_authenticated_length">启用 VMess 认证长度头加密（AEAD）</string>
+    <string name="pref_sum_reduce_rtt">启用 QUIC 0-RTT 握手以降低首次连接延迟</string>
+    <string name="pref_sum_ephemeral">注册为临时 Tailscale 节点，离线后自动移除</string>
+    <string name="pref_sum_accept_routes">接受其他 Tailscale 节点通告的子网路由</string>
+    <string name="pref_sum_exit_node_lan">使用出口节点时允许直接访问本地局域网地址</string>
+    <string name="pref_sum_advertise_exit_node">将此设备通告为 Tailscale 出口节点供其他节点使用</string>
+    <string name="pref_sum_enable_tls">使用 TLS 加密传输流量</string>
+    <string name="pref_sum_redirect_gateway">将所有默认网关流量路由到 OpenVPN 隧道</string>
+    <string name="pref_sum_allow_insecure_crypto">允许使用旧版或较弱的 OpenConnect 加密套件</string>
 </resources>

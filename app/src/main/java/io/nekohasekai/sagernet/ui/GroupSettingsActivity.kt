@@ -384,6 +384,7 @@ class GroupSettingsActivity : ThemedActivity() {
                                     key = Key.GROUP_IS_SELECTOR,
                                     icon = Icons.Rounded.Checklist,
                                     titleRes = R.string.use_selector,
+                                    summaryRes = R.string.use_selector_summary,
                                 )
                                 PrefActionRow(
                                     title = stringResource(R.string.front_proxy),
@@ -470,18 +471,21 @@ class GroupSettingsActivity : ThemedActivity() {
                                         store = store,
                                         key = Key.SUBSCRIPTION_AUTO_UPDATE,
                                         titleRes = R.string.auto_update,
+                                        summaryRes = R.string.auto_update_summary,
                                         icon = Icons.Rounded.Update,
+                                        position = if (autoUpdateEnabled) ExpressiveGroupPosition.MIDDLE else ExpressiveGroupPosition.BOTTOM,
                                     )
-                                    StoreEditTextPref(
-                                        store = store,
-                                        key = Key.SUBSCRIPTION_AUTO_UPDATE_DELAY,
-                                        icon = Icons.Rounded.Timer,
-                                        titleRes = R.string.auto_update_delay,
-                                        defaultValue = "1440",
-                                        isNumber = true,
-                                        enabled = autoUpdateEnabled,
-                                        position = ExpressiveGroupPosition.BOTTOM,
-                                    )
+                                    if (autoUpdateEnabled) {
+                                        StoreEditTextPref(
+                                            store = store,
+                                            key = Key.SUBSCRIPTION_AUTO_UPDATE_DELAY,
+                                            icon = Icons.Rounded.Timer,
+                                            titleRes = R.string.auto_update_delay,
+                                            defaultValue = "1440",
+                                            isNumber = true,
+                                            position = ExpressiveGroupPosition.BOTTOM,
+                                        )
+                                    }
                                 }
                             }
 

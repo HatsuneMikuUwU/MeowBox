@@ -1095,4 +1095,27 @@
     <string name="route_tls_fragment_summary">Split TLS ClientHello packets for connections matching this rule</string>
     <string name="route_tls_record_fragment_summary">Split TLS records into smaller chunks for matching connections</string>
     <string name="route_resolve_disable_cache_summary">Bypass the DNS cache when resolving domains matched by this rule</string>
+    <string name="reset_settings_summary">Restore all application preferences to their default values</string>
+    <string name="use_selector_summary">Expose this group as a selectable outbound group in Clash API</string>
+    <string name="auto_update_summary">Automatically refresh this subscription in the background</string>
+    <string name="pref_sum_disable_sni">Do not send Server Name Indication (SNI) during the TLS handshake</string>
+    <string name="pref_sum_allow_insecure">Skip TLS certificate verification for this server (insecure)</string>
+    <string name="pref_sum_tls_fragment">Split TLS ClientHello packets to bypass SNI inspection</string>
+    <string name="pref_sum_tls_record_fragment">Split TLS records into smaller chunks during the handshake</string>
+    <string name="pref_sum_is_outbound_only">Use the JSON strictly as a single outbound object instead of a full config</string>
+    <string name="pref_sum_disable_mtu_discovery">Disable QUIC Path MTU Discovery to avoid packet loss on restricted networks</string>
+    <string name="pref_sum_enable_ech">Encrypt the TLS ClientHello SNI using Encrypted Client Hello (ECH)</string>
+    <string name="pref_sum_uot">Tunnel UDP packets over TCP streams instead of native UDP</string>
+    <string name="pref_sum_mux_padding">Add random length padding to multiplexed streams</string>
+    <string name="pref_sum_mux_brutal">Enable TCP Brutal congestion control on multiplexed connections</string>
+    <string name="pref_sum_disable_version_fallback">Prevent downgrading HTTP/2 or HTTP/3 connections to HTTP/1.1</string>
+    <string name="pref_sum_authenticated_length">Enable VMess authenticated length header encryption (AEAD)</string>
+    <string name="pref_sum_reduce_rtt">Enable QUIC 0-RTT handshake to reduce initial connection latency</string>
+    <string name="pref_sum_ephemeral">Register as a temporary Tailscale node removed automatically when offline</string>
+    <string name="pref_sum_accept_routes">Accept subnet routes advertised by other Tailscale nodes</string>
+    <string name="pref_sum_exit_node_lan">Allow direct access to local LAN addresses while using an exit node</string>
+    <string name="pref_sum_advertise_exit_node">Offer this device as a Tailscale exit node for other peers</string>
+    <string name="pref_sum_enable_tls">Encrypt transport traffic with TLS</string>
+    <string name="pref_sum_redirect_gateway">Route all default gateway traffic through the OpenVPN tunnel</string>
+    <string name="pref_sum_allow_insecure_crypto">Allow legacy or weaker OpenConnect cryptographic suites</string>
 </resources>

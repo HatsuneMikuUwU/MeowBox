@@ -222,15 +222,16 @@ fun SettingsScreen(
                         icon = Icons.Rounded.Speed,
                         onChanged = { notifyNeedReload() },
                     )
-                    StoreSwitchPref(
-                        store = store,
-                        key = Key.PROFILE_TRAFFIC_STATISTICS,
-                        icon = Icons.Rounded.BarChart,
-                        titleRes = R.string.profile_traffic_statistics,
-                        summaryRes = R.string.profile_traffic_statistics_summary,
-                        defaultValue = true,
-                        enabled = speedInterval != "0",
-                    )
+                    if (speedInterval != "0") {
+                        StoreSwitchPref(
+                            store = store,
+                            key = Key.PROFILE_TRAFFIC_STATISTICS,
+                            icon = Icons.Rounded.BarChart,
+                            titleRes = R.string.profile_traffic_statistics,
+                            summaryRes = R.string.profile_traffic_statistics_summary,
+                            defaultValue = true,
+                        )
+                    }
                     StoreSwitchPref(
                         store = store,
                         key = Key.SHOW_DIRECT_SPEED,
@@ -254,14 +255,15 @@ fun SettingsScreen(
                         titleRes = R.string.always_show_address,
                         summaryRes = R.string.always_show_address_summary,
                     )
-                    StoreSwitchPref(
-                        store = store,
-                        key = Key.BLURRED_ADDRESS,
-                        icon = Icons.Rounded.VisibilityOff,
-                        titleRes = R.string.blurred_address,
-                        summaryRes = R.string.blurred_address_summary,
-                        enabled = alwaysShowAddr,
-                    )
+                    if (alwaysShowAddr) {
+                        StoreSwitchPref(
+                            store = store,
+                            key = Key.BLURRED_ADDRESS,
+                            icon = Icons.Rounded.VisibilityOff,
+                            titleRes = R.string.blurred_address,
+                            summaryRes = R.string.blurred_address_summary,
+                        )
+                    }
                     StoreSwitchPref(
                         store = store,
                         key = Key.PRIVACY_MODE,
@@ -712,17 +714,18 @@ fun SettingsScreen(
                             if (DataStore.serviceState.started) SagerNet.stopService()
                         },
                     )
-                    StoreListPref(
-                        store = store,
-                        key = Key.TUN_IMPLEMENTATION,
-                        titleRes = R.string.tun_implementation,
-                        entriesRes = R.array.tun_implementation,
-                        entryValuesRes = R.array.int_array_3,
-                        defaultValue = "0",
-                        enabled = !enableHevTun,
-                        icon = Icons.Rounded.SettingsEthernet,
-                        onChanged = { notifyNeedReload() },
-                    )
+                    if (!enableHevTun) {
+                        StoreListPref(
+                            store = store,
+                            key = Key.TUN_IMPLEMENTATION,
+                            titleRes = R.string.tun_implementation,
+                            entriesRes = R.array.tun_implementation,
+                            entryValuesRes = R.array.int_array_3,
+                            defaultValue = "0",
+                            icon = Icons.Rounded.SettingsEthernet,
+                            onChanged = { notifyNeedReload() },
+                        )
+                    }
                     StoreSwitchPref(
                         store = store,
                         key = Key.ENABLE_HEV_TUN,
@@ -819,16 +822,17 @@ fun SettingsScreen(
                             }
                         },
                     )
-                    StoreEditTextPref(
-                        store = store,
-                        key = Key.HTTP_PROXY_BYPASS,
-                        icon = Icons.Rounded.DoNotDisturbOn,
-                        titleRes = R.string.http_proxy_bypass,
-                        dialogMessageRes = R.string.http_proxy_bypass_dialog_message,
-                        enabled = appendHttpProxy,
-                        multiline = true,
-                        onChanged = { notifyNeedReload() },
-                    )
+                    if (appendHttpProxy) {
+                        StoreEditTextPref(
+                            store = store,
+                            key = Key.HTTP_PROXY_BYPASS,
+                            icon = Icons.Rounded.DoNotDisturbOn,
+                            titleRes = R.string.http_proxy_bypass,
+                            dialogMessageRes = R.string.http_proxy_bypass_dialog_message,
+                            multiline = true,
+                            onChanged = { notifyNeedReload() },
+                        )
+                    }
                     StoreEditTextPref(
                         store = store,
                         key = Key.LOCAL_DNS_PORT,
@@ -997,7 +1001,12 @@ fun SettingsScreen(
                         isNumber = true,
                         onChanged = { notifyNeedReload() },
                     )
-                    PrefActionRow(title = stringResource(R.string.reset_settings), icon = Icons.Rounded.Restore, onClick = { showResetConfirm = true })
+                    PrefActionRow(
+                        title = stringResource(R.string.reset_settings),
+                        summary = stringResource(R.string.reset_settings_summary),
+                        icon = Icons.Rounded.Restore,
+                        onClick = { showResetConfirm = true },
+                    )
                     PrefActionRow(
                         title = stringResource(R.string.clear_cache),
                         summary = stringResource(R.string.clear_cache_summary),
