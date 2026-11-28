@@ -137,8 +137,11 @@ class RouteSettingsActivity : ThemedActivity() {
         cache.putString("routeBssid", initialEntity.bssid)
         cache.putString("routeClashMode", initialEntity.clashMode)
         cache.putString("routeClientType", initialEntity.clientType)
+        cache.putString("routePackageNameRegex", initialEntity.packageNameRegex)
         cache.putString("routeNetworkType", initialEntity.networkType)
         cache.putBoolean("routeNetworkIsExpensive", initialEntity.networkIsExpensive)
+        cache.putString("routeNetworkInterfaceAddress", initialEntity.networkInterfaceAddress)
+        cache.putBoolean("routeDnsOnly", initialEntity.dnsOnly)
         cache.putString("routeOverrideAddress", initialEntity.overrideAddress)
         cache.putString("routeOverridePort", if (initialEntity.overridePort > 0) initialEntity.overridePort.toString() else "")
         cache.putBoolean("routeTlsFragment", initialEntity.tlsFragment)
@@ -225,8 +228,11 @@ class RouteSettingsActivity : ThemedActivity() {
                     entity.bssid = c.getString("routeBssid").orEmpty()
                     entity.clashMode = c.getString("routeClashMode").orEmpty()
                     entity.clientType = c.getString("routeClientType").orEmpty()
+                    entity.packageNameRegex = c.getString("routePackageNameRegex").orEmpty()
                     entity.networkType = c.getString("routeNetworkType").orEmpty()
                     entity.networkIsExpensive = c.getBoolean("routeNetworkIsExpensive", false)
+                    entity.networkInterfaceAddress = c.getString("routeNetworkInterfaceAddress").orEmpty()
+                    entity.dnsOnly = c.getBoolean("routeDnsOnly", false)
                     entity.overrideAddress = c.getString("routeOverrideAddress").orEmpty()
                     entity.overridePort = c.getString("routeOverridePort").orEmpty().toIntOrNull() ?: 0
                     entity.tlsFragment = c.getBoolean("routeTlsFragment", false)
@@ -410,15 +416,35 @@ class RouteSettingsActivity : ThemedActivity() {
                                 )
                                 StoreEditTextPref(
                                     store = store,
+                                    key = "routePackageNameRegex",
+                                    icon = Icons.Rounded.Apps,
+                                    titleRes = R.string.route_package_name_regex,
+                                    multiline = true,
+                                )
+                                StoreEditTextPref(
+                                    store = store,
                                     key = "routeNetworkType",
                                     icon = Icons.Rounded.Lan,
                                     titleRes = R.string.route_network_type,
+                                )
+                                StoreEditTextPref(
+                                    store = store,
+                                    key = "routeNetworkInterfaceAddress",
+                                    icon = Icons.Rounded.Lan,
+                                    titleRes = R.string.route_network_interface_address,
+                                    multiline = true,
                                 )
                                 StoreSwitchPref(
                                     store = store,
                                     key = "routeNetworkIsExpensive",
                                     icon = Icons.Rounded.Wifi,
                                     titleRes = R.string.route_network_expensive,
+                                )
+                                StoreSwitchPref(
+                                    store = store,
+                                    key = "routeDnsOnly",
+                                    icon = Icons.Rounded.Dns,
+                                    titleRes = R.string.route_dns_only,
                                 )
                                 StoreSwitchPref(
                                     store = store,

@@ -919,8 +919,25 @@ fun buildConfig(
                     rule.bssid.trim().takeIf { it.isNotEmpty() }?.let { _hack_config_map["wifi_bssid"] = it.listByLineOrComma() }
                     rule.clashMode.trim().takeIf { it.isNotEmpty() }?.let { _hack_config_map["clash_mode"] = it }
                     rule.clientType.trim().takeIf { it.isNotEmpty() }?.let { _hack_config_map["client"] = it.listByLineOrComma() }
+                    rule.packageNameRegex.trim().takeIf { it.isNotEmpty() }?.let {
+                        _hack_config_map["package_name_regex"] = it.lineSequence().map { l -> l.trim() }.filter { l -> l.isNotEmpty() }.toList()
+                    }
                     rule.networkType.trim().takeIf { it.isNotEmpty() }?.let { _hack_config_map["network_type"] = it.listByLineOrComma() }
                     if (rule.networkIsExpensive) _hack_config_map["network_is_expensive"] = true
+                    rule.networkInterfaceAddress.trim().takeIf { it.isNotEmpty() }?.let { raw ->
+                        val map = linkedMapOf<String, MutableList<String>>()
+                        raw.lineSequence().map { l -> l.trim() }.filter { l -> l.isNotEmpty() }.forEach { line ->
+                            val idx = line.indexOf('=').takeIf { i -> i > 0 } ?: line.indexOf(':')
+                            if (idx > 0) {
+                                val iface = line.substring(0, idx).trim()
+                                val cidrs = line.substring(idx + 1).split(',').map { c -> c.trim() }.filter { c -> c.isNotEmpty() }
+                                if (iface.isNotEmpty() && cidrs.isNotEmpty()) {
+                                    map.getOrPut(iface) { mutableListOf() }.addAll(cidrs)
+                                }
+                            }
+                        }
+                        if (map.isNotEmpty()) _hack_config_map["network_interface_address"] = map
+                    }
 
                     val effectiveAction = rule.action.trim().ifEmpty { "route" }
                     if (effectiveAction == "route") {
@@ -971,8 +988,8 @@ fun buildConfig(
                     _hack_custom_config = rule.config
                 }
 
-                if (!ruleObj.checkEmpty()) {
-                    if (ruleObj.outbound.isNullOrBlank()) {
+                if (!rule.dnsOnly && !ruleObj.checkEmpty()) {
+                    if (ruleObj.action.isNullOrBlank() && ruleObj.outbound.isNullOrBlank()) {
                         Toast.makeText(
                             SagerNet.application,
                             "Warning: " + rule.displayName() + ": A non-existent outbound was specified.",

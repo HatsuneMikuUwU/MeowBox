@@ -40,9 +40,15 @@ data class RuleEntity(
     @ColumnInfo(defaultValue = "")
     var clientType: String = "",
     @ColumnInfo(defaultValue = "")
+    var packageNameRegex: String = "",
+    @ColumnInfo(defaultValue = "")
     var networkType: String = "",
     @ColumnInfo(defaultValue = "0")
     var networkIsExpensive: Boolean = false,
+    @ColumnInfo(defaultValue = "")
+    var networkInterfaceAddress: String = "",
+    @ColumnInfo(defaultValue = "0")
+    var dnsOnly: Boolean = false,
     @ColumnInfo(defaultValue = "")
     var overrideAddress: String = "",
     @ColumnInfo(defaultValue = "0")

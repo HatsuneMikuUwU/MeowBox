@@ -1068,4 +1068,7 @@
     <string name="default_upload_speed">Default Upload Speed (Mbps)</string>
     <string name="default_download_speed">Default Download Speed (Mbps)</string>
     <string name="connection_test_unified_delay">Unified Delay Test</string>
+    <string name="route_package_name_regex">Package name regex</string>
+    <string name="route_network_interface_address">Network interface address</string>
+    <string name="route_dns_only">DNS rule only</string>
 </resources>

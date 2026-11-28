@@ -50,7 +50,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.nekohasekai.sagernet.R
+import io.nekohasekai.sagernet.database.AssetEntity
 import io.nekohasekai.sagernet.database.DataStore
+import io.nekohasekai.sagernet.database.SagerDatabase
 import io.nekohasekai.sagernet.ktx.onMainDispatcher
 import io.nekohasekai.sagernet.ktx.readableMessage
 import io.nekohasekai.sagernet.ktx.runOnDefaultDispatcher
@@ -281,13 +283,53 @@ class AssetsActivity : ThemedActivity() {
                                             ) {
                                                 Icon(Icons.Rounded.Download, contentDescription = stringResource(R.string.assets_update_all))
                                             }
-                                        } else if (file.exists()) {
-                                            IconButton(onClick = hapticClick {
-                                                file.delete()
-                                                File(assetsDir, "${file.nameWithoutExtension}.version.txt").delete()
-                                                reload()
-                                            }) {
-                                                Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.delete))
+                                        } else {
+                                            val savedAsset = remember(file.name, files) {
+                                                SagerDatabase.assetDao.get(file.name)
+                                            }
+                                            if (savedAsset != null && savedAsset.url.isNotBlank()) {
+                                                IconButton(
+                                                    enabled = !updating,
+                                                    onClick = hapticClick {
+                                                        updating = true
+                                                        runOnDefaultDispatcher {
+                                                            try {
+                                                                downloadToFile(savedAsset.url, file)
+                                                                val stamp = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+                                                                SagerDatabase.assetDao.update(
+                                                                    savedAsset.copy(
+                                                                        version = stamp,
+                                                                        lastUpdated = System.currentTimeMillis(),
+                                                                    )
+                                                                )
+                                                                onMainDispatcher {
+                                                                    updating = false
+                                                                    reload()
+                                                                    showComposeSnackbar("Updated ${file.name}")
+                                                                }
+                                                            } catch (e: Exception) {
+                                                                onMainDispatcher {
+                                                                    updating = false
+                                                                    showComposeSnackbar(e.readableMessage)
+                                                                }
+                                                            }
+                                                        }
+                                                    },
+                                                ) {
+                                                    Icon(Icons.Rounded.Download, contentDescription = stringResource(R.string.assets_update_all))
+                                                }
+                                            }
+                                            if (file.exists()) {
+                                                IconButton(onClick = hapticClick {
+                                                    file.delete()
+                                                    File(assetsDir, "${file.nameWithoutExtension}.version.txt").delete()
+                                                    runOnDefaultDispatcher {
+                                                        SagerDatabase.assetDao.delete(file.name)
+                                                        onMainDispatcher { reload() }
+                                                    }
+                                                }) {
+                                                    Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.delete))
+                                                }
                                             }
                                         }
                                     }
@@ -365,6 +407,15 @@ class AssetsActivity : ThemedActivity() {
                                 runOnDefaultDispatcher {
                                     try {
                                         downloadToFile(rawUrl, File(assetsDir, rawName))
+                                        val stamp = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+                                        SagerDatabase.assetDao.create(
+                                            AssetEntity(
+                                                url = rawUrl,
+                                                name = rawName,
+                                                version = stamp,
+                                                lastUpdated = System.currentTimeMillis(),
+                                            )
+                                        )
                                         onMainDispatcher {
                                             updating = false
                                             reload()

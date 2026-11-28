@@ -984,4 +984,7 @@
     <string name="default_upload_speed">默认上传带宽 (Mbps)</string>
     <string name="default_download_speed">默认下载带宽 (Mbps)</string>
     <string name="connection_test_unified_delay">统一延迟测试</string>
+    <string name="route_package_name_regex">应用包名正则</string>
+    <string name="route_network_interface_address">网络接口地址</string>
+    <string name="route_dns_only">仅用于 DNS 规则</string>
 </resources>

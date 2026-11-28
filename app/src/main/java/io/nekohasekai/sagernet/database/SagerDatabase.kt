@@ -16,39 +16,85 @@ import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 
 @Database(
-    entities = [ProxyGroup::class, ProxyEntity::class, RuleEntity::class],
-    version = 10,
+    entities = [
+        ProxyGroup::class,
+        ProxyEntity::class,
+        RuleEntity::class,
+        AssetEntity::class,
+    ],
+    version = 11,
     autoMigrations = [
         AutoMigration(from = 3, to = 4),
         AutoMigration(from = 4, to = 5),
         AutoMigration(from = 5, to = 6),
         AutoMigration(from = 6, to = 7),
         AutoMigration(from = 7, to = 8),
-        AutoMigration(from = 8, to = 10)
+        AutoMigration(from = 8, to = 11),
     ]
 )
 @TypeConverters(value = [KryoConverters::class, GsonConverters::class])
 abstract class SagerDatabase : RoomDatabase() {
 
     companion object {
-        private val MIGRATION_9_10 = object : Migration(9, 10) {
-            override fun migrate(db: SupportSQLiteDatabase) {
-                val existing = HashSet<String>()
-                db.query("PRAGMA table_info(`rules`)").use { cursor ->
-                    val nameIdx = cursor.getColumnIndex("name")
-                    while (cursor.moveToNext()) {
-                        if (nameIdx >= 0) existing.add(cursor.getString(nameIdx))
-                    }
+        private fun getExistingColumns(db: SupportSQLiteDatabase, table: String): Set<String> {
+            val existing = HashSet<String>()
+            db.query("PRAGMA table_info(`$table`)").use { cursor ->
+                val nameIdx = cursor.getColumnIndex("name")
+                while (cursor.moveToNext()) {
+                    if (nameIdx >= 0) existing.add(cursor.getString(nameIdx))
                 }
-                val columns = listOf(
+            }
+            return existing
+        }
+
+        private fun addMissingColumns(
+            db: SupportSQLiteDatabase,
+            table: String,
+            columns: List<Pair<String, String>>,
+        ) {
+            val existing = getExistingColumns(db, table)
+            for ((col, def) in columns) {
+                if (col !in existing) {
+                    db.execSQL("ALTER TABLE `$table` ADD COLUMN `$col` $def")
+                }
+            }
+        }
+
+        private fun migrateToV11(db: SupportSQLiteDatabase) {
+            addMissingColumns(
+                db,
+                "proxy_groups",
+                listOf(
+                    "outboundDns" to "TEXT",
+                ),
+            )
+            addMissingColumns(
+                db,
+                "proxy_entities",
+                listOf(
+                    "directBean" to "BLOB",
+                    "tailscaleBean" to "BLOB",
+                    "tailcatBean" to "BLOB",
+                    "masqueBean" to "BLOB",
+                    "openVPNBean" to "BLOB",
+                    "openConnectBean" to "BLOB",
+                ),
+            )
+            addMissingColumns(
+                db,
+                "rules",
+                listOf(
                     "action" to "TEXT NOT NULL DEFAULT ''",
                     "invert" to "INTEGER NOT NULL DEFAULT 0",
                     "ssid" to "TEXT NOT NULL DEFAULT ''",
                     "bssid" to "TEXT NOT NULL DEFAULT ''",
                     "clashMode" to "TEXT NOT NULL DEFAULT ''",
                     "clientType" to "TEXT NOT NULL DEFAULT ''",
+                    "packageNameRegex" to "TEXT NOT NULL DEFAULT ''",
                     "networkType" to "TEXT NOT NULL DEFAULT ''",
                     "networkIsExpensive" to "INTEGER NOT NULL DEFAULT 0",
+                    "networkInterfaceAddress" to "TEXT NOT NULL DEFAULT ''",
+                    "dnsOnly" to "INTEGER NOT NULL DEFAULT 0",
                     "overrideAddress" to "TEXT NOT NULL DEFAULT ''",
                     "overridePort" to "INTEGER NOT NULL DEFAULT 0",
                     "tlsFragment" to "INTEGER NOT NULL DEFAULT 0",
@@ -63,12 +109,28 @@ abstract class SagerDatabase : RoomDatabase() {
                     "sniffTimeout" to "TEXT NOT NULL DEFAULT ''",
                     "sniffers" to "TEXT NOT NULL DEFAULT ''",
                     "customDnsConfig" to "TEXT NOT NULL DEFAULT ''",
-                )
-                for ((col, def) in columns) {
-                    if (col !in existing) {
-                        db.execSQL("ALTER TABLE `rules` ADD COLUMN `$col` $def")
-                    }
-                }
+                ),
+            )
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `assets` (" +
+                    "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                    "`url` TEXT NOT NULL, " +
+                    "`name` TEXT NOT NULL, " +
+                    "`version` TEXT NOT NULL DEFAULT '', " +
+                    "`autoUpdateDelay` INTEGER NOT NULL DEFAULT 0, " +
+                    "`lastUpdated` INTEGER NOT NULL DEFAULT 0)"
+            )
+        }
+
+        private val MIGRATION_9_11 = object : Migration(9, 11) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                migrateToV11(db)
+            }
+        }
+
+        private val MIGRATION_10_11 = object : Migration(10, 11) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                migrateToV11(db)
             }
         }
 
@@ -77,11 +139,12 @@ abstract class SagerDatabase : RoomDatabase() {
         val instance by lazy {
             SagerNet.application.getDatabasePath(Key.DB_PROFILE).parentFile?.mkdirs()
             Room.databaseBuilder(SagerNet.application, SagerDatabase::class.java, Key.DB_PROFILE)
-                .addMigrations(MIGRATION_9_10)
+                .addMigrations(MIGRATION_9_11, MIGRATION_10_11)
                 .setJournalMode(JournalMode.TRUNCATE)
                 .allowMainThreadQueries()
                 .enableMultiInstanceInvalidation()
                 .fallbackToDestructiveMigration(true)
+                .fallbackToDestructiveMigrationOnDowngrade(true)
                 .setQueryExecutor { GlobalScope.launch { it.run() } }
                 .build()
         }
@@ -89,11 +152,13 @@ abstract class SagerDatabase : RoomDatabase() {
         val groupDao get() = instance.groupDao()
         val proxyDao get() = instance.proxyDao()
         val rulesDao get() = instance.rulesDao()
+        val assetDao get() = instance.assetDao()
 
     }
 
     abstract fun groupDao(): ProxyGroup.Dao
     abstract fun proxyDao(): ProxyEntity.Dao
     abstract fun rulesDao(): RuleEntity.Dao
+    abstract fun assetDao(): AssetEntity.Dao
 
 }

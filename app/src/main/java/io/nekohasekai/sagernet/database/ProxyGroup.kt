@@ -21,7 +21,8 @@ data class ProxyGroup(
     var order: Int = GroupOrder.ORIGIN,
     var isSelector: Boolean = false,
     var frontProxy: Long = -1L,
-    var landingProxy: Long = -1L
+    var landingProxy: Long = -1L,
+    var outboundDns: String? = null,
 ) : Serializable() {
 
     @Transient
