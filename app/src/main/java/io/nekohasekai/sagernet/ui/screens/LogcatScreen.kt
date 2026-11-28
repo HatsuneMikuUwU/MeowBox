@@ -43,6 +43,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.nekohasekai.sagernet.R
+import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.ktx.onMainDispatcher
 import io.nekohasekai.sagernet.ktx.readableMessage
 import io.nekohasekai.sagernet.ktx.runOnDefaultDispatcher
@@ -72,10 +73,13 @@ fun LogcatScreen(
 
     fun reloadLogs() {
         scope.launch {
+            val maxLines = DataStore.logMaxLine.coerceIn(64, 50000)
+            val maxBytes = (maxLines * 256).coerceIn(50 * 1024, 2 * 1024 * 1024)
             val raw = withContext(Dispatchers.IO) {
-                runCatching { String(SendLog.getNekoLog(50 * 1024)) }.getOrDefault("")
+                runCatching { String(SendLog.getNekoLog(maxBytes)) }.getOrDefault("")
             }
-            logLines = raw.lines().filter { it.isNotBlank() }
+            val parsed = raw.lines().filter { it.isNotBlank() }
+            logLines = if (parsed.size > maxLines) parsed.takeLast(maxLines) else parsed
             if (logLines.isNotEmpty()) {
                 listState.scrollToItem(logLines.lastIndex)
             }

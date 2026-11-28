@@ -926,23 +926,42 @@ private fun ProfileExpressiveCard(
                 .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            val rawBean = remember(entity) { runCatching { entity.requireBean() }.getOrNull() }
+            val showAddress = DataStore.alwaysShowAddress
+            val blurAddr = DataStore.blurredAddress
+            val isInsecureProfile = remember(entity, DataStore.securityAdvisory) {
+                if (!DataStore.securityAdvisory || rawBean == null) false else isBeanInsecure(rawBean)
+            }
+            val displayTitle = remember(entity, blurAddr) {
+                val n = rawBean?.name.orEmpty()
+                if (n.isBlank() && blurAddr) blurProxyAddress(entity.displayAddress()) else entity.displayName()
+            }
+            val displayAddr = remember(entity, showAddress, blurAddr) {
+                if (!showAddress) null
+                else {
+                    val addr = entity.displayAddress()
+                    if (blurAddr) blurProxyAddress(addr) else addr
+                }
+            }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = entity.displayName(),
+                    text = displayTitle,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
                     color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = entity.displayAddress(),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                if (!displayAddr.isNullOrBlank()) {
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = displayAddr,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
                 Spacer(modifier = Modifier.height(6.dp))
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -978,6 +997,14 @@ private fun ProfileExpressiveCard(
                             text = entity.error?.take(16) ?: "Error",
                             containerColor = MaterialTheme.colorScheme.errorContainer,
                             contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                        )
+                    }
+
+                    if (isInsecureProfile) {
+                        ExpressivePillBadge(
+                            text = stringResource(R.string.insecure),
+                            containerColor = Color(0xFFEF6C00).copy(alpha = 0.16f),
+                            contentColor = Color(0xFFEF6C00),
                         )
                     }
 
@@ -1042,5 +1069,48 @@ private fun ProfileExpressiveCard(
                 }
             }
         }
+    }
+}
+
+private fun blurProxyAddress(address: String): String {
+    if (address.isBlank()) return address
+    val lastColon = address.lastIndexOf(':')
+    val hasPort = lastColon > 0 && (address.startsWith("[") && address.indexOf(']') < lastColon || address.indexOf(':') == lastColon)
+    val host = if (hasPort) address.substring(0, lastColon) else address
+    val port = if (hasPort) address.substring(lastColon + 1) else null
+    val blurredHost = when {
+        host.startsWith("[") && host.endsWith("]") -> {
+            val inner = host.substring(1, host.length - 1)
+            "[${inner.substringBefore(':')}:****]"
+        }
+        host.matches(Regex("^\\d+\\.\\d+\\.\\d+\\.\\d+$")) -> "${host.substringBefore('.')}.*.*.*"
+        host.contains('.') -> {
+            val parts = host.split('.')
+            parts.mapIndexed { idx, part ->
+                if (idx == parts.lastIndex || part.length <= 1) part else "${part.first()}***"
+            }.joinToString(".")
+        }
+        host.length > 1 -> "${host.first()}***"
+        else -> host
+    }
+    return if (port != null) "$blurredHost:${if (port.length > 1) "${port.first()}***" else port}" else blurredHost
+}
+
+private fun isBeanInsecure(bean: io.nekohasekai.sagernet.fmt.AbstractBean): Boolean {
+    return when (bean) {
+        is io.nekohasekai.sagernet.fmt.v2ray.StandardV2RayBean -> {
+            bean.allowInsecure ||
+                (bean.security.isBlank() || bean.security == "none") &&
+                (bean !is io.nekohasekai.sagernet.fmt.v2ray.VMessBean || bean.encryption == "none")
+        }
+        is io.nekohasekai.sagernet.fmt.hysteria.HysteriaBean -> bean.allowInsecure
+        is io.nekohasekai.sagernet.fmt.tuic.TuicBean -> bean.allowInsecure
+        is io.nekohasekai.sagernet.fmt.juicity.JuicityBean -> bean.allowInsecure
+        is moe.matsuri.nb4a.proxy.anytls.AnyTLSBean -> bean.allowInsecure
+        is io.nekohasekai.sagernet.fmt.socks.SOCKSBean -> true
+        is io.nekohasekai.sagernet.fmt.shadowsocks.ShadowsocksBean -> {
+            bean.method.equals("none", true) || bean.method.equals("plain", true) || bean.method.contains("rc4", true)
+        }
+        else -> false
     }
 }

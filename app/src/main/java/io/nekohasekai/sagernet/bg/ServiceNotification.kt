@@ -18,6 +18,7 @@ import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.SagerNet
 import io.nekohasekai.sagernet.aidl.SpeedDisplayData
 import io.nekohasekai.sagernet.database.DataStore
+import io.nekohasekai.sagernet.database.SagerDatabase
 import io.nekohasekai.sagernet.database.ProxyEntity
 import io.nekohasekai.sagernet.ktx.app
 import io.nekohasekai.sagernet.ktx.getColorAttr
@@ -46,7 +47,14 @@ class ServiceNotification(
         val flags =
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
 
-        fun genTitle(ent: ProxyEntity): String = ent.displayName()
+        fun genTitle(ent: ProxyEntity): String {
+            val groupName = if (DataStore.showGroupInNotification) {
+                runCatching { SagerDatabase.groupDao.getById(ent.groupId)?.displayName() }.getOrNull()
+            } else {
+                null
+            }
+            return if (groupName.isNullOrBlank()) ent.displayName() else "[$groupName] ${ent.displayName()}"
+        }
     }
 
     var listenPostSpeed = true

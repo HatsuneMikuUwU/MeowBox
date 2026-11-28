@@ -151,8 +151,8 @@ class BaseService {
                 error("core not started")
             }
             try {
-                return Libcore.urlTest(
-                    data!!.proxy!!.box, DataStore.connectionTestURL, DataStore.connectionTestTimeout
+                return Libcore.urlTestWithMode(
+                    data!!.proxy!!.box, DataStore.connectionTestURL, DataStore.connectionTestTimeout, DataStore.connectionTestUnifiedDelay
                 )
             } catch (e: Exception) {
                 error(Protocols.genFriendlyMsg(e.readableMessage))

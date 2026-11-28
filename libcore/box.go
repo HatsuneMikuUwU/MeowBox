@@ -219,24 +219,32 @@ func (b *BoxInstance) SelectOutbound(tag string) bool {
 }
 
 func UrlTest(i *BoxInstance, link string, timeout int32) (latency int32, err error) {
+	return UrlTestWithMode(i, link, timeout, false)
+}
+
+func UrlTestWithMode(i *BoxInstance, link string, timeout int32, unified bool) (latency int32, err error) {
 	defer device.DeferPanicToError("box.UrlTest", func(err_ error) { err = err_ })
 	var connectionTracker adapter.ConnectionTracker
-	// test i
+	var inst *box.Box
 	if i != nil {
 		if i.v2api != nil {
 			connectionTracker = i.v2api.StatsService()
 		}
-		return speedtest.UrlTest(boxapi.CreateProxyHttpClient(i.instance, connectionTracker), link, timeout, speedtest.UrlTestStandard_RTT)
+		inst = i.instance
+	} else if mainInstance != nil {
+		if mainInstance.v2api != nil {
+			connectionTracker = mainInstance.v2api.StatsService()
+		}
+		inst = mainInstance.instance
 	}
-	// test direct
-	if mainInstance == nil {
-		return speedtest.UrlTest(boxapi.CreateProxyHttpClient(nil, nil), link, timeout, speedtest.UrlTestStandard_RTT)
+	client := boxapi.CreateProxyHttpClient(inst, connectionTracker)
+	if unified {
+		// Warm up connection & TLS handshake first, then measure steady-state RTT
+		if _, err = speedtest.UrlTest(client, link, timeout, speedtest.UrlTestStandard_RTT); err != nil {
+			return 0, err
+		}
 	}
-	// test mainInstance
-	if mainInstance.v2api != nil {
-		connectionTracker = mainInstance.v2api.StatsService()
-	}
-	return speedtest.UrlTest(boxapi.CreateProxyHttpClient(mainInstance.instance, connectionTracker), link, timeout, speedtest.UrlTestStandard_RTT)
+	return speedtest.UrlTest(client, link, timeout, speedtest.UrlTestStandard_RTT)
 }
 
 var protectCloser io.Closer

@@ -1,7 +1,9 @@
 package io.nekohasekai.sagernet.ui
 
 import android.content.res.Configuration
+import android.os.Build
 import android.os.Bundle
+import android.view.WindowManager
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.StringRes
@@ -29,6 +31,7 @@ import io.nekohasekai.sagernet.ui.components.AppMotion
 import io.nekohasekai.sagernet.ui.theme.Appearance
 import io.nekohasekai.sagernet.ui.theme.ReNekoBoxTheme
 import io.nekohasekai.sagernet.ui.theme.UiScaled
+import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.utils.Theme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -63,11 +66,28 @@ abstract class ThemedActivity : AppCompatActivity() {
         Theme.applyNightTheme()
 
         Appearance.init(this)
+        applyPrivacyMode(DataStore.privacyMode)
         super.onCreate(savedInstanceState)
         if (!isDialog) {
             enableEdgeToEdge()
         }
         uiMode = resources.configuration.uiMode
+    }
+
+    override fun onStart() {
+        applyPrivacyMode(DataStore.privacyMode)
+        super.onStart()
+    }
+
+    fun applyPrivacyMode(enabled: Boolean = DataStore.privacyMode) {
+        if (enabled) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        } else {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            setRecentsScreenshotEnabled(!enabled)
+        }
     }
 
     protected fun setComposeContent(
