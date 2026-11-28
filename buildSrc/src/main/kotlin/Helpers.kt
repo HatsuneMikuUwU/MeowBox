@@ -72,8 +72,8 @@ fun Project.setupCommon() {
             checkAllWarnings = true
             checkReleaseBuilds = true
             warningsAsErrors = true
-            textOutput = project.file("build/lint.txt")
-            htmlOutput = project.file("build/lint.html")
+            textReport = true
+            htmlReport = true
         }
         packaging {
             resources.excludes.addAll(
