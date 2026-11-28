@@ -750,23 +750,18 @@ fun ConfigurationScreen(
                                     Icon(Icons.Rounded.MoreVert, contentDescription = "More")
                                 }
                                 DropdownMenu(expanded = showMoreMenu, onDismissRequest = { showMoreMenu = false }) {
-                                    DropdownMenuItem(
-                                        text = {
-                                            Text(
-                                                if (isTestingAll) stringResource(R.string.connection_test_testing)
-                                                else stringResource(R.string.connection_test)
-                                            )
-                                        },
-                                        leadingIcon = { Icon(Icons.Rounded.NetworkCheck, null) },
-                                        enabled = !isTestingAll && profiles.isNotEmpty(),
-                                        onClick = hapticClick { showMoreMenu = false; runPingAll() },
-                                    )
-                                    DropdownMenuItem(
-                                        text = { Text(stringResource(R.string.connection_test_icmp_ping)) },
-                                        leadingIcon = { Icon(Icons.Rounded.NetworkPing, null) },
-                                        enabled = !isTestingAll && profiles.isNotEmpty(),
-                                        onClick = hapticClick { showMoreMenu = false; runPingAll() },
-                                    )
+                                    if (profiles.isNotEmpty() && !isTestingAll) {
+                                        DropdownMenuItem(
+                                            text = { Text(stringResource(R.string.connection_test)) },
+                                            leadingIcon = { Icon(Icons.Rounded.NetworkCheck, null) },
+                                            onClick = hapticClick { showMoreMenu = false; runPingAll() },
+                                        )
+                                        DropdownMenuItem(
+                                            text = { Text(stringResource(R.string.connection_test_icmp_ping)) },
+                                            leadingIcon = { Icon(Icons.Rounded.NetworkPing, null) },
+                                            onClick = hapticClick { showMoreMenu = false; runPingAll() },
+                                        )
+                                    }
                                     DropdownMenuItem(
                                         text = { Text(stringResource(R.string.connection_test_clear_results)) },
                                         leadingIcon = { Icon(Icons.Rounded.ClearAll, null) },
@@ -816,26 +811,27 @@ fun ConfigurationScreen(
                                             },
                                         )
                                     }
-                                    DropdownMenuItem(
-                                        text = { Text(stringResource(R.string.remove_duplicate)) },
-                                        leadingIcon = { Icon(Icons.Rounded.LayersClear, null) },
-                                        enabled = profiles.size > 1,
-                                        onClick = hapticClick {
-                                            showMoreMenu = false
-                                            val snapshot = profiles.toList()
-                                            runOnDefaultDispatcher {
-                                                val seen = HashSet<String>()
-                                                val duplicates = snapshot.filter { entity ->
-                                                    val key = "${entity.type}:${entity.requireBean().displayAddress()}:${entity.requireBean().name}:${entity.toStdLink()}"
-                                                    !seen.add(key)
+                                    if (profiles.size > 1) {
+                                        DropdownMenuItem(
+                                            text = { Text(stringResource(R.string.remove_duplicate)) },
+                                            leadingIcon = { Icon(Icons.Rounded.LayersClear, null) },
+                                            onClick = hapticClick {
+                                                showMoreMenu = false
+                                                val snapshot = profiles.toList()
+                                                runOnDefaultDispatcher {
+                                                    val seen = HashSet<String>()
+                                                    val duplicates = snapshot.filter { entity ->
+                                                        val key = "${entity.type}:${entity.requireBean().displayAddress()}:${entity.requireBean().name}:${entity.toStdLink()}"
+                                                        !seen.add(key)
+                                                    }
+                                                    duplicates.forEach { ProfileManager.deleteProfile(it.groupId, it.id) }
+                                                    onMainDispatcher {
+                                                        onShowMessage(context.getString(R.string.removed, duplicates.size))
+                                                    }
                                                 }
-                                                duplicates.forEach { ProfileManager.deleteProfile(it.groupId, it.id) }
-                                                onMainDispatcher {
-                                                    onShowMessage(context.getString(R.string.removed, duplicates.size))
-                                                }
-                                            }
-                                        },
-                                    )
+                                            },
+                                        )
+                                    }
                                     HorizontalDivider()
                                     DropdownMenuItem(
                                         text = { Text(stringResource(R.string.global_mode)) },
