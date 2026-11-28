@@ -520,10 +520,6 @@
     <string name="group_not_subscription">组类型不是订阅</string>
     <string name="allow_insecure_on_request_sum">更新订阅的时候允许不安全的连接</string>
     <string name="global_allow_insecure">总是跳过 TLS 证书验证</string>
-    <string name="fragment_settings">分片设置</string>
-    <string name="enable_tls_fragment">启用TLS Client Hello分片</string>
-    <string name="fragment_length">分片包长（最小-最大）</string>
-    <string name="fragment_interval">分片间隔（最小-最大）</string>
     <string name="custom_rules_provider">自定义</string>
     <string name="backup_webdav">WebDAV</string>
     <string name="webdav_settings">WebDAV 设置</string>
@@ -851,7 +847,6 @@
     <string name="subscription_header_client">客户端 (X-Client)</string>
     <string name="subscription_header_accept">接受内容 (Accept)</string>
     <string name="subscription_header_accept_language">接受语言 (Accept-Language)</string>
-    <string name="kernel_manager">内核管理</string>
     <string name="core_manager">sing-box 内核</string>
     <string name="core_running">当前运行的内核</string>
     <string name="core_stable">正式版</string>
@@ -899,15 +894,10 @@
     <string name="tun_dns_mode">TUN DNS 模式</string>
     <string name="udp_timeout_title">UDP 会话超时（秒）</string>
     <string name="udp_timeout_help">0 使用内核默认值（300 秒）；范围 0–86400</string>
-    <string name="core_tls_fragment_mode">TLS 握手分片</string>
     <string name="core_tls_fragment_record">TLS 记录分片</string>
     <string name="core_tls_fragment_packet">TCP 分包分片</string>
-    <string name="core_tls_fragment_delay">分片回退等待时间（毫秒）</string>
-    <string name="advanced_fingerprint">默认 TLS 指纹</string>
     <string name="advanced_core_cache">缓存规则集与 FakeIP</string>
     <string name="advanced_core_cache_help">重启后保留远程规则集和 FakeIP 缓存</string>
-    <string name="preview_tls_cert_sha256">TLS 证书 SHA-256 固定</string>
-    <string name="preview_tls_cert_sha256_help">为 TLS 出站固定叶证书 SHA-256 指纹</string>
     <string name="dashboard_not_connected">VPN 尚未连接</string>
     <string name="dashboard_not_connected_sum">请先启用 Clash API 并连接 VPN，然后再打开 MetaCubeXD 面板。</string>
     <string name="dashboard_load_failed">无法加载面板</string>
@@ -994,7 +984,6 @@
     <string name="security_advisory_summary">在明文或跳过证书验证的配置上显示不安全提示</string>
     <string name="route_opt_bypass_lan_summary">从 VPN 隧道中排除局域网私有地址段</string>
     <string name="bypass_lan_in_core_summary">在 sing-box 内核中直连私有 IP，而非通过 VPN 路由排除</string>
-    <string name="enable_tls_fragment_summary">分片发送出站 TLS ClientHello 数据包以绕过 SNI 检测</string>
     <string name="advanced_dns_cache_summary">在 sing-box 中缓存 DNS 解析结果以加快后续查询</string>
     <string name="advanced_dns_aaaa_summary">拦截 IPv6 AAAA 查询，仅解析 IPv4 地址</string>
     <string name="advanced_system_hosts_summary">在 DNS 解析中加载 Android 系统的 /etc/hosts 条目</string>

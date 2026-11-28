@@ -42,7 +42,6 @@ import androidx.compose.material.icons.rounded.Radar
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Block
-import androidx.compose.material.icons.rounded.Fingerprint
 import androidx.compose.material.icons.rounded.Cached
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.SwapHoriz
@@ -434,20 +433,9 @@ fun SettingsScreen(
                 }
             }
 
-            // TLS & Certificates Settings (TLS Fragment is configured per-profile and per-rule like husi-dev)
+            // TLS & Certificates Settings (per-profile TLS options like fragment, fingerprint & cert SHA-256 live in profile edit)
             item {
                 PrefCategory(titleRes = R.string.tls_settings) {
-                    StoreListPref(
-                        store = store,
-                        key = Key.DEFAULT_FINGERPRINT,
-                        titleRes = R.string.advanced_fingerprint,
-                        entriesRes = R.array.core_fingerprint_entries,
-                        entryValuesRes = R.array.core_fingerprint_values,
-                        defaultValue = "",
-                        icon = Icons.Rounded.Fingerprint,
-                        position = ExpressiveGroupPosition.TOP,
-                        onChanged = { notifyNeedReload() },
-                    )
                     StoreListPref(
                         store = store,
                         key = Key.APP_TLS_VERSION,
@@ -455,6 +443,7 @@ fun SettingsScreen(
                         entriesRes = R.array.app_tls_version,
                         defaultValue = "1.2",
                         icon = Icons.Rounded.VerifiedUser,
+                        position = ExpressiveGroupPosition.TOP,
                     )
                     StoreListPref(
                         store = store,
@@ -464,14 +453,6 @@ fun SettingsScreen(
                         entryValuesRes = R.array.cert_provider_values,
                         defaultValue = "system",
                         icon = Icons.Rounded.VerifiedUser,
-                        onChanged = { notifyNeedReload() },
-                    )
-                    StoreEditTextPref(
-                        store = store,
-                        key = Key.PREVIEW_TLS_CERT_SHA256,
-                        icon = Icons.Rounded.Shield,
-                        titleRes = R.string.preview_tls_cert_sha256,
-                        dialogMessageRes = R.string.preview_tls_cert_sha256_help,
                         onChanged = { notifyNeedReload() },
                     )
                     StoreSwitchPref(

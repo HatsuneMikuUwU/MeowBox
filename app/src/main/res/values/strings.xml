@@ -609,10 +609,6 @@
     <string name="allow_insecure_on_request_sum">Disable certificate checking when updating
         subscriptions</string>
     <string name="global_allow_insecure">Always allow insecure</string>
-    <string name="fragment_settings">Fragment Settings</string>
-    <string name="enable_tls_fragment">Enable TLS Client Hello Fragment</string>
-    <string name="fragment_length">Fragment Length (min-max)</string>
-    <string name="fragment_interval">Fragment Interval (min-max)</string>
 
     <string name="backup_local">Local Backup</string>
     <string name="backup_webdav">WebDAV Backup</string>
@@ -929,7 +925,6 @@
     <string name="subscription_header_client">Client (X-Client)</string>
     <string name="subscription_header_accept">Accepted content (Accept)</string>
     <string name="subscription_header_accept_language">Accepted languages (Accept-Language)</string>
-    <string name="kernel_manager">Kernel Manager</string>
     <string name="core_manager">sing-box</string>
     <string name="core_running">Running core</string>
     <string name="core_stable">Stable</string>
@@ -977,15 +972,10 @@
     <string name="tun_dns_mode">TUN DNS mode</string>
     <string name="udp_timeout_title">UDP session timeout (seconds)</string>
     <string name="udp_timeout_help">0 uses core default (300s); valid range 0–86400</string>
-    <string name="core_tls_fragment_mode">TLS handshake fragmentation</string>
     <string name="core_tls_fragment_record">Record fragmentation</string>
     <string name="core_tls_fragment_packet">Packet fragmentation</string>
-    <string name="core_tls_fragment_delay">Fragment fallback delay (ms)</string>
-    <string name="advanced_fingerprint">Default TLS fingerprint</string>
     <string name="advanced_core_cache">Cache rule-sets and FakeIP</string>
     <string name="advanced_core_cache_help">Persist remote rule-sets and FakeIP cache across restarts</string>
-    <string name="preview_tls_cert_sha256">TLS certificate SHA-256 pinning</string>
-    <string name="preview_tls_cert_sha256_help">Pin leaf TLS certificate SHA-256 hex for outbounds</string>
     <string name="dashboard_not_connected">VPN is not connected</string>
     <string name="dashboard_not_connected_sum">Connect your VPN with Clash API enabled to open the MetaCubeXD dashboard.</string>
     <string name="dashboard_load_failed">Could not load dashboard</string>
@@ -1078,7 +1068,6 @@
     <string name="security_advisory_summary">Show an Insecure badge on profiles using plaintext or unverified TLS</string>
     <string name="route_opt_bypass_lan_summary">Exclude private local network ranges from the VPN tunnel</string>
     <string name="bypass_lan_in_core_summary">Route private IP ranges directly inside sing-box instead of VPN routes</string>
-    <string name="enable_tls_fragment_summary">Split outbound TLS ClientHello packets to bypass SNI inspection</string>
     <string name="advanced_dns_cache_summary">Cache resolved DNS responses in sing-box for faster lookups</string>
     <string name="advanced_dns_aaaa_summary">Reject IPv6 AAAA DNS queries and resolve IPv4 addresses only</string>
     <string name="advanced_system_hosts_summary">Include entries from Android /etc/hosts in DNS resolution</string>
