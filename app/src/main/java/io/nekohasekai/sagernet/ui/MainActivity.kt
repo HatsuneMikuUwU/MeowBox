@@ -131,7 +131,7 @@ import io.nekohasekai.sagernet.ui.screens.LogcatScreen
 import io.nekohasekai.sagernet.ui.screens.RouteScreen
 import io.nekohasekai.sagernet.ui.screens.SettingsScreen
 import io.nekohasekai.sagernet.ui.screens.ToolsScreen
-import io.nekohasekai.sagernet.ui.screens.WebviewScreen
+import io.nekohasekai.sagernet.ui.screens.DashboardScreen
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import moe.matsuri.nb4a.utils.Util
@@ -329,7 +329,7 @@ class MainActivity : ThemedActivity(),
                                 showComposeSnackbar(msg, actionLabel = actionLabel, onAction = onAction)
                             },
                         )
-                        MainDestination.TRAFFIC -> WebviewScreen(onBack = backToSettings)
+                        MainDestination.TRAFFIC -> DashboardScreen(onBack = backToSettings)
                         MainDestination.TOOLS -> ToolsScreen(
                             onBack = backToSettings,
                             onShowMessage = { showComposeSnackbar(it) },

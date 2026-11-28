@@ -574,7 +574,7 @@
     <string name="set_panel_url">Set panel URL</string>
     <string name="enable_clash_api">Enable Clash API</string>
     <string name="log_level">Log Level</string>
-    <string name="enable_clash_api_summary">Provide clash api and yacd dashboard at 127.0.0.1:9090</string>
+    <string name="enable_clash_api_summary">Enable Clash API on 127.0.0.1:9090 for the built-in dashboard</string>
     <string name="xtls_flow">Flow (VLESS Sub-protocol)</string>
     <string name="ads">Ads</string>
     <string name="bypass_lan_in_core">Bypass LAN in Core</string>
@@ -1121,4 +1121,18 @@
     <string name="proxy_set_group">Source Group</string>
     <string name="proxy_set_group_filter">Name Filter Regex</string>
     <string name="proxy_set_proxies">Member Profiles</string>
+    <string name="dashboard_tab_status">Status</string>
+    <string name="dashboard_tab_connections">Connections</string>
+    <string name="dashboard_disconnected_title">Clash API Unavailable</string>
+    <string name="dashboard_disconnected_summary">Start the VPN service with Clash API enabled in Misc Settings to view live status, connections, and proxy sets.</string>
+    <string name="dashboard_clash_mode">Clash Mode</string>
+    <string name="dashboard_traffic_overview">Traffic Overview</string>
+    <string name="dashboard_live_speed">Live Speed</string>
+    <string name="dashboard_total_traffic">Total Traffic</string>
+    <string name="dashboard_active_connections">Active Connections</string>
+    <string name="dashboard_no_connections">No active connections</string>
+    <string name="dashboard_no_proxy_sets">No proxy sets or selector groups</string>
+    <string name="dashboard_close_connection">Close Connection</string>
+    <string name="dashboard_close_all">Close All Connections</string>
+    <string name="dashboard_close_all_confirm">Close all active connections handled by sing-box?</string>
 </resources>

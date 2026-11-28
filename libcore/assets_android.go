@@ -24,7 +24,6 @@ func extractAssets() {
 
 	extract(geoipDat)
 	extract(geositeDat)
-	extract(metacubexdDstFolder)
 }
 
 func extractAssetName(name string, useOfficialAssets bool) error {
@@ -39,9 +38,6 @@ func extractAssetName(name string, useOfficialAssets bool) error {
 	case geositeDat:
 		version = geositeVersion
 		apkPrefix = apkAssetPrefixSingBox
-	case metacubexdDstFolder:
-		version = metacubexdVersion
-		replaceable = false
 	}
 
 	var dir string
@@ -51,7 +47,6 @@ func extractAssetName(name string, useOfficialAssets bool) error {
 		dir = externalAssetsPath
 	}
 	dstName := dir + name
-	tmpDstName := dstName + ".tmp"
 
 	var localVersion string
 	var assetVersion string
@@ -107,19 +102,6 @@ func extractAssetName(name string, useOfficialAssets bool) error {
 		}
 		if err != nil {
 			return fmt.Errorf("extract xz: %v", err)
-		}
-		return nil
-	}
-
-	extractTarGz := func(f asset.File, outDir string) error {
-		tmpTarGzName := tmpDstName + ".tgz"
-		err := extractAsset(f, tmpTarGzName)
-		if err == nil {
-			err = UntarGz(tmpTarGzName, outDir)
-			os.Remove(tmpTarGzName)
-		}
-		if err != nil {
-			return fmt.Errorf("extract tgz: %v", err)
 		}
 		return nil
 	}
