@@ -260,24 +260,21 @@ class ProxySetSettingsActivity : ProfileSettingsActivity<ProxySetBean>() {
 
             if (!isGroupSource) {
                 item {
-                    Row(
+                    ExpressiveSectionHeader(title = stringResource(R.string.proxy_set_proxies))
+                }
+                item {
+                    Button(
+                        onClick = hapticClick {
+                            selectLauncher.launch(Intent(context, ProfileSelectActivity::class.java))
+                        },
+                        shape = CircleShape,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 20.dp, vertical = 6.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
+                            .padding(horizontal = 16.dp, vertical = 6.dp),
                     ) {
-                        ExpressiveSectionHeader(title = stringResource(R.string.proxy_set_proxies))
-                        Button(
-                            onClick = hapticClick {
-                                selectLauncher.launch(Intent(context, ProfileSelectActivity::class.java))
-                            },
-                            shape = CircleShape,
-                        ) {
-                            Icon(Icons.Rounded.Add, contentDescription = null)
-                            Spacer(Modifier.padding(horizontal = 2.dp))
-                            Text(stringResource(R.string.add_profile))
-                        }
+                        Icon(Icons.Rounded.Add, contentDescription = null)
+                        Spacer(Modifier.padding(horizontal = 4.dp))
+                        Text(stringResource(R.string.add_profile))
                     }
                 }
 
