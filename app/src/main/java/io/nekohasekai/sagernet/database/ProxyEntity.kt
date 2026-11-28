@@ -219,8 +219,7 @@ data class ProxyEntity(
             TYPE_TAILCAT -> tailcatBean = KryoConverters.tailcatDeserialize(byteArray)
             TYPE_MASQUE -> masqueBean = KryoConverters.masqueDeserialize(byteArray)
             TYPE_OPENVPN -> openVPNBean = KryoConverters.openVPNDeserialize(byteArray)
-            TYPE_OPENCONNECT -> openConnectBean
-            TYPE_PROXY_SET -> proxySetBean = KryoConverters.openConnectDeserialize(byteArray)
+            TYPE_OPENCONNECT -> openConnectBean = KryoConverters.openConnectDeserialize(byteArray)
             TYPE_PROXY_SET -> proxySetBean = KryoConverters.proxySetDeserialize(byteArray)
         }
     }
@@ -287,6 +286,7 @@ data class ProxyEntity(
             TYPE_MASQUE -> masqueBean
             TYPE_OPENVPN -> openVPNBean
             TYPE_OPENCONNECT -> openConnectBean
+            TYPE_PROXY_SET -> proxySetBean
             else -> error("Undefined type $type")
         } ?: error("Null ${displayType()} profile")
     }

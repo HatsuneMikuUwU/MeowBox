@@ -148,6 +148,7 @@ import androidx.compose.material.icons.rounded.WifiTethering
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CloudSync
+import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.LayersClear
 import io.nekohasekai.sagernet.GroupType
 import io.nekohasekai.sagernet.group.GroupUpdater
