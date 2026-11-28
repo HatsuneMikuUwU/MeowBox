@@ -142,6 +142,7 @@ class GroupSettingsActivity : ThemedActivity() {
         DataStore.groupIsSelector = initialEntity.isSelector
         DataStore.frontProxy = initialEntity.frontProxy
         DataStore.landingProxy = initialEntity.landingProxy
+        DataStore.profileCacheStore.putString("groupOutboundDns", initialEntity.outboundDns.orEmpty())
         val initialSub = initialEntity.subscription ?: SubscriptionBean().applyDefaultValues()
         DataStore.subscriptionLink = initialSub.link ?: ""
         DataStore.subscriptionServerDns = initialSub.serverDnsResolver ?: ""
@@ -300,6 +301,7 @@ class GroupSettingsActivity : ThemedActivity() {
                     entity.isSelector = DataStore.groupIsSelector
                     entity.frontProxy = frontProxyId
                     entity.landingProxy = landingProxyId
+                    entity.outboundDns = DataStore.profileCacheStore.getString("groupOutboundDns")?.trim()?.ifEmpty { null }
                     if (entity.type == GroupType.SUBSCRIPTION) {
                         val sub = (entity.subscription ?: SubscriptionBean().applyDefaultValues()).apply {
                             link = DataStore.subscriptionLink
@@ -396,8 +398,15 @@ class GroupSettingsActivity : ThemedActivity() {
                                     title = stringResource(R.string.landing_proxy),
                                     summary = landingProxySummary,
                                     icon = Icons.AutoMirrored.Rounded.Logout,
-                                    position = ExpressiveGroupPosition.BOTTOM,
                                     onClick = { showLandingProxyDialog = true },
+                                )
+                                StoreEditTextPref(
+                                    store = store,
+                                    key = "groupOutboundDns",
+                                    icon = Icons.Rounded.Dns,
+                                    titleRes = R.string.group_outbound_dns,
+                                    dialogMessageRes = R.string.group_outbound_dns_summary,
+                                    position = ExpressiveGroupPosition.BOTTOM,
                                 )
                             }
                         }

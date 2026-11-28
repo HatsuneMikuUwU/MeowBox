@@ -1118,4 +1118,6 @@
     <string name="pref_sum_enable_tls">Encrypt transport traffic with TLS</string>
     <string name="pref_sum_redirect_gateway">Route all default gateway traffic through the OpenVPN tunnel</string>
     <string name="pref_sum_allow_insecure_crypto">Allow legacy or weaker OpenConnect cryptographic suites</string>
+    <string name="group_outbound_dns">Outbound DNS</string>
+    <string name="group_outbound_dns_summary">Custom DNS server used to resolve proxy server hostnames in this group (e.g. https://1.1.1.1/dns-query)</string>
 </resources>

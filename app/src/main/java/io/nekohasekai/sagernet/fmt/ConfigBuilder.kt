@@ -184,6 +184,7 @@ fun buildConfig(
     val buildSelector = !forTest && group?.isSelector == true && !forExport
     val userDNSRuleList = mutableListOf<DNSRule_DefaultOptions>()
     val domainListDNSDirectForce = mutableListOf<String>()
+    val groupOutboundDnsMap = LinkedHashMap<Long, String>()
     val bypassDNSBeans = hashSetOf<AbstractBean>()
     val perGroupResolver = HashMap<Long, String>()
     val perGroupServerHosts = HashMap<Long, MutableSet<String>>()
@@ -558,6 +559,14 @@ fun buildConfig(
 
                 // internal & external
                 currentOutbound.apply {
+                    val grpDns = groupOutboundDnsMap.getOrPut(proxyEntity.groupId) {
+                        runCatching {
+                            SagerDatabase.groupDao.getById(proxyEntity.groupId)?.outboundDns?.trim().orEmpty()
+                        }.getOrDefault("")
+                    }
+                    if (grpDns.isNotEmpty()) {
+                        _hack_config_map["domain_resolver"] = "dns-group-${proxyEntity.groupId}"
+                    }
                     // udp over tcp
                     try {
                         val sUoT = bean.javaClass.getField("sUoT").get(bean)
@@ -1089,6 +1098,26 @@ fun buildConfig(
                 address_resolver = "dns-local"
                 strategy = autoDnsDomainStrategy(SingBoxOptionsUtil.domainStrategy(tag))
             })
+        }
+
+        groupOutboundDnsMap.forEach { (gid, dnsAddr) ->
+            if (dnsAddr.isNotEmpty()) {
+                dns.servers.add(DNSServerOptions().apply {
+                    address = dnsAddr
+                    tag = "dns-group-$gid"
+                    detour = TAG_DIRECT
+                    address_resolver = "dns-local"
+                })
+                var hostAddr = dnsAddr
+                if (hostAddr.contains("://")) {
+                    hostAddr = hostAddr.substringAfter("://")
+                }
+                "https://$hostAddr".toHttpUrlOrNull()?.apply {
+                    if (!host.isIpAddress()) {
+                        domainListDNSDirectForce.add("full:$host")
+                    }
+                }
+            }
         }
 
         remoteDns.firstOrNull().let {
