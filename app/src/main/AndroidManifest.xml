@@ -210,6 +210,7 @@
         <activity
             android:name="io.nekohasekai.sagernet.ui.profile.OpenVPNSettingsActivity"
             android:configChanges="uiMode" />
+        <activity android:name="io.nekohasekai.sagernet.ui.profile.ProxySetSettingsActivity" android:configChanges="uiMode" />
         <activity
             android:name="io.nekohasekai.sagernet.ui.profile.OpenConnectSettingsActivity"
             android:configChanges="uiMode" />

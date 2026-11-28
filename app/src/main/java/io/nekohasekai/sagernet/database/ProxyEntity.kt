@@ -11,6 +11,7 @@ import io.nekohasekai.sagernet.fmt.http.HttpBean
 import io.nekohasekai.sagernet.fmt.http.toUri
 import io.nekohasekai.sagernet.fmt.hysteria.*
 import io.nekohasekai.sagernet.fmt.internal.ChainBean
+import io.nekohasekai.sagernet.fmt.internal.ProxySetBean
 import io.nekohasekai.sagernet.fmt.mieru.MieruBean
 import io.nekohasekai.sagernet.fmt.mieru.buildMieruConfig
 import io.nekohasekai.sagernet.fmt.naive.NaiveBean
@@ -93,6 +94,7 @@ data class ProxyEntity(
     var masqueBean: MASQUEBean? = null,
     var openVPNBean: OpenVPNBean? = null,
     var openConnectBean: OpenConnectBean? = null,
+    var proxySetBean: ProxySetBean? = null,
 ) : Serializable() {
 
     companion object {
@@ -121,6 +123,7 @@ data class ProxyEntity(
         const val TYPE_MASQUE = 28
         const val TYPE_OPENVPN = 29
         const val TYPE_OPENCONNECT = 30
+        const val TYPE_PROXY_SET = 31
 
         const val TYPE_CONFIG = 998
         const val TYPE_NEKO = 999
@@ -216,7 +219,9 @@ data class ProxyEntity(
             TYPE_TAILCAT -> tailcatBean = KryoConverters.tailcatDeserialize(byteArray)
             TYPE_MASQUE -> masqueBean = KryoConverters.masqueDeserialize(byteArray)
             TYPE_OPENVPN -> openVPNBean = KryoConverters.openVPNDeserialize(byteArray)
-            TYPE_OPENCONNECT -> openConnectBean = KryoConverters.openConnectDeserialize(byteArray)
+            TYPE_OPENCONNECT -> openConnectBean
+            TYPE_PROXY_SET -> proxySetBean = KryoConverters.openConnectDeserialize(byteArray)
+            TYPE_PROXY_SET -> proxySetBean = KryoConverters.proxySetDeserialize(byteArray)
         }
     }
 
@@ -247,6 +252,7 @@ data class ProxyEntity(
         TYPE_MASQUE -> "MASQUE"
         TYPE_OPENVPN -> "OpenVPN"
         TYPE_OPENCONNECT -> "OpenConnect"
+        TYPE_PROXY_SET -> proxySetBean?.displayType() ?: "Proxy Set"
         else -> "Undefined type $type"
     }
 
@@ -596,6 +602,11 @@ data class ProxyEntity(
                 openConnectBean = bean
             }
 
+            is ProxySetBean -> {
+                type = TYPE_PROXY_SET
+                proxySetBean = bean
+            }
+
             is ChainBean -> {
                 type = TYPE_CHAIN
                 chainBean = bean
@@ -644,6 +655,7 @@ data class ProxyEntity(
                 TYPE_MASQUE -> MASQUESettingsActivity::class.java
                 TYPE_OPENVPN -> OpenVPNSettingsActivity::class.java
                 TYPE_OPENCONNECT -> OpenConnectSettingsActivity::class.java
+                TYPE_PROXY_SET -> ProxySetSettingsActivity::class.java
                 else -> throw IllegalArgumentException()
             }
         ).apply {

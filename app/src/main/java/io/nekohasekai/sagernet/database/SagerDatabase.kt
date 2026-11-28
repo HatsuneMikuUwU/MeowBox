@@ -22,14 +22,14 @@ import kotlinx.coroutines.launch
         RuleEntity::class,
         AssetEntity::class,
     ],
-    version = 11,
+    version = 12,
     autoMigrations = [
         AutoMigration(from = 3, to = 4),
         AutoMigration(from = 4, to = 5),
         AutoMigration(from = 5, to = 6),
         AutoMigration(from = 6, to = 7),
         AutoMigration(from = 7, to = 8),
-        AutoMigration(from = 8, to = 11),
+        AutoMigration(from = 8, to = 12),
     ]
 )
 @TypeConverters(value = [KryoConverters::class, GsonConverters::class])
@@ -60,7 +60,7 @@ abstract class SagerDatabase : RoomDatabase() {
             }
         }
 
-        private fun migrateToV11(db: SupportSQLiteDatabase) {
+        private fun migrateToV12(db: SupportSQLiteDatabase) {
             addMissingColumns(
                 db,
                 "proxy_groups",
@@ -78,6 +78,7 @@ abstract class SagerDatabase : RoomDatabase() {
                     "masqueBean" to "BLOB",
                     "openVPNBean" to "BLOB",
                     "openConnectBean" to "BLOB",
+                    "proxySetBean" to "BLOB",
                 ),
             )
             addMissingColumns(
@@ -122,15 +123,21 @@ abstract class SagerDatabase : RoomDatabase() {
             )
         }
 
-        private val MIGRATION_9_11 = object : Migration(9, 11) {
+        private val MIGRATION_9_12 = object : Migration(9, 12) {
             override fun migrate(db: SupportSQLiteDatabase) {
-                migrateToV11(db)
+                migrateToV12(db)
             }
         }
 
-        private val MIGRATION_10_11 = object : Migration(10, 11) {
+        private val MIGRATION_10_12 = object : Migration(10, 12) {
             override fun migrate(db: SupportSQLiteDatabase) {
-                migrateToV11(db)
+                migrateToV12(db)
+            }
+        }
+
+        private val MIGRATION_11_12 = object : Migration(11, 12) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                migrateToV12(db)
             }
         }
 
@@ -139,7 +146,7 @@ abstract class SagerDatabase : RoomDatabase() {
         val instance by lazy {
             SagerNet.application.getDatabasePath(Key.DB_PROFILE).parentFile?.mkdirs()
             Room.databaseBuilder(SagerNet.application, SagerDatabase::class.java, Key.DB_PROFILE)
-                .addMigrations(MIGRATION_9_11, MIGRATION_10_11)
+                .addMigrations(MIGRATION_9_12, MIGRATION_10_12, MIGRATION_11_12)
                 .setJournalMode(JournalMode.TRUNCATE)
                 .allowMainThreadQueries()
                 .enableMultiInstanceInvalidation()

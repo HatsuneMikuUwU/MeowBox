@@ -1026,4 +1026,15 @@
     <string name="group_outbound_dns">出站 DNS</string>
     <string name="group_outbound_dns_summary">用于解析此分组内代理服务器域名的自定义 DNS 服务器（例如 https://1.1.1.1/dns-query）</string>
     <string name="tls_settings">TLS 与证书</string>
+    <string name="proxy_set">代理集合</string>
+    <string name="proxy_set_management">调度模式</string>
+    <string name="proxy_set_type">节点来源</string>
+    <string name="proxy_set_interrupt">切换时中断现有连接</string>
+    <string name="proxy_set_interrupt_summary">切换所选出站节点时关闭当前活跃连接</string>
+    <string name="proxy_set_interval">测速间隔</string>
+    <string name="proxy_set_idle_timeout">空闲超时</string>
+    <string name="proxy_set_tolerance">延迟容差 (ms)</string>
+    <string name="proxy_set_group">来源分组</string>
+    <string name="proxy_set_group_filter">名称过滤正则</string>
+    <string name="proxy_set_proxies">成员配置</string>
 </resources>

@@ -12,6 +12,9 @@ import io.nekohasekai.sagernet.fmt.ConfigBuildResult.IndexEntity
 import io.nekohasekai.sagernet.fmt.hysteria.HysteriaBean
 import io.nekohasekai.sagernet.fmt.hysteria.buildSingBoxOutboundHysteriaBean
 import io.nekohasekai.sagernet.fmt.internal.ChainBean
+import io.nekohasekai.sagernet.fmt.internal.ProxySetBean
+import io.nekohasekai.sagernet.fmt.internal.buildSingBoxOutboundProxySetBean
+import io.nekohasekai.sagernet.fmt.internal.resolveMembers
 import io.nekohasekai.sagernet.fmt.shadowsocks.ShadowsocksBean
 import io.nekohasekai.sagernet.fmt.shadowsocks.buildSingBoxOutboundShadowsocksBean
 import io.nekohasekai.sagernet.fmt.socks.SOCKSBean
@@ -363,6 +366,24 @@ fun buildConfig(
         fun buildChain(
             chainId: Long, entity: ProxyEntity
         ): String {
+            val psBean = entity.proxySetBean
+            if (entity.type == ProxyEntity.TYPE_PROXY_SET && psBean != null) {
+                val existingTag = globalOutbounds[entity.id]
+                if (existingTag != null) {
+                    tagMap[chainId] = existingTag
+                    return existingTag
+                }
+                val members = psBean.resolveMembers(entity.id)
+                val memberTags = members.map { m -> buildChain(m.id, m) }.distinct()
+                val setTag = readableTag(psBean.displayName())
+                val setOutbound = buildSingBoxOutboundProxySetBean(psBean, memberTags).apply {
+                    tag = setTag
+                }
+                outbounds.add(setOutbound)
+                globalOutbounds[entity.id] = setTag
+                tagMap[chainId] = setTag
+                return setTag
+            }
             val profileList = entity.resolveChain()
             val chainTrafficSet = HashSet<ProxyEntity>().apply {
                 plusAssign(profileList)

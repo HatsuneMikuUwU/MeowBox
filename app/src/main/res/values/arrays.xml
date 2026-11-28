@@ -774,4 +774,12 @@
         <item>mozilla</item>
         <item>chrome</item>
     </string-array>
+    <string-array name="proxy_set_management_entries">
+        <item>Selector</item>
+        <item>URLTest</item>
+    </string-array>
+    <string-array name="proxy_set_type_entries">
+        <item>Manual Profiles</item>
+        <item>Group</item>
+    </string-array>
 </resources>

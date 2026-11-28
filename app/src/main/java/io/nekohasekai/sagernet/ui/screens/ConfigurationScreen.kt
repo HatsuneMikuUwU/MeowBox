@@ -730,6 +730,9 @@ fun ConfigurationScreen(
                                         Triple(stringResource(R.string.action_openconnect), Icons.Rounded.Lock) {
                                             context.startActivity(Intent(context, OpenConnectSettingsActivity::class.java))
                                         },
+                                        Triple(stringResource(R.string.proxy_set), Icons.Rounded.Layers) {
+                                            context.startActivity(Intent(context, ProxySetSettingsActivity::class.java))
+                                        },
                                         Triple(stringResource(R.string.custom_config), Icons.Rounded.Code) {
                                             context.startActivity(Intent(context, ConfigSettingActivity::class.java))
                                         },
