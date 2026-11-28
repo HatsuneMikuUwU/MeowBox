@@ -323,7 +323,7 @@ class AssetsActivity : ThemedActivity() {
                 )
 
                 SnackbarHost(
-                    hostState = snackbarHostState,
+                    hostState = composeSnackbarHostState,
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .navigationBarsPadding(),
