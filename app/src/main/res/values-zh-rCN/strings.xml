@@ -1036,4 +1036,5 @@
     <string name="pref_sum_allow_insecure_crypto">允许使用旧版或较弱的 OpenConnect 加密套件</string>
     <string name="group_outbound_dns">出站 DNS</string>
     <string name="group_outbound_dns_summary">用于解析此分组内代理服务器域名的自定义 DNS 服务器（例如 https://1.1.1.1/dns-query）</string>
+    <string name="tls_settings">TLS 与证书</string>
 </resources>

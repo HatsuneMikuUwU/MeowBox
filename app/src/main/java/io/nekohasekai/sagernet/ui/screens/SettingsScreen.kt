@@ -30,7 +30,6 @@ import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.CallSplit
 import androidx.compose.material.icons.rounded.Cloud
-import androidx.compose.material.icons.rounded.ContentCut
 import androidx.compose.material.icons.rounded.DataUsage
 import androidx.compose.material.icons.rounded.DoNotDisturbOn
 import androidx.compose.material.icons.rounded.GppGood
@@ -435,41 +434,9 @@ fun SettingsScreen(
                 }
             }
 
-            // TLS & Fragment Settings
+            // TLS & Certificates Settings (TLS Fragment is configured per-profile and per-rule like husi-dev)
             item {
-                val enableTlsFrag = store.getBoolean(Key.ENABLE_TLS_FRAGMENT, false)
-                val coreFragMode = store.getString(Key.CORE_TLS_FRAGMENT_MODE, "off")
-                PrefCategory(titleRes = R.string.fragment_settings) {
-                    StoreSwitchPref(
-                        store = store,
-                        key = Key.ENABLE_TLS_FRAGMENT,
-                        titleRes = R.string.enable_tls_fragment,
-                        summaryRes = R.string.enable_tls_fragment_summary,
-                        icon = Icons.Rounded.ContentCut,
-                        position = ExpressiveGroupPosition.TOP,
-                        onChanged = { notifyNeedReload(); true },
-                    )
-                    StoreListPref(
-                        store = store,
-                        key = Key.CORE_TLS_FRAGMENT_MODE,
-                        titleRes = R.string.core_tls_fragment_mode,
-                        entriesRes = R.array.core_tls_fragment_entries,
-                        entryValuesRes = R.array.core_tls_fragment_values,
-                        defaultValue = "off",
-                        icon = Icons.Rounded.Tune,
-                        onChanged = { notifyNeedReload() },
-                    )
-                    if (enableTlsFrag || coreFragMode == "packet") {
-                        StoreEditTextPref(
-                            store = store,
-                            key = Key.CORE_TLS_FRAGMENT_DELAY,
-                            icon = Icons.Rounded.Timer,
-                            titleRes = R.string.core_tls_fragment_delay,
-                            defaultValue = "500",
-                            isNumber = true,
-                            onChanged = { notifyNeedReload() },
-                        )
-                    }
+                PrefCategory(titleRes = R.string.tls_settings) {
                     StoreListPref(
                         store = store,
                         key = Key.DEFAULT_FINGERPRINT,
@@ -478,6 +445,7 @@ fun SettingsScreen(
                         entryValuesRes = R.array.core_fingerprint_values,
                         defaultValue = "",
                         icon = Icons.Rounded.Fingerprint,
+                        position = ExpressiveGroupPosition.TOP,
                         onChanged = { notifyNeedReload() },
                     )
                     StoreListPref(

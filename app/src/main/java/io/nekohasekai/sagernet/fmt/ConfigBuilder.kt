@@ -548,13 +548,7 @@ fun buildConfig(
                         }
                     }
 
-                    if (needGlobal && DataStore.enableTLSFragment) {
-                        val outboundMap = currentOutbound.asMap()
-                        val tlsOptions = outboundMap["tls"] as? Map<*, *>
-                        if (tlsOptions?.get("enabled") == true) {
-                            currentOutbound._hack_config_map["detour"] = TAG_FRAGMENT
-                        }
-                    }
+
                 }
 
                 // internal & external
@@ -649,14 +643,6 @@ fun buildConfig(
 
                             // no chain rule and not outbound, so need to set to direct
                             if (index == profileList.lastIndex) {
-                                if (DataStore.enableTLSFragment) {
-                                    route.rules.add(Rule_DefaultOptions().apply {
-                                        network = listOf("tcp")
-                                        inbound = listOf(tag)
-                                        outbound = TAG_FRAGMENT
-                                    })
-                                }
-
                                 route.rules.add(Rule_DefaultOptions().apply {
                                     inbound = listOf(tag)
                                     outbound = TAG_DIRECT
@@ -1034,15 +1020,7 @@ fun buildConfig(
             }
         })
 
-        if (DataStore.enableTLSFragment) {
-            val fragmentOutbound = Outbound().apply {
-                tag = TAG_FRAGMENT
-                type = "direct"
-                _hack_config_map["tls_fragment"] = true
-                _hack_config_map["tls_record_fragment"] = true
-            }
-            outbounds.add(fragmentOutbound)
-        }
+
 
         fun isExclusiveCustomHost(host: String): Boolean {
             return hostResolvers[host]?.size == 1 && !nonCustomFinalHosts.contains(host)
@@ -1261,8 +1239,8 @@ fun buildConfig(
         var tunedJson = ConnectionOptions.apply(
             gson.toJson(configMap),
             DataStore.udpTimeout,
-            DataStore.coreTlsFragmentMode,
-            DataStore.coreTlsFragmentDelay,
+            "off",
+            0,
         )
         tunedJson = if (!forTest) {
             AdvancedOptions.apply(
