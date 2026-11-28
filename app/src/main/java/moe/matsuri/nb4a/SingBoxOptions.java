@@ -31,7 +31,7 @@ public class SingBoxOptions {
             .disableHtmlEscaping()
             .create();
 
-    private static final Type MAP_TYPE = new TypeToken<Map<String, Object>>() {}.getType();
+    private static final Type MAP_TYPE = TypeToken.getParameterized(Map.class, String.class, Object.class).getType();
 
     public static class SingBoxOption {
 
