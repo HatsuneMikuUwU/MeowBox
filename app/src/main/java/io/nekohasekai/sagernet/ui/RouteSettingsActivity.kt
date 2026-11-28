@@ -38,7 +38,14 @@ import androidx.compose.material.icons.rounded.Router
 import androidx.compose.material.icons.rounded.RuleFolder
 import androidx.compose.material.icons.rounded.SettingsInputComponent
 import androidx.compose.material.icons.rounded.Title
+import androidx.compose.material.icons.rounded.AltRoute
+import androidx.compose.material.icons.rounded.Dns
+import androidx.compose.material.icons.rounded.Public
+import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.WarningAmber
+import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -74,6 +81,7 @@ import io.nekohasekai.sagernet.ui.components.PrefActionRow
 import io.nekohasekai.sagernet.ui.components.PrefCategory
 import io.nekohasekai.sagernet.ui.components.StoreEditTextPref
 import io.nekohasekai.sagernet.ui.components.StoreListPref
+import io.nekohasekai.sagernet.ui.components.StoreSwitchPref
 import io.nekohasekai.sagernet.ui.components.blurBackdropSource
 import io.nekohasekai.sagernet.ui.components.floatingTopBarSpace
 import io.nekohasekai.sagernet.ui.components.rememberBlurBackdrop
@@ -122,6 +130,29 @@ class RouteSettingsActivity : ThemedActivity() {
         DataStore.routeOutboundRule = initialEntity.outbound
         DataStore.routePackages = initialEntity.packages.joinToString("\n")
         DataStore.serverConfig = initialEntity.config
+        val cache = DataStore.profileCacheStore
+        cache.putString("routeAction", initialEntity.action.ifBlank { "route" })
+        cache.putBoolean("routeInvert", initialEntity.invert)
+        cache.putString("routeSsid", initialEntity.ssid)
+        cache.putString("routeBssid", initialEntity.bssid)
+        cache.putString("routeClashMode", initialEntity.clashMode)
+        cache.putString("routeClientType", initialEntity.clientType)
+        cache.putString("routeNetworkType", initialEntity.networkType)
+        cache.putBoolean("routeNetworkIsExpensive", initialEntity.networkIsExpensive)
+        cache.putString("routeOverrideAddress", initialEntity.overrideAddress)
+        cache.putString("routeOverridePort", if (initialEntity.overridePort > 0) initialEntity.overridePort.toString() else "")
+        cache.putBoolean("routeTlsFragment", initialEntity.tlsFragment)
+        cache.putString("routeTlsFragmentFallbackDelay", initialEntity.tlsFragmentFallbackDelay)
+        cache.putBoolean("routeTlsRecordFragment", initialEntity.tlsRecordFragment)
+        cache.putString("routeTlsSpoof", initialEntity.tlsSpoof)
+        cache.putString("routeTlsSpoofMethod", initialEntity.tlsSpoofMethod)
+        cache.putString("routeResolveStrategy", initialEntity.resolveStrategy)
+        cache.putBoolean("routeResolveDisableCache", initialEntity.resolveDisableCache)
+        cache.putString("routeResolveRewriteTTL", if (initialEntity.resolveRewriteTTL > 0) initialEntity.resolveRewriteTTL.toString() else "")
+        cache.putString("routeResolveClientSubnet", initialEntity.resolveClientSubnet)
+        cache.putString("routeSniffTimeout", initialEntity.sniffTimeout)
+        cache.putString("routeSniffers", initialEntity.sniffers)
+        cache.putString("routeCustomDnsConfig", initialEntity.customDnsConfig)
         DataStore.dirty = false
 
         setComposeContent {
@@ -186,6 +217,30 @@ class RouteSettingsActivity : ThemedActivity() {
                         .filter { it.isNotEmpty() }
                         .toSet()
                     entity.config = DataStore.serverConfig
+                    val c = DataStore.profileCacheStore
+                    val act = c.getString("routeAction").orEmpty()
+                    entity.action = if (act == "route") "" else act
+                    entity.invert = c.getBoolean("routeInvert", false)
+                    entity.ssid = c.getString("routeSsid").orEmpty()
+                    entity.bssid = c.getString("routeBssid").orEmpty()
+                    entity.clashMode = c.getString("routeClashMode").orEmpty()
+                    entity.clientType = c.getString("routeClientType").orEmpty()
+                    entity.networkType = c.getString("routeNetworkType").orEmpty()
+                    entity.networkIsExpensive = c.getBoolean("routeNetworkIsExpensive", false)
+                    entity.overrideAddress = c.getString("routeOverrideAddress").orEmpty()
+                    entity.overridePort = c.getString("routeOverridePort").orEmpty().toIntOrNull() ?: 0
+                    entity.tlsFragment = c.getBoolean("routeTlsFragment", false)
+                    entity.tlsFragmentFallbackDelay = c.getString("routeTlsFragmentFallbackDelay").orEmpty()
+                    entity.tlsRecordFragment = c.getBoolean("routeTlsRecordFragment", false)
+                    entity.tlsSpoof = c.getString("routeTlsSpoof").orEmpty()
+                    entity.tlsSpoofMethod = c.getString("routeTlsSpoofMethod").orEmpty()
+                    entity.resolveStrategy = c.getString("routeResolveStrategy").orEmpty()
+                    entity.resolveDisableCache = c.getBoolean("routeResolveDisableCache", false)
+                    entity.resolveRewriteTTL = c.getString("routeResolveRewriteTTL").orEmpty().toIntOrNull() ?: 0
+                    entity.resolveClientSubnet = c.getString("routeResolveClientSubnet").orEmpty()
+                    entity.sniffTimeout = c.getString("routeSniffTimeout").orEmpty()
+                    entity.sniffers = c.getString("routeSniffers").orEmpty()
+                    entity.customDnsConfig = c.getString("routeCustomDnsConfig").orEmpty()
                     entity.outbound = when (outboundMode) {
                         0 -> 0L
                         1 -> -1L
@@ -236,11 +291,23 @@ class RouteSettingsActivity : ThemedActivity() {
                                     title = stringResource(R.string.custom_config),
                                     summary = store.getString(Key.SERVER_CONFIG, "").ifBlank { stringResource(R.string.not_set) },
                                     icon = Icons.Rounded.Layers,
-                                    position = ExpressiveGroupPosition.BOTTOM,
                                     onClick = {
                                         context.startActivity(
                                             Intent(context, ConfigEditActivity::class.java).apply {
                                                 putExtra("key", Key.SERVER_CONFIG)
+                                            }
+                                        )
+                                    },
+                                )
+                                PrefActionRow(
+                                    title = stringResource(R.string.route_custom_dns_config),
+                                    summary = store.getString("routeCustomDnsConfig", "").ifBlank { stringResource(R.string.not_set) },
+                                    icon = Icons.Rounded.Dns,
+                                    position = ExpressiveGroupPosition.BOTTOM,
+                                    onClick = {
+                                        context.startActivity(
+                                            Intent(context, ConfigEditActivity::class.java).apply {
+                                                putExtra("key", "routeCustomDnsConfig")
                                             }
                                         )
                                     },
@@ -317,13 +384,97 @@ class RouteSettingsActivity : ThemedActivity() {
                                     icon = Icons.Rounded.Http,
                                     titleRes = R.string.route_protocol,
                                 )
-                                PrefActionRow(
-                                    title = stringResource(R.string.route_outbound),
-                                    summary = outboundSummary,
-                                    icon = Icons.Rounded.Router,
-                                    position = ExpressiveGroupPosition.BOTTOM,
-                                    onClick = { showOutboundDialog = true },
+                                StoreEditTextPref(
+                                    store = store,
+                                    key = "routeSsid",
+                                    icon = Icons.Rounded.Wifi,
+                                    titleRes = R.string.route_ssid,
                                 )
+                                StoreEditTextPref(
+                                    store = store,
+                                    key = "routeBssid",
+                                    icon = Icons.Rounded.Wifi,
+                                    titleRes = R.string.route_bssid,
+                                )
+                                StoreEditTextPref(
+                                    store = store,
+                                    key = "routeClashMode",
+                                    icon = Icons.Rounded.Tune,
+                                    titleRes = R.string.route_clash_mode,
+                                )
+                                StoreEditTextPref(
+                                    store = store,
+                                    key = "routeClientType",
+                                    icon = Icons.Rounded.Public,
+                                    titleRes = R.string.route_client_type,
+                                )
+                                StoreEditTextPref(
+                                    store = store,
+                                    key = "routeNetworkType",
+                                    icon = Icons.Rounded.Lan,
+                                    titleRes = R.string.route_network_type,
+                                )
+                                StoreSwitchPref(
+                                    store = store,
+                                    key = "routeNetworkIsExpensive",
+                                    icon = Icons.Rounded.Wifi,
+                                    titleRes = R.string.route_network_expensive,
+                                )
+                                StoreSwitchPref(
+                                    store = store,
+                                    key = "routeInvert",
+                                    icon = Icons.Rounded.AltRoute,
+                                    titleRes = R.string.route_invert,
+                                )
+                                val currentAction = store.getString("routeAction", "route").ifBlank { "route" }
+                                StoreListPref(
+                                    store = store,
+                                    key = "routeAction",
+                                    icon = Icons.Rounded.AltRoute,
+                                    titleRes = R.string.route_action,
+                                    entriesRes = R.array.route_action_entries,
+                                    entryValuesRes = R.array.route_action_values,
+                                    defaultValue = "route",
+                                    position = if (currentAction in setOf("hijack-dns", "reject")) ExpressiveGroupPosition.BOTTOM else ExpressiveGroupPosition.MIDDLE,
+                                )
+                                when (currentAction) {
+                                    "route" -> {
+                                        PrefActionRow(
+                                            title = stringResource(R.string.route_outbound),
+                                            summary = outboundSummary,
+                                            icon = Icons.Rounded.Router,
+                                            position = ExpressiveGroupPosition.BOTTOM,
+                                            onClick = { showOutboundDialog = true },
+                                        )
+                                    }
+                                    "route-options" -> {
+                                        StoreEditTextPref(store = store, key = "routeOverrideAddress", icon = Icons.Rounded.Public, titleRes = R.string.route_override_address)
+                                        StoreEditTextPref(store = store, key = "routeOverridePort", icon = Icons.Rounded.SettingsInputComponent, titleRes = R.string.route_override_port, isNumber = true)
+                                        StoreSwitchPref(store = store, key = "routeTlsFragment", icon = Icons.Rounded.Tune, titleRes = R.string.route_tls_fragment)
+                                        StoreEditTextPref(store = store, key = "routeTlsFragmentFallbackDelay", icon = Icons.Rounded.Timer, titleRes = R.string.route_tls_fragment_delay)
+                                        StoreSwitchPref(store = store, key = "routeTlsRecordFragment", icon = Icons.Rounded.Tune, titleRes = R.string.route_tls_record_fragment)
+                                        StoreEditTextPref(store = store, key = "routeTlsSpoof", icon = Icons.Rounded.Shield, titleRes = R.string.route_tls_spoof)
+                                        StoreEditTextPref(store = store, key = "routeTlsSpoofMethod", icon = Icons.Rounded.Tune, titleRes = R.string.route_tls_spoof_method, position = ExpressiveGroupPosition.BOTTOM)
+                                    }
+                                    "resolve" -> {
+                                        StoreListPref(
+                                            store = store,
+                                            key = "routeResolveStrategy",
+                                            icon = Icons.Rounded.Dns,
+                                            titleRes = R.string.route_resolve_strategy,
+                                            entriesRes = R.array.domain_strategy_direct_entries,
+                                            entryValuesRes = R.array.domain_strategy_direct_values,
+                                            defaultValue = "",
+                                        )
+                                        StoreSwitchPref(store = store, key = "routeResolveDisableCache", icon = Icons.Rounded.Dns, titleRes = R.string.route_resolve_disable_cache)
+                                        StoreEditTextPref(store = store, key = "routeResolveRewriteTTL", icon = Icons.Rounded.Timer, titleRes = R.string.route_resolve_rewrite_ttl, isNumber = true)
+                                        StoreEditTextPref(store = store, key = "routeResolveClientSubnet", icon = Icons.Rounded.Public, titleRes = R.string.route_resolve_client_subnet, position = ExpressiveGroupPosition.BOTTOM)
+                                    }
+                                    "sniff" -> {
+                                        StoreEditTextPref(store = store, key = "routeSniffTimeout", icon = Icons.Rounded.Timer, titleRes = R.string.route_sniff_timeout)
+                                        StoreEditTextPref(store = store, key = "routeSniffers", icon = Icons.Rounded.Tune, titleRes = R.string.route_sniffers, position = ExpressiveGroupPosition.BOTTOM)
+                                    }
+                                }
                             }
                         }
                     }

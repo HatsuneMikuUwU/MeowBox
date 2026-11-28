@@ -935,4 +935,34 @@
     <string name="tcp_keep_alive_help">Go 时长格式（如 5m、75s），留空使用核心默认值。</string>
     <string name="debug_listen">调试监听地址</string>
     <string name="debug_listen_help">可选 pprof 调试 HTTP 监听地址（如 127.0.0.1:9091），留空禁用。</string>
+
+    <!-- Route & Assets parity with husi-dev -->
+    <string name="route_action">规则动作</string>
+    <string name="route_invert">反转匹配</string>
+    <string name="route_ssid">Wi-Fi SSID</string>
+    <string name="route_bssid">Wi-Fi BSSID</string>
+    <string name="route_clash_mode">Clash 模式</string>
+    <string name="route_client_type">客户端类型</string>
+    <string name="route_network_type">网络类型</string>
+    <string name="route_network_expensive">按流量计费网络</string>
+    <string name="route_override_address">覆盖目标地址</string>
+    <string name="route_override_port">覆盖目标端口</string>
+    <string name="route_tls_fragment">TLS 分片</string>
+    <string name="route_tls_fragment_delay">TLS 分片回退延迟</string>
+    <string name="route_tls_record_fragment">TLS 记录分片</string>
+    <string name="route_tls_spoof">TLS 伪装 (split / fake / badsum)</string>
+    <string name="route_tls_spoof_method">TLS 伪装方式</string>
+    <string name="route_resolve_strategy">解析域名策略</string>
+    <string name="route_resolve_disable_cache">禁用解析缓存</string>
+    <string name="route_resolve_rewrite_ttl">重写 TTL（秒）</string>
+    <string name="route_resolve_client_subnet">解析客户端子网</string>
+    <string name="route_sniff_timeout">探测超时</string>
+    <string name="route_sniffers">探测协议 (http, tls, quic, dns)</string>
+    <string name="route_custom_dns_config">自定义 DNS 规则配置</string>
+    <string name="assets_update_all">更新规则资源</string>
+    <string name="assets_download_url">从链接下载</string>
+    <string name="assets_filename">文件名（如 custom.srs）</string>
+    <string name="assets_url">下载链接</string>
+    <string name="assets_updating">正在更新规则资源…</string>
+    <string name="assets_updated">规则资源已更新</string>
 </resources>

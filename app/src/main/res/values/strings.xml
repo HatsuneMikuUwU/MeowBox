@@ -1019,4 +1019,34 @@
     <string name="tcp_keep_alive_help">Go duration format (e.g. 5m, 75s). Leave empty to use core default.</string>
     <string name="debug_listen">Debug Listen Address</string>
     <string name="debug_listen_help">Optional pprof debug HTTP listener (e.g. 127.0.0.1:9091). Leave empty to disable.</string>
+
+    <!-- Route & Assets parity with husi-dev -->
+    <string name="route_action">Rule Action</string>
+    <string name="route_invert">Invert Match</string>
+    <string name="route_ssid">Wi-Fi SSID</string>
+    <string name="route_bssid">Wi-Fi BSSID</string>
+    <string name="route_clash_mode">Clash Mode</string>
+    <string name="route_client_type">Client Type</string>
+    <string name="route_network_type">Network Type</string>
+    <string name="route_network_expensive">Metered / Expensive Network</string>
+    <string name="route_override_address">Override Address</string>
+    <string name="route_override_port">Override Port</string>
+    <string name="route_tls_fragment">TLS Fragment</string>
+    <string name="route_tls_fragment_delay">TLS Fragment Fallback Delay</string>
+    <string name="route_tls_record_fragment">TLS Record Fragment</string>
+    <string name="route_tls_spoof">TLS Spoof (split / fake / badsum)</string>
+    <string name="route_tls_spoof_method">TLS Spoof Method</string>
+    <string name="route_resolve_strategy">Resolve Domain Strategy</string>
+    <string name="route_resolve_disable_cache">Disable Resolve Cache</string>
+    <string name="route_resolve_rewrite_ttl">Rewrite TTL (seconds)</string>
+    <string name="route_resolve_client_subnet">Resolve Client Subnet</string>
+    <string name="route_sniff_timeout">Sniff Timeout</string>
+    <string name="route_sniffers">Sniffers (http, tls, quic, dns)</string>
+    <string name="route_custom_dns_config">Custom DNS Rule Config</string>
+    <string name="assets_update_all">Update Rules</string>
+    <string name="assets_download_url">Download from URL</string>
+    <string name="assets_filename">File Name (e.g. custom.srs)</string>
+    <string name="assets_url">Download URL</string>
+    <string name="assets_updating">Updating assets…</string>
+    <string name="assets_updated">Assets updated</string>
 </resources>

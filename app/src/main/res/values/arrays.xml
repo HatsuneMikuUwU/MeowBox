@@ -772,4 +772,20 @@
         <item>ipv4_only</item>
         <item>ipv6_only</item>
     </string-array>
+    <string-array name="route_action_entries">
+        <item>Route (Outbound)</item>
+        <item>Route Options</item>
+        <item>Hijack DNS</item>
+        <item>Reject</item>
+        <item>Sniff</item>
+        <item>Resolve</item>
+    </string-array>
+    <string-array name="route_action_values" translatable="false">
+        <item>route</item>
+        <item>route-options</item>
+        <item>hijack-dns</item>
+        <item>reject</item>
+        <item>sniff</item>
+        <item>resolve</item>
+    </string-array>
 </resources>

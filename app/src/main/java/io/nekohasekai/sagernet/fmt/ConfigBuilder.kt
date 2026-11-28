@@ -911,11 +911,58 @@ fun buildConfig(
                         }
                     }
 
-                    outbound = when (val outId = rule.outbound) {
-                        0L -> mainProxyTag
-                        -1L -> TAG_BYPASS
-                        -2L -> TAG_BLOCK
-                        else -> if (outId == proxy.id) mainProxyTag else tagMap[outId] ?: ""
+                    if (rule.invert) _hack_config_map["invert"] = true
+                    rule.ssid.trim().takeIf { it.isNotEmpty() }?.let { _hack_config_map["wifi_ssid"] = it.listByLineOrComma() }
+                    rule.bssid.trim().takeIf { it.isNotEmpty() }?.let { _hack_config_map["wifi_bssid"] = it.listByLineOrComma() }
+                    rule.clashMode.trim().takeIf { it.isNotEmpty() }?.let { _hack_config_map["clash_mode"] = it }
+                    rule.clientType.trim().takeIf { it.isNotEmpty() }?.let { _hack_config_map["client"] = it.listByLineOrComma() }
+                    rule.networkType.trim().takeIf { it.isNotEmpty() }?.let { _hack_config_map["network_type"] = it.listByLineOrComma() }
+                    if (rule.networkIsExpensive) _hack_config_map["network_is_expensive"] = true
+
+                    val effectiveAction = rule.action.trim().ifEmpty { "route" }
+                    if (effectiveAction == "route") {
+                        outbound = when (val outId = rule.outbound) {
+                            0L -> mainProxyTag
+                            -1L -> TAG_BYPASS
+                            -2L -> TAG_BLOCK
+                            else -> if (outId == proxy.id) mainProxyTag else tagMap[outId] ?: ""
+                        }
+                    } else {
+                        action = effectiveAction
+                        when (effectiveAction) {
+                            "route-options" -> {
+                                rule.overrideAddress.trim().takeIf { it.isNotEmpty() }?.let { _hack_config_map["override_address"] = it }
+                                if (rule.overridePort in 1..65535) _hack_config_map["override_port"] = rule.overridePort
+                                if (rule.tlsFragment) {
+                                    _hack_config_map["tls_fragment"] = true
+                                    rule.tlsFragmentFallbackDelay.trim().takeIf { it.isNotEmpty() }?.let {
+                                        _hack_config_map["tls_fragment_fallback_delay"] = it
+                                    }
+                                }
+                                if (rule.tlsRecordFragment) _hack_config_map["tls_record_fragment"] = true
+                                rule.tlsSpoof.trim().takeIf { it.isNotEmpty() }?.let {
+                                    _hack_config_map["tls_spoof"] = it
+                                    rule.tlsSpoofMethod.trim().takeIf { m -> m.isNotEmpty() }?.let { m ->
+                                        _hack_config_map["tls_spoof_method"] = m
+                                    }
+                                }
+                            }
+                            "resolve" -> {
+                                rule.resolveStrategy.trim().takeIf { it.isNotEmpty() }?.let { _hack_config_map["strategy"] = it }
+                                if (rule.resolveDisableCache) _hack_config_map["disable_cache"] = true
+                                if (rule.resolveRewriteTTL > 0) _hack_config_map["rewrite_ttl"] = rule.resolveRewriteTTL
+                                rule.resolveClientSubnet.trim().takeIf { it.isNotEmpty() }?.let { _hack_config_map["client_subnet"] = it }
+                            }
+                            "sniff" -> {
+                                rule.sniffTimeout.trim().takeIf { it.isNotEmpty() }?.let { _hack_config_map["timeout"] = it }
+                                rule.sniffers.trim().takeIf { it.isNotEmpty() }?.let { _hack_config_map["sniffer"] = it.listByLineOrComma() }
+                            }
+                        }
+                    }
+                    if (rule.customDnsConfig.isNotBlank()) {
+                        userDNSRuleList += DNSRule_DefaultOptions().apply {
+                            _hack_custom_config = rule.customDnsConfig
+                        }
                     }
 
                     _hack_custom_config = rule.config

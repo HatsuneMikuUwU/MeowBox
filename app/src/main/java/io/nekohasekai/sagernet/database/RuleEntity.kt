@@ -27,6 +27,50 @@ data class RuleEntity(
     var ruleset: String = "",
     var outbound: Long = 0,
     var packages: Set<String> = emptySet(),
+    @ColumnInfo(defaultValue = "")
+    var action: String = "",
+    @ColumnInfo(defaultValue = "0")
+    var invert: Boolean = false,
+    @ColumnInfo(defaultValue = "")
+    var ssid: String = "",
+    @ColumnInfo(defaultValue = "")
+    var bssid: String = "",
+    @ColumnInfo(defaultValue = "")
+    var clashMode: String = "",
+    @ColumnInfo(defaultValue = "")
+    var clientType: String = "",
+    @ColumnInfo(defaultValue = "")
+    var networkType: String = "",
+    @ColumnInfo(defaultValue = "0")
+    var networkIsExpensive: Boolean = false,
+    @ColumnInfo(defaultValue = "")
+    var overrideAddress: String = "",
+    @ColumnInfo(defaultValue = "0")
+    var overridePort: Int = 0,
+    @ColumnInfo(defaultValue = "0")
+    var tlsFragment: Boolean = false,
+    @ColumnInfo(defaultValue = "")
+    var tlsFragmentFallbackDelay: String = "",
+    @ColumnInfo(defaultValue = "0")
+    var tlsRecordFragment: Boolean = false,
+    @ColumnInfo(defaultValue = "")
+    var tlsSpoof: String = "",
+    @ColumnInfo(defaultValue = "")
+    var tlsSpoofMethod: String = "",
+    @ColumnInfo(defaultValue = "")
+    var resolveStrategy: String = "",
+    @ColumnInfo(defaultValue = "0")
+    var resolveDisableCache: Boolean = false,
+    @ColumnInfo(defaultValue = "0")
+    var resolveRewriteTTL: Int = 0,
+    @ColumnInfo(defaultValue = "")
+    var resolveClientSubnet: String = "",
+    @ColumnInfo(defaultValue = "")
+    var sniffTimeout: String = "",
+    @ColumnInfo(defaultValue = "")
+    var sniffers: String = "",
+    @ColumnInfo(defaultValue = "")
+    var customDnsConfig: String = "",
 ) : Parcelable {
 
     fun displayName(): String {
@@ -44,6 +88,10 @@ data class RuleEntity(
         if (network.isNotBlank()) summary += "network: $network\n"
         if (protocol.isNotBlank()) summary += "protocol: $protocol\n"
         if (ruleset.isNotBlank()) summary += "$ruleset\n"
+        if (ssid.isNotBlank()) summary += "ssid: $ssid\n"
+        if (clashMode.isNotBlank()) summary += "clash: $clashMode\n"
+        if (networkType.isNotBlank()) summary += "net_type: $networkType\n"
+        if (invert) summary += "[invert]\n"
         if (packages.isNotEmpty()) summary += app.getString(
             R.string.apps_message, packages.size
         ) + "\n"
@@ -56,6 +104,9 @@ data class RuleEntity(
     }
 
     fun displayOutbound(): String {
+        if (action.isNotBlank() && action != "route") {
+            return action
+        }
         return when (outbound) {
             0L -> app.getString(R.string.route_proxy)
             -1L -> app.getString(R.string.route_bypass)
