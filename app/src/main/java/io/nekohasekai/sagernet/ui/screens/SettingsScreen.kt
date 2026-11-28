@@ -190,8 +190,9 @@ fun SettingsScreen(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(top = topInset + 6.dp, bottom = bottomInset + 8.dp),
         ) {
-            // General Settings
+            // General Settings (App, Display, Privacy & Logs)
             item {
+                val alwaysShowAddr = store.getBoolean(Key.ALWAYS_SHOW_ADDRESS, false)
                 PrefCategory(titleRes = R.string.general_settings) {
                     StoreSwitchPref(
                         store = store,
@@ -210,43 +211,6 @@ fun SettingsScreen(
                         defaultValue = "",
                         icon = Icons.Rounded.Language,
                         onChanged = { AppLocale.apply(it) },
-                    )
-                    StoreListPref(
-                        store = store,
-                        key = Key.SERVICE_MODE,
-                        titleRes = R.string.service_mode,
-                        entriesRes = R.array.service_modes,
-                        entryValuesRes = R.array.service_mode_values,
-                        defaultValue = Key.MODE_VPN,
-                        icon = Icons.Rounded.Tune,
-                        onChanged = {
-                            if (DataStore.serviceState.started) SagerNet.stopService()
-                        },
-                    )
-                    StoreListPref(
-                        store = store,
-                        key = Key.TUN_IMPLEMENTATION,
-                        titleRes = R.string.tun_implementation,
-                        entriesRes = R.array.tun_implementation,
-                        entryValuesRes = R.array.int_array_3,
-                        defaultValue = "0",
-                        enabled = !enableHevTun,
-                        icon = Icons.Rounded.SettingsEthernet,
-                        onChanged = { notifyNeedReload() },
-                    )
-                    StoreSwitchPref(
-                        store = store,
-                        key = Key.ENABLE_HEV_TUN,
-                        titleRes = R.string.enable_hev_tun,
-                        summaryRes = R.string.enable_hev_tun_summary,
-                        icon = Icons.Rounded.Memory,
-                        onChanged = { notifyNeedReload(); true },
-                    )
-                    PrefActionRow(
-                        title = stringResource(R.string.mtu),
-                        summary = store.getString(Key.MTU, "9000"),
-                        icon = Icons.Rounded.Straighten,
-                        onClick = { showMtuDialog = true },
                     )
                     StoreListPref(
                         store = store,
@@ -276,39 +240,6 @@ fun SettingsScreen(
                         defaultValue = true,
                         onChanged = { notifyNeedReload(); true },
                     )
-                    if (Build.VERSION.SDK_INT >= 28) {
-                        StoreSwitchPref(
-                            store = store,
-                            key = Key.METERED_NETWORK,
-                            icon = Icons.Rounded.DataUsage,
-                            titleRes = R.string.metered,
-                            summaryRes = R.string.metered_summary,
-                        )
-                    }
-                    StoreSwitchPref(
-                        store = store,
-                        key = Key.ACQUIRE_WAKE_LOCK,
-                        icon = Icons.Rounded.BatteryChargingFull,
-                        titleRes = R.string.acquire_wake_lock,
-                        summaryRes = R.string.acquire_wake_lock_summary,
-                        onChanged = { notifyNeedReload(); true },
-                    )
-                    StoreSwitchPref(
-                        store = store,
-                        key = Key.ALLOW_APPS_BYPASS_VPN,
-                        icon = Icons.AutoMirrored.Rounded.AltRoute,
-                        titleRes = R.string.allow_apps_bypass_vpn,
-                        summaryRes = R.string.allow_apps_bypass_vpn_help,
-                        onChanged = { notifyNeedReload(); true },
-                    )
-                    StoreEditTextPref(
-                        store = store,
-                        key = Key.VPN_SESSION_NAME,
-                        icon = Icons.Rounded.Badge,
-                        titleRes = R.string.vpn_session_name,
-                        defaultValue = "",
-                        onChanged = { notifyNeedReload() },
-                    )
                     StoreSwitchPref(
                         store = store,
                         key = Key.SHOW_GROUP_IN_NOTIFICATION,
@@ -323,7 +254,6 @@ fun SettingsScreen(
                         titleRes = R.string.always_show_address,
                         summaryRes = R.string.always_show_address_summary,
                     )
-                    val alwaysShowAddr = store.getBoolean(Key.ALWAYS_SHOW_ADDRESS, false)
                     StoreSwitchPref(
                         store = store,
                         key = Key.BLURRED_ADDRESS,
@@ -343,13 +273,13 @@ fun SettingsScreen(
                             true
                         },
                     )
-                    StoreEditTextPref(
+                    StoreSwitchPref(
                         store = store,
-                        key = Key.LOG_MAX_LINE,
-                        icon = Icons.Rounded.Storage,
-                        titleRes = R.string.log_max_line,
-                        defaultValue = "64",
-                        isNumber = true,
+                        key = Key.HIDE_FROM_RECENT_APPS,
+                        icon = Icons.Rounded.VisibilityOff,
+                        titleRes = R.string.hide_from_recent_apps,
+                        summaryRes = R.string.hide_from_recent_apps_summary,
+                        onChanged = { onHideFromRecentAppsChanged(it); true },
                     )
                     StoreSwitchPref(
                         store = store,
@@ -358,14 +288,6 @@ fun SettingsScreen(
                         titleRes = R.string.security_advisory,
                         summaryRes = R.string.security_advisory_summary,
                         defaultValue = true,
-                    )
-                    StoreSwitchPref(
-                        store = store,
-                        key = Key.HIDE_FROM_RECENT_APPS,
-                        icon = Icons.Rounded.VisibilityOff,
-                        titleRes = R.string.hide_from_recent_apps,
-                        summaryRes = R.string.hide_from_recent_apps_summary,
-                        onChanged = { onHideFromRecentAppsChanged(it); true },
                     )
                     StoreListPref(
                         store = store,
@@ -377,6 +299,14 @@ fun SettingsScreen(
                         icon = Icons.Rounded.BugReport,
                         onLongClick = { showLogBufDialog = true },
                         onChanged = { notifyNeedRestart() },
+                    )
+                    StoreEditTextPref(
+                        store = store,
+                        key = Key.LOG_MAX_LINE,
+                        icon = Icons.Rounded.Storage,
+                        titleRes = R.string.log_max_line,
+                        defaultValue = "64",
+                        isNumber = true,
                     )
                     PrefActionRow(
                         title = stringResource(R.string.custom_config),
@@ -461,6 +391,25 @@ fun SettingsScreen(
                     )
                     StoreListPref(
                         store = store,
+                        key = Key.NETWORK_STRATEGY,
+                        titleRes = R.string.network_strategy,
+                        entriesRes = R.array.network_strategy_entries,
+                        entryValuesRes = R.array.network_strategy_values,
+                        defaultValue = "",
+                        icon = Icons.AutoMirrored.Rounded.AltRoute,
+                        onChanged = { notifyNeedReload() },
+                    )
+                    StoreEditTextPref(
+                        store = store,
+                        key = Key.NETWORK_PREFERRED_INTERFACES,
+                        icon = Icons.Rounded.Router,
+                        titleRes = R.string.network_preferred_interfaces,
+                        dialogMessageRes = R.string.network_preferred_interfaces_help,
+                        defaultValue = "",
+                        onChanged = { notifyNeedReload() },
+                    )
+                    StoreListPref(
+                        store = store,
                         key = Key.RULES_PROVIDER,
                         titleRes = R.string.route_rules_provider,
                         entriesRes = R.array.rules_dat_provider,
@@ -479,32 +428,14 @@ fun SettingsScreen(
                         titleRes = R.string.ruleset_update_interval,
                         defaultValue = "0",
                         isNumber = true,
-                    )
-                    StoreListPref(
-                        store = store,
-                        key = Key.NETWORK_STRATEGY,
-                        titleRes = R.string.network_strategy,
-                        entriesRes = R.array.network_strategy_entries,
-                        entryValuesRes = R.array.network_strategy_values,
-                        defaultValue = "",
-                        icon = Icons.AutoMirrored.Rounded.AltRoute,
-                        onChanged = { notifyNeedReload() },
-                    )
-                    StoreEditTextPref(
-                        store = store,
-                        key = Key.NETWORK_PREFERRED_INTERFACES,
-                        icon = Icons.Rounded.Router,
-                        titleRes = R.string.network_preferred_interfaces,
-                        dialogMessageRes = R.string.network_preferred_interfaces_help,
-                        defaultValue = "",
                         position = ExpressiveGroupPosition.BOTTOM,
-                        onChanged = { notifyNeedReload() },
                     )
                 }
             }
 
-            // TLS Fragment
+            // TLS & Fragment Settings
             item {
+                val enableTlsFrag = store.getBoolean(Key.ENABLE_TLS_FRAGMENT, false)
                 val coreFragMode = store.getString(Key.CORE_TLS_FRAGMENT_MODE, "off")
                 PrefCategory(titleRes = R.string.fragment_settings) {
                     StoreSwitchPref(
@@ -524,10 +455,9 @@ fun SettingsScreen(
                         entryValuesRes = R.array.core_tls_fragment_values,
                         defaultValue = "off",
                         icon = Icons.Rounded.Tune,
-                        position = if (coreFragMode == "packet") ExpressiveGroupPosition.MIDDLE else ExpressiveGroupPosition.BOTTOM,
                         onChanged = { notifyNeedReload() },
                     )
-                    if (coreFragMode == "packet") {
+                    if (enableTlsFrag || coreFragMode == "packet") {
                         StoreEditTextPref(
                             store = store,
                             key = Key.CORE_TLS_FRAGMENT_DELAY,
@@ -535,16 +465,68 @@ fun SettingsScreen(
                             titleRes = R.string.core_tls_fragment_delay,
                             defaultValue = "500",
                             isNumber = true,
-                            position = ExpressiveGroupPosition.BOTTOM,
                             onChanged = { notifyNeedReload() },
                         )
                     }
+                    StoreListPref(
+                        store = store,
+                        key = Key.DEFAULT_FINGERPRINT,
+                        titleRes = R.string.advanced_fingerprint,
+                        entriesRes = R.array.core_fingerprint_entries,
+                        entryValuesRes = R.array.core_fingerprint_values,
+                        defaultValue = "",
+                        icon = Icons.Rounded.Fingerprint,
+                        onChanged = { notifyNeedReload() },
+                    )
+                    StoreListPref(
+                        store = store,
+                        key = Key.APP_TLS_VERSION,
+                        titleRes = R.string.app_tls_version,
+                        entriesRes = R.array.app_tls_version,
+                        defaultValue = "1.2",
+                        icon = Icons.Rounded.VerifiedUser,
+                    )
+                    StoreListPref(
+                        store = store,
+                        key = Key.CERT_PROVIDER,
+                        titleRes = R.string.cert_provider,
+                        entriesRes = R.array.cert_provider_entries,
+                        entryValuesRes = R.array.cert_provider_values,
+                        defaultValue = "system",
+                        icon = Icons.Rounded.VerifiedUser,
+                        onChanged = { notifyNeedReload() },
+                    )
+                    StoreEditTextPref(
+                        store = store,
+                        key = Key.PREVIEW_TLS_CERT_SHA256,
+                        icon = Icons.Rounded.Shield,
+                        titleRes = R.string.preview_tls_cert_sha256,
+                        dialogMessageRes = R.string.preview_tls_cert_sha256_help,
+                        onChanged = { notifyNeedReload() },
+                    )
+                    StoreSwitchPref(
+                        store = store,
+                        key = Key.GLOBAL_ALLOW_INSECURE,
+                        titleRes = R.string.global_allow_insecure,
+                        summaryRes = R.string.global_allow_insecure_summary,
+                        icon = Icons.Rounded.LockOpen,
+                    )
+                    StoreSwitchPref(
+                        store = store,
+                        key = Key.ALLOW_INSECURE_ON_REQUEST,
+                        titleRes = R.string.allow_insecure_on_request_sum,
+                        summaryRes = R.string.allow_insecure_on_request_summary,
+                        icon = Icons.Rounded.Warning,
+                        position = ExpressiveGroupPosition.BOTTOM,
+                    )
                 }
             }
 
             // DNS Settings
             item {
+                val fakeDnsEnabled = store.getBoolean(Key.ENABLE_FAKEDNS, true)
                 val dnsCacheEnabled = store.getBoolean(Key.DNS_CACHE, true)
+                val dnsOptimisticEnabled = store.getBoolean(Key.DNS_OPTIMISTIC, false)
                 PrefCategory(titleRes = R.string.cag_dns) {
                     StoreEditTextPref(
                         store = store,
@@ -564,7 +546,7 @@ fun SettingsScreen(
                         icon = Icons.Rounded.Dns,
                         onChanged = { notifyNeedReload() },
                     )
-                    StoreListPref(store = store, key = "domain_strategy_for_direct", titleRes = R.string.domain_strategy_for_direct, entriesRes = R.array.dns_network_select, defaultValue = "auto", icon = Icons.AutoMirrored.Rounded.AltRoute)
+                    StoreListPref(store = store, key = "domain_strategy_for_direct", titleRes = R.string.domain_strategy_for_direct, entriesRes = R.array.dns_network_select, defaultValue = "auto", icon = Icons.AutoMirrored.Rounded.AltRoute, onChanged = { notifyNeedReload() })
                     StoreListPref(store = store, key = "domain_strategy_for_server", titleRes = R.string.domain_strategy_for_server, entriesRes = R.array.dns_network_select, defaultValue = "auto", icon = Icons.Rounded.Domain)
                     StoreEditTextPref(
                         store = store,
@@ -592,6 +574,32 @@ fun SettingsScreen(
                         icon = Icons.Rounded.Policy,
                         onChanged = { notifyNeedReload(); true },
                     )
+                    if (fakeDnsEnabled) {
+                        StoreSwitchPref(
+                            store = store,
+                            key = Key.FAKE_DNS_FOR_ALL,
+                            icon = Icons.Rounded.Dns,
+                            titleRes = R.string.fakedns_for_all,
+                            summaryRes = R.string.fakedns_for_all_help,
+                            onChanged = { notifyNeedReload(); true },
+                        )
+                        StoreEditTextPref(
+                            store = store,
+                            key = Key.FAKE_DNS_RANGE_4,
+                            icon = Icons.Rounded.Dns,
+                            titleRes = R.string.fakedns_range_4,
+                            defaultValue = "198.18.0.0/15",
+                            onChanged = { notifyNeedReload() },
+                        )
+                        StoreEditTextPref(
+                            store = store,
+                            key = Key.FAKE_DNS_RANGE_6,
+                            icon = Icons.Rounded.Dns,
+                            titleRes = R.string.fakedns_range_6,
+                            defaultValue = "fc00::/18",
+                            onChanged = { notifyNeedReload() },
+                        )
+                    }
                     StoreSwitchPref(
                         store = store,
                         key = Key.DNS_CACHE,
@@ -601,25 +609,36 @@ fun SettingsScreen(
                         defaultValue = true,
                         onChanged = { notifyNeedReload(); true },
                     )
-                    StoreSwitchPref(
-                        store = store,
-                        key = Key.DNS_OPTIMISTIC,
-                        icon = Icons.Rounded.Bolt,
-                        titleRes = R.string.advanced_dns_optimistic,
-                        summaryRes = R.string.advanced_dns_optimistic_help,
-                        enabled = dnsCacheEnabled,
-                        onChanged = { notifyNeedReload(); true },
-                    )
-                    StoreEditTextPref(
-                        store = store,
-                        key = Key.DNS_CACHE_CAPACITY,
-                        icon = Icons.Rounded.Storage,
-                        titleRes = R.string.advanced_dns_capacity,
-                        defaultValue = "4096",
-                        isNumber = true,
-                        enabled = dnsCacheEnabled,
-                        onChanged = { notifyNeedReload() },
-                    )
+                    if (dnsCacheEnabled) {
+                        StoreSwitchPref(
+                            store = store,
+                            key = Key.DNS_OPTIMISTIC,
+                            icon = Icons.Rounded.Bolt,
+                            titleRes = R.string.advanced_dns_optimistic,
+                            summaryRes = R.string.advanced_dns_optimistic_help,
+                            onChanged = { notifyNeedReload(); true },
+                        )
+                        if (dnsOptimisticEnabled) {
+                            StoreEditTextPref(
+                                store = store,
+                                key = Key.DNS_OPTIMISTIC_CACHE,
+                                icon = Icons.Rounded.Timer,
+                                titleRes = R.string.dns_optimistic_timeout,
+                                dialogMessageRes = R.string.dns_optimistic_timeout_help,
+                                defaultValue = "",
+                                onChanged = { notifyNeedReload() },
+                            )
+                        }
+                        StoreEditTextPref(
+                            store = store,
+                            key = Key.DNS_CACHE_CAPACITY,
+                            icon = Icons.Rounded.Storage,
+                            titleRes = R.string.advanced_dns_capacity,
+                            defaultValue = "4096",
+                            isNumber = true,
+                            onChanged = { notifyNeedReload() },
+                        )
+                    }
                     StoreEditTextPref(
                         store = store,
                         key = Key.DNS_QUERY_TIMEOUT,
@@ -662,39 +681,6 @@ fun SettingsScreen(
                         multiline = true,
                         onChanged = { notifyNeedReload() },
                     )
-                    StoreSwitchPref(
-                        store = store,
-                        key = Key.FAKE_DNS_FOR_ALL,
-                        icon = Icons.Rounded.Dns,
-                        titleRes = R.string.fakedns_for_all,
-                        summaryRes = R.string.fakedns_for_all_help,
-                        onChanged = { notifyNeedReload(); true },
-                    )
-                    StoreEditTextPref(
-                        store = store,
-                        key = Key.FAKE_DNS_RANGE_4,
-                        icon = Icons.Rounded.Dns,
-                        titleRes = R.string.fakedns_range_4,
-                        defaultValue = "198.18.0.0/15",
-                        onChanged = { notifyNeedReload() },
-                    )
-                    StoreEditTextPref(
-                        store = store,
-                        key = Key.FAKE_DNS_RANGE_6,
-                        icon = Icons.Rounded.Dns,
-                        titleRes = R.string.fakedns_range_6,
-                        defaultValue = "fc00::/18",
-                        onChanged = { notifyNeedReload() },
-                    )
-                    StoreEditTextPref(
-                        store = store,
-                        key = Key.DNS_OPTIMISTIC_CACHE,
-                        icon = Icons.Rounded.Timer,
-                        titleRes = R.string.dns_optimistic_timeout,
-                        dialogMessageRes = R.string.dns_optimistic_timeout_help,
-                        defaultValue = "",
-                        onChanged = { notifyNeedReload() },
-                    )
                     StoreEditTextPref(
                         store = store,
                         key = Key.MDNS_INTERFACES,
@@ -702,32 +688,111 @@ fun SettingsScreen(
                         titleRes = R.string.mdns_interfaces,
                         dialogMessageRes = R.string.mdns_interfaces_help,
                         defaultValue = "",
-                        onChanged = { notifyNeedReload() },
-                    )
-                    StoreListPref(
-                        store = store,
-                        key = Key.DOMAIN_STRATEGY_FOR_DIRECT,
-                        titleRes = R.string.domain_strategy_for_direct,
-                        entriesRes = R.array.domain_strategy_direct_entries,
-                        entryValuesRes = R.array.domain_strategy_direct_values,
-                        defaultValue = "",
-                        icon = Icons.Rounded.Public,
                         position = ExpressiveGroupPosition.BOTTOM,
                         onChanged = { notifyNeedReload() },
                     )
                 }
             }
 
-            // Inbound Settings
+            // Inbound & VPN Settings
             item {
                 val allowAccess = store.getBoolean(Key.ALLOW_ACCESS, false)
                 val host = if (allowAccess) "0.0.0.0" else "127.0.0.1"
                 PrefCategory(titleRes = R.string.inbound_settings) {
+                    StoreListPref(
+                        store = store,
+                        key = Key.SERVICE_MODE,
+                        titleRes = R.string.service_mode,
+                        entriesRes = R.array.service_modes,
+                        entryValuesRes = R.array.service_mode_values,
+                        defaultValue = Key.MODE_VPN,
+                        icon = Icons.Rounded.Tune,
+                        position = ExpressiveGroupPosition.TOP,
+                        onChanged = {
+                            if (DataStore.serviceState.started) SagerNet.stopService()
+                        },
+                    )
+                    StoreListPref(
+                        store = store,
+                        key = Key.TUN_IMPLEMENTATION,
+                        titleRes = R.string.tun_implementation,
+                        entriesRes = R.array.tun_implementation,
+                        entryValuesRes = R.array.int_array_3,
+                        defaultValue = "0",
+                        enabled = !enableHevTun,
+                        icon = Icons.Rounded.SettingsEthernet,
+                        onChanged = { notifyNeedReload() },
+                    )
+                    StoreSwitchPref(
+                        store = store,
+                        key = Key.ENABLE_HEV_TUN,
+                        titleRes = R.string.enable_hev_tun,
+                        summaryRes = R.string.enable_hev_tun_summary,
+                        icon = Icons.Rounded.Memory,
+                        onChanged = { notifyNeedReload(); true },
+                    )
+                    PrefActionRow(
+                        title = stringResource(R.string.mtu),
+                        summary = store.getString(Key.MTU, "9000"),
+                        icon = Icons.Rounded.Straighten,
+                        onClick = { showMtuDialog = true },
+                    )
+                    StoreSwitchPref(
+                        store = store,
+                        key = Key.STRICT_ROUTE,
+                        icon = Icons.Rounded.GppGood,
+                        titleRes = R.string.strict_route,
+                        summaryRes = R.string.strict_route_summary,
+                        defaultValue = true,
+                        onChanged = { notifyNeedReload(); true },
+                    )
+                    StoreListPref(
+                        store = store,
+                        key = Key.TUN_DNS_MODE,
+                        titleRes = R.string.tun_dns_mode,
+                        entriesRes = R.array.tun_dns_mode_entries,
+                        entryValuesRes = R.array.tun_dns_mode_values,
+                        defaultValue = "",
+                        icon = Icons.Rounded.Tune,
+                        onChanged = { notifyNeedReload() },
+                    )
+                    StoreSwitchPref(
+                        store = store,
+                        key = Key.ALLOW_APPS_BYPASS_VPN,
+                        icon = Icons.AutoMirrored.Rounded.AltRoute,
+                        titleRes = R.string.allow_apps_bypass_vpn,
+                        summaryRes = R.string.allow_apps_bypass_vpn_help,
+                        onChanged = { notifyNeedReload(); true },
+                    )
+                    StoreEditTextPref(
+                        store = store,
+                        key = Key.VPN_SESSION_NAME,
+                        icon = Icons.Rounded.Badge,
+                        titleRes = R.string.vpn_session_name,
+                        defaultValue = "",
+                        onChanged = { notifyNeedReload() },
+                    )
+                    if (Build.VERSION.SDK_INT >= 28) {
+                        StoreSwitchPref(
+                            store = store,
+                            key = Key.METERED_NETWORK,
+                            icon = Icons.Rounded.DataUsage,
+                            titleRes = R.string.metered,
+                            summaryRes = R.string.metered_summary,
+                        )
+                    }
+                    StoreSwitchPref(
+                        store = store,
+                        key = Key.ACQUIRE_WAKE_LOCK,
+                        icon = Icons.Rounded.BatteryChargingFull,
+                        titleRes = R.string.acquire_wake_lock,
+                        summaryRes = R.string.acquire_wake_lock_summary,
+                        onChanged = { notifyNeedReload(); true },
+                    )
                     PrefActionRow(
                         title = stringResource(R.string.local_proxy_settings),
                         summary = "$host:${DataStore.mixedPort}",
                         icon = Icons.Rounded.Router,
-                        position = ExpressiveGroupPosition.TOP,
                         onClick = { showLocalProxyDialog = true },
                     )
                     StoreSwitchPref(
@@ -764,26 +829,6 @@ fun SettingsScreen(
                         multiline = true,
                         onChanged = { notifyNeedReload() },
                     )
-                    StoreListPref(
-                        store = store,
-                        key = Key.TUN_DNS_MODE,
-                        titleRes = R.string.tun_dns_mode,
-                        entriesRes = R.array.tun_dns_mode_entries,
-                        entryValuesRes = R.array.tun_dns_mode_values,
-                        defaultValue = "",
-                        icon = Icons.Rounded.Tune,
-                        onChanged = { notifyNeedReload() },
-                    )
-                    StoreEditTextPref(
-                        store = store,
-                        key = Key.UDP_TIMEOUT,
-                        icon = Icons.Rounded.Timer,
-                        titleRes = R.string.udp_timeout_title,
-                        dialogMessageRes = R.string.udp_timeout_help,
-                        defaultValue = "0",
-                        isNumber = true,
-                        onChanged = { notifyNeedReload() },
-                    )
                     StoreEditTextPref(
                         store = store,
                         key = Key.LOCAL_DNS_PORT,
@@ -794,21 +839,24 @@ fun SettingsScreen(
                         isNumber = true,
                         onChanged = { notifyNeedReload() },
                     )
-                    StoreSwitchPref(
+                    StoreEditTextPref(
                         store = store,
-                        key = Key.STRICT_ROUTE,
-                        icon = Icons.Rounded.GppGood,
-                        titleRes = R.string.strict_route,
-                        summaryRes = R.string.strict_route_summary,
-                        defaultValue = true,
+                        key = Key.UDP_TIMEOUT,
+                        icon = Icons.Rounded.Timer,
+                        titleRes = R.string.udp_timeout_title,
+                        dialogMessageRes = R.string.udp_timeout_help,
+                        defaultValue = "0",
+                        isNumber = true,
                         position = ExpressiveGroupPosition.BOTTOM,
-                        onChanged = { notifyNeedReload(); true },
+                        onChanged = { notifyNeedReload() },
                     )
                 }
             }
 
-            // Misc Settings
+            // Misc Settings (Connection Test, API, Keep-Alive, NTP & Maintenance)
             item {
+                val ntpEnabled = store.getBoolean(Key.NTP_ENABLE, false)
+                val disableKeepAlive = store.getBoolean(Key.DISABLE_TCP_KEEP_ALIVE, false)
                 PrefCategory(titleRes = R.string.cag_misc) {
                     PrefActionRow(
                         title = stringResource(R.string.connection_test_url),
@@ -816,6 +864,13 @@ fun SettingsScreen(
                         icon = Icons.Rounded.NetworkCheck,
                         position = ExpressiveGroupPosition.TOP,
                         onClick = { showUrlTestDialog = true },
+                    )
+                    StoreSwitchPref(
+                        store = store,
+                        key = Key.CONNECTION_TEST_UNIFIED_DELAY,
+                        icon = Icons.Rounded.NetworkCheck,
+                        titleRes = R.string.connection_test_unified_delay,
+                        summaryRes = R.string.connection_test_unified_delay_summary,
                     )
                     StoreSwitchPref(
                         store = store,
@@ -829,29 +884,58 @@ fun SettingsScreen(
                             true
                         },
                     )
-                    StoreSwitchPref(store = store, key = Key.NETWORK_CHANGE_RESET_CONNECTIONS, titleRes = R.string.network_change_reset_connections, summaryRes = R.string.network_change_reset_connections_summary, defaultValue = true, icon = Icons.Rounded.Sync)
-                    StoreSwitchPref(store = store, key = Key.WAKE_RESET_CONNECTIONS, titleRes = R.string.wake_reset_connections, summaryRes = R.string.wake_reset_connections_summary, icon = Icons.Rounded.PowerSettingsNew)
-                    StoreSwitchPref(store = store, key = Key.GLOBAL_ALLOW_INSECURE, titleRes = R.string.global_allow_insecure, summaryRes = R.string.global_allow_insecure_summary, icon = Icons.Rounded.LockOpen)
-                    StoreSwitchPref(store = store, key = Key.ALLOW_INSECURE_ON_REQUEST, titleRes = R.string.allow_insecure_on_request_sum, summaryRes = R.string.allow_insecure_on_request_summary, icon = Icons.Rounded.Warning)
-                    StoreListPref(store = store, key = Key.APP_TLS_VERSION, titleRes = R.string.app_tls_version, entriesRes = R.array.app_tls_version, defaultValue = "1.2", icon = Icons.Rounded.VerifiedUser)
-                    StoreListPref(
-                        store = store,
-                        key = Key.DEFAULT_FINGERPRINT,
-                        titleRes = R.string.advanced_fingerprint,
-                        entriesRes = R.array.core_fingerprint_entries,
-                        entryValuesRes = R.array.core_fingerprint_values,
-                        defaultValue = "",
-                        icon = Icons.Rounded.Fingerprint,
-                        onChanged = { notifyNeedReload() },
-                    )
                     StoreEditTextPref(
                         store = store,
-                        key = Key.PREVIEW_TLS_CERT_SHA256,
-                        icon = Icons.Rounded.Shield,
-                        titleRes = R.string.preview_tls_cert_sha256,
-                        dialogMessageRes = R.string.preview_tls_cert_sha256_help,
+                        key = Key.DEBUG_LISTEN,
+                        icon = Icons.Rounded.BugReport,
+                        titleRes = R.string.debug_listen,
+                        dialogMessageRes = R.string.debug_listen_help,
+                        defaultValue = "",
                         onChanged = { notifyNeedReload() },
                     )
+                    StoreSwitchPref(
+                        store = store,
+                        key = Key.NETWORK_CHANGE_RESET_CONNECTIONS,
+                        titleRes = R.string.network_change_reset_connections,
+                        summaryRes = R.string.network_change_reset_connections_summary,
+                        defaultValue = true,
+                        icon = Icons.Rounded.Sync,
+                    )
+                    StoreSwitchPref(
+                        store = store,
+                        key = Key.WAKE_RESET_CONNECTIONS,
+                        titleRes = R.string.wake_reset_connections,
+                        summaryRes = R.string.wake_reset_connections_summary,
+                        icon = Icons.Rounded.PowerSettingsNew,
+                    )
+                    StoreSwitchPref(
+                        store = store,
+                        key = Key.DISABLE_TCP_KEEP_ALIVE,
+                        icon = Icons.Rounded.Speed,
+                        titleRes = R.string.disable_tcp_keep_alive,
+                        summaryRes = R.string.disable_tcp_keep_alive_summary,
+                        onChanged = { notifyNeedReload(); true },
+                    )
+                    if (!disableKeepAlive) {
+                        StoreEditTextPref(
+                            store = store,
+                            key = Key.TCP_KEEP_ALIVE_IDLE,
+                            icon = Icons.Rounded.Timer,
+                            titleRes = R.string.tcp_keep_alive_idle,
+                            dialogMessageRes = R.string.tcp_keep_alive_help,
+                            defaultValue = "",
+                            onChanged = { notifyNeedReload() },
+                        )
+                        StoreEditTextPref(
+                            store = store,
+                            key = Key.TCP_KEEP_ALIVE_INTERVAL,
+                            icon = Icons.Rounded.Timer,
+                            titleRes = R.string.tcp_keep_alive_interval,
+                            dialogMessageRes = R.string.tcp_keep_alive_help,
+                            defaultValue = "",
+                            onChanged = { notifyNeedReload() },
+                        )
+                    }
                     StoreSwitchPref(
                         store = store,
                         key = Key.CORE_CACHE_FILE,
@@ -860,7 +944,6 @@ fun SettingsScreen(
                         summaryRes = R.string.advanced_core_cache_help,
                         onChanged = { notifyNeedReload(); true },
                     )
-                    val ntpEnabled = store.getBoolean(Key.NTP_ENABLE, false)
                     StoreSwitchPref(
                         store = store,
                         key = Key.NTP_ENABLE,
@@ -896,54 +979,6 @@ fun SettingsScreen(
                             onChanged = { notifyNeedReload() },
                         )
                     }
-                    val disableKeepAlive = store.getBoolean(Key.DISABLE_TCP_KEEP_ALIVE, false)
-                    StoreSwitchPref(
-                        store = store,
-                        key = Key.DISABLE_TCP_KEEP_ALIVE,
-                        icon = Icons.Rounded.Speed,
-                        titleRes = R.string.disable_tcp_keep_alive,
-                        summaryRes = R.string.disable_tcp_keep_alive_summary,
-                        onChanged = { notifyNeedReload(); true },
-                    )
-                    if (!disableKeepAlive) {
-                        StoreEditTextPref(
-                            store = store,
-                            key = Key.TCP_KEEP_ALIVE_IDLE,
-                            icon = Icons.Rounded.Timer,
-                            titleRes = R.string.tcp_keep_alive_idle,
-                            dialogMessageRes = R.string.tcp_keep_alive_help,
-                            defaultValue = "",
-                            onChanged = { notifyNeedReload() },
-                        )
-                        StoreEditTextPref(
-                            store = store,
-                            key = Key.TCP_KEEP_ALIVE_INTERVAL,
-                            icon = Icons.Rounded.Timer,
-                            titleRes = R.string.tcp_keep_alive_interval,
-                            dialogMessageRes = R.string.tcp_keep_alive_help,
-                            defaultValue = "",
-                            onChanged = { notifyNeedReload() },
-                        )
-                    }
-                    StoreEditTextPref(
-                        store = store,
-                        key = Key.DEBUG_LISTEN,
-                        icon = Icons.Rounded.BugReport,
-                        titleRes = R.string.debug_listen,
-                        dialogMessageRes = R.string.debug_listen_help,
-                        defaultValue = "",
-                        onChanged = { notifyNeedReload() },
-                    )
-                    StoreListPref(
-                        store = store,
-                        key = Key.CERT_PROVIDER,
-                        titleRes = R.string.cert_provider,
-                        entriesRes = R.array.cert_provider_entries,
-                        entryValuesRes = R.array.cert_provider_values,
-                        defaultValue = "system",
-                        icon = Icons.Rounded.VerifiedUser,
-                        onChanged = { notifyNeedReload() },
-                    )
                     StoreEditTextPref(
                         store = store,
                         key = Key.DEFAULT_UPLOAD_SPEED,
@@ -962,13 +997,6 @@ fun SettingsScreen(
                         isNumber = true,
                         onChanged = { notifyNeedReload() },
                     )
-                    StoreSwitchPref(
-                        store = store,
-                        key = Key.CONNECTION_TEST_UNIFIED_DELAY,
-                        icon = Icons.Rounded.NetworkCheck,
-                        titleRes = R.string.connection_test_unified_delay,
-                        summaryRes = R.string.connection_test_unified_delay_summary,
-                    )
                     PrefActionRow(title = stringResource(R.string.reset_settings), icon = Icons.Rounded.Restore, onClick = { showResetConfirm = true })
                     PrefActionRow(
                         title = stringResource(R.string.clear_cache),
@@ -979,7 +1007,6 @@ fun SettingsScreen(
                     )
                 }
             }
-
         }
 
         }

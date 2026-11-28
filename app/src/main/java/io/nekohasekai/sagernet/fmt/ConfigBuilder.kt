@@ -1017,7 +1017,9 @@ fun buildConfig(
             tag = freedom
             type = "direct"
             if (!forTest) {
-                DataStore.domainStrategyForDirect.trim().takeIf { it.isNotEmpty() }?.let {
+                (DataStore.configurationStore.getString("domain_strategy_for_direct")?.trim()
+                    ?.takeIf { it.isNotEmpty() && it != "auto" }
+                    ?: DataStore.domainStrategyForDirect.trim().takeIf { it.isNotEmpty() })?.let {
                     _hack_config_map["domain_strategy"] = it
                 }
             }
