@@ -269,7 +269,7 @@ fun AboutScreen(
                                 title = entry.displayName,
                                 subtitle = stringResource(R.string.plugin_not_installed_summary),
                                 showChevron = true,
-                                onClick = { openUrl(entry.downloadSource.downloadLink) },
+                                onClick = { runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(entry.downloadSource.downloadLink))) } },
                             )
                         },
                     )

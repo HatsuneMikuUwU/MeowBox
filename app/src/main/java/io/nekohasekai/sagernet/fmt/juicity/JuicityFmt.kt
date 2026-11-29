@@ -4,6 +4,7 @@ import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.ktx.linkBuilder
 import io.nekohasekai.sagernet.ktx.toLink
 import io.nekohasekai.sagernet.ktx.urlSafe
+import io.nekohasekai.sagernet.ktx.wrapIPV6Host
 import moe.matsuri.nb4a.SingBoxOptions
 import moe.matsuri.nb4a.SingBoxOptions.Outbound_JuicityOptions
 import moe.matsuri.nb4a.utils.listByLineOrComma
@@ -93,7 +94,7 @@ private fun normalizePinnedCertChainHash(rawHash: String?): String? {
 fun JuicityBean.buildJuicityConfig(port: Int): String {
     val obj = org.json.JSONObject().apply {
         put("listen", "${io.nekohasekai.sagernet.fmt.LOCALHOST}:$port")
-        put("server", "${io.nekohasekai.sagernet.ktx.wrapIPV6Host(finalAddress)}:$finalPort")
+        put("server", "${finalAddress.wrapIPV6Host()}:$finalPort")
         put("uuid", uuid)
         put("password", password)
         if (sni.isNotBlank()) put("sni", sni)

@@ -110,7 +110,7 @@ abstract class BoxInstance(
                     }
 
                     is HysteriaBean -> {
-                        initPlugin(if (bean.protocolVersion == HysteriaBean.PROTOCOL_VERSION_2) "hysteria2-plugin" else "hysteria-plugin")
+                        initPlugin(if (bean.protocolVersion == 2) "hysteria2-plugin" else "hysteria-plugin")
                         pluginConfigs[port] = profile.type to bean.buildHysteria1Config(port) {
                             File(
                                 app.cacheDir, "hysteria_" + SystemClock.elapsedRealtime() + ".ca"
@@ -260,7 +260,7 @@ abstract class BoxInstance(
                         val commands = mutableListOf(exePath).apply {
                             addAll(bean.renderCommandArgs(ctx))
                         }
-                        val envMap = bean.renderEnvironment(ctx)
+                        val envMap = bean.renderEnvironment(ctx).toMutableMap()
                         processes.start(commands, envMap)
                     }
 
@@ -273,7 +273,7 @@ abstract class BoxInstance(
                         configFile.writeText(config)
                         cacheFiles.add(configFile)
 
-                        val hyPluginId = if (bean.protocolVersion == HysteriaBean.PROTOCOL_VERSION_2) "hysteria2-plugin" else "hysteria-plugin"
+                        val hyPluginId = if (bean.protocolVersion == 2) "hysteria2-plugin" else "hysteria-plugin"
                         val commands = mutableListOf(
                             initPlugin(hyPluginId).path,
                             "--no-check",
