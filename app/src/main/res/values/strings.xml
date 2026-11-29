@@ -1133,7 +1133,6 @@
     <string name="pref_sum_gso">Enable UDP Generic Segmentation Offload for higher throughput</string>
     <string name="pref_sum_mtu_discovery">Automatically probe and optimize the path MTU</string>
     <string name="pref_sum_blackhole_detection">Detect and recover from MTU blackholes during path probing</string>
-    <string name="plugin">Plugins</string>
     <string name="provider_hysteria2">Hysteria2 provider</string>
     <string name="provider_juicity">Juicity provider</string>
     <string name="custom_plugin_approved_ids">Approved custom plugin IDs</string>
