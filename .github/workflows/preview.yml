@@ -12,21 +12,21 @@ jobs:
         with:
           submodules: recursive
       - name: Golang Status
-        run: find buildScript libcore/*.sh | sort | xargs cat | sha1sum > golang_status
+        run: find buildScript/lib/core buildScript/init/env_ndk.sh libcore/*.sh | sort | xargs cat | sha1sum > golang_status
       - name: Libcore Status
         run: git ls-files libcore | sort | xargs cat | sha1sum > libcore_status
       - name: LibCore Cache
         id: cache
         uses: actions/cache@v5
         with:
-          path: |
-            app/libs/libcore.aar
+          path: app/libs/libcore.aar
           key: libcore-go1274-ndk30-${{ hashFiles('golang_status', 'libcore_status') }}
       - name: Install Golang
         if: steps.cache.outputs.cache-hit != 'true'
         uses: actions/setup-go@v6
         with:
           go-version: '1.27.4'
+          cache: false
       - name: Setup Android NDK
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
@@ -57,18 +57,7 @@ jobs:
         uses: actions/checkout@v5
         with:
           submodules: recursive
-      - name: Golang Status
-        run: find buildScript libcore/*.sh | sort | xargs cat | sha1sum > golang_status
-      - name: Libcore Status
-        run: git ls-files libcore | sort | xargs cat | sha1sum > libcore_status
-      - name: LibCore Cache
-        uses: actions/cache@v5
-        with:
-          path: |
-            app/libs/libcore.aar
-          key: libcore-go1274-ndk30-${{ hashFiles('golang_status', 'libcore_status') }}
       - name: Download LibCore Artifact
-        if: hashFiles('app/libs/libcore.aar') == ''
         uses: actions/download-artifact@v5
         with:
           name: libcore-aar
@@ -81,13 +70,18 @@ jobs:
         uses: actions/cache@v5
         with:
           path: |
-            app/src/main/jniLibs
-          key: hevtun-${{ hashFiles('.github/workflows/*', 'hev_status') }}
-      - name: Gradle cache
+            app/src/main/jniLibs/arm64-v8a/libhev-socks5-tunnel.so
+            app/src/main/jniLibs/armeabi-v7a/libhev-socks5-tunnel.so
+            app/src/main/jniLibs/x86/libhev-socks5-tunnel.so
+            app/src/main/jniLibs/x86_64/libhev-socks5-tunnel.so
+          key: hevtun-${{ hashFiles('hev_status') }}
+      - name: Gradle Dependencies Cache
         uses: actions/cache@v5
         with:
-          path: ~/.gradle
-          key: gradle-oss-${{ hashFiles('**/*.gradle.kts') }}
+          path: |
+            ~/.gradle/caches/modules-2/files-2.1
+            ~/.gradle/wrapper
+          key: gradle-deps-${{ hashFiles('**/*.gradle.kts', 'gradle/wrapper/gradle-wrapper.properties') }}
       - name: Gradle Build
         env:
           BUILD_PLUGIN: none
@@ -99,7 +93,7 @@ jobs:
           APK=$(find app/build/outputs/apk -name '*arm64-v8a*.apk')
           APK=$(dirname $APK)
           echo "APK=$APK" >> $GITHUB_ENV
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         with:
           name: APKs
           path: ${{ env.APK }}
