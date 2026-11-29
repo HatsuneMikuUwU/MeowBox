@@ -207,7 +207,6 @@ fun ProtocolPreferenceComposeScreen(
                                         onCheckedChange = { store.putBoolean(item.key, it) },
                                         enabled = enabled,
                                         position = pos,
-                                        showPluginPlaceholders = item.showPluginPlaceholders,
                                     )
                                 }
                                 PrefFieldType.CONFIG -> {
@@ -277,6 +276,7 @@ fun ProtocolPreferenceComposeScreen(
                                         multiline = isMultiline,
                                         enabled = enabled,
                                         position = pos,
+                                        showPluginPlaceholders = item.showPluginPlaceholders,
                                     )
                                 }
                             }
