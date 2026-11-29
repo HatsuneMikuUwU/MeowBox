@@ -75,6 +75,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.referentialEqualityPolicy
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -205,7 +206,7 @@ fun ConfigurationScreen(
         )
     }
     var selectedGroupId by remember { mutableLongStateOf(initialSnapshot.second) }
-    var profiles by remember { mutableStateOf(initialSnapshot.third) }
+    var profiles by remember { mutableStateOf(initialSnapshot.third, referentialEqualityPolicy()) }
     var selectedProxyId by remember { mutableLongStateOf(DataStore.selectedProxy) }
 
     var searchActive by remember { mutableStateOf(false) }
@@ -287,6 +288,18 @@ fun ConfigurationScreen(
 
     LaunchedEffect(refreshSignal, selectedGroupId) { reloadData() }
 
+    LaunchedEffect(selectedGroupId) {
+        SagerDatabase.proxyDao.getByGroupFlow(selectedGroupId).collect { rawList ->
+            val activeOrder = groups.firstOrNull { it.id == selectedGroupId }?.order ?: GroupOrder.ORIGIN
+            val sorted = when (activeOrder) {
+                GroupOrder.BY_NAME -> rawList.sortedBy { it.displayName().lowercase() }
+                GroupOrder.BY_DELAY -> rawList.sortedBy { if (it.status == 1) it.ping else Int.MAX_VALUE }
+                else -> rawList.sortedBy { it.userOrder }
+            }
+            profiles = sorted.toList()
+        }
+    }
+
     DisposableEffect(Unit) {
         val profileListener = object : ProfileManager.Listener {
             override suspend fun onAdd(profile: ProxyEntity) = reloadData()
@@ -364,9 +377,10 @@ fun ConfigurationScreen(
         }
     }
 
-    val filteredProfiles = remember(profiles, searchQuery) {
-        if (searchQuery.isBlank()) profiles
-        else profiles.filter {
+    val filteredProfiles = if (searchQuery.isBlank()) {
+        profiles
+    } else {
+        profiles.filter {
             it.displayName().contains(searchQuery, ignoreCase = true) ||
                 it.displayType().contains(searchQuery, ignoreCase = true) ||
                 it.displayAddress().contains(searchQuery, ignoreCase = true)
@@ -522,6 +536,8 @@ fun ConfigurationScreen(
                         DraggableItem(dragDropState = dragDropState, index = index) { _ ->
                         ProfileExpressiveCard(
                             entity = entity,
+                            profileName = entity.displayName(),
+                            profileAddress = entity.displayAddress(),
                             selected = isSelected,
                             position = position,
                             selectMode = selectMode,
@@ -953,6 +969,8 @@ fun ConfigurationScreen(
 @Composable
 private fun ProfileExpressiveCard(
     entity: ProxyEntity,
+    profileName: String,
+    profileAddress: String,
     selected: Boolean,
     position: ExpressiveGroupPosition,
     selectMode: Boolean,
@@ -983,15 +1001,14 @@ private fun ProfileExpressiveCard(
             val blurAddr = DataStore.blurredAddress
             val isInsecureProfile = if (!DataStore.securityAdvisory || rawBean == null) false else isBeanInsecure(rawBean)
             val displayTitle = if (rawBean?.name.isNullOrBlank() && blurAddr) {
-                blurProxyAddress(entity.displayAddress())
+                blurProxyAddress(profileAddress)
             } else {
-                entity.displayName()
+                profileName
             }
             val displayAddr = if (!showAddress) {
                 null
             } else {
-                val addr = entity.displayAddress()
-                if (blurAddr) blurProxyAddress(addr) else addr
+                if (blurAddr) blurProxyAddress(profileAddress) else profileAddress
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
