@@ -107,9 +107,7 @@ class PluginManagerActivity : ThemedActivity() {
                         .fillMaxSize()
                         .blurBackdropSource(backdrop),
                     contentPadding = PaddingValues(
-                        start = 16.dp,
-                        end = 16.dp,
-                        top = topSpace + 8.dp,
+                        top = topSpace + 4.dp,
                         bottom = navBottom + 24.dp,
                     ),
                 ) {
