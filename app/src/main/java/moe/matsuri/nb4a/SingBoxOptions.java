@@ -330,6 +330,14 @@ public class SingBoxOptions {
 
         // End of public DNSClientOptions ;
 
+        public Integer cache_capacity;
+
+        public String client_subnet;
+
+        public OptimisticDNSOptions optimistic;
+
+        public String timeout;
+
     }
 
     public static class DNSServerOptions extends SingBoxOption {
@@ -924,6 +932,24 @@ public class SingBoxOptions {
 
         public Long fallback_delay;
 
+        public Boolean bind_address_no_port;
+
+        public Boolean disable_tcp_keep_alive;
+
+        public Object domain_resolver;
+
+        public List<String> fallback_network_type;
+
+        public String netns;
+
+        public String network_strategy;
+
+        public List<String> network_type;
+
+        public String tcp_keep_alive;
+
+        public String tcp_keep_alive_interval;
+
     }
 
     public static class ServerOptions extends SingBoxOption {
@@ -1087,6 +1113,22 @@ public class SingBoxOptions {
 
         public Integer default_mark;
 
+
+        public Object default_domain_resolver;
+
+        public String default_network_strategy;
+
+        public List<String> default_network_type;
+
+        public List<String> default_fallback_network_type;
+
+        public String default_fallback_delay;
+
+        public String default_http_client;
+
+        public List<String> dhcp_lease_files;
+
+        public Boolean find_neighbor;
 
     }
 
@@ -1921,6 +1963,38 @@ public class SingBoxOptions {
 
         public OutboundRealityOptions reality;
 
+        public List<String> certificate_public_key_sha256;
+
+        public List<String> certificate_sha256;
+
+        public List<String> client_certificate;
+
+        public String client_certificate_path;
+
+        public List<String> client_key;
+
+        public String client_key_path;
+
+        public List<String> curve_preferences;
+
+        public String engine;
+
+        public Boolean fragment;
+
+        public String fragment_fallback_delay;
+
+        public String handshake_timeout;
+
+        public Boolean kernel_rx;
+
+        public Boolean kernel_tx;
+
+        public Boolean record_fragment;
+
+        public String spoof;
+
+        public String spoof_method;
+
     }
 
     public static class InboundRealityOptions extends SingBoxOption {
@@ -1999,6 +2073,8 @@ public class SingBoxOptions {
         public List<String> config;
 
         public String config_path;
+
+        public String query_server_name;
 
     }
 
@@ -2893,6 +2969,36 @@ public class SingBoxOptions {
         public String domain_strategy;
 
         // End of public InboundOptions ;
+
+        public List<String> address;
+
+        public String dns_mode;
+
+        public List<String> dns_address;
+
+        public Boolean gso;
+
+        public Boolean udp_mapping;
+
+        public String udp_filtering;
+
+        public Integer udp_nat_max;
+
+        public Boolean udp_disable_domain_unmapping;
+
+        public List<String> route_address;
+
+        public List<String> route_exclude_address;
+
+        public List<String> route_address_set;
+
+        public List<String> route_exclude_address_set;
+
+        public List<String> loopback_address;
+
+        public Boolean multi_queue;
+
+        public Boolean auto_redirect;
 
     }
 
@@ -4332,6 +4438,38 @@ public class SingBoxOptions {
 
         public OutboundTLSOptions tls;
 
+        public Boolean disable_path_mtu_discovery;
+
+        public String idle_timeout;
+
+        public String keep_alive_period;
+
+        public Integer initial_packet_size;
+
+        public Integer max_concurrent_streams;
+
+        public Long stream_receive_window;
+
+        public Long connection_receive_window;
+
+        public Boolean bind_address_no_port;
+
+        public Boolean disable_tcp_keep_alive;
+
+        public Object domain_resolver;
+
+        public List<String> fallback_network_type;
+
+        public String netns;
+
+        public String network_strategy;
+
+        public List<String> network_type;
+
+        public String tcp_keep_alive;
+
+        public String tcp_keep_alive_interval;
+
     }
 
     public static class Outbound_JuicityOptions extends Outbound {
@@ -4381,6 +4519,24 @@ public class SingBoxOptions {
         public String pin_cert_sha256;
 
         public OutboundTLSOptions tls;
+
+        public Boolean bind_address_no_port;
+
+        public Boolean disable_tcp_keep_alive;
+
+        public Object domain_resolver;
+
+        public List<String> fallback_network_type;
+
+        public String netns;
+
+        public String network_strategy;
+
+        public List<String> network_type;
+
+        public String tcp_keep_alive;
+
+        public String tcp_keep_alive_interval;
 
     }
 
@@ -4438,6 +4594,46 @@ public class SingBoxOptions {
         public List<String> server_ports;
 
         public String hop_interval;
+
+        public String bbr_profile;
+
+        public Boolean brutal_debug;
+
+        public Boolean disable_chrome_parrot;
+
+        public Boolean disable_path_mtu_discovery;
+
+        public String hop_interval_max;
+
+        public String idle_timeout;
+
+        public String keep_alive_period;
+
+        public Integer initial_packet_size;
+
+        public Integer max_concurrent_streams;
+
+        public Long stream_receive_window;
+
+        public Long connection_receive_window;
+
+        public Boolean bind_address_no_port;
+
+        public Boolean disable_tcp_keep_alive;
+
+        public Object domain_resolver;
+
+        public List<String> fallback_network_type;
+
+        public String netns;
+
+        public String network_strategy;
+
+        public List<String> network_type;
+
+        public String tcp_keep_alive;
+
+        public String tcp_keep_alive_interval;
 
     }
 
@@ -4784,6 +4980,22 @@ public class SingBoxOptions {
 
         public String idle_session_timeout;
 
+        public Integer min_idle_session;
+
+        public Map<String, String> client_metadata;
+
+        public Boolean bind_address_no_port;
+
+        public Boolean disable_tcp_keep_alive;
+
+        public Object domain_resolver;
+
+        public String netns;
+
+        public String tcp_keep_alive;
+
+        public String tcp_keep_alive_interval;
+
     }
 
     public static class Outbound_SnellOptions extends Outbound {
@@ -4844,6 +5056,397 @@ public class SingBoxOptions {
         public Boolean quic_proxy_mode;
 
         public Boolean reuse;
+
+    }
+
+
+    public static class OptimisticDNSOptions extends SingBoxOption {
+
+        public Boolean enabled;
+
+        public String timeout;
+
+    }
+
+    public static class DomainResolveOptions extends SingBoxOption {
+
+        public String server;
+
+        public String strategy;
+
+        public Boolean disable_cache;
+
+        public Integer rewrite_ttl;
+
+        public String client_subnet;
+
+    }
+
+    public static class Outbound_NaiveOptions extends Outbound {
+
+        public String server;
+
+        public Integer server_port;
+
+        public String username;
+
+        public String password;
+
+        public Integer insecure_concurrency;
+
+        public Map<String, String> extra_headers;
+
+        public Boolean udp_over_tcp;
+
+        public Boolean quic;
+
+        public String quic_congestion_control;
+
+        public Long stream_receive_window;
+
+        public Long quic_session_receive_window;
+
+        public OutboundTLSOptions tls;
+
+        public String detour;
+
+        public String bind_interface;
+
+        public String inet4_bind_address;
+
+        public String inet6_bind_address;
+
+        public String protect_path;
+
+        public Integer routing_mark;
+
+        public Boolean reuse_addr;
+
+        public Boolean bind_address_no_port;
+
+        public String connect_timeout;
+
+        public Boolean tcp_fast_open;
+
+        public Boolean tcp_multi_path;
+
+        public String tcp_keep_alive;
+
+        public String tcp_keep_alive_interval;
+
+        public Boolean disable_tcp_keep_alive;
+
+        public Boolean udp_fragment;
+
+        public Object domain_resolver;
+
+        public String domain_strategy;
+
+        public String network_strategy;
+
+        public List<String> network_type;
+
+        public List<String> fallback_network_type;
+
+        public String fallback_delay;
+
+    }
+
+    public static class Outbound_TrustTunnelOptions extends Outbound {
+
+        public String server;
+
+        public Integer server_port;
+
+        public Object network;
+
+        public String username;
+
+        public String password;
+
+        public Boolean health_check;
+
+        public Boolean quic;
+
+        public String quic_congestion_control;
+
+        public OutboundTLSOptions tls;
+
+        public String detour;
+
+        public String bind_interface;
+
+        public String inet4_bind_address;
+
+        public String inet6_bind_address;
+
+        public String protect_path;
+
+        public Integer routing_mark;
+
+        public Boolean reuse_addr;
+
+        public Boolean bind_address_no_port;
+
+        public String connect_timeout;
+
+        public Boolean tcp_fast_open;
+
+        public Boolean tcp_multi_path;
+
+        public String tcp_keep_alive;
+
+        public String tcp_keep_alive_interval;
+
+        public Boolean disable_tcp_keep_alive;
+
+        public Boolean udp_fragment;
+
+        public Object domain_resolver;
+
+        public String domain_strategy;
+
+        public String network_strategy;
+
+        public List<String> network_type;
+
+        public List<String> fallback_network_type;
+
+        public String fallback_delay;
+
+    }
+
+    public static class TailcatDERPServer extends SingBoxOption {
+
+        public String host_name;
+
+        public String ipv4;
+
+        public String ipv6;
+
+        public Integer stun_port;
+
+        public Boolean stun_only;
+
+        public Integer derp_port;
+
+        public Boolean insecure_for_tests;
+
+    }
+
+    public static class Outbound_TailcatOptions extends Outbound {
+
+        public String server_public_key;
+
+        public String server_disco_key;
+
+        public String private_key;
+
+        public String derp_map_url;
+
+        public Integer derp_region;
+
+        public List<TailcatDERPServer> derp_servers;
+
+        public String detour;
+
+        public Object domain_resolver;
+
+    }
+
+    public static class Endpoint extends SingBoxOption {
+
+        public String type;
+
+        public String tag;
+
+    }
+
+    public static class TailscaleSSHServerOptions extends SingBoxOption {
+
+        public Boolean enabled;
+
+    }
+
+    public static class Endpoint_TailscaleOptions extends Endpoint {
+
+        public String state_directory;
+
+        public String auth_key;
+
+        public String control_url;
+
+        public Boolean ephemeral;
+
+        public String hostname;
+
+        public Boolean accept_routes;
+
+        public String exit_node;
+
+        public Boolean exit_node_allow_lan_access;
+
+        public List<String> advertise_routes;
+
+        public Boolean advertise_exit_node;
+
+        public List<String> advertise_tags;
+
+        public Integer listen_port;
+
+        public String taildrop_directory;
+
+        public TailscaleSSHServerOptions ssh_server;
+
+        public Boolean system_interface;
+
+        public String system_interface_name;
+
+        public Integer system_interface_mtu;
+
+        public String udp_timeout;
+
+        public String detour;
+
+        public Object domain_resolver;
+
+    }
+
+    public static class Endpoint_MASQUEClientOptions extends Endpoint {
+
+        public String server;
+
+        public Integer server_port;
+
+        public List<String> local_address;
+
+        public String path;
+
+        public Integer http_version;
+
+        public Boolean disable_version_fallback;
+
+        public Map<String, List<String>> headers;
+
+        public Integer mtu;
+
+        public OutboundTLSOptions tls;
+
+        public String detour;
+
+        public Object domain_resolver;
+
+    }
+
+    public static class OpenVPNControlWrapOptions extends SingBoxOption {
+
+        public String type;
+
+        public String key;
+
+        public Integer direction;
+
+    }
+
+    public static class OpenVPNOutboundTLSOptions extends SingBoxOption {
+
+        public Boolean enabled;
+
+        public String server_name;
+
+        public String server_name_type;
+
+        public List<String> remote_certificate_ku;
+
+        public List<String> remote_certificate_eku;
+
+        public String certificate;
+
+        public String client_certificate;
+
+        public String client_key;
+
+        public String peer_fingerprint;
+
+        public OpenVPNControlWrapOptions control_wrap;
+
+    }
+
+    public static class Endpoint_OpenVPNClientOptions extends Endpoint {
+
+        public String server;
+
+        public Integer server_port;
+
+        public String network;
+
+        public String username;
+
+        public String password;
+
+        public String cipher;
+
+        public List<String> data_ciphers;
+
+        public String auth;
+
+        public String compression;
+
+        public Boolean redirect_gateway;
+
+        public OpenVPNOutboundTLSOptions tls;
+
+        public String detour;
+
+        public Object domain_resolver;
+
+    }
+
+    public static class OpenConnectTLSOptions extends SingBoxOption {
+
+        public String peer_fingerprint;
+
+        public String certificate_authority;
+
+        public String client_certificate;
+
+        public String client_key;
+
+        public String client_key_password;
+
+        public String mca_certificate;
+
+        public String mca_key;
+
+        public String mca_key_password;
+
+    }
+
+    public static class Endpoint_OpenConnectOptions extends Endpoint {
+
+        public String server;
+
+        public String flavor;
+
+        public String username;
+
+        public String password;
+
+        public String auth_group;
+
+        public String reported_os;
+
+        public String user_agent;
+
+        public String local_hostname;
+
+        public Boolean allow_insecure_crypto;
+
+        public OpenConnectTLSOptions tls;
+
+        public String detour;
+
+        public Object domain_resolver;
 
     }
 
