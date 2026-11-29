@@ -1099,4 +1099,10 @@
     <string name="custom_plugin_placeholder_log_level">当前日志级别名称</string>
     <string name="custom_plugin_placeholder_cache_dir">插件临时缓存目录路径</string>
     <string name="pref_sum_hysteria_disable_chrome_parrot">为 Hysteria2 禁用 Chrome TLS/QUIC 指纹伪装</string>
+    <string name="connection_test_ignore_handshake_time">忽略握手时间</string>
+    <string name="connection_test_ignore_handshake_time_summary">测量 URL 测试延迟时排除初始 TCP/TLS 握手耗时</string>
+    <string name="ip_test_servers">IP 检测服务器</string>
+    <string name="ip_test_servers_description">用于检测出口 IP 的自定义端点，每行一个 URL</string>
+    <string name="auto_detect_ip">自动检测 IP</string>
+    <string name="auto_detect_ip_summary">连接或测试后自动检测出口 IP 地址</string>
 </resources>

@@ -380,6 +380,9 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var defaultDownloadSpeed by configurationStore.stringToInt(Key.DEFAULT_DOWNLOAD_SPEED) { 0 }
     var certProvider by configurationStore.string(Key.CERT_PROVIDER) { "system" }
     var connectionTestUnifiedDelay by configurationStore.boolean(Key.CONNECTION_TEST_UNIFIED_DELAY) { false }
+    var connectionTestIgnoreHandshakeTime by configurationStore.boolean(Key.CONNECTION_TEST_IGNORE_HANDSHAKE_TIME) { false }
+    var ipTestServers by configurationStore.string(Key.IP_TEST_SERVERS) { "" }
+    var autoDetectIP by configurationStore.boolean(Key.AUTO_DETECT_IP) { false }
 
     override fun onPreferenceDataStoreChanged(store: PreferenceDataStore, key: String) {
     }

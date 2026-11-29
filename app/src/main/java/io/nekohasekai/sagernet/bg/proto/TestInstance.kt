@@ -32,7 +32,7 @@ class TestInstance(profile: ProxyEntity, val link: String, private val timeout: 
                             // wait for plugin start
                             delay(500)
                         }
-                        c.tryResume(Libcore.urlTestWithMode(box, link, timeout, DataStore.connectionTestUnifiedDelay))
+                        c.tryResume(Libcore.urlTestWithMode(box, link, timeout, DataStore.connectionTestUnifiedDelay || DataStore.connectionTestIgnoreHandshakeTime))
                     } catch (e: Exception) {
                         c.tryResumeWithException(e)
                     }

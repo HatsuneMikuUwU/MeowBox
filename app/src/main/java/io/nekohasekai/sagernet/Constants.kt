@@ -247,6 +247,9 @@ object Key {
     const val DEFAULT_DOWNLOAD_SPEED = "defaultDownloadSpeed"
     const val CERT_PROVIDER = "certProvider"
     const val CONNECTION_TEST_UNIFIED_DELAY = "connectionTestUnifiedDelay"
+    const val CONNECTION_TEST_IGNORE_HANDSHAKE_TIME = "connectionTestIgnoreHandshakeTime"
+    const val IP_TEST_SERVERS = "ipTestServers"
+    const val AUTO_DETECT_IP = "autoDetectIP"
 }
 
 object TunImplementation {

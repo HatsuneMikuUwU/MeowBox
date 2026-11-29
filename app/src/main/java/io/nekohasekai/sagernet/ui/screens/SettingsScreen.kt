@@ -876,9 +876,12 @@ fun SettingsScreen(
                 val ntpEnabled = store.getBoolean(Key.NTP_ENABLE, false)
                 val disableKeepAlive = store.getBoolean(Key.DISABLE_TCP_KEEP_ALIVE, false)
                 PrefCategory(titleRes = R.string.cag_misc) {
+                    val testUrlSummary = store.getString(Key.CONNECTION_TEST_URL, DataStore.connectionTestURL).ifBlank { DataStore.connectionTestURL }
+                    val testConcSummary = store.getInt(Key.CONNECTION_TEST_CONCURRENT, DataStore.connectionTestConcurrent)
+                    val testTimeoutSummary = store.getInt(Key.CONNECTION_TEST_TIMEOUT, DataStore.connectionTestTimeout)
                     PrefActionRow(
                         title = stringResource(R.string.connection_test_url),
-                        summary = "${DataStore.connectionTestURL} (${DataStore.connectionTestConcurrent}x, ${DataStore.connectionTestTimeout}ms)",
+                        summary = "$testUrlSummary (${testConcSummary}x, ${testTimeoutSummary}ms)",
                         icon = Icons.Rounded.NetworkCheck,
                         position = ExpressiveGroupPosition.TOP,
                         onClick = { showUrlTestDialog = true },
@@ -889,6 +892,29 @@ fun SettingsScreen(
                         icon = Icons.Rounded.NetworkCheck,
                         titleRes = R.string.connection_test_unified_delay,
                         summaryRes = R.string.connection_test_unified_delay_summary,
+                    )
+                    StoreSwitchPref(
+                        store = store,
+                        key = Key.CONNECTION_TEST_IGNORE_HANDSHAKE_TIME,
+                        icon = Icons.Rounded.Timer,
+                        titleRes = R.string.connection_test_ignore_handshake_time,
+                        summaryRes = R.string.connection_test_ignore_handshake_time_summary,
+                    )
+                    StoreEditTextPref(
+                        store = store,
+                        key = Key.IP_TEST_SERVERS,
+                        icon = Icons.Rounded.Public,
+                        titleRes = R.string.ip_test_servers,
+                        dialogMessageRes = R.string.ip_test_servers_description,
+                        defaultValue = "",
+                        multiline = true,
+                    )
+                    StoreSwitchPref(
+                        store = store,
+                        key = Key.AUTO_DETECT_IP,
+                        icon = Icons.Rounded.TravelExplore,
+                        titleRes = R.string.auto_detect_ip,
+                        summaryRes = R.string.auto_detect_ip_summary,
                     )
                     StoreSwitchPref(
                         store = store,
@@ -1147,9 +1173,12 @@ fun SettingsScreen(
             },
             confirmButton = {
                 DialogConfirmButton(label = stringResource(android.R.string.ok)) {
-                    DataStore.connectionTestURL = url.trim()
-                    DataStore.connectionTestConcurrent = (concurrent.toIntOrNull() ?: 5).coerceIn(1, 64)
-                    DataStore.connectionTestTimeout = (timeout.toIntOrNull() ?: 3000).coerceIn(500, 30000)
+                    val cleanUrl = url.trim().ifBlank { "http://www.gstatic.com/generate_204" }
+                    val cleanConc = (concurrent.toIntOrNull() ?: 5).coerceIn(1, 64)
+                    val cleanTimeout = (timeout.toIntOrNull() ?: 3000).coerceIn(500, 30000)
+                    store.putString(Key.CONNECTION_TEST_URL, cleanUrl)
+                    store.putInt(Key.CONNECTION_TEST_CONCURRENT, cleanConc)
+                    store.putInt(Key.CONNECTION_TEST_TIMEOUT, cleanTimeout)
                     showUrlTestDialog = false
                 }
             },

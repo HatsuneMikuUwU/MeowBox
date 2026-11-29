@@ -1186,4 +1186,10 @@
     <string name="custom_plugin_placeholder_log_level">Current log level name</string>
     <string name="custom_plugin_placeholder_cache_dir">Plugin temporary cache directory path</string>
     <string name="pref_sum_hysteria_disable_chrome_parrot">Disable Chrome TLS/QUIC fingerprint imitation for Hysteria2</string>
+    <string name="connection_test_ignore_handshake_time">Ignore Handshake Time</string>
+    <string name="connection_test_ignore_handshake_time_summary">Exclude initial TCP/TLS handshake time when measuring URL test latency</string>
+    <string name="ip_test_servers">IP Test Servers</string>
+    <string name="ip_test_servers_description">Custom endpoints for IP / exit address detection, one URL per line</string>
+    <string name="auto_detect_ip">Auto Detect IP</string>
+    <string name="auto_detect_ip_summary">Automatically detect outbound IP address after connecting or testing</string>
 </resources>
