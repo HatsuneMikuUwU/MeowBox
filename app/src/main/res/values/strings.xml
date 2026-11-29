@@ -1165,4 +1165,6 @@
     <string name="pref_hint_shadowquic_cc">Supported values: bbr, cubic, new_reno, brutal</string>
     <string name="pref_hint_sunnyquic_extra_paths">SunnyQUIC multipath endpoints, one per line</string>
     <string name="pref_hint_sunnyquic_max_paths">Maximum SunnyQUIC concurrent paths (0 = default)</string>
+    <string name="custom_plugin_approved_ids_empty">No approved custom plugin IDs yet. Approve one in Settings &gt; Plugin Manager first.</string>
+    <string name="custom_plugin_not_approved_summary">%1$s (not approved)</string>
 </resources>

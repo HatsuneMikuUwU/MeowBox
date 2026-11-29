@@ -29,6 +29,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -52,19 +53,49 @@ import io.nekohasekai.sagernet.ui.components.PrefCategory
 import io.nekohasekai.sagernet.ui.components.blurBackdropSource
 import io.nekohasekai.sagernet.ui.components.floatingTopBarSpace
 import io.nekohasekai.sagernet.ui.components.hapticClick
+import androidx.lifecycle.lifecycleScope
+import io.nekohasekai.sagernet.ui.components.InstalledPluginOption
+import io.nekohasekai.sagernet.ui.components.loadCachedInstalledPluginOptions
 import io.nekohasekai.sagernet.ui.components.loadInstalledPluginOptions
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import io.nekohasekai.sagernet.ui.components.parseApprovedPluginIds
 import io.nekohasekai.sagernet.ui.components.rememberBlurBackdrop
 import io.nekohasekai.sagernet.utils.PackageCache
 
 class PluginManagerActivity : ThemedActivity() {
 
-    private var refreshTrigger = mutableStateOf(0)
+    private var installedPluginsState = mutableStateOf<List<InstalledPluginOption>>(emptyList())
+    private var hasPaused = false
+
+    private fun refreshPluginsAsync(forceReload: Boolean) {
+        lifecycleScope.launch {
+            val loaded = withContext(Dispatchers.IO) {
+                if (forceReload) {
+                    PackageCache.reload()
+                }
+                loadInstalledPluginOptions()
+            }
+            installedPluginsState.value = loaded
+        }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        hasPaused = true
+    }
 
     override fun onResume() {
         super.onResume()
-        PackageCache.reload()
-        refreshTrigger.value++
+        if (hasPaused) {
+            hasPaused = false
+            refreshPluginsAsync(forceReload = true)
+        } else if (PackageCache.isLoaded()) {
+            installedPluginsState.value = loadCachedInstalledPluginOptions()
+        } else {
+            refreshPluginsAsync(forceReload = false)
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -75,14 +106,20 @@ class PluginManagerActivity : ThemedActivity() {
             val backdrop = rememberBlurBackdrop()
             val topSpace = floatingTopBarSpace()
             val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-            val tick by refreshTrigger
+            val installedPlugins by installedPluginsState
 
             var showApprovedDialog by remember { mutableStateOf(false) }
             var showPrefixDialog by remember { mutableStateOf(false) }
             var approvedSummaryTick by remember { mutableStateOf(0) }
             var prefixText by remember { mutableStateOf(DataStore.customPluginPrefix) }
 
-            val installedPlugins = remember(tick) { loadInstalledPluginOptions() }
+            LaunchedEffect(Unit) {
+                if (PackageCache.isLoaded()) {
+                    installedPluginsState.value = loadCachedInstalledPluginOptions()
+                } else {
+                    refreshPluginsAsync(forceReload = false)
+                }
+            }
             val notInstalledPlugins = remember(installedPlugins) {
                 val installedIds = installedPlugins.mapTo(HashSet()) { it.pluginId }
                 PluginEntry.values().filter { it.pluginId !in installedIds }
@@ -196,8 +233,7 @@ class PluginManagerActivity : ThemedActivity() {
                     actions = {
                         IconButton(
                             onClick = hapticClick {
-                                PackageCache.reload()
-                                refreshTrigger.value++
+                                refreshPluginsAsync(forceReload = true)
                             }
                         ) {
                             Icon(
@@ -237,8 +273,7 @@ class PluginManagerActivity : ThemedActivity() {
                                 val next = inputState.text.toString()
                                 DataStore.customPluginPrefix = next
                                 prefixText = next
-                                PackageCache.reload()
-                                refreshTrigger.value++
+                                refreshPluginsAsync(forceReload = true)
                                 showPrefixDialog = false
                             },
                         )

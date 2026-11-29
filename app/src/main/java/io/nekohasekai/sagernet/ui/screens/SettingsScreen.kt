@@ -812,7 +812,7 @@ fun SettingsScreen(
             // Misc Settings (Connection Test, API, Keep-Alive, NTP & Maintenance)
             item {
                 val installedPluginsSummary = remember {
-                    val installed = io.nekohasekai.sagernet.ui.components.loadInstalledPluginOptions()
+                    val installed = io.nekohasekai.sagernet.ui.components.loadCachedInstalledPluginOptions()
                     if (installed.isEmpty()) null else installed.joinToString(", ") { "${it.pluginId} (${it.provider})" }
                 } ?: stringResource(R.string.no_plugin_found)
                 PrefCategory(titleRes = R.string.plugin) {

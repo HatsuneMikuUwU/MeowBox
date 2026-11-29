@@ -26,6 +26,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -40,6 +41,8 @@ import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.plugin.PluginManager.loadString
 import io.nekohasekai.sagernet.utils.PackageCache
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import moe.matsuri.nb4a.plugin.Plugins
 
 data class InstalledPluginOption(
@@ -49,8 +52,8 @@ data class InstalledPluginOption(
     val version: String,
 )
 
-fun loadInstalledPluginOptions(): List<InstalledPluginOption> {
-    PackageCache.awaitLoadSync()
+fun loadCachedInstalledPluginOptions(): List<InstalledPluginOption> {
+    if (!PackageCache.isLoaded()) return emptyList()
     return PackageCache.installedPluginPackages.mapNotNull { (packageName, pkg) ->
         runCatching {
             val id = pkg.providers?.firstOrNull()?.loadString(Plugins.METADATA_KEY_ID)
@@ -63,6 +66,11 @@ fun loadInstalledPluginOptions(): List<InstalledPluginOption> {
             )
         }.getOrNull()
     }.sortedBy { it.pluginId }
+}
+
+fun loadInstalledPluginOptions(): List<InstalledPluginOption> {
+    PackageCache.awaitLoadSync()
+    return loadCachedInstalledPluginOptions()
 }
 
 fun parseApprovedPluginIds(raw: String): Set<String> {
@@ -86,7 +94,12 @@ fun ApprovedCustomPluginsDialog(
 ) {
     var approvedIds by remember { mutableStateOf(parseApprovedPluginIds(DataStore.approvedCustomPluginIds)) }
     val manualInputState = rememberTextFieldState()
-    val installedPlugins = remember { loadInstalledPluginOptions() }
+    var installedPlugins by remember { mutableStateOf(loadCachedInstalledPluginOptions()) }
+    LaunchedEffect(Unit) {
+        if (!PackageCache.isLoaded()) {
+            installedPlugins = withContext(Dispatchers.IO) { loadInstalledPluginOptions() }
+        }
+    }
     val installedIds = remember(installedPlugins) { installedPlugins.mapTo(HashSet()) { it.pluginId } }
     val manualIds = remember(approvedIds, installedIds) { approvedIds.filter { it !in installedIds }.sorted() }
 

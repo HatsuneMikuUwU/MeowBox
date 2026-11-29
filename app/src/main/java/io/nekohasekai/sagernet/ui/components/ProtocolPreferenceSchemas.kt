@@ -232,6 +232,7 @@ fun ProtocolPreferenceComposeScreen(
                                         icon = item.icon,
                                         enabled = enabled,
                                         position = pos,
+                                        emptyMessage = item.dialogMessage?.resolve(),
                                     )
                                 }
                                 PrefFieldType.EDIT_TEXT -> {
@@ -1238,7 +1239,7 @@ object ProtocolPreferenceSchemas {
             key = null,
             title = PrefText.Res(R.string.action_custom_plugin),
             items = listOf(
-                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "pluginId", title = PrefText.Literal("Plugin ID"), icon = Icons.Rounded.Layers, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.LIST, key = "pluginId", title = PrefText.Literal("Plugin ID"), icon = Icons.Rounded.Layers, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null, dialogMessage = PrefText.Res(R.string.custom_plugin_approved_ids_empty)),
                 PrefFieldSpec(type = PrefFieldType.SWITCH, key = "supportProtect", title = PrefText.Literal("Support Protect Socket"), icon = Icons.Rounded.Shield, summary = PrefText.Res(R.string.pref_sum_custom_plugin_protect), defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "commandArgs", title = PrefText.Literal("Command Arguments"), icon = Icons.Rounded.Code, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null, dialogMessage = PrefText.Res(R.string.pref_hint_custom_plugin_args)),
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "configFileName", title = PrefText.Literal("Config File Name"), icon = Icons.Rounded.ListAlt, summary = null, defaultValue = "config.json", entriesRes = null, entryValuesRes = null, dependency = null),

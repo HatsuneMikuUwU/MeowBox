@@ -1078,4 +1078,6 @@
     <string name="pref_hint_shadowquic_cc">可选值：bbr、cubic、new_reno、brutal</string>
     <string name="pref_hint_sunnyquic_extra_paths">SunnyQUIC 多路径端点，每行一个</string>
     <string name="pref_hint_sunnyquic_max_paths">SunnyQUIC 最大并发路径数（0 表示默认）</string>
+    <string name="custom_plugin_approved_ids_empty">暂无已批准的自定义插件 ID。请先在“设置 &gt; 插件管理”中批准。</string>
+    <string name="custom_plugin_not_approved_summary">%1$s（未批准）</string>
 </resources>

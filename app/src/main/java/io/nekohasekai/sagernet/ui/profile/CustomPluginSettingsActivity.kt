@@ -1,9 +1,13 @@
 package io.nekohasekai.sagernet.ui.profile
 
+import io.nekohasekai.sagernet.R
+import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.fmt.plugin.CustomPluginBean
 import io.nekohasekai.sagernet.ktx.applyDefaultValues
+import io.nekohasekai.sagernet.ui.components.ComposePreferenceStore
 import io.nekohasekai.sagernet.ui.components.PrefSectionSpec
 import io.nekohasekai.sagernet.ui.components.ProtocolPreferenceSchemas
+import io.nekohasekai.sagernet.ui.components.parseApprovedPluginIds
 import moe.matsuri.nb4a.proxy.PreferenceBinding
 import moe.matsuri.nb4a.proxy.PreferenceBindingManager
 import moe.matsuri.nb4a.proxy.Type
@@ -32,4 +36,24 @@ class CustomPluginSettingsActivity : ProfileSettingsActivity<CustomPluginBean>()
     }
 
     override val preferenceSchema: List<PrefSectionSpec> = ProtocolPreferenceSchemas.CustomPlugin
+
+    override fun resolvePreferenceListOptions(
+        key: String,
+        store: ComposePreferenceStore,
+    ): Pair<List<String>, List<String>>? {
+        if (key != "pluginId") return null
+        val approvedIds = parseApprovedPluginIds(DataStore.approvedCustomPluginIds).sorted()
+        val current = store.getString("pluginId", "").trim()
+        val entries = mutableListOf<String>()
+        val values = mutableListOf<String>()
+        if (current.isNotEmpty() && current !in approvedIds) {
+            entries += getString(R.string.custom_plugin_not_approved_summary, current)
+            values += current
+        }
+        for (id in approvedIds) {
+            entries += id
+            values += id
+        }
+        return entries to values
+    }
 }

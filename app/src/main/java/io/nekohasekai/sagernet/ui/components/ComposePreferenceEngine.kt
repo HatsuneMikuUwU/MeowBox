@@ -472,6 +472,7 @@ fun StoreListPrefRaw(
     icon: ImageVector? = null,
     enabled: Boolean = true,
     position: ExpressiveGroupPosition = ExpressiveGroupPosition.MIDDLE,
+    emptyMessage: String? = null,
     onLongClick: (() -> Unit)? = null,
     onChanged: ((String) -> Unit)? = null,
 ) {
@@ -496,24 +497,38 @@ fun StoreListPrefRaw(
             title = title,
             onDismiss = { showDialog = false },
             text = {
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    itemsIndexed(entries) { idx, label ->
-                        val value = entryValues.getOrElse(idx) { label }
-                        DialogOptionRow(
-                            label = label,
-                            selected = value == currentValue,
-                            onClick = {
-                                store.putString(key, value)
-                                onChanged?.invoke(value)
-                                showDialog = false
-                            },
-                        )
+                if (entries.isEmpty() && !emptyMessage.isNullOrBlank()) {
+                    Text(
+                        text = emptyMessage,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                } else {
+                    LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        itemsIndexed(entries) { idx, label ->
+                            val value = entryValues.getOrElse(idx) { label }
+                            DialogOptionRow(
+                                label = label,
+                                selected = value == currentValue,
+                                onClick = {
+                                    store.putString(key, value)
+                                    onChanged?.invoke(value)
+                                    showDialog = false
+                                },
+                            )
+                        }
                     }
                 }
             },
             confirmButton = {
-                DialogCancelButton(label = stringResource(android.R.string.cancel)) {
-                    showDialog = false
+                if (entries.isEmpty() && !emptyMessage.isNullOrBlank()) {
+                    DialogConfirmButton(label = stringResource(android.R.string.ok)) {
+                        showDialog = false
+                    }
+                } else {
+                    DialogCancelButton(label = stringResource(android.R.string.cancel)) {
+                        showDialog = false
+                    }
                 }
             },
         )
