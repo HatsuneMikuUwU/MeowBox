@@ -68,6 +68,7 @@ object Key {
 
     const val CONNECTION_TEST_URL = "connectionTestURL"
     const val CONNECTION_TEST_TIMEOUT = "connectionTestTimeout"
+    const val CONNECTION_TEST_CONCURRENT = "connectionTestConcurrent"
 
     const val NETWORK_CHANGE_RESET_CONNECTIONS = "networkChangeResetConnections"
     const val WAKE_RESET_CONNECTIONS = "wakeResetConnections"
