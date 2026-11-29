@@ -25,7 +25,6 @@ import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -47,12 +46,13 @@ import io.nekohasekai.sagernet.ui.components.ApprovedCustomPluginsDialog
 import io.nekohasekai.sagernet.ui.components.DialogCancelButton
 import io.nekohasekai.sagernet.ui.components.DialogConfirmButton
 import io.nekohasekai.sagernet.ui.components.ExpressiveGroupPosition
+import io.nekohasekai.sagernet.ui.components.FloatingBarHeight
+import io.nekohasekai.sagernet.ui.components.FloatingGlassButton
 import io.nekohasekai.sagernet.ui.components.FloatingTopBar
 import io.nekohasekai.sagernet.ui.components.PrefActionRow
 import io.nekohasekai.sagernet.ui.components.PrefCategory
 import io.nekohasekai.sagernet.ui.components.blurBackdropSource
 import io.nekohasekai.sagernet.ui.components.floatingTopBarSpace
-import io.nekohasekai.sagernet.ui.components.hapticClick
 import androidx.lifecycle.lifecycleScope
 import io.nekohasekai.sagernet.ui.components.InstalledPluginOption
 import io.nekohasekai.sagernet.ui.components.loadCachedInstalledPluginOptions
@@ -230,15 +230,17 @@ class PluginManagerActivity : ThemedActivity() {
                     title = stringResource(R.string.plugin),
                     onBack = { finish() },
                     backdrop = backdrop,
-                    actions = {
-                        IconButton(
-                            onClick = hapticClick {
-                                refreshPluginsAsync(forceReload = true)
-                            }
+                    trailingButton = {
+                        FloatingGlassButton(
+                            contentDescription = "Refresh",
+                            onClick = { refreshPluginsAsync(forceReload = true) },
+                            backdrop = backdrop,
+                            size = FloatingBarHeight,
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Refresh,
-                                contentDescription = "Refresh",
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurface,
                             )
                         }
                     },

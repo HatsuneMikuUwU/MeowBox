@@ -370,6 +370,7 @@ fun FloatingTopBar(
     backdrop: LayerBackdrop? = LocalBlurBackdrop.current,
     onBack: (() -> Unit)? = null,
     actions: (@Composable RowScope.() -> Unit)? = null,
+    trailingButton: (@Composable () -> Unit)? = null,
 ) {
     val cs = MaterialTheme.colorScheme
     val brush = remember(cs.background) { topScrim(cs.background) }
@@ -422,7 +423,9 @@ fun FloatingTopBar(
             } else {
                 Spacer(modifier = Modifier.weight(1f))
             }
-            if (actions != null) {
+            if (trailingButton != null) {
+                trailingButton()
+            } else if (actions != null) {
                 Row(
                     modifier = Modifier
                         .height(FloatingBarHeight)
