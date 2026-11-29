@@ -41,6 +41,7 @@ fun Project.setupCommon() {
                 minorApiLevel = 2
             }
         }
+        ndkVersion = "30.0.16248370"
         defaultConfig {
             minSdk = 24
             targetSdk = 37
@@ -72,8 +73,6 @@ fun Project.setupCommon() {
             checkAllWarnings = true
             checkReleaseBuilds = true
             warningsAsErrors = true
-            textReport = true
-            htmlReport = true
         }
         packaging {
             resources.excludes.addAll(

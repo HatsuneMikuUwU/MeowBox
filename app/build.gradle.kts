@@ -113,7 +113,7 @@ dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }
 
-val buildHevTun by tasks.registering {
+val buildHevTun = tasks.register("buildHevTun") {
     val hevAbis = listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
     val scriptPath = rootProject.file("buildScript/compile-hevtun.sh").absolutePath
     val workDir = rootProject.projectDir
