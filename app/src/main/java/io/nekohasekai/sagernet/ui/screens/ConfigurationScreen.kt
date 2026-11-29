@@ -137,6 +137,7 @@ import androidx.compose.material.icons.rounded.Hub
 import androidx.compose.material.icons.rounded.Https
 import androidx.compose.material.icons.rounded.Lan
 import androidx.compose.material.icons.rounded.Link
+import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.RocketLaunch
@@ -772,6 +773,9 @@ fun ConfigurationScreen(
                                         },
                                         Triple(stringResource(R.string.action_shadowquic), Icons.Rounded.Bolt) {
                                             context.startActivity(Intent(context, ShadowQUICSettingsActivity::class.java))
+                                        },
+                                        Triple(stringResource(R.string.action_custom_plugin), Icons.Rounded.Extension) {
+                                            context.startActivity(Intent(context, CustomPluginSettingsActivity::class.java))
                                         },
                                         Triple(stringResource(R.string.proxy_set), Icons.Rounded.Layers) {
                                             context.startActivity(Intent(context, ProxySetSettingsActivity::class.java))

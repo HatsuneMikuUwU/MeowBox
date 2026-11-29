@@ -97,3 +97,32 @@ fun NaiveBean.buildNaiveConfig(port: Int): String {
         }
     }.toStringPretty()
 }
+
+fun buildSingBoxOutboundNaiveBean(bean: NaiveBean): moe.matsuri.nb4a.SingBoxOptions.Outbound {
+    return moe.matsuri.nb4a.SingBoxOptions.Outbound().apply {
+        type = "naive"
+        _hack_config_map["server"] = bean.serverAddress
+        _hack_config_map["server_port"] = bean.serverPort
+        bean.username.blankAsNull()?.let { _hack_config_map["username"] = it }
+        bean.password.blankAsNull()?.let { _hack_config_map["password"] = it }
+        if (bean.proto == "quic") _hack_config_map["quic"] = true
+        if (bean.insecureConcurrency > 0) _hack_config_map["insecure_concurrency"] = bean.insecureConcurrency
+        if (bean.sUoT == true) _hack_config_map["udp_over_tcp"] = true
+        bean.extraHeaders.blankAsNull()?.let { raw ->
+            val headers = linkedMapOf<String, String>()
+            for (line in raw.lines()) {
+                val idx = line.indexOf(':')
+                if (idx > 0) {
+                    val k = line.substring(0, idx).trim()
+                    val v = line.substring(idx + 1).trim()
+                    if (k.isNotEmpty()) headers[k] = v
+                }
+            }
+            if (headers.isNotEmpty()) _hack_config_map["extra_headers"] = headers
+        }
+        val tlsMap = mutableMapOf<String, Any>("enabled" to true)
+        bean.sni.blankAsNull()?.let { tlsMap["server_name"] = it }
+        bean.certificates.blankAsNull()?.let { tlsMap["certificate"] = it.lines() }
+        _hack_config_map["tls"] = tlsMap
+    }
+}

@@ -1139,4 +1139,14 @@
     <string name="custom_plugin_approved_ids">Approved custom plugin IDs</string>
     <string name="plugin_not_installed">Available plugins</string>
     <string name="plugin_not_installed_summary">Tap to download plugin APK</string>
+    <string name="action_custom_plugin" translatable="false">Custom Plugin</string>
+    <string name="provider_naive">Naive provider</string>
+    <string name="manage_plugins_summary">View installed plugins and download missing plugin APKs</string>
+    <string name="no_plugin_found">No plugins installed</string>
+    <string name="custom_plugin_approved_ids_summary">Choose which custom plugin IDs are allowed to run</string>
+    <string name="custom_plugin_approved_ids_input_hint">Enter plugin ID</string>
+    <string name="custom_plugin_approved_ids_installed">Installed plugins</string>
+    <string name="custom_plugin_approved_ids_manual">Manual IDs</string>
+    <string name="pref_sum_custom_plugin_protect">Enable VPN socket protection for this custom plugin</string>
+    <string name="action_add">Add</string>
 </resources>

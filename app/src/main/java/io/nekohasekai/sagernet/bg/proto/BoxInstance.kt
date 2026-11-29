@@ -13,6 +13,12 @@ import io.nekohasekai.sagernet.fmt.juicity.JuicityBean
 import io.nekohasekai.sagernet.fmt.juicity.buildJuicityConfig
 import io.nekohasekai.sagernet.fmt.hysteria.buildHysteria1Config
 import io.nekohasekai.sagernet.fmt.mieru.MieruBean
+import io.nekohasekai.sagernet.fmt.plugin.CustomPluginBean
+import io.nekohasekai.sagernet.fmt.plugin.CustomPluginRenderContext
+import io.nekohasekai.sagernet.fmt.plugin.buildCustomPluginConfig
+import io.nekohasekai.sagernet.fmt.plugin.renderCommandArgs
+import io.nekohasekai.sagernet.fmt.plugin.renderEnvironment
+import io.nekohasekai.sagernet.fmt.plugin.sanitizedConfigFileName
 import io.nekohasekai.sagernet.fmt.shadowquic.ShadowQUICBean
 import io.nekohasekai.sagernet.fmt.shadowquic.buildShadowQUICConfig
 import io.nekohasekai.sagernet.fmt.mieru.buildMieruConfig
@@ -92,6 +98,15 @@ abstract class BoxInstance(
                     is JuicityBean -> {
                         initPlugin("juicity-plugin")
                         pluginConfigs[port] = profile.type to bean.buildJuicityConfig(port)
+                    }
+
+                    is CustomPluginBean -> {
+                        val res = PluginManager.resolveCustomPluginExecutable(bean.pluginId)
+                        pluginPath[bean.pluginId.trim()] = res
+                        pluginConfigs[port] = profile.type to bean.buildCustomPluginConfig(
+                            port = port,
+                            cacheDir = app.cacheDir.absolutePath,
+                        )
                     }
 
                     is HysteriaBean -> {
@@ -222,6 +237,31 @@ abstract class BoxInstance(
                         )
 
                         processes.start(commands)
+                    }
+
+                    bean is CustomPluginBean -> {
+                        var configPath = ""
+                        if (config.isNotEmpty()) {
+                            val configFile = File(cacheDir, bean.sanitizedConfigFileName(port))
+                            configFile.parentFile?.mkdirs()
+                            configFile.writeText(config)
+                            cacheFiles.add(configFile)
+                            configPath = configFile.absolutePath
+                        }
+                        val ctx = CustomPluginRenderContext(
+                            port = port,
+                            shouldProtect = bean.supportProtect == true,
+                            logLevel = DataStore.logLevel,
+                            cacheDir = cacheDir.absolutePath,
+                            configFileToken = configPath,
+                        )
+                        val exePath = pluginPath[bean.pluginId.trim()]?.path
+                            ?: PluginManager.resolveCustomPluginExecutable(bean.pluginId).path
+                        val commands = mutableListOf(exePath).apply {
+                            addAll(bean.renderCommandArgs(ctx))
+                        }
+                        val envMap = bean.renderEnvironment(ctx)
+                        processes.start(commands, envMap)
                     }
 
                     bean is HysteriaBean -> {

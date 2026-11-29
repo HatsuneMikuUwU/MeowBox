@@ -24,6 +24,8 @@ import moe.matsuri.nb4a.proxy.shadowtls.ShadowTLSBean
 import io.nekohasekai.sagernet.fmt.direct.DirectBean
 import io.nekohasekai.sagernet.fmt.masque.MASQUEBean
 import io.nekohasekai.sagernet.fmt.openconnect.OpenConnectBean
+import io.nekohasekai.sagernet.fmt.plugin.CustomPluginBean
+import io.nekohasekai.sagernet.fmt.plugin.buildCustomPluginConfig
 import io.nekohasekai.sagernet.fmt.shadowquic.ShadowQUICBean
 import io.nekohasekai.sagernet.fmt.shadowquic.buildShadowQUICConfig
 import io.nekohasekai.sagernet.fmt.shadowquic.toUri
@@ -103,6 +105,7 @@ data class ProxyEntity(
     var proxySetBean: ProxySetBean? = null,
     var trustTunnelBean: TrustTunnelBean? = null,
     var shadowQUICBean: ShadowQUICBean? = null,
+    var customPluginBean: CustomPluginBean? = null,
 ) : Serializable() {
 
     companion object {
@@ -134,6 +137,7 @@ data class ProxyEntity(
         const val TYPE_PROXY_SET = 31
         const val TYPE_TRUST_TUNNEL = 32
         const val TYPE_SHADOWQUIC = 33
+        const val TYPE_CUSTOM_PLUGIN = 34
 
         const val TYPE_CONFIG = 998
         const val TYPE_NEKO = 999
@@ -233,6 +237,7 @@ data class ProxyEntity(
             TYPE_PROXY_SET -> proxySetBean = KryoConverters.proxySetDeserialize(byteArray)
             TYPE_TRUST_TUNNEL -> trustTunnelBean = KryoConverters.trustTunnelDeserialize(byteArray)
             TYPE_SHADOWQUIC -> shadowQUICBean = KryoConverters.shadowQUICDeserialize(byteArray)
+            TYPE_CUSTOM_PLUGIN -> customPluginBean = KryoConverters.customPluginDeserialize(byteArray)
         }
     }
 
@@ -266,6 +271,7 @@ data class ProxyEntity(
         TYPE_PROXY_SET -> proxySetBean?.displayType() ?: "Proxy Set"
         TYPE_TRUST_TUNNEL -> "TrustTunnel"
         TYPE_SHADOWQUIC -> if (shadowQUICBean?.subProtocol == ShadowQUICBean.SUB_PROTOCOL_SUNNY_QUIC) "SunnyQUIC" else "ShadowQUIC"
+        TYPE_CUSTOM_PLUGIN -> "Custom Plugin"
         else -> "Undefined type $type"
     }
 
@@ -381,6 +387,11 @@ data class ProxyEntity(
                                 append(bean.buildShadowQUICConfig(port))
                             }
 
+                            is CustomPluginBean -> {
+                                append("\n\n")
+                                append(bean.buildCustomPluginConfig(port))
+                            }
+
                             is NaiveBean -> {
                                 append("\n\n")
                                 append(bean.buildNaiveConfig(port))
@@ -403,7 +414,8 @@ data class ProxyEntity(
             TYPE_MIERU -> true
             TYPE_SHADOWQUIC -> true
             TYPE_JUICITY -> DataStore.providerJuicity == 1
-            TYPE_NAIVE -> true
+            TYPE_CUSTOM_PLUGIN -> true
+            TYPE_NAIVE -> DataStore.providerNaive != 0
             TYPE_HYSTERIA -> !hysteriaBean!!.canUseSingBox()
             TYPE_NEKO -> true
             else -> false
@@ -510,6 +522,7 @@ data class ProxyEntity(
         nekoBean = null
         trustTunnelBean = null
         shadowQUICBean = null
+        customPluginBean = null
 
         when (bean) {
             is SOCKSBean -> {
@@ -642,6 +655,11 @@ data class ProxyEntity(
                 shadowQUICBean = bean
             }
 
+            is CustomPluginBean -> {
+                type = TYPE_CUSTOM_PLUGIN
+                customPluginBean = bean
+            }
+
             is ChainBean -> {
                 type = TYPE_CHAIN
                 chainBean = bean
@@ -693,6 +711,7 @@ data class ProxyEntity(
                 TYPE_PROXY_SET -> ProxySetSettingsActivity::class.java
                 TYPE_TRUST_TUNNEL -> TrustTunnelSettingsActivity::class.java
                 TYPE_SHADOWQUIC -> ShadowQUICSettingsActivity::class.java
+                TYPE_CUSTOM_PLUGIN -> CustomPluginSettingsActivity::class.java
                 else -> throw IllegalArgumentException()
             }
         ).apply {

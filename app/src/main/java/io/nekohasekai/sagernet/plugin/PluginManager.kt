@@ -18,6 +18,27 @@ object PluginManager {
             SagerNet.application.getString(R.string.plugin_unknown, plugin)
     }
 
+    class CustomPluginNotApprovedException(val pluginId: String) :
+        IllegalStateException("Custom plugin not approved: $pluginId"),
+        BaseService.ExpectedException {
+        override fun getLocalizedMessage() =
+            "Custom plugin '$pluginId' is not in Approved Custom Plugin IDs"
+    }
+
+    fun resolveCustomPluginExecutable(pluginId: String): InitResult {
+        val normalizedId = pluginId.trim()
+        require(normalizedId.isNotEmpty()) { "Custom plugin ID is blank" }
+        val approved = io.nekohasekai.sagernet.database.DataStore.approvedCustomPluginIds
+            .lines()
+            .flatMap { it.split(",") }
+            .map { it.trim() }
+            .filterTo(HashSet()) { it.isNotEmpty() }
+        if (normalizedId !in approved) {
+            throw CustomPluginNotApprovedException(normalizedId)
+        }
+        return init(normalizedId) ?: throw PluginNotFoundException(normalizedId)
+    }
+
     data class InitResult(
         val path: String,
         val info: ProviderInfo,

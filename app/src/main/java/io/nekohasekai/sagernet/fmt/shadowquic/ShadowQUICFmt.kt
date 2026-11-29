@@ -154,7 +154,10 @@ fun ShadowQUICBean.buildShadowQUICConfig(
             if ((minimumMTU ?: 0) > 0) put("min-mtu", minimumMTU)
             if (congestionControl == ShadowQUICBean.CONGESTION_CONTROL_BRUTAL) {
                 put("congestion-control", JSONObject().apply {
-                    put("brutal", JSONObject())
+                    put("brutal", JSONObject().apply {
+                        val upMbps = DataStore.uploadSpeed
+                        if (upMbps > 0) put("bandwidth", upMbps.toLong() * 1_000_000L)
+                    })
                 })
             } else {
                 congestionControl.blankAsNull()?.let { put("congestion-control", it) }

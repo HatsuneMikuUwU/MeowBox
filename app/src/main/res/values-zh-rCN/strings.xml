@@ -1053,4 +1053,13 @@
     <string name="custom_plugin_approved_ids">已批准的自定义插件 ID</string>
     <string name="plugin_not_installed">可用插件</string>
     <string name="plugin_not_installed_summary">点击下载插件 APK</string>
+    <string name="provider_naive">Naive 提供程序</string>
+    <string name="manage_plugins_summary">查看已安装的插件并下载缺失的插件 APK</string>
+    <string name="no_plugin_found">未找到已安装的插件</string>
+    <string name="custom_plugin_approved_ids_summary">选择允许运行的自定义插件 ID</string>
+    <string name="custom_plugin_approved_ids_input_hint">输入插件 ID</string>
+    <string name="custom_plugin_approved_ids_installed">已安装的插件</string>
+    <string name="custom_plugin_approved_ids_manual">手动添加的 ID</string>
+    <string name="pref_sum_custom_plugin_protect">为此自定义插件启用 VPN 套接字保护</string>
+    <string name="action_add">添加</string>
 </resources>

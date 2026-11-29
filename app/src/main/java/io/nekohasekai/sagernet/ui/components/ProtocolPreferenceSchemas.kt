@@ -1205,4 +1205,34 @@ object ProtocolPreferenceSchemas {
             ),
         ),
     )
+
+    val CustomPlugin: List<PrefSectionSpec> = listOf(
+        PrefSectionSpec(
+            key = null,
+            title = null,
+            items = listOf(
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "name", title = PrefText.Res(R.string.profile_name), icon = Icons.Rounded.Badge, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+            ),
+        ),
+        PrefSectionSpec(
+            key = null,
+            title = PrefText.Res(R.string.action_custom_plugin),
+            items = listOf(
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "pluginId", title = PrefText.Literal("Plugin ID"), icon = Icons.Rounded.Layers, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.SWITCH, key = "supportProtect", title = PrefText.Literal("Support Protect Socket"), icon = Icons.Rounded.Shield, summary = PrefText.Res(R.string.pref_sum_custom_plugin_protect), defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "commandArgs", title = PrefText.Literal("Command Arguments ({{config}}, {{listen_port}}, ...)"), icon = Icons.Rounded.Code, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "configFileName", title = PrefText.Literal("Config File Name"), icon = Icons.Rounded.ListAlt, summary = null, defaultValue = "config.json", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "config", title = PrefText.Literal("Config Content"), icon = Icons.Rounded.Code, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "environment", title = PrefText.Literal("Environment Variables (KEY=VALUE)"), icon = Icons.Rounded.Tune, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+            ),
+        ),
+        PrefSectionSpec(
+            key = null,
+            title = PrefText.Res(R.string.proxy_cat),
+            items = listOf(
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "serverAddress", title = PrefText.Res(R.string.server_address), icon = Icons.Rounded.Dns, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "serverPort", title = PrefText.Res(R.string.server_port), icon = Icons.Rounded.SettingsInputComponent, summary = null, defaultValue = "0", entriesRes = null, entryValuesRes = null, dependency = null),
+            ),
+        ),
+    )
 }

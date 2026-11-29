@@ -20,6 +20,7 @@ func registerPreviewOutbounds(registry *outbound.Registry) {
 	snell.RegisterOutbound(registry)
 	tailscale.RegisterTailcatOutbound(registry)
 	trusttunnel.RegisterOutbound(registry)
+	registerNaiveOutbound(registry)
 }
 
 func registerPreviewEndpoints(registry *endpoint.Registry) {

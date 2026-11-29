@@ -811,7 +811,31 @@ fun SettingsScreen(
 
             // Misc Settings (Connection Test, API, Keep-Alive, NTP & Maintenance)
             item {
+                var showPluginManager by remember { mutableStateOf(false) }
+                var showApprovedPlugins by remember { mutableStateOf(false) }
                 PrefCategory(titleRes = R.string.plugin) {
+                    PrefActionRow(
+                        title = stringResource(R.string.plugin),
+                        summary = stringResource(R.string.manage_plugins_summary),
+                        icon = Icons.Rounded.Extension,
+                        onClick = { showPluginManager = true },
+                    )
+                    StoreEditTextPref(
+                        store = store,
+                        key = Key.UPLOAD_SPEED,
+                        icon = Icons.Rounded.Speed,
+                        titleRes = R.string.hysteria_upload_mbps,
+                        defaultValue = "0",
+                        isNumber = true,
+                    )
+                    StoreEditTextPref(
+                        store = store,
+                        key = Key.DOWNLOAD_SPEED,
+                        icon = Icons.Rounded.Speed,
+                        titleRes = R.string.hysteria_download_mbps,
+                        defaultValue = "0",
+                        isNumber = true,
+                    )
                     StoreListPref(
                         store = store,
                         key = Key.PROVIDER_HYSTERIA2,
@@ -830,6 +854,21 @@ fun SettingsScreen(
                         entryValuesRes = R.array.plugin_provider_value,
                         defaultValue = "0",
                     )
+                    StoreListPref(
+                        store = store,
+                        key = Key.PROVIDER_NAIVE,
+                        icon = Icons.Rounded.Extension,
+                        titleRes = R.string.provider_naive,
+                        entriesRes = R.array.plugin_provider_entry,
+                        entryValuesRes = R.array.plugin_provider_value,
+                        defaultValue = "1",
+                    )
+                    PrefActionRow(
+                        title = stringResource(R.string.custom_plugin_approved_ids),
+                        summary = stringResource(R.string.custom_plugin_approved_ids_summary),
+                        icon = Icons.Rounded.Security,
+                        onClick = { showApprovedPlugins = true },
+                    )
                     StoreEditTextPref(
                         store = store,
                         key = Key.CUSTOM_PLUGIN_PREFIX,
@@ -837,12 +876,15 @@ fun SettingsScreen(
                         titleRes = R.string.custom_plugin_prefix,
                         defaultValue = "",
                     )
-                    StoreEditTextPref(
-                        store = store,
-                        key = Key.APPROVED_CUSTOM_PLUGIN_IDS,
-                        icon = Icons.Rounded.Security,
-                        titleRes = R.string.custom_plugin_approved_ids,
-                        defaultValue = "",
+                }
+                if (showPluginManager) {
+                    io.nekohasekai.sagernet.ui.components.PluginManagerDialog(
+                        onDismiss = { showPluginManager = false },
+                    )
+                }
+                if (showApprovedPlugins) {
+                    io.nekohasekai.sagernet.ui.components.ApprovedCustomPluginsDialog(
+                        onDismiss = { showApprovedPlugins = false },
                     )
                 }
             }

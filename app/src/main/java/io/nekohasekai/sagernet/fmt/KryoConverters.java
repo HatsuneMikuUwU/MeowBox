@@ -14,6 +14,7 @@ import io.nekohasekai.sagernet.fmt.http.HttpBean;
 import io.nekohasekai.sagernet.fmt.hysteria.HysteriaBean;
 import io.nekohasekai.sagernet.fmt.internal.ChainBean;
 import io.nekohasekai.sagernet.fmt.internal.ProxySetBean;
+import io.nekohasekai.sagernet.fmt.plugin.CustomPluginBean;
 import io.nekohasekai.sagernet.fmt.shadowquic.ShadowQUICBean;
 import io.nekohasekai.sagernet.fmt.trusttunnel.TrustTunnelBean;
 import io.nekohasekai.sagernet.fmt.mieru.MieruBean;
@@ -237,6 +238,12 @@ public class KryoConverters {
     public static ShadowQUICBean shadowQUICDeserialize(byte[] bytes) {
         if (JavaUtil.isEmpty(bytes)) return null;
         return deserialize(new ShadowQUICBean(), bytes);
+    }
+
+    @TypeConverter
+    public static CustomPluginBean customPluginDeserialize(byte[] bytes) {
+        if (JavaUtil.isEmpty(bytes)) return null;
+        return deserialize(new CustomPluginBean(), bytes);
     }
 
     @TypeConverter
