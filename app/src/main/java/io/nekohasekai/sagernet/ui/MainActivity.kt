@@ -92,7 +92,10 @@ import io.nekohasekai.sagernet.aidl.TrafficDataBatch
 import io.nekohasekai.sagernet.bg.BaseService
 import io.nekohasekai.sagernet.bg.SagerConnection
 import io.nekohasekai.sagernet.database.DataStore
+import kotlinx.coroutines.delay
+import okhttp3.Credentials
 import okhttp3.OkHttpClient
+import org.json.JSONObject
 import okhttp3.Request
 import java.net.InetSocketAddress
 import java.net.Proxy
@@ -608,14 +611,12 @@ class MainActivity : ThemedActivity(),
                 detectedIp = null
                 testStatusText = null
             } else if (DataStore.autoDetectIP) {
+                delay(400)
                 runOnDefaultDispatcher {
                     val ip = detectOutboundIp()
                     onMainDispatcher {
                         if (ip != null) {
                             detectedIp = ip
-                            if (testStatusText == null) {
-                                testStatusText = "IP: $ip"
-                            }
                         }
                     }
                 }
@@ -642,10 +643,7 @@ class MainActivity : ThemedActivity(),
                         testing = false
                         if (ip != null) detectedIp = ip
                         testStatusText = result.fold(
-                            onSuccess = { ms ->
-                                val base = getString(R.string.connection_test_available, ms)
-                                if (!ip.isNullOrBlank()) "$base · $ip" else base
-                            },
+                            onSuccess = { ms -> getString(R.string.connection_test_available, ms) },
                             onFailure = { getString(R.string.connection_test_error, it.readableMessage) },
                         )
                     }
@@ -689,8 +687,13 @@ class MainActivity : ThemedActivity(),
                     Spacer(modifier = Modifier.height(2.dp))
                     val txStr = Formatter.formatFileSize(this@MainActivity, txRate)
                     val rxStr = Formatter.formatFileSize(this@MainActivity, rxRate)
+                    val trafficLine = if (!detectedIp.isNullOrBlank()) {
+                        "$detectedIp  •  ↑ $txStr/s  ↓ $rxStr/s"
+                    } else {
+                        "↑ $txStr/s  •  ↓ $rxStr/s"
+                    }
                     Text(
-                        text = "↑ $txStr/s  •  ↓ $rxStr/s",
+                        text = trafficLine,
                         style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
                         color = if (isConnected) {
                             MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.82f)
@@ -785,6 +788,14 @@ class MainActivity : ThemedActivity(),
         return connection.service!!.urlTest()
     }
 
+    private fun countryCodeToFlag(code: String?): String {
+        val cc = code?.trim()?.uppercase() ?: return ""
+        if (cc.length != 2 || cc.any { it !in 'A'..'Z' }) return ""
+        val first = Character.toChars(0x1F1E6 + (cc[0] - 'A'))
+        val second = Character.toChars(0x1F1E6 + (cc[1] - 'A'))
+        return String(first) + String(second)
+    }
+
     private fun detectOutboundIp(): String? {
         val rawEndpoints = DataStore.ipTestServers
             .lineSequence()
@@ -792,25 +803,50 @@ class MainActivity : ThemedActivity(),
             .filter { it.isNotEmpty() && !it.startsWith("#") && (it.startsWith("http://") || it.startsWith("https://")) }
             .toList()
         val endpoints = rawEndpoints.ifEmpty {
-            listOf("https://api.ipify.org", "https://icanhazip.com", "https://ifconfig.me/ip")
+            listOf("https://api.ip.sb/geoip", "https://ipwho.is/", "https://ipinfo.io/json", "https://api.ipify.org")
         }
-        val timeoutMs = DataStore.connectionTestTimeout.coerceIn(1000, 15000).toLong()
+        val timeoutMs = DataStore.connectionTestTimeout.coerceIn(1500, 15000).toLong()
         val proxy = Proxy(Proxy.Type.HTTP, InetSocketAddress("127.0.0.1", DataStore.mixedPort))
-        val client = OkHttpClient.Builder()
+        val builder = OkHttpClient.Builder()
             .proxy(proxy)
             .connectTimeout(timeoutMs, TimeUnit.MILLISECONDS)
             .readTimeout(timeoutMs, TimeUnit.MILLISECONDS)
             .callTimeout(timeoutMs, TimeUnit.MILLISECONDS)
-            .build()
+        if (DataStore.mixedInboundAuthed) {
+            val credential = Credentials.basic(DataStore.mixedInboundUser, DataStore.mixedInboundPass)
+            builder.proxyAuthenticator { _, response ->
+                if (response.request.header("Proxy-Authorization") != null) return@proxyAuthenticator null
+                response.request.newBuilder()
+                    .header("Proxy-Authorization", credential)
+                    .build()
+            }
+        }
+        val client = builder.build()
         for (url in endpoints) {
-            val ip = runCatching {
-                client.newCall(Request.Builder().url(url).build()).execute().use { resp ->
+            val formatted = runCatching {
+                val req = Request.Builder()
+                    .url(url)
+                    .header("User-Agent", "curl/8.0")
+                    .header("Accept", "application/json, text/plain")
+                    .build()
+                client.newCall(req).execute().use { resp ->
                     if (!resp.isSuccessful) return@use null
                     val body = resp.body.string().trim()
-                    body.lineSequence().firstOrNull()?.trim()?.takeIf { it.length in 7..45 && !it.contains("<") }
+                    if (body.startsWith("{")) {
+                        val json = JSONObject(body)
+                        val ip = json.optString("ip").ifBlank { json.optString("query") }.trim()
+                        if (ip.isBlank()) return@use null
+                        val cc = json.optString("country_code")
+                            .ifBlank { json.optString("countryCode") }
+                            .ifBlank { json.optString("country") }
+                        val flag = countryCodeToFlag(cc)
+                        if (flag.isNotEmpty()) "$flag $ip" else ip
+                    } else {
+                        body.lineSequence().firstOrNull()?.trim()?.takeIf { it.length in 7..45 && !it.contains("<") }
+                    }
                 }
             }.getOrNull()
-            if (!ip.isNullOrBlank()) return ip
+            if (!formatted.isNullOrBlank()) return formatted
         }
         return null
     }
