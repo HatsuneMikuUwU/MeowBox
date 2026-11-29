@@ -9,6 +9,8 @@ import io.nekohasekai.sagernet.database.ProxyEntity
 import io.nekohasekai.sagernet.fmt.ConfigBuildResult
 import io.nekohasekai.sagernet.fmt.buildConfig
 import io.nekohasekai.sagernet.fmt.hysteria.HysteriaBean
+import io.nekohasekai.sagernet.fmt.juicity.JuicityBean
+import io.nekohasekai.sagernet.fmt.juicity.buildJuicityConfig
 import io.nekohasekai.sagernet.fmt.hysteria.buildHysteria1Config
 import io.nekohasekai.sagernet.fmt.mieru.MieruBean
 import io.nekohasekai.sagernet.fmt.shadowquic.ShadowQUICBean
@@ -87,8 +89,13 @@ abstract class BoxInstance(
                         pluginConfigs[port] = profile.type to bean.buildNaiveConfig(port)
                     }
 
+                    is JuicityBean -> {
+                        initPlugin("juicity-plugin")
+                        pluginConfigs[port] = profile.type to bean.buildJuicityConfig(port)
+                    }
+
                     is HysteriaBean -> {
-                        initPlugin("hysteria-plugin")
+                        initPlugin(if (bean.protocolVersion == HysteriaBean.PROTOCOL_VERSION_2) "hysteria2-plugin" else "hysteria-plugin")
                         pluginConfigs[port] = profile.type to bean.buildHysteria1Config(port) {
                             File(
                                 app.cacheDir, "hysteria_" + SystemClock.elapsedRealtime() + ".ca"
@@ -201,6 +208,22 @@ abstract class BoxInstance(
                         processes.start(commands, envMap)
                     }
 
+                    bean is JuicityBean -> {
+                        val configFile = File(
+                            cacheDir, "juicity_" + SystemClock.elapsedRealtime() + ".json"
+                        )
+
+                        configFile.parentFile?.mkdirs()
+                        configFile.writeText(config)
+                        cacheFiles.add(configFile)
+
+                        val commands = mutableListOf(
+                            initPlugin("juicity-plugin").path, "run", "-c", configFile.absolutePath
+                        )
+
+                        processes.start(commands)
+                    }
+
                     bean is HysteriaBean -> {
                         val configFile = File(
                             cacheDir, "hysteria_" + SystemClock.elapsedRealtime() + ".json"
@@ -210,8 +233,9 @@ abstract class BoxInstance(
                         configFile.writeText(config)
                         cacheFiles.add(configFile)
 
+                        val hyPluginId = if (bean.protocolVersion == HysteriaBean.PROTOCOL_VERSION_2) "hysteria2-plugin" else "hysteria-plugin"
                         val commands = mutableListOf(
-                            initPlugin("hysteria-plugin").path,
+                            initPlugin(hyPluginId).path,
                             "--no-check",
                             "--config",
                             configFile.absolutePath,

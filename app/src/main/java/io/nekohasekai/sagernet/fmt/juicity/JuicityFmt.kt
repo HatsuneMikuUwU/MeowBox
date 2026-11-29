@@ -89,3 +89,29 @@ private fun normalizePinnedCertChainHash(rawHash: String?): String? {
         else -> certChainHash.replace('/', '_').replace('+', '-')
     }
 }
+
+fun JuicityBean.buildJuicityConfig(port: Int): String {
+    val obj = org.json.JSONObject().apply {
+        put("listen", "${io.nekohasekai.sagernet.fmt.LOCALHOST}:$port")
+        put("server", "${io.nekohasekai.sagernet.ktx.wrapIPV6Host(finalAddress)}:$finalPort")
+        put("uuid", uuid)
+        put("password", password)
+        if (sni.isNotBlank()) put("sni", sni)
+        if (allowInsecure) put("allow_insecure", true)
+        put("congestion_control", "bbr")
+        if (pinnedCertchainSha256.isNotBlank()) {
+            put("pinned_certchain_sha256", pinnedCertchainSha256.listByLineOrComma().firstOrNull() ?: "")
+        }
+        put("protect_path", "protect_path")
+        put(
+            "log_level",
+            when (DataStore.logLevel) {
+                0, 1 -> "error"
+                2 -> "warn"
+                3 -> "info"
+                else -> "debug"
+            }
+        )
+    }
+    return obj.toString(2)
+}

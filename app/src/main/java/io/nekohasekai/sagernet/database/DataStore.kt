@@ -367,6 +367,9 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var privacyMode by configurationStore.boolean(Key.PRIVACY_MODE) { false }
     var logMaxLine by configurationStore.stringToInt(Key.LOG_MAX_LINE) { 64 }
     var customPluginPrefix by configurationStore.string(Key.CUSTOM_PLUGIN_PREFIX) { "" }
+    var approvedCustomPluginIds by configurationStore.string(Key.APPROVED_CUSTOM_PLUGIN_IDS) { "" }
+    var providerHysteria2 by configurationStore.stringToInt(Key.PROVIDER_HYSTERIA2) { 0 }
+    var providerJuicity by configurationStore.stringToInt(Key.PROVIDER_JUICITY) { 0 }
     var securityAdvisory by configurationStore.boolean(Key.SECURITY_ADVISORY) { true }
     var dnsOptimisticCache by configurationStore.string(Key.DNS_OPTIMISTIC_CACHE) { "" }
     var mdnsInterfaces by configurationStore.string(Key.MDNS_INTERFACES) { "" }

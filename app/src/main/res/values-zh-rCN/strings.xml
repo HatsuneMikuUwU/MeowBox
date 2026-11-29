@@ -1047,4 +1047,10 @@
     <string name="pref_sum_gso">启用 UDP 通用分段卸载（GSO）以提升吞吐量</string>
     <string name="pref_sum_mtu_discovery">自动探测并优化路径 MTU</string>
     <string name="pref_sum_blackhole_detection">在路径探测期间检测并从 MTU 黑洞中恢复</string>
+    <string name="plugin">插件</string>
+    <string name="provider_hysteria2">Hysteria2 提供程序</string>
+    <string name="provider_juicity">Juicity 提供程序</string>
+    <string name="custom_plugin_approved_ids">已批准的自定义插件 ID</string>
+    <string name="plugin_not_installed">可用插件</string>
+    <string name="plugin_not_installed_summary">点击下载插件 APK</string>
 </resources>

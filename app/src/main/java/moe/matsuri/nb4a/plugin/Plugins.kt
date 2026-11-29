@@ -14,25 +14,33 @@ import io.nekohasekai.sagernet.utils.PackageCache
 
 object Plugins {
     const val AUTHORITIES_PREFIX_HUSI_EXE = "fr.husi.plugin."
+    const val AUTHORITIES_PREFIX_EXCLAVE_EXE = "com.github.dyhkwong."
     const val AUTHORITIES_PREFIX_SEKAI_EXE = "io.nekohasekai.sagernet.plugin."
     const val AUTHORITIES_PREFIX_NEKO_EXE = "moe.matsuri.exe."
+
+    private val BUILTIN_PREFIXES = listOf(
+        AUTHORITIES_PREFIX_HUSI_EXE,
+        AUTHORITIES_PREFIX_EXCLAVE_EXE,
+        AUTHORITIES_PREFIX_SEKAI_EXE,
+        AUTHORITIES_PREFIX_NEKO_EXE,
+    )
 
     const val ACTION_NATIVE_PLUGIN = "io.nekohasekai.sagernet.plugin.ACTION_NATIVE_PLUGIN"
 
     const val METADATA_KEY_ID = "io.nekohasekai.sagernet.plugin.id"
     const val METADATA_KEY_EXECUTABLE_PATH = "io.nekohasekai.sagernet.plugin.executable_path"
 
-    private fun customPrefix(): String? = DataStore.customPluginPrefix.trim().takeIf { it.isNotEmpty() }
+    private fun customPrefixes(): List<String> = DataStore.customPluginPrefix
+        .lines()
+        .map { it.trim() }
+        .filter { it.isNotEmpty() && it != "." }
 
     fun isExe(pkg: PackageInfo): Boolean {
         if (pkg.providers?.isEmpty() == true) return false
         val provider = pkg.providers?.get(0) ?: return false
         val auth = provider.authority ?: return false
-        val custom = customPrefix()
-        return auth.startsWith(AUTHORITIES_PREFIX_HUSI_EXE)
-                || auth.startsWith(AUTHORITIES_PREFIX_SEKAI_EXE)
-                || auth.startsWith(AUTHORITIES_PREFIX_NEKO_EXE)
-                || (custom != null && auth.startsWith(custom))
+        return BUILTIN_PREFIXES.any { auth.startsWith(it) }
+                || customPrefixes().any { auth.startsWith(it) }
     }
 
     fun preferExePrefix(): String {
@@ -49,12 +57,12 @@ object Plugins {
     }
 
     fun displayExeProvider(pkgName: String): String {
-        val custom = customPrefix()
         return when {
             pkgName.startsWith(AUTHORITIES_PREFIX_HUSI_EXE) -> "husi"
+            pkgName.startsWith(AUTHORITIES_PREFIX_EXCLAVE_EXE) -> "Exclave"
             pkgName.startsWith(AUTHORITIES_PREFIX_SEKAI_EXE) -> "SagerNet"
             pkgName.startsWith(AUTHORITIES_PREFIX_NEKO_EXE) -> "Matsuri"
-            custom != null && pkgName.startsWith(custom) -> "Custom"
+            customPrefixes().any { pkgName.startsWith(it) } -> "Custom"
             else -> "Unknown"
         }
     }
@@ -69,20 +77,18 @@ object Plugins {
     fun getPluginExternal(pluginId: String): ProviderInfo? {
         if (pluginId.isBlank()) return null
 
-        // try queryIntentContentProviders
         var providers = getExtPluginOld(pluginId)
-
-        // try PackageCache
         if (providers.isEmpty()) providers = getExtPluginNew(pluginId)
-
-        // not found
         if (providers.isEmpty()) return null
 
         if (providers.size > 1) {
-            val prefer = providers.filter {
-                it.authority.startsWith(preferExePrefix())
+            for (prefix in BUILTIN_PREFIXES) {
+                val matched = providers.filter { it.authority.startsWith(prefix) }
+                if (matched.isNotEmpty()) {
+                    providers = matched
+                    break
+                }
             }
-            if (prefer.size == 1) providers = prefer
         }
 
         if (providers.size > 1) {

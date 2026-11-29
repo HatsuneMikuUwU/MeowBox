@@ -268,6 +268,7 @@ fun getFirstPort(portStr: String): Int {
 }
 
 fun HysteriaBean.canUseSingBox(): Boolean {
+    if (protocolVersion == HysteriaBean.PROTOCOL_VERSION_2 && io.nekohasekai.sagernet.database.DataStore.providerHysteria2 == 1) return false
     if (protocol != HysteriaBean.PROTOCOL_UDP) return false
     return true
 }

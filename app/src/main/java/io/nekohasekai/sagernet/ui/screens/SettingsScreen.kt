@@ -40,6 +40,7 @@ import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.PowerSettingsNew
 import androidx.compose.material.icons.rounded.Radar
 import androidx.compose.material.icons.rounded.Extension
+import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Block
@@ -309,13 +310,7 @@ fun SettingsScreen(
                         defaultValue = "64",
                         isNumber = true,
                     )
-                    StoreEditTextPref(
-                        store = store,
-                        key = Key.CUSTOM_PLUGIN_PREFIX,
-                        icon = Icons.Rounded.Extension,
-                        titleRes = R.string.custom_plugin_prefix,
-                        defaultValue = "",
-                    )
+
                     PrefActionRow(
                         title = stringResource(R.string.custom_config),
                         summary = if (store.getString(Key.GLOBAL_CUSTOM_CONFIG).isBlank()) {
@@ -815,6 +810,43 @@ fun SettingsScreen(
             }
 
             // Misc Settings (Connection Test, API, Keep-Alive, NTP & Maintenance)
+            item {
+                PrefCategory(titleRes = R.string.plugin) {
+                    StoreListPref(
+                        store = store,
+                        key = Key.PROVIDER_HYSTERIA2,
+                        icon = Icons.Rounded.Extension,
+                        titleRes = R.string.provider_hysteria2,
+                        entriesRes = R.array.plugin_provider_entry,
+                        entryValuesRes = R.array.plugin_provider_value,
+                        defaultValue = "0",
+                    )
+                    StoreListPref(
+                        store = store,
+                        key = Key.PROVIDER_JUICITY,
+                        icon = Icons.Rounded.Extension,
+                        titleRes = R.string.provider_juicity,
+                        entriesRes = R.array.plugin_provider_entry,
+                        entryValuesRes = R.array.plugin_provider_value,
+                        defaultValue = "0",
+                    )
+                    StoreEditTextPref(
+                        store = store,
+                        key = Key.CUSTOM_PLUGIN_PREFIX,
+                        icon = Icons.Rounded.Extension,
+                        titleRes = R.string.custom_plugin_prefix,
+                        defaultValue = "",
+                    )
+                    StoreEditTextPref(
+                        store = store,
+                        key = Key.APPROVED_CUSTOM_PLUGIN_IDS,
+                        icon = Icons.Rounded.Security,
+                        titleRes = R.string.custom_plugin_approved_ids,
+                        defaultValue = "",
+                    )
+                }
+            }
+
             item {
                 val ntpEnabled = store.getBoolean(Key.NTP_ENABLE, false)
                 val disableKeepAlive = store.getBoolean(Key.DISABLE_TCP_KEEP_ALIVE, false)

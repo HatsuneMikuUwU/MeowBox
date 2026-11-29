@@ -402,6 +402,7 @@ data class ProxyEntity(
             TYPE_TROJAN_GO -> true
             TYPE_MIERU -> true
             TYPE_SHADOWQUIC -> true
+            TYPE_JUICITY -> DataStore.providerJuicity == 1
             TYPE_NAIVE -> true
             TYPE_HYSTERIA -> !hysteriaBean!!.canUseSingBox()
             TYPE_NEKO -> true
