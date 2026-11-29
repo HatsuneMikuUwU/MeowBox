@@ -213,6 +213,7 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var enableHevTun by configurationStore.boolean(Key.ENABLE_HEV_TUN)
     var profileTrafficStatistics by configurationStore.boolean(Key.PROFILE_TRAFFIC_STATISTICS) { true }
 
+    var yacdURL by configurationStore.string("yacdURL") { "http://127.0.0.1:9090/ui" }
 
     // protocol
 

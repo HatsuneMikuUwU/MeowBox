@@ -6,6 +6,8 @@ const (
 	geoipVersion   = "geoip.version.txt"
 	geositeVersion = "geosite.version.txt"
 
+	metacubexdDstFolder = "metacubexd"
+	metacubexdVersion   = "metacubexd.version.txt"
 )
 
 var apkAssetPrefixSingBox = "sing-box/"

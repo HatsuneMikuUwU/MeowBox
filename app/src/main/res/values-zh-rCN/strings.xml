@@ -488,7 +488,7 @@
     <string name="save">保存</string>
     <string name="set_panel_url">设置面板 URL</string>
     <string name="enable_clash_api">启用 Clash API</string>
-    <string name="enable_clash_api_summary">在 127.0.0.1:9090 启用 Clash API 以供内置仪表板使用</string>
+    <string name="enable_clash_api_summary">在 127.0.0.1:9090 提供 clash api 和 yacd 仪表板</string>
     <string name="xtls_flow">Flow（VLESS 子协议）</string>
     <string name="log_level">日志级别</string>
     <string name="ads">推广</string>
@@ -1037,18 +1037,4 @@
     <string name="proxy_set_group">来源分组</string>
     <string name="proxy_set_group_filter">名称过滤正则</string>
     <string name="proxy_set_proxies">成员配置</string>
-    <string name="dashboard_tab_status">状态</string>
-    <string name="dashboard_tab_connections">连接</string>
-    <string name="dashboard_disconnected_title">Clash API 不可用</string>
-    <string name="dashboard_disconnected_summary">请在杂项设置中启用 Clash API 并启动服务，以查看实时状态、连接和代理集合。</string>
-    <string name="dashboard_clash_mode">Clash 模式</string>
-    <string name="dashboard_traffic_overview">流量概览</string>
-    <string name="dashboard_live_speed">实时速度</string>
-    <string name="dashboard_total_traffic">总流量</string>
-    <string name="dashboard_active_connections">活跃连接</string>
-    <string name="dashboard_no_connections">暂无活跃连接</string>
-    <string name="dashboard_no_proxy_sets">暂无代理集合或选择器分组</string>
-    <string name="dashboard_close_connection">关闭连接</string>
-    <string name="dashboard_close_all">关闭全部连接</string>
-    <string name="dashboard_close_all_confirm">确定要关闭 sing-box 中的所有活跃连接吗？</string>
 </resources>

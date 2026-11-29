@@ -24,9 +24,12 @@ func extractAssets() {
 
 	extract(geoipDat)
 	extract(geositeDat)
+	extract(metacubexdDstFolder)
 }
 
 func extractAssetName(name string, useOfficialAssets bool) error {
+	replaceable := true
+
 	var version string
 	var apkPrefix string
 	switch name {
@@ -36,12 +39,19 @@ func extractAssetName(name string, useOfficialAssets bool) error {
 	case geositeDat:
 		version = geositeVersion
 		apkPrefix = apkAssetPrefixSingBox
-	default:
-		return fmt.Errorf("unknown asset: %s", name)
+	case metacubexdDstFolder:
+		version = metacubexdVersion
+		replaceable = false
 	}
 
-	dir := externalAssetsPath
+	var dir string
+	if !replaceable {
+		dir = internalAssetsPath
+	} else {
+		dir = externalAssetsPath
+	}
 	dstName := dir + name
+	tmpDstName := dstName + ".tmp"
 
 	var localVersion string
 	var assetVersion string
@@ -67,7 +77,7 @@ func extractAssetName(name string, useOfficialAssets bool) error {
 
 	if _, err := os.Stat(dstName); err != nil {
 		doExtract = true
-	} else if useOfficialAssets {
+	} else if useOfficialAssets || !replaceable {
 		b, err := os.ReadFile(dir + version)
 		if err != nil {
 			doExtract = true
@@ -101,9 +111,36 @@ func extractAssetName(name string, useOfficialAssets bool) error {
 		return nil
 	}
 
+	extractTarGz := func(f asset.File, outDir string) error {
+		tmpTarGzName := tmpDstName + ".tgz"
+		err := extractAsset(f, tmpTarGzName)
+		if err == nil {
+			err = UntarGz(tmpTarGzName, outDir)
+			os.Remove(tmpTarGzName)
+		}
+		if err != nil {
+			return fmt.Errorf("extract tgz: %v", err)
+		}
+		return nil
+	}
+
 	if f, err := asset.Open(apkPrefix + name + ".xz"); err == nil {
 		if err := extractXz(f); err != nil {
 			return err
+		}
+	} else if f, err := asset.Open("metacubexd.tgz"); err == nil {
+		_ = os.RemoveAll(tmpDstName)
+		if err := os.MkdirAll(tmpDstName, 0o755); err != nil {
+			return fmt.Errorf("mkdir metacubexd temp dir: %v", err)
+		}
+		if err := extractTarGz(f, tmpDstName); err != nil {
+			_ = os.RemoveAll(tmpDstName)
+			return err
+		}
+		_ = os.RemoveAll(dstName)
+		if err := os.Rename(tmpDstName, dstName); err != nil {
+			_ = os.RemoveAll(tmpDstName)
+			return fmt.Errorf("commit metacubexd: %v", err)
 		}
 	}
 
