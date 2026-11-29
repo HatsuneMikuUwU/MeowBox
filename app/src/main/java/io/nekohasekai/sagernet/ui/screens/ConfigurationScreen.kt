@@ -103,6 +103,11 @@ import io.nekohasekai.sagernet.ktx.onMainDispatcher
 import io.nekohasekai.sagernet.ktx.parseProxies
 import io.nekohasekai.sagernet.ktx.readableMessage
 import io.nekohasekai.sagernet.ktx.runOnDefaultDispatcher
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import io.nekohasekai.sagernet.ui.ScannerActivity
 import io.nekohasekai.sagernet.ui.components.ExpressiveEmptyState
 import io.nekohasekai.sagernet.ui.components.ExpressiveGroupPosition
@@ -259,25 +264,34 @@ fun ConfigurationScreen(
         if (isTestingAll || profiles.isEmpty()) return
         isTestingAll = true
         val snapshot = profiles.toList()
+        val concurrency = DataStore.connectionTestConcurrent.coerceIn(1, 64)
+        val timeoutMs = DataStore.connectionTestTimeout.coerceIn(500, 30000)
         runOnDefaultDispatcher {
-            snapshot.forEach { entity ->
-                val bean = entity.requireBean()
-                val rtt = runCatching {
-                    val start = SystemClock.elapsedRealtime()
-                    Socket().use { sock ->
-                        sock.connect(InetSocketAddress(bean.serverAddress, bean.serverPort), 3000)
+            val sem = Semaphore(concurrency)
+            coroutineScope {
+                snapshot.map { entity ->
+                    async {
+                        sem.withPermit {
+                            val bean = entity.requireBean()
+                            val rtt = runCatching {
+                                val start = SystemClock.elapsedRealtime()
+                                Socket().use { sock ->
+                                    sock.connect(InetSocketAddress(bean.serverAddress, bean.serverPort), timeoutMs)
+                                }
+                                (SystemClock.elapsedRealtime() - start).toInt().coerceAtLeast(1)
+                            }.getOrDefault(-1)
+                            val updated = if (rtt >= 0) {
+                                entity.copy(status = 1, ping = rtt, error = null)
+                            } else {
+                                entity.copy(status = 2, ping = 0, error = "timeout")
+                            }
+                            SagerDatabase.proxyDao.updateProxy(updated)
+                            onMainDispatcher {
+                                profiles = profiles.map { if (it.id == updated.id) updated else it }
+                            }
+                        }
                     }
-                    (SystemClock.elapsedRealtime() - start).toInt().coerceAtLeast(1)
-                }.getOrDefault(-1)
-                val updated = if (rtt >= 0) {
-                    entity.copy(status = 1, ping = rtt, error = null)
-                } else {
-                    entity.copy(status = 2, ping = 0, error = "timeout")
-                }
-                SagerDatabase.proxyDao.updateProxy(updated)
-                onMainDispatcher {
-                    profiles = profiles.map { if (it.id == updated.id) updated else it }
-                }
+                }.awaitAll()
             }
             onMainDispatcher {
                 isTestingAll = false

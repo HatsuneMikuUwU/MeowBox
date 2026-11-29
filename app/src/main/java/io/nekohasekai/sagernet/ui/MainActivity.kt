@@ -91,6 +91,11 @@ import io.nekohasekai.sagernet.aidl.TrafficDataBatch
 import io.nekohasekai.sagernet.bg.BaseService
 import io.nekohasekai.sagernet.bg.SagerConnection
 import io.nekohasekai.sagernet.database.DataStore
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import java.net.InetSocketAddress
+import java.net.Proxy
+import java.util.concurrent.TimeUnit
 import io.nekohasekai.sagernet.database.GroupManager
 import io.nekohasekai.sagernet.database.ProfileManager
 import io.nekohasekai.sagernet.database.ProxyGroup
@@ -595,6 +600,26 @@ class MainActivity : ThemedActivity(),
         val isTransitioning = state == BaseService.State.Connecting || state == BaseService.State.Stopping
         var testing by remember { mutableStateOf(false) }
         var testStatusText by remember { mutableStateOf<String?>(null) }
+        var detectedIp by remember { mutableStateOf<String?>(null) }
+
+        LaunchedEffect(isConnected) {
+            if (!isConnected) {
+                detectedIp = null
+                testStatusText = null
+            } else if (DataStore.autoDetectIP) {
+                runOnDefaultDispatcher {
+                    val ip = detectOutboundIp()
+                    onMainDispatcher {
+                        if (ip != null) {
+                            detectedIp = ip
+                            if (testStatusText == null) {
+                                testStatusText = "IP: $ip"
+                            }
+                        }
+                    }
+                }
+            }
+        }
 
         val dockContainerColor by animateColorAsState(
             targetValue = when {
@@ -611,10 +636,15 @@ class MainActivity : ThemedActivity(),
                 testStatusText = getString(R.string.connection_test_testing)
                 runOnDefaultDispatcher {
                     val result = runCatching { onUrlTest() }
+                    val ip = if (result.isSuccess && DataStore.autoDetectIP) detectOutboundIp() else detectedIp
                     onMainDispatcher {
                         testing = false
+                        if (ip != null) detectedIp = ip
                         testStatusText = result.fold(
-                            onSuccess = { getString(R.string.connection_test_available, it) },
+                            onSuccess = { ms ->
+                                val base = getString(R.string.connection_test_available, ms)
+                                if (!ip.isNullOrBlank()) "$base · $ip" else base
+                            },
                             onFailure = { getString(R.string.connection_test_error, it.readableMessage) },
                         )
                     }
@@ -752,6 +782,36 @@ class MainActivity : ThemedActivity(),
             error("not started")
         }
         return connection.service!!.urlTest()
+    }
+
+    private fun detectOutboundIp(): String? {
+        val rawEndpoints = DataStore.ipTestServers
+            .lineSequence()
+            .map { it.trim() }
+            .filter { it.isNotEmpty() && !it.startsWith("#") && (it.startsWith("http://") || it.startsWith("https://")) }
+            .toList()
+        val endpoints = rawEndpoints.ifEmpty {
+            listOf("https://api.ipify.org", "https://icanhazip.com", "https://ifconfig.me/ip")
+        }
+        val timeoutMs = DataStore.connectionTestTimeout.coerceIn(1000, 15000).toLong()
+        val proxy = Proxy(Proxy.Type.HTTP, InetSocketAddress("127.0.0.1", DataStore.mixedPort))
+        val client = OkHttpClient.Builder()
+            .proxy(proxy)
+            .connectTimeout(timeoutMs, TimeUnit.MILLISECONDS)
+            .readTimeout(timeoutMs, TimeUnit.MILLISECONDS)
+            .callTimeout(timeoutMs, TimeUnit.MILLISECONDS)
+            .build()
+        for (url in endpoints) {
+            val ip = runCatching {
+                client.newCall(Request.Builder().url(url).build()).execute().use { resp ->
+                    if (!resp.isSuccessful) return@use null
+                    val body = resp.body?.string()?.trim().orEmpty()
+                    body.lineSequence().firstOrNull()?.trim()?.takeIf { it.length in 7..45 && !it.contains("<") }
+                }
+            }.getOrNull()
+            if (!ip.isNullOrBlank()) return ip
+        }
+        return null
     }
 
     suspend fun importSubscription(uri: Uri) {

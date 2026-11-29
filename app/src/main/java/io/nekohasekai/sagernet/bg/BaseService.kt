@@ -152,7 +152,7 @@ class BaseService {
             }
             try {
                 return Libcore.urlTestWithMode(
-                    data!!.proxy!!.box, DataStore.connectionTestURL, DataStore.connectionTestTimeout, DataStore.connectionTestUnifiedDelay
+                    data!!.proxy!!.box, DataStore.connectionTestURL, DataStore.connectionTestTimeout, DataStore.connectionTestUnifiedDelay || DataStore.connectionTestIgnoreHandshakeTime
                 )
             } catch (e: Exception) {
                 error(Protocols.genFriendlyMsg(e.readableMessage))
