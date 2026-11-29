@@ -12,6 +12,7 @@ import io.nekohasekai.sagernet.fmt.hysteria.HysteriaBean
 import io.nekohasekai.sagernet.fmt.juicity.JuicityBean
 import io.nekohasekai.sagernet.fmt.juicity.buildJuicityConfig
 import io.nekohasekai.sagernet.fmt.hysteria.buildHysteria1Config
+import io.nekohasekai.sagernet.fmt.hysteria.buildHysteria2Config
 import io.nekohasekai.sagernet.fmt.mieru.MieruBean
 import io.nekohasekai.sagernet.fmt.plugin.CustomPluginBean
 import io.nekohasekai.sagernet.fmt.plugin.CustomPluginRenderContext
@@ -110,13 +111,25 @@ abstract class BoxInstance(
                     }
 
                     is HysteriaBean -> {
-                        initPlugin(if (bean.protocolVersion == 2) "hysteria2-plugin" else "hysteria-plugin")
-                        pluginConfigs[port] = profile.type to bean.buildHysteria1Config(port) {
-                            File(
-                                app.cacheDir, "hysteria_" + SystemClock.elapsedRealtime() + ".ca"
-                            ).apply {
-                                parentFile?.mkdirs()
-                                cacheFiles.add(this)
+                        if (bean.protocolVersion == 2) {
+                            initPlugin("hysteria2-plugin")
+                            pluginConfigs[port] = profile.type to bean.buildHysteria2Config(port) { ext ->
+                                File(
+                                    app.cacheDir, "hysteria2_" + SystemClock.elapsedRealtime() + "." + ext
+                                ).apply {
+                                    parentFile?.mkdirs()
+                                    cacheFiles.add(this)
+                                }
+                            }
+                        } else {
+                            initPlugin("hysteria-plugin")
+                            pluginConfigs[port] = profile.type to bean.buildHysteria1Config(port) {
+                                File(
+                                    app.cacheDir, "hysteria_" + SystemClock.elapsedRealtime() + ".ca"
+                                ).apply {
+                                    parentFile?.mkdirs()
+                                    cacheFiles.add(this)
+                                }
                             }
                         }
                     }
@@ -273,22 +286,31 @@ abstract class BoxInstance(
                         configFile.writeText(config)
                         cacheFiles.add(configFile)
 
-                        val hyPluginId = if (bean.protocolVersion == 2) "hysteria2-plugin" else "hysteria-plugin"
-                        val commands = mutableListOf(
-                            initPlugin(hyPluginId).path,
-                            "--no-check",
-                            "--config",
-                            configFile.absolutePath,
-                            "--log-level",
-                            if (DataStore.logLevel > 0) "trace" else "warn",
-                            "client"
-                        )
+                        val envMap = mutableMapOf("HYSTERIA_DISABLE_UPDATE_CHECK" to "1")
+                        val commands = if (bean.protocolVersion == 2) {
+                            mutableListOf(
+                                initPlugin("hysteria2-plugin").path,
+                                "client",
+                                "-c",
+                                configFile.absolutePath,
+                            )
+                        } else {
+                            mutableListOf(
+                                initPlugin("hysteria-plugin").path,
+                                "--no-check",
+                                "--config",
+                                configFile.absolutePath,
+                                "--log-level",
+                                if (DataStore.logLevel > 0) "trace" else "warn",
+                                "client",
+                            )
+                        }
 
-                        if (bean.protocol == HysteriaBean.PROTOCOL_FAKETCP) {
+                        if (bean.protocolVersion != 2 && bean.protocol == HysteriaBean.PROTOCOL_FAKETCP) {
                             commands.addAll(0, listOf("su", "-c"))
                         }
 
-                        processes.start(commands)
+                        processes.start(commands, envMap)
                     }
                 }
             }

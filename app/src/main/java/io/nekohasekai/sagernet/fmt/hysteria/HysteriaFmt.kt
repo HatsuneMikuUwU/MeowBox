@@ -285,8 +285,8 @@ fun buildSingBoxOutboundHysteriaBean(bean: HysteriaBean): SingBoxOptions.SingBox
                 server_ports = hopPortsToSingboxList(bean.serverPorts)
             }
             hop_interval = "${bean.hopInterval}s"
-            up_mbps = bean.uploadMbps
-            down_mbps = bean.downloadMbps
+            up_mbps = if (bean.uploadMbps > 0) bean.uploadMbps else DataStore.uploadSpeed
+            down_mbps = if (bean.downloadMbps > 0) bean.downloadMbps else DataStore.downloadSpeed
             obfs = bean.obfuscation
             disable_mtu_discovery = bean.disableMtuDiscovery
             when (bean.authPayloadType) {
@@ -383,4 +383,84 @@ fun hopPortsToSingboxList(s: String): List<String> {
             null
         }
     }
+}
+
+fun HysteriaBean.buildHysteria2Config(
+    port: Int,
+    cacheFile: ((type: String) -> File)? = null,
+): String {
+    val up = if (uploadMbps > 0) uploadMbps else DataStore.uploadSpeed
+    val down = if (downloadMbps > 0) downloadMbps else DataStore.downloadSpeed
+    val srvPort = serverPorts.takeIf { it.isNotBlank() } ?: serverPort.toString()
+    val address = "${finalAddress.wrapIPV6Host()}:$srvPort"
+
+    var caPath: String? = null
+    var certPath: String? = null
+    var keyPath: String? = null
+    if (cacheFile != null) {
+        if (caText.isNotBlank()) {
+            val f = cacheFile("ca")
+            f.writeText(caText)
+            caPath = f.absolutePath
+        }
+        if (!clientCert.isNullOrBlank() && !clientKey.isNullOrBlank()) {
+            val cf = cacheFile("mtls_cert")
+            cf.writeText(clientCert)
+            certPath = cf.absolutePath
+            val kf = cacheFile("mtls_key")
+            kf.writeText(clientKey)
+            keyPath = kf.absolutePath
+        }
+    }
+
+    return JSONObject().apply {
+        put("server", address)
+        put("auth", authPayload)
+        put("fastOpen", true)
+        put("lazy", true)
+        if (obfuscation.isNotBlank()) {
+            put("obfs", JSONObject().apply {
+                put("type", "salamander")
+                put("salamander", JSONObject().apply {
+                    put("password", obfuscation)
+                })
+            })
+        }
+        val quicObj = JSONObject().apply {
+            if (streamReceiveWindow > 0) put("initStreamReceiveWindow", streamReceiveWindow)
+            if (connectionReceiveWindow > 0) put("initConnReceiveWindow", connectionReceiveWindow)
+            if (disableMtuDiscovery) put("disablePathMTUDiscovery", true)
+            put("sockopts", JSONObject().apply {
+                put("fdControlUnixSocket", "protect_path")
+            })
+        }
+        put("quic", quicObj)
+        put("socks5", JSONObject().apply {
+            put("listen", "$LOCALHOST:$port")
+        })
+        put("tls", JSONObject().apply {
+            if (sni.isNotBlank()) put("sni", sni)
+            if (allowInsecure) put("insecure", true)
+            caPath?.let { put("ca", it) }
+            certPath?.let { put("clientCert", it) }
+            keyPath?.let { put("clientKey", it) }
+            if (!certificateSha256.isNullOrBlank()) {
+                put("pinSHA256", certificateSha256.trim())
+            }
+        })
+        if (up > 0 || down > 0) {
+            put("bandwidth", JSONObject().apply {
+                if (up > 0) put("up", "$up mbps")
+                if (down > 0) put("down", "$down mbps")
+            })
+        }
+        if (!hopInterval.isNullOrBlank()) {
+            put("transport", JSONObject().apply {
+                put("type", "udp")
+                put("udp", JSONObject().apply {
+                    put("hopInterval", hopInterval.trim())
+                })
+            })
+        }
+    }.toStringPretty()
 }
