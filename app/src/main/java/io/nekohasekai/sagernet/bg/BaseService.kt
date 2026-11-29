@@ -159,6 +159,13 @@ class BaseService {
             }
         }
 
+        override fun detectIP(): String {
+            val box = data?.proxy?.box ?: return ""
+            return runCatching {
+                Libcore.detectIP(box, DataStore.ipTestServers, DataStore.connectionTestTimeout) ?: ""
+            }.getOrDefault("")
+        }
+
         fun stateChanged(s: State, msg: String?) = launch {
             val profileName = profileName
             broadcast { it.stateChanged(s.ordinal, profileName, msg) }

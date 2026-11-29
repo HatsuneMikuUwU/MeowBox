@@ -93,13 +93,6 @@ import io.nekohasekai.sagernet.bg.BaseService
 import io.nekohasekai.sagernet.bg.SagerConnection
 import io.nekohasekai.sagernet.database.DataStore
 import kotlinx.coroutines.delay
-import okhttp3.Credentials
-import okhttp3.OkHttpClient
-import org.json.JSONObject
-import okhttp3.Request
-import java.net.InetSocketAddress
-import java.net.Proxy
-import java.util.concurrent.TimeUnit
 import io.nekohasekai.sagernet.database.GroupManager
 import io.nekohasekai.sagernet.database.ProfileManager
 import io.nekohasekai.sagernet.database.ProxyGroup
@@ -797,58 +790,17 @@ class MainActivity : ThemedActivity(),
     }
 
     private fun detectOutboundIp(): String? {
-        val rawEndpoints = DataStore.ipTestServers
-            .lineSequence()
-            .map { it.trim() }
-            .filter { it.isNotEmpty() && !it.startsWith("#") && (it.startsWith("http://") || it.startsWith("https://")) }
-            .toList()
-        val endpoints = rawEndpoints.ifEmpty {
-            listOf("https://api.ip.sb/geoip", "https://ipwho.is/", "https://ipinfo.io/json", "https://api.ipify.org")
+        if (!DataStore.serviceState.connected) return null
+        val raw = runCatching { connection.service?.detectIP() }.getOrNull()?.trim().orEmpty()
+        if (raw.isEmpty()) return null
+        val parts = raw.split("|", limit = 2)
+        return if (parts.size == 2) {
+            val flag = countryCodeToFlag(parts[0])
+            val ip = parts[1].trim()
+            if (ip.isEmpty()) null else if (flag.isNotEmpty()) "$flag $ip" else ip
+        } else {
+            raw
         }
-        val timeoutMs = DataStore.connectionTestTimeout.coerceIn(1500, 15000).toLong()
-        val proxy = Proxy(Proxy.Type.HTTP, InetSocketAddress("127.0.0.1", DataStore.mixedPort))
-        val builder = OkHttpClient.Builder()
-            .proxy(proxy)
-            .connectTimeout(timeoutMs, TimeUnit.MILLISECONDS)
-            .readTimeout(timeoutMs, TimeUnit.MILLISECONDS)
-            .callTimeout(timeoutMs, TimeUnit.MILLISECONDS)
-        if (DataStore.mixedInboundAuthed) {
-            val credential = Credentials.basic(DataStore.mixedInboundUser, DataStore.mixedInboundPass)
-            builder.proxyAuthenticator { _, response ->
-                if (response.request.header("Proxy-Authorization") != null) return@proxyAuthenticator null
-                response.request.newBuilder()
-                    .header("Proxy-Authorization", credential)
-                    .build()
-            }
-        }
-        val client = builder.build()
-        for (url in endpoints) {
-            val formatted = runCatching {
-                val req = Request.Builder()
-                    .url(url)
-                    .header("User-Agent", "curl/8.0")
-                    .header("Accept", "application/json, text/plain")
-                    .build()
-                client.newCall(req).execute().use { resp ->
-                    if (!resp.isSuccessful) return@use null
-                    val body = resp.body.string().trim()
-                    if (body.startsWith("{")) {
-                        val json = JSONObject(body)
-                        val ip = json.optString("ip").ifBlank { json.optString("query") }.trim()
-                        if (ip.isBlank()) return@use null
-                        val cc = json.optString("country_code")
-                            .ifBlank { json.optString("countryCode") }
-                            .ifBlank { json.optString("country") }
-                        val flag = countryCodeToFlag(cc)
-                        if (flag.isNotEmpty()) "$flag $ip" else ip
-                    } else {
-                        body.lineSequence().firstOrNull()?.trim()?.takeIf { it.length in 7..45 && !it.contains("<") }
-                    }
-                }
-            }.getOrNull()
-            if (!formatted.isNullOrBlank()) return formatted
-        }
-        return null
     }
 
     suspend fun importSubscription(uri: Uri) {
