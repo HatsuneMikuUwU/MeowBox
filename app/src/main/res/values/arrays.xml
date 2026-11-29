@@ -782,4 +782,12 @@
         <item>Manual Profiles</item>
         <item>Group</item>
     </string-array>
+    <string-array name="shadowquic_sub_protocol_entry" translatable="false">
+        <item>ShadowQUIC</item>
+        <item>SunnyQUIC</item>
+    </string-array>
+    <string-array name="shadowquic_sub_protocol_value" translatable="false">
+        <item>0</item>
+        <item>1</item>
+    </string-array>
 </resources>

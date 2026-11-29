@@ -8,10 +8,12 @@ import android.net.Uri
 import android.os.Build
 import android.widget.Toast
 import io.nekohasekai.sagernet.SagerNet
+import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.plugin.PluginManager.loadString
 import io.nekohasekai.sagernet.utils.PackageCache
 
 object Plugins {
+    const val AUTHORITIES_PREFIX_HUSI_EXE = "fr.husi.plugin."
     const val AUTHORITIES_PREFIX_SEKAI_EXE = "io.nekohasekai.sagernet.plugin."
     const val AUTHORITIES_PREFIX_NEKO_EXE = "moe.matsuri.exe."
 
@@ -20,16 +22,21 @@ object Plugins {
     const val METADATA_KEY_ID = "io.nekohasekai.sagernet.plugin.id"
     const val METADATA_KEY_EXECUTABLE_PATH = "io.nekohasekai.sagernet.plugin.executable_path"
 
+    private fun customPrefix(): String? = DataStore.customPluginPrefix.trim().takeIf { it.isNotEmpty() }
+
     fun isExe(pkg: PackageInfo): Boolean {
         if (pkg.providers?.isEmpty() == true) return false
         val provider = pkg.providers?.get(0) ?: return false
         val auth = provider.authority ?: return false
-        return auth.startsWith(AUTHORITIES_PREFIX_SEKAI_EXE)
+        val custom = customPrefix()
+        return auth.startsWith(AUTHORITIES_PREFIX_HUSI_EXE)
+                || auth.startsWith(AUTHORITIES_PREFIX_SEKAI_EXE)
                 || auth.startsWith(AUTHORITIES_PREFIX_NEKO_EXE)
+                || (custom != null && auth.startsWith(custom))
     }
 
     fun preferExePrefix(): String {
-        return AUTHORITIES_PREFIX_NEKO_EXE
+        return AUTHORITIES_PREFIX_HUSI_EXE
     }
 
     fun isUsingMatsuriExe(pluginId: String): Boolean {
@@ -38,16 +45,17 @@ object Plugins {
                 return true
             }
         }
-        return false;
+        return false
     }
 
     fun displayExeProvider(pkgName: String): String {
-        return if (pkgName.startsWith(AUTHORITIES_PREFIX_SEKAI_EXE)) {
-            "SagerNet"
-        } else if (pkgName.startsWith(AUTHORITIES_PREFIX_NEKO_EXE)) {
-            "Matsuri"
-        } else {
-            "Unknown"
+        val custom = customPrefix()
+        return when {
+            pkgName.startsWith(AUTHORITIES_PREFIX_HUSI_EXE) -> "husi"
+            pkgName.startsWith(AUTHORITIES_PREFIX_SEKAI_EXE) -> "SagerNet"
+            pkgName.startsWith(AUTHORITIES_PREFIX_NEKO_EXE) -> "Matsuri"
+            custom != null && pkgName.startsWith(custom) -> "Custom"
+            else -> "Unknown"
         }
     }
 
@@ -55,7 +63,7 @@ object Plugins {
         if (pluginId.isBlank()) return null
         getPluginExternal(pluginId)?.let { return it }
         // internal so
-        return ProviderInfo().apply { authority = AUTHORITIES_PREFIX_NEKO_EXE }
+        return ProviderInfo().apply { authority = AUTHORITIES_PREFIX_HUSI_EXE }
     }
 
     fun getPluginExternal(pluginId: String): ProviderInfo? {
@@ -106,14 +114,17 @@ object Plugins {
             flags =
                 flags or PackageManager.MATCH_DIRECT_BOOT_UNAWARE or PackageManager.MATCH_DIRECT_BOOT_AWARE
         }
+        val listHusi = SagerNet.application.packageManager.queryIntentContentProviders(
+            Intent(ACTION_NATIVE_PLUGIN, buildUri(pluginId, "fr.husi")), flags
+        )
         val list1 = SagerNet.application.packageManager.queryIntentContentProviders(
             Intent(ACTION_NATIVE_PLUGIN, buildUri(pluginId, "io.nekohasekai.sagernet")), flags
         )
         val list2 = SagerNet.application.packageManager.queryIntentContentProviders(
             Intent(ACTION_NATIVE_PLUGIN, buildUri(pluginId, "moe.matsuri.lite")), flags
         )
-        return (list1 + list2).mapNotNull {
+        return (listHusi + list1 + list2).mapNotNull {
             it.providerInfo
-        }.filter { it.exported }
+        }.distinctBy { it.packageName }.filter { it.exported }
     }
 }

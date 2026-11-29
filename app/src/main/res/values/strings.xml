@@ -1126,4 +1126,11 @@
     <string name="action_trusttunnel" translatable="false">TrustTunnel</string>
     <string name="pref_sum_health_check">Periodically verify the TrustTunnel upstream connection health</string>
     <string name="pref_sum_quic">Use HTTP/3 over QUIC instead of HTTP/2 over TCP</string>
+    <string name="action_shadowquic" translatable="false">ShadowQUIC</string>
+    <string name="custom_plugin_prefix">Custom plugin package prefix</string>
+    <string name="custom_plugin_prefix_summary">Recognize additional external plugin APKs whose provider authority starts with this prefix</string>
+    <string name="pref_sum_udp_over_stream">Send UDP packets over QUIC streams instead of QUIC datagrams</string>
+    <string name="pref_sum_gso">Enable UDP Generic Segmentation Offload for higher throughput</string>
+    <string name="pref_sum_mtu_discovery">Automatically probe and optimize the path MTU</string>
+    <string name="pref_sum_blackhole_detection">Detect and recover from MTU blackholes during path probing</string>
 </resources>

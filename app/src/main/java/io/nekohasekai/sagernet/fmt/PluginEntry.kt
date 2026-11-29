@@ -6,8 +6,8 @@ import io.nekohasekai.sagernet.SagerNet
 enum class PluginEntry(
     val pluginId: String,
     val displayName: String,
-    val packageName: String, // for play and f-droid page
-    val downloadSource: DownloadSource = DownloadSource()
+    val packageName: String,
+    val downloadSource: DownloadSource = DownloadSource(),
 ) {
     TrojanGo(
         "trojan-go-plugin",
@@ -17,31 +17,61 @@ enum class PluginEntry(
     MieruProxy(
         "mieru-plugin",
         SagerNet.application.getString(R.string.action_mieru),
-        "moe.matsuri.exe.mieru",
+        "fr.husi.plugin.mieru",
         DownloadSource(
             playStore = false,
             fdroid = false,
-            downloadLink = "https://github.com/MatsuriDayo/plugins/releases?q=mieru"
+            downloadLink = "https://github.com/xchacha20-poly1305/husi/releases?q=plugin-mieru"
         )
     ),
     NaiveProxy(
         "naive-plugin",
         SagerNet.application.getString(R.string.action_naive),
-        "moe.matsuri.exe.naive",
+        "io.nekohasekai.sagernet.plugin.naive",
         DownloadSource(
             playStore = false,
             fdroid = false,
-            downloadLink = "https://github.com/MatsuriDayo/plugins/releases?q=naive"
+            downloadLink = "https://github.com/klzgrad/naiveproxy/releases"
         )
     ),
     Hysteria(
         "hysteria-plugin",
         SagerNet.application.getString(R.string.action_hysteria),
-        "moe.matsuri.exe.hysteria",
+        "io.nekohasekai.sagernet.plugin.hysteria",
         DownloadSource(
             playStore = false,
             fdroid = false,
-            downloadLink = "https://github.com/MatsuriDayo/plugins/releases?q=Hysteria"
+            downloadLink = "https://github.com/dyhkwong/Exclave/releases?q=hysteria-plugin-1"
+        )
+    ),
+    Hysteria2(
+        "hysteria2-plugin",
+        SagerNet.application.getString(R.string.action_hysteria) + " 2",
+        "fr.husi.plugin.hysteria2",
+        DownloadSource(
+            playStore = false,
+            fdroid = false,
+            downloadLink = "https://github.com/xchacha20-poly1305/husi/releases?q=plugin-hysteria2"
+        )
+    ),
+    Juicity(
+        "juicity-plugin",
+        SagerNet.application.getString(R.string.action_juicity),
+        "fr.husi.plugin.juicity",
+        DownloadSource(
+            playStore = false,
+            fdroid = false,
+            downloadLink = "https://github.com/xchacha20-poly1305/husi/releases?q=plugin-juicity"
+        )
+    ),
+    ShadowQUIC(
+        "shadowquic-plugin",
+        SagerNet.application.getString(R.string.action_shadowquic),
+        "fr.husi.plugin.shadowquic",
+        DownloadSource(
+            playStore = false,
+            fdroid = false,
+            downloadLink = "https://github.com/xchacha20-poly1305/husi/releases?q=plugin-shadowquic"
         )
     ),
     ;
@@ -49,11 +79,10 @@ enum class PluginEntry(
     data class DownloadSource(
         val playStore: Boolean = true,
         val fdroid: Boolean = true,
-        val downloadLink: String = "https://matsuridayo.github.io/"
+        val downloadLink: String = "https://matsuridayo.github.io/",
     )
 
     companion object {
-
         fun find(name: String): PluginEntry? {
             for (pluginEntry in enumValues<PluginEntry>()) {
                 if (name == pluginEntry.pluginId) {
@@ -62,7 +91,5 @@ enum class PluginEntry(
             }
             return null
         }
-
     }
-
 }

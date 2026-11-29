@@ -233,6 +233,7 @@ object Key {
     const val BLURRED_ADDRESS = "blurredAddress"
     const val PRIVACY_MODE = "privacyMode"
     const val LOG_MAX_LINE = "logMaxLine"
+    const val CUSTOM_PLUGIN_PREFIX = "customPluginPrefix"
     const val SECURITY_ADVISORY = "securityAdvisory"
     const val DNS_OPTIMISTIC_CACHE = "dnsOptimisticCache"
     const val MDNS_INTERFACES = "mdnsInterfaces"

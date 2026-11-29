@@ -1168,4 +1168,41 @@ object ProtocolPreferenceSchemas {
             ),
         ),
     )
+
+    val ShadowQUIC: List<PrefSectionSpec> = listOf(
+        PrefSectionSpec(
+            key = null,
+            title = null,
+            items = listOf(
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "name", title = PrefText.Res(R.string.profile_name), icon = Icons.Rounded.Badge, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+            ),
+        ),
+        PrefSectionSpec(
+            key = null,
+            title = PrefText.Res(R.string.proxy_cat),
+            items = listOf(
+                PrefFieldSpec(type = PrefFieldType.LIST, key = "subProtocol", title = PrefText.Res(R.string.protocol), icon = Icons.Rounded.Layers, summary = null, defaultValue = "0", entriesRes = R.array.shadowquic_sub_protocol_entry, entryValuesRes = R.array.shadowquic_sub_protocol_value, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "serverAddress", title = PrefText.Res(R.string.server_address), icon = Icons.Rounded.Dns, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "serverPort", title = PrefText.Res(R.string.server_port), icon = Icons.Rounded.SettingsInputComponent, summary = null, defaultValue = "443", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "username", title = PrefText.Res(R.string.username), icon = Icons.Rounded.Person, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "password", title = PrefText.Res(R.string.password), icon = Icons.Rounded.Password, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "sni", title = PrefText.Res(R.string.sni), icon = Icons.Rounded.Public, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "alpn", title = PrefText.Res(R.string.alpn), icon = Icons.Rounded.Layers, summary = null, defaultValue = "h3", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "initialMTU", title = PrefText.Literal("Initial MTU"), icon = Icons.Rounded.Straighten, summary = null, defaultValue = "1300", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "minimumMTU", title = PrefText.Literal("Minimum MTU"), icon = Icons.Rounded.Straighten, summary = null, defaultValue = "1290", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "congestionControl", title = PrefText.Literal("Congestion Control (bbr / cubic / new_reno / brutal)"), icon = Icons.Rounded.Traffic, summary = null, defaultValue = "bbr", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "keepAliveInterval", title = PrefText.Literal("Keep-Alive Interval (ms)"), icon = Icons.Rounded.Timer, summary = null, defaultValue = "0", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.SWITCH, key = "zeroRTT", title = PrefText.Res(R.string.tuic_reduce_rtt), icon = Icons.Rounded.Bolt, summary = PrefText.Res(R.string.pref_sum_reduce_rtt), defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.SWITCH, key = "udpOverStream", title = PrefText.Literal("UDP over Stream"), icon = Icons.Rounded.SwapVert, summary = PrefText.Res(R.string.pref_sum_udp_over_stream), defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.SWITCH, key = "gso", title = PrefText.Literal("UDP GSO"), icon = Icons.Rounded.Speed, summary = PrefText.Res(R.string.pref_sum_gso), defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.SWITCH, key = "mtuDiscovery", title = PrefText.Literal("MTU Discovery"), icon = Icons.Rounded.Tune, summary = PrefText.Res(R.string.pref_sum_mtu_discovery), defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.SWITCH, key = "blackholeDetection", title = PrefText.Literal("Blackhole Detection"), icon = Icons.Rounded.Shield, summary = PrefText.Res(R.string.pref_sum_blackhole_detection), defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "hopInterval", title = PrefText.Literal("Port Hopping Interval"), icon = Icons.Rounded.Timer, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "hopIntervalJitter", title = PrefText.Literal("Port Hopping Jitter"), icon = Icons.Rounded.Timer, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "extraPaths", title = PrefText.Literal("Extra Paths (SunnyQUIC)"), icon = Icons.Rounded.ListAlt, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "maxPaths", title = PrefText.Literal("Max Paths (SunnyQUIC)"), icon = Icons.Rounded.Stream, summary = null, defaultValue = "0", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "certificates", title = PrefText.Res(R.string.certificates), icon = Icons.Rounded.WorkspacePremium, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+            ),
+        ),
+    )
 }

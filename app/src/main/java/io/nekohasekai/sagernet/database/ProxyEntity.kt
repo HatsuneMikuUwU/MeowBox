@@ -24,6 +24,9 @@ import moe.matsuri.nb4a.proxy.shadowtls.ShadowTLSBean
 import io.nekohasekai.sagernet.fmt.direct.DirectBean
 import io.nekohasekai.sagernet.fmt.masque.MASQUEBean
 import io.nekohasekai.sagernet.fmt.openconnect.OpenConnectBean
+import io.nekohasekai.sagernet.fmt.shadowquic.ShadowQUICBean
+import io.nekohasekai.sagernet.fmt.shadowquic.buildShadowQUICConfig
+import io.nekohasekai.sagernet.fmt.shadowquic.toUri
 import io.nekohasekai.sagernet.fmt.trusttunnel.TrustTunnelBean
 import io.nekohasekai.sagernet.fmt.trusttunnel.toUri
 import io.nekohasekai.sagernet.fmt.openvpn.OpenVPNBean
@@ -99,6 +102,7 @@ data class ProxyEntity(
     var openConnectBean: OpenConnectBean? = null,
     var proxySetBean: ProxySetBean? = null,
     var trustTunnelBean: TrustTunnelBean? = null,
+    var shadowQUICBean: ShadowQUICBean? = null,
 ) : Serializable() {
 
     companion object {
@@ -129,6 +133,7 @@ data class ProxyEntity(
         const val TYPE_OPENCONNECT = 30
         const val TYPE_PROXY_SET = 31
         const val TYPE_TRUST_TUNNEL = 32
+        const val TYPE_SHADOWQUIC = 33
 
         const val TYPE_CONFIG = 998
         const val TYPE_NEKO = 999
@@ -227,6 +232,7 @@ data class ProxyEntity(
             TYPE_OPENCONNECT -> openConnectBean = KryoConverters.openConnectDeserialize(byteArray)
             TYPE_PROXY_SET -> proxySetBean = KryoConverters.proxySetDeserialize(byteArray)
             TYPE_TRUST_TUNNEL -> trustTunnelBean = KryoConverters.trustTunnelDeserialize(byteArray)
+            TYPE_SHADOWQUIC -> shadowQUICBean = KryoConverters.shadowQUICDeserialize(byteArray)
         }
     }
 
@@ -259,6 +265,7 @@ data class ProxyEntity(
         TYPE_OPENCONNECT -> "OpenConnect"
         TYPE_PROXY_SET -> proxySetBean?.displayType() ?: "Proxy Set"
         TYPE_TRUST_TUNNEL -> "TrustTunnel"
+        TYPE_SHADOWQUIC -> if (shadowQUICBean?.subProtocol == ShadowQUICBean.SUB_PROTOCOL_SUNNY_QUIC) "SunnyQUIC" else "ShadowQUIC"
         else -> "Undefined type $type"
     }
 
@@ -338,6 +345,7 @@ data class ProxyEntity(
             is AnyTLSBean -> toUri()
             is SnellBean -> toUri()
             is TrustTunnelBean -> toUri()
+            is ShadowQUICBean -> if (subProtocol == ShadowQUICBean.SUB_PROTOCOL_SHADOW_QUIC) toUri() else toUniversalLink()
             is NekoBean -> ""
             else -> toUniversalLink()
         }
@@ -368,6 +376,11 @@ data class ProxyEntity(
                                 append(bean.buildMieruConfig(port))
                             }
 
+                            is ShadowQUICBean -> {
+                                append("\n\n")
+                                append(bean.buildShadowQUICConfig(port))
+                            }
+
                             is NaiveBean -> {
                                 append("\n\n")
                                 append(bean.buildNaiveConfig(port))
@@ -388,6 +401,7 @@ data class ProxyEntity(
         return when (type) {
             TYPE_TROJAN_GO -> true
             TYPE_MIERU -> true
+            TYPE_SHADOWQUIC -> true
             TYPE_NAIVE -> true
             TYPE_HYSTERIA -> !hysteriaBean!!.canUseSingBox()
             TYPE_NEKO -> true
@@ -494,6 +508,7 @@ data class ProxyEntity(
         configBean = null
         nekoBean = null
         trustTunnelBean = null
+        shadowQUICBean = null
 
         when (bean) {
             is SOCKSBean -> {
@@ -621,6 +636,11 @@ data class ProxyEntity(
                 trustTunnelBean = bean
             }
 
+            is ShadowQUICBean -> {
+                type = TYPE_SHADOWQUIC
+                shadowQUICBean = bean
+            }
+
             is ChainBean -> {
                 type = TYPE_CHAIN
                 chainBean = bean
@@ -671,6 +691,7 @@ data class ProxyEntity(
                 TYPE_OPENCONNECT -> OpenConnectSettingsActivity::class.java
                 TYPE_PROXY_SET -> ProxySetSettingsActivity::class.java
                 TYPE_TRUST_TUNNEL -> TrustTunnelSettingsActivity::class.java
+                TYPE_SHADOWQUIC -> ShadowQUICSettingsActivity::class.java
                 else -> throw IllegalArgumentException()
             }
         ).apply {

@@ -17,6 +17,7 @@ import io.nekohasekai.sagernet.fmt.tuic.parseTuic
 import io.nekohasekai.sagernet.fmt.juicity.parseJuicity
 import io.nekohasekai.sagernet.fmt.trojan_go.parseTrojanGo
 import io.nekohasekai.sagernet.fmt.v2ray.parseV2Ray
+import io.nekohasekai.sagernet.fmt.shadowquic.parseShadowQUIC
 import io.nekohasekai.sagernet.fmt.trusttunnel.parseTrustTunnel
 import moe.matsuri.nb4a.proxy.anytls.parseAnytls
 import moe.matsuri.nb4a.utils.JavaUtil.gson
@@ -251,6 +252,13 @@ suspend fun parseProxies(text: String): List<AbstractBean> {
             Logs.d("Try parse trusttunnel link: $this")
             runCatching {
                 entities.add(parseTrustTunnel(this))
+            }.onFailure {
+                Logs.w(it)
+            }
+        } else if (startsWith("sq://") || startsWith("shadowquic://")) {
+            Logs.d("Try parse shadowquic link: $this")
+            runCatching {
+                entities.add(parseShadowQUIC(this))
             }.onFailure {
                 Logs.w(it)
             }

@@ -39,6 +39,7 @@ import androidx.compose.material.icons.rounded.Lan
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.PowerSettingsNew
 import androidx.compose.material.icons.rounded.Radar
+import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Block
@@ -307,6 +308,13 @@ fun SettingsScreen(
                         titleRes = R.string.log_max_line,
                         defaultValue = "64",
                         isNumber = true,
+                    )
+                    StoreEditTextPref(
+                        store = store,
+                        key = Key.CUSTOM_PLUGIN_PREFIX,
+                        icon = Icons.Rounded.Extension,
+                        titleRes = R.string.custom_plugin_prefix,
+                        defaultValue = "",
                     )
                     PrefActionRow(
                         title = stringResource(R.string.custom_config),

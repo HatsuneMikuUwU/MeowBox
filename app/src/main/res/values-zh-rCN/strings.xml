@@ -1041,4 +1041,10 @@
     <string name="pref_sum_ssh_server">在此节点上启用内置 Tailscale SSH 服务器</string>
     <string name="pref_sum_health_check">定期检测 TrustTunnel 上游连接健康状态</string>
     <string name="pref_sum_quic">使用基于 QUIC 的 HTTP/3 代替基于 TCP 的 HTTP/2</string>
+    <string name="custom_plugin_prefix">自定义插件包名前缀</string>
+    <string name="custom_plugin_prefix_summary">识别 Provider Authority 以此前缀开头的额外外部插件 APK</string>
+    <string name="pref_sum_udp_over_stream">通过 QUIC 流而非 QUIC 数据报发送 UDP 数据包</string>
+    <string name="pref_sum_gso">启用 UDP 通用分段卸载（GSO）以提升吞吐量</string>
+    <string name="pref_sum_mtu_discovery">自动探测并优化路径 MTU</string>
+    <string name="pref_sum_blackhole_detection">在路径探测期间检测并从 MTU 黑洞中恢复</string>
 </resources>

@@ -366,6 +366,7 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var blurredAddress by configurationStore.boolean(Key.BLURRED_ADDRESS) { false }
     var privacyMode by configurationStore.boolean(Key.PRIVACY_MODE) { false }
     var logMaxLine by configurationStore.stringToInt(Key.LOG_MAX_LINE) { 64 }
+    var customPluginPrefix by configurationStore.string(Key.CUSTOM_PLUGIN_PREFIX) { "" }
     var securityAdvisory by configurationStore.boolean(Key.SECURITY_ADVISORY) { true }
     var dnsOptimisticCache by configurationStore.string(Key.DNS_OPTIMISTIC_CACHE) { "" }
     var mdnsInterfaces by configurationStore.string(Key.MDNS_INTERFACES) { "" }

@@ -11,6 +11,8 @@ import io.nekohasekai.sagernet.fmt.buildConfig
 import io.nekohasekai.sagernet.fmt.hysteria.HysteriaBean
 import io.nekohasekai.sagernet.fmt.hysteria.buildHysteria1Config
 import io.nekohasekai.sagernet.fmt.mieru.MieruBean
+import io.nekohasekai.sagernet.fmt.shadowquic.ShadowQUICBean
+import io.nekohasekai.sagernet.fmt.shadowquic.buildShadowQUICConfig
 import io.nekohasekai.sagernet.fmt.mieru.buildMieruConfig
 import io.nekohasekai.sagernet.fmt.naive.NaiveBean
 import io.nekohasekai.sagernet.fmt.naive.buildNaiveConfig
@@ -66,6 +68,18 @@ abstract class BoxInstance(
                     is MieruBean -> {
                         initPlugin("mieru-plugin")
                         pluginConfigs[port] = profile.type to bean.buildMieruConfig(port)
+                    }
+
+                    is ShadowQUICBean -> {
+                        initPlugin("shadowquic-plugin")
+                        pluginConfigs[port] = profile.type to bean.buildShadowQUICConfig(port) { ext ->
+                            File(
+                                app.cacheDir, "shadowquic_" + SystemClock.elapsedRealtime() + "." + ext
+                            ).apply {
+                                parentFile?.mkdirs()
+                                cacheFiles.add(this)
+                            }
+                        }
                     }
 
                     is NaiveBean -> {
@@ -139,6 +153,22 @@ abstract class BoxInstance(
                         )
 
                         processes.start(commands, envMap)
+                    }
+
+                    bean is ShadowQUICBean -> {
+                        val configFile = File(
+                            cacheDir, "shadowquic_" + SystemClock.elapsedRealtime() + ".json"
+                        )
+
+                        configFile.parentFile?.mkdirs()
+                        configFile.writeText(config)
+                        cacheFiles.add(configFile)
+
+                        val commands = mutableListOf(
+                            initPlugin("shadowquic-plugin").path, "-c", configFile.absolutePath
+                        )
+
+                        processes.start(commands)
                     }
 
                     bean is NaiveBean -> {

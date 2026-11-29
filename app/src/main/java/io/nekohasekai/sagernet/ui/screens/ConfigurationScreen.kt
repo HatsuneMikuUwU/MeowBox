@@ -770,6 +770,9 @@ fun ConfigurationScreen(
                                         Triple(stringResource(R.string.action_trusttunnel), Icons.Rounded.Shield) {
                                             context.startActivity(Intent(context, TrustTunnelSettingsActivity::class.java))
                                         },
+                                        Triple(stringResource(R.string.action_shadowquic), Icons.Rounded.Bolt) {
+                                            context.startActivity(Intent(context, ShadowQUICSettingsActivity::class.java))
+                                        },
                                         Triple(stringResource(R.string.proxy_set), Icons.Rounded.Layers) {
                                             context.startActivity(Intent(context, ProxySetSettingsActivity::class.java))
                                         },
