@@ -806,7 +806,7 @@ class MainActivity : ThemedActivity(),
             val ip = runCatching {
                 client.newCall(Request.Builder().url(url).build()).execute().use { resp ->
                     if (!resp.isSuccessful) return@use null
-                    val body = resp.body?.string()?.trim().orEmpty()
+                    val body = resp.body.string().trim()
                     body.lineSequence().firstOrNull()?.trim()?.takeIf { it.length in 7..45 && !it.contains("<") }
                 }
             }.getOrNull()
