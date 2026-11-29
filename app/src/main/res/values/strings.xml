@@ -1167,4 +1167,22 @@
     <string name="pref_hint_sunnyquic_max_paths">Maximum SunnyQUIC concurrent paths (0 = default)</string>
     <string name="custom_plugin_approved_ids_empty">No approved custom plugin IDs yet. Approve one in Settings &gt; Plugin Manager first.</string>
     <string name="custom_plugin_not_approved_summary">%1$s (not approved)</string>
+    <string name="custom_plugin_launch_config">Launch Configuration</string>
+    <string name="custom_plugin_server_mapping">Optional Server Mapping</string>
+    <string name="custom_plugin_placeholder_reference">Placeholder Reference</string>
+    <string name="custom_plugin_placeholder_listen_host">Local SOCKS5 listen host (127.0.0.1)</string>
+    <string name="custom_plugin_placeholder_listen_port">Allocated local SOCKS5 listen port</string>
+    <string name="custom_plugin_placeholder_listen_addr">Local SOCKS5 listen address (host:port)</string>
+    <string name="custom_plugin_placeholder_final_host">Resolved target server host or IP</string>
+    <string name="custom_plugin_placeholder_final_port">Resolved target server port</string>
+    <string name="custom_plugin_placeholder_final_addr">Resolved target server address (host:port)</string>
+    <string name="custom_plugin_placeholder_server_host">Configured server host</string>
+    <string name="custom_plugin_placeholder_server_port">Configured server port</string>
+    <string name="custom_plugin_placeholder_config">Generated config file path</string>
+    <string name="custom_plugin_placeholder_protect_path">VPN socket protection Unix socket path</string>
+    <string name="custom_plugin_placeholder_ca_path">System / custom CA bundle file path</string>
+    <string name="custom_plugin_placeholder_ca_content">CA bundle PEM text content</string>
+    <string name="custom_plugin_placeholder_ca_content_json">JSON-escaped CA bundle PEM text</string>
+    <string name="custom_plugin_placeholder_log_level">Current log level name</string>
+    <string name="custom_plugin_placeholder_cache_dir">Plugin temporary cache directory path</string>
 </resources>

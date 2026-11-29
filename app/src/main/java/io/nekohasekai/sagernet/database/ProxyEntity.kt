@@ -307,6 +307,9 @@ data class ProxyEntity(
             TYPE_OPENVPN -> openVPNBean
             TYPE_OPENCONNECT -> openConnectBean
             TYPE_PROXY_SET -> proxySetBean
+            TYPE_TRUST_TUNNEL -> trustTunnelBean
+            TYPE_SHADOWQUIC -> shadowQUICBean
+            TYPE_CUSTOM_PLUGIN -> customPluginBean
             else -> error("Undefined type $type")
         } ?: error("Null ${displayType()} profile")
     }
@@ -331,6 +334,7 @@ data class ProxyEntity(
             is MASQUEBean -> false
             is OpenVPNBean -> false
             is OpenConnectBean -> false
+            is CustomPluginBean -> false
             else -> true
         }
     }

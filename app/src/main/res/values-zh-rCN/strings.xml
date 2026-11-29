@@ -1080,4 +1080,22 @@
     <string name="pref_hint_sunnyquic_max_paths">SunnyQUIC 最大并发路径数（0 表示默认）</string>
     <string name="custom_plugin_approved_ids_empty">暂无已批准的自定义插件 ID。请先在“设置 &gt; 插件管理”中批准。</string>
     <string name="custom_plugin_not_approved_summary">%1$s（未批准）</string>
+    <string name="custom_plugin_launch_config">启动配置</string>
+    <string name="custom_plugin_server_mapping">可选服务器映射</string>
+    <string name="custom_plugin_placeholder_reference">占位符参考</string>
+    <string name="custom_plugin_placeholder_listen_host">本地 SOCKS5 监听主机（127.0.0.1）</string>
+    <string name="custom_plugin_placeholder_listen_port">分配的本地 SOCKS5 监听端口</string>
+    <string name="custom_plugin_placeholder_listen_addr">本地 SOCKS5 监听地址（host:port）</string>
+    <string name="custom_plugin_placeholder_final_host">解析后的目标服务器主机或 IP</string>
+    <string name="custom_plugin_placeholder_final_port">解析后的目标服务器端口</string>
+    <string name="custom_plugin_placeholder_final_addr">解析后的目标服务器地址（host:port）</string>
+    <string name="custom_plugin_placeholder_server_host">配置的服务器主机</string>
+    <string name="custom_plugin_placeholder_server_port">配置的服务器端口</string>
+    <string name="custom_plugin_placeholder_config">生成的配置文件路径</string>
+    <string name="custom_plugin_placeholder_protect_path">VPN 套接字保护 Unix 套接字路径</string>
+    <string name="custom_plugin_placeholder_ca_path">系统/自定义 CA 证书包路径</string>
+    <string name="custom_plugin_placeholder_ca_content">CA 证书包 PEM 文本内容</string>
+    <string name="custom_plugin_placeholder_ca_content_json">JSON 转义后的 CA 证书包 PEM 文本</string>
+    <string name="custom_plugin_placeholder_log_level">当前日志级别名称</string>
+    <string name="custom_plugin_placeholder_cache_dir">插件临时缓存目录路径</string>
 </resources>

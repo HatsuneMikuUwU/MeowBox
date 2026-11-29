@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.AutoFixHigh
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
@@ -46,6 +47,7 @@ import io.nekohasekai.sagernet.Key
 import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.ui.ThemedActivity
+import io.nekohasekai.sagernet.ui.components.CustomPluginPlaceholderReferenceDialog
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -56,10 +58,13 @@ class ConfigEditActivity : ThemedActivity() {
 
         val key = intent.getStringExtra("key") ?: Key.SERVER_CONFIG
         val useConfigStore = intent.getBooleanExtra("useConfigStore", false)
+        val showPluginPlaceholders = intent.getBooleanExtra("showPluginPlaceholders", false)
+        val customTitle = intent.getStringExtra("title")
         val store = if (useConfigStore) DataStore.configurationStore else DataStore.profileCacheStore
 
         setComposeContent {
             var content by remember { mutableStateOf(store.getString(key, "") ?: "") }
+            var showPlaceholdersDialog by remember { mutableStateOf(false) }
             val quickSymbols = remember { listOf("{", "}", "[", "]", "\"", ":", ",", "  ") }
 
             Scaffold(
@@ -67,13 +72,21 @@ class ConfigEditActivity : ThemedActivity() {
                 snackbarHost = { SnackbarHost(composeSnackbarHostState) },
                 topBar = {
                     TopAppBar(
-                        title = { Text(stringResource(R.string.custom_config), fontWeight = FontWeight.Bold) },
+                        title = { Text(customTitle ?: stringResource(R.string.custom_config), fontWeight = FontWeight.Bold) },
                         navigationIcon = {
                             IconButton(onClick = hapticClick { finish() }) {
                                 Icon(Icons.Rounded.Close, contentDescription = "Close")
                             }
                         },
                         actions = {
+                            if (showPluginPlaceholders) {
+                                IconButton(onClick = hapticClick { showPlaceholdersDialog = true }) {
+                                    Icon(
+                                        Icons.AutoMirrored.Rounded.HelpOutline,
+                                        contentDescription = stringResource(R.string.custom_plugin_placeholder_reference),
+                                    )
+                                }
+                            }
                             IconButton(onClick = hapticClick {
                                 val trimmed = content.trim()
                                 try {
@@ -140,6 +153,16 @@ class ConfigEditActivity : ThemedActivity() {
                         }
                     }
                 }
+            }
+            if (showPlaceholdersDialog) {
+                CustomPluginPlaceholderReferenceDialog(
+                    includeConfigPlaceholder = false,
+                    onDismiss = { showPlaceholdersDialog = false },
+                    onInsert = { token ->
+                        content += token
+                        showPlaceholdersDialog = false
+                    },
+                )
             }
         }
     }

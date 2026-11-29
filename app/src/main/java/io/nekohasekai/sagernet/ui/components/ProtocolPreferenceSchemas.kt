@@ -7,6 +7,9 @@ import androidx.annotation.ArrayRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -32,7 +35,11 @@ import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material.icons.automirrored.rounded.HelpOutline
+import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.Alignment
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -130,6 +137,7 @@ data class PrefFieldSpec(
     @ArrayRes val entryValuesRes: Int? = null,
     val dependency: String? = null,
     val dialogMessage: PrefText? = null,
+    val showPluginPlaceholders: Boolean = false,
 )
 
 data class PrefSectionSpec(
@@ -199,13 +207,14 @@ fun ProtocolPreferenceComposeScreen(
                                         onCheckedChange = { store.putBoolean(item.key, it) },
                                         enabled = enabled,
                                         position = pos,
+                                        showPluginPlaceholders = item.showPluginPlaceholders,
                                     )
                                 }
                                 PrefFieldType.CONFIG -> {
                                     val value = store.getString(item.key, item.defaultValue)
                                     PrefActionRow(
                                         title = titleStr,
-                                        summary = if (value.isBlank()) stringResource(R.string.not_set) else "JSON (${value.lines().size} lines)",
+                                        summary = if (value.isBlank()) stringResource(R.string.not_set) else if (value.trimStart().let { it.startsWith("{") || it.startsWith("[") }) "JSON (${value.lines().size} lines)" else "${value.lines().size} lines",
                                         icon = item.icon,
                                         enabled = enabled,
                                         position = pos,
@@ -213,6 +222,10 @@ fun ProtocolPreferenceComposeScreen(
                                             context.startActivity(
                                                 Intent(context, ConfigEditActivity::class.java).apply {
                                                     putExtra("key", item.key)
+                                                    if (item.showPluginPlaceholders) {
+                                                        putExtra("showPluginPlaceholders", true)
+                                                        putExtra("title", titleStr)
+                                                    }
                                                 }
                                             )
                                         },
@@ -247,6 +260,7 @@ fun ProtocolPreferenceComposeScreen(
                                         item.key.contains("Headers", ignoreCase = true) ||
                                         item.key.contains("PrivateKey", ignoreCase = true) ||
                                         item.key.contains("Config", ignoreCase = true) ||
+                                        item.key.equals("commandArgs", ignoreCase = true) ||
                                         item.key.equals("environment", ignoreCase = true) ||
                                         item.key.equals("extraPaths", ignoreCase = true)
                                     val dialogMsgStr = item.dialogMessage?.resolve()
@@ -287,6 +301,7 @@ private fun PureComposeEditTextRow(
     multiline: Boolean,
     enabled: Boolean,
     position: ExpressiveGroupPosition,
+    showPluginPlaceholders: Boolean = false,
 ) {
     val currentValue = store.getString(key, defaultValue)
     var showDialog by remember { mutableStateOf(false) }
@@ -308,6 +323,7 @@ private fun PureComposeEditTextRow(
 
     if (showDialog) {
         var draft by remember(currentValue) { mutableStateOf(currentValue) }
+        var showPlaceholdersDialog by remember { mutableStateOf(false) }
         AppDialog(
             icon = icon ?: Icons.Rounded.Edit,
             title = title,
@@ -337,6 +353,22 @@ private fun PureComposeEditTextRow(
                             }
                         ),
                     )
+                    if (showPluginPlaceholders) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.End,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            TextButton(onClick = hapticClick { showPlaceholdersDialog = true }) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Rounded.HelpOutline,
+                                    contentDescription = null,
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(stringResource(R.string.custom_plugin_placeholder_reference))
+                            }
+                        }
+                    }
                 }
             },
             confirmButton = {
@@ -351,6 +383,16 @@ private fun PureComposeEditTextRow(
                 }
             },
         )
+        if (showPlaceholdersDialog) {
+            CustomPluginPlaceholderReferenceDialog(
+                includeConfigPlaceholder = true,
+                onDismiss = { showPlaceholdersDialog = false },
+                onInsert = { token ->
+                    draft += token
+                    showPlaceholdersDialog = false
+                },
+            )
+        }
     }
 }
 
@@ -1233,23 +1275,23 @@ object ProtocolPreferenceSchemas {
             title = null,
             items = listOf(
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "name", title = PrefText.Res(R.string.profile_name), icon = Icons.Rounded.Badge, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
-            ),
-        ),
-        PrefSectionSpec(
-            key = null,
-            title = PrefText.Res(R.string.action_custom_plugin),
-            items = listOf(
                 PrefFieldSpec(type = PrefFieldType.LIST, key = "pluginId", title = PrefText.Literal("Plugin ID"), icon = Icons.Rounded.Layers, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null, dialogMessage = PrefText.Res(R.string.custom_plugin_approved_ids_empty)),
                 PrefFieldSpec(type = PrefFieldType.SWITCH, key = "supportProtect", title = PrefText.Literal("Support Protect Socket"), icon = Icons.Rounded.Shield, summary = PrefText.Res(R.string.pref_sum_custom_plugin_protect), defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
-                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "commandArgs", title = PrefText.Literal("Command Arguments"), icon = Icons.Rounded.Code, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null, dialogMessage = PrefText.Res(R.string.pref_hint_custom_plugin_args)),
-                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "configFileName", title = PrefText.Literal("Config File Name"), icon = Icons.Rounded.ListAlt, summary = null, defaultValue = "config.json", entriesRes = null, entryValuesRes = null, dependency = null),
-                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "config", title = PrefText.Literal("Config Content"), icon = Icons.Rounded.Code, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
-                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "environment", title = PrefText.Literal("Environment Variables"), icon = Icons.Rounded.Tune, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null, dialogMessage = PrefText.Res(R.string.pref_hint_custom_plugin_env)),
             ),
         ),
         PrefSectionSpec(
             key = null,
-            title = PrefText.Res(R.string.proxy_cat),
+            title = PrefText.Res(R.string.custom_plugin_launch_config),
+            items = listOf(
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "commandArgs", title = PrefText.Literal("Command Arguments"), icon = Icons.Rounded.Code, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null, dialogMessage = PrefText.Res(R.string.pref_hint_custom_plugin_args), showPluginPlaceholders = true),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "configFileName", title = PrefText.Literal("Config File Name"), icon = Icons.Rounded.ListAlt, summary = null, defaultValue = "config.json", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.CONFIG, key = "config", title = PrefText.Literal("Config Content"), icon = Icons.Rounded.Code, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null, showPluginPlaceholders = true),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "environment", title = PrefText.Literal("Environment Variables"), icon = Icons.Rounded.Tune, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null, dialogMessage = PrefText.Res(R.string.pref_hint_custom_plugin_env), showPluginPlaceholders = true),
+            ),
+        ),
+        PrefSectionSpec(
+            key = null,
+            title = PrefText.Res(R.string.custom_plugin_server_mapping),
             items = listOf(
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "serverAddress", title = PrefText.Res(R.string.server_address), icon = Icons.Rounded.Dns, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "serverPort", title = PrefText.Res(R.string.server_port), icon = Icons.Rounded.SettingsInputComponent, summary = null, defaultValue = "0", entriesRes = null, entryValuesRes = null, dependency = null),
