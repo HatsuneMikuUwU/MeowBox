@@ -25,12 +25,12 @@ jobs:
         with:
           path: |
             app/libs/libcore.aar
-          key: libcore-go12611-ndk30-${{ hashFiles('golang_status', 'libcore_status') }}-ci
+          key: libcore-go1274-ndk30-${{ hashFiles('golang_status', 'libcore_status') }}-ci
       - name: Install Golang
         if: steps.cache.outputs.cache-hit != 'true'
         uses: actions/setup-go@v6
         with:
-          go-version: '1.26.11'
+          go-version: '1.27.4'
       - name: Setup Android NDK
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
@@ -75,7 +75,7 @@ jobs:
         with:
           path: |
             app/libs/libcore.aar
-          key: libcore-go12611-ndk30-${{ hashFiles('golang_status', 'libcore_status') }}-ci
+          key: libcore-go1274-ndk30-${{ hashFiles('golang_status', 'libcore_status') }}-ci
       - name: Download LibCore Artifact
         if: hashFiles('app/libs/libcore.aar') == ''
         uses: actions/download-artifact@v5
