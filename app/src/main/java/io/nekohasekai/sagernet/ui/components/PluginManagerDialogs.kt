@@ -13,6 +13,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
@@ -81,7 +84,7 @@ fun ApprovedCustomPluginsDialog(
     onDismiss: () -> Unit,
 ) {
     var approvedIds by remember { mutableStateOf(parseApprovedPluginIds(DataStore.approvedCustomPluginIds)) }
-    var manualInput by remember { mutableStateOf("") }
+    val manualInputState = rememberTextFieldState()
     val installedPlugins = remember { loadInstalledPluginOptions() }
     val installedIds = remember(installedPlugins) { installedPlugins.mapTo(HashSet()) { it.pluginId } }
     val manualIds = remember(approvedIds, installedIds) { approvedIds.filter { it !in installedIds }.sorted() }
@@ -108,19 +111,18 @@ fun ApprovedCustomPluginsDialog(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     OutlinedTextField(
-                        value = manualInput,
-                        onValueChange = { manualInput = it },
+                        state = manualInputState,
                         modifier = Modifier.weight(1f),
                         placeholder = { Text(stringResource(R.string.custom_plugin_approved_ids_input_hint)) },
-                        singleLine = true,
+                        lineLimits = TextFieldLineLimits.SingleLine,
                     )
                     IconButton(
-                        enabled = manualInput.isNotBlank(),
+                        enabled = manualInputState.text.isNotBlank(),
                         onClick = {
-                            val trimmed = manualInput.trim()
+                            val trimmed = manualInputState.text.toString().trim()
                             if (trimmed.isNotEmpty()) {
                                 saveIds(approvedIds + trimmed)
-                                manualInput = ""
+                                manualInputState.clearText()
                             }
                         },
                     ) {
