@@ -121,7 +121,6 @@ public class TrustTunnelBean extends AbstractBean {
         tlsSpoofMethod = input.readString();
     }
 
-    @Override
     public void applyFeatureSettings(AbstractBean other) {
         if (!(other instanceof TrustTunnelBean)) return;
         TrustTunnelBean bean = (TrustTunnelBean) other;
