@@ -14,7 +14,7 @@ jobs:
         with:
           submodules: recursive
       - name: Golang Status
-        run: find buildScript/lib/core libcore/*.sh | sort | xargs cat | sha1sum > golang_status
+        run: find buildScript/lib/core buildScript/init/env_ndk.sh libcore/*.sh | sort | xargs cat | sha1sum > golang_status
       - name: Libcore Status
         run: git ls-files libcore | sort | xargs cat | sha1sum > libcore_status
       - name: LibCore Cache
@@ -24,12 +24,23 @@ jobs:
           path: |
             libcore/libcore.aar
             libcore/libcore-sources.jar
-          key: libcore-go12611-v115-${{ hashFiles('golang_status', 'libcore_status') }}
+          key: libcore-go12611-ndk30-v115-${{ hashFiles('golang_status', 'libcore_status') }}
       - name: Install Golang
         if: steps.cache.outputs.cache-hit != 'true'
         uses: actions/setup-go@v6
         with:
           go-version: '1.26.11'
+      - name: Setup Android NDK
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          source buildScript/lib/core/get_source_env.sh
+          ndk_dir="${ANDROID_HOME}/ndk/${ANDROID_NDK_VERSION}"
+          if [ ! -f "${ndk_dir}/source.properties" ]; then
+            sdkmanager="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+            yes | "${sdkmanager}" --licenses >/dev/null || true
+            "${sdkmanager}" --install "ndk;${ANDROID_NDK_VERSION}" >/dev/null
+          fi
+          test -f "${ndk_dir}/source.properties"
       - name: Native Build
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
@@ -85,7 +96,8 @@ jobs:
           BUILD_PLUGIN: none
         run: |
           echo "sdk.dir=${ANDROID_HOME}" > local.properties
-          [ -d "${ANDROID_HOME}/ndk/25.0.8775105" ] && echo "ndk.dir=${ANDROID_HOME}/ndk/25.0.8775105" >> local.properties || true
+          source buildScript/lib/core/get_source_env.sh
+          [ -d "${ANDROID_HOME}/ndk/${ANDROID_NDK_VERSION}" ] && echo "ndk.dir=${ANDROID_HOME}/ndk/${ANDROID_NDK_VERSION}" >> local.properties || true
           export LOCAL_PROPERTIES="${{ secrets.LOCAL_PROPERTIES }}"
           ./run init action gradle
           KEYSTORE_PASS="${{ secrets.KEYSTORE_PASS }}" ALIAS_NAME="${{ secrets.ALIAS_NAME }}" ALIAS_PASS="${{ secrets.ALIAS_PASS }}" ./gradlew app:assembleOssRelease

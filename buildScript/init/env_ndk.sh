@@ -1,6 +1,12 @@
 #!/bin/bash
 
-if [ -z "$ANDROID_HOME" ]; then
+_ENV_NDK_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [ -f "$_ENV_NDK_DIR/../lib/core/get_source_env.sh" ]; then
+  source "$_ENV_NDK_DIR/../lib/core/get_source_env.sh"
+fi
+ANDROID_NDK_VERSION="${ANDROID_NDK_VERSION:-30.0.16248370}"
+
+if [ -z "${ANDROID_HOME:-}" ]; then
   if [ -d "$HOME/Android/Sdk" ]; then
     export ANDROID_HOME="$HOME/Android/Sdk"
   elif [ -d "$HOME/.local/lib/android/sdk" ]; then
@@ -10,15 +16,15 @@ if [ -z "$ANDROID_HOME" ]; then
   fi
 fi
 
-_NDK="$ANDROID_HOME/ndk/25.0.8775105"
-[ -f "$_NDK/source.properties" ] || _NDK="$ANDROID_NDK_HOME"
-[ -f "$_NDK/source.properties" ] || _NDK="$NDK"
-[ -f "$_NDK/source.properties" ] || _NDK="$ANDROID_HOME/ndk-bundle"
+_NDK="${ANDROID_HOME:-}/ndk/$ANDROID_NDK_VERSION"
+[ -f "$_NDK/source.properties" ] || _NDK="${ANDROID_NDK_HOME:-}"
+[ -f "$_NDK/source.properties" ] || _NDK="${NDK:-}"
+[ -f "$_NDK/source.properties" ] || _NDK="${ANDROID_HOME:-}/ndk-bundle"
 
 if [ ! -f "$_NDK/source.properties" ]; then
-  echo "Error: NDK not found."
+  echo "Error: NDK not found." >&2
   exit 1
 fi
 
-export ANDROID_NDK_HOME=$_NDK
-export NDK=$_NDK
+export ANDROID_NDK_HOME="$_NDK"
+export NDK="$_NDK"
