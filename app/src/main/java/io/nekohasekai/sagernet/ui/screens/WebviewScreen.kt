@@ -3,6 +3,8 @@
 package io.nekohasekai.sagernet.ui.screens
 
 import android.annotation.SuppressLint
+import android.view.ViewGroup
+import android.webkit.WebSettings
 import android.webkit.CookieManager
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
@@ -117,16 +119,24 @@ fun WebviewScreen(
             )
         } else {
             // Keep WebView outside hardware layerBackdrop/RenderEffect to prevent Chromium surface crashes.
+            // Explicit MATCH_PARENT LayoutParams ensures metacubexd's flex/h-dvh container fills the viewport instead of collapsing.
             AndroidView(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(top = topInset + 8.dp, bottom = bottomInset),
+                    .padding(top = topInset + 4.dp, bottom = bottomInset),
                 factory = { ctx ->
                     runCatching { WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG) }
                     WebView(ctx).apply {
+                        layoutParams = ViewGroup.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                        )
                         settings.domStorageEnabled = true
                         settings.javaScriptEnabled = true
                         settings.databaseEnabled = true
+                        settings.useWideViewPort = true
+                        settings.loadWithOverviewMode = true
+                        settings.mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
                         settings.allowFileAccess = false
                         webChromeClient = WebChromeClient()
                         webViewClient = object : WebViewClient() {
