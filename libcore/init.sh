@@ -10,3 +10,4 @@ go install "github.com/sagernet/gomobile/cmd/gobind@${GOMOBILE_VERSION}"
 
 go mod edit -droprequire github.com/sagernet/gvisor || true
 go mod tidy
+go get "github.com/sagernet/gomobile/bind@${GOMOBILE_VERSION}"

@@ -2,6 +2,11 @@ module libcore
 
 go 1.26.11
 
+tool (
+	github.com/sagernet/gomobile/cmd/gobind
+	github.com/sagernet/gomobile/cmd/gomobile
+)
+
 require (
 	github.com/miekg/dns v1.1.72
 	github.com/oschwald/maxminddb-golang v1.13.1
