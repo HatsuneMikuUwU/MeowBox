@@ -193,7 +193,7 @@ fun WebviewScreen(
 
         FloatingTopBar(
             backdrop = null,
-            title = stringResource(R.string.menu_dashboard),
+            title = null,
             onBack = onBack,
             actions = {
                 IconButton(onClick = hapticClick {
