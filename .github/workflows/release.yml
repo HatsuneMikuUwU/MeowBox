@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           submodules: recursive
       - name: Golang Status
@@ -23,14 +23,14 @@ jobs:
         run: git ls-files libcore | sort | xargs cat | sha1sum > libcore_status
       - name: LibCore Cache
         id: cache
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: |
             app/libs/libcore.aar
           key: libcore-go1274-ndk30-${{ hashFiles('golang_status', 'libcore_status') }}
       - name: Install Golang
         if: steps.cache.outputs.cache-hit != 'true'
-        uses: actions/setup-go@v6
+        uses: actions/setup-go@v7
         with:
           go-version: '1.27.4'
       - name: Setup Android NDK
@@ -60,7 +60,7 @@ jobs:
       - libcore
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           submodules: recursive
       - name: Golang Status
@@ -68,14 +68,14 @@ jobs:
       - name: Libcore Status
         run: git ls-files libcore | sort | xargs cat | sha1sum > libcore_status
       - name: LibCore Cache
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: |
             app/libs/libcore.aar
           key: libcore-go1274-ndk30-${{ hashFiles('golang_status', 'libcore_status') }}
       - name: Download LibCore Artifact
         if: hashFiles('app/libs/libcore.aar') == ''
-        uses: actions/download-artifact@v5
+        uses: actions/download-artifact@v8
         with:
           name: libcore-aar
           path: app/libs
@@ -84,13 +84,13 @@ jobs:
           git submodule status hev-socks5-tunnel > hev_status
           cat buildScript/compile-hevtun.sh | sha1sum >> hev_status
       - name: HevTun Cache
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: |
             app/src/main/jniLibs
           key: hevtun-${{ hashFiles('.github/workflows/*', 'hev_status') }}
       - name: Gradle cache
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: ~/.gradle
           key: gradle-oss-${{ hashFiles('**/*.gradle.kts') }}
@@ -116,11 +116,11 @@ jobs:
     needs: build
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           submodules: recursive
       - name: Donwload Artifacts
-        uses: actions/download-artifact@v5
+        uses: actions/download-artifact@v8
         with:
           name: APKs
           path: artifacts
