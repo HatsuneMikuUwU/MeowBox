@@ -74,6 +74,6 @@ bash buildScript/lib/assets.sh
 - **Core**: [SagerNet/sing-box](https://github.com/SagerNet/sing-box)
 - **Upstream**: [MatsuriDayo/NekoBoxForAndroid](https://github.com/MatsuriDayo/NekoBoxForAndroid), [SagerNet/SagerNet](https://github.com/SagerNet/SagerNet), [shadowsocks/shadowsocks-android](https://github.com/shadowsocks/shadowsocks-android)
 - **Dashboard**: [MetaCubeX/metacubexd](https://github.com/MetaCubeX/metacubexd)
-- **Inspiration**: [AnimeX](https://github.com/HatsuneMikuUwU/AnimeX-App), husi, NekoBoxPlus
+- **Inspiration**: [AnimeX](https://github.com/HatsuneMikuUwU/AnimeX-App), [husi](https://github.com/xchacha20-poly1305/husi), [NekoBoxPlus](https://github.com/eleutherifer/NekoBoxPlus)
 
 Licensed under **GPL-3.0** — see [LICENSE](LICENSE).
