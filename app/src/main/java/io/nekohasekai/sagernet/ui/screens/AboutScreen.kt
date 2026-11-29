@@ -156,20 +156,7 @@ fun AboutScreen(
         }
     }
 
-    val plugins = remember {
-        runCatching {
-            PackageCache.awaitLoadSync()
-            PackageCache.installedPluginPackages.values.mapNotNull { pkg ->
-                val pluginId = pkg.providers?.firstOrNull()?.loadString(Plugins.METADATA_KEY_ID)
-                if (pluginId.isNullOrBlank()) null
-                else arrayOf(pluginId, Plugins.displayExeProvider(pkg.packageName), "v${pkg.versionName}", pkg.packageName)
-            }
-        }.getOrDefault(emptyList())
-    }
-    val notInstalledPlugins = remember(plugins) {
-        val installedIds = plugins.mapTo(HashSet()) { it[0] }
-        io.nekohasekai.sagernet.fmt.PluginEntry.values().filter { it.pluginId !in installedIds }
-    }
+
 
     val links = buildList {
         add(
@@ -231,49 +218,7 @@ fun AboutScreen(
                 Spacer(Modifier.height(28.dp))
                 AboutSectionTitle(stringResource(R.string.about_section_links))
                 AboutLinkGroup(links)
-                if (plugins.isNotEmpty()) {
-                    Spacer(Modifier.height(28.dp))
-                    AboutSectionTitle(stringResource(R.string.about_section_plugins))
-                    AboutLinkGroup(
-                        plugins.map { item ->
-                            val id = item[0]
-                            val provider = item[1]
-                            val ver = item[2]
-                            val pkgName = item[3]
-                            AboutLink(
-                                icon = Icons.Outlined.Extension,
-                                title = "$id ($provider)",
-                                subtitle = ver,
-                                showChevron = true,
-                                onClick = {
-                                    runCatching {
-                                        context.startActivity(
-                                            android.content.Intent(
-                                                android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                                                android.net.Uri.fromParts("package", pkgName, null)
-                                            )
-                                        )
-                                    }
-                                },
-                            )
-                        },
-                    )
-                }
-                if (notInstalledPlugins.isNotEmpty()) {
-                    Spacer(Modifier.height(28.dp))
-                    AboutSectionTitle(stringResource(R.string.plugin_not_installed))
-                    AboutLinkGroup(
-                        notInstalledPlugins.map { entry ->
-                            AboutLink(
-                                icon = Icons.Outlined.Extension,
-                                title = entry.displayName,
-                                subtitle = stringResource(R.string.plugin_not_installed_summary),
-                                showChevron = true,
-                                onClick = { runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(entry.downloadSource.downloadLink))) } },
-                            )
-                        },
-                    )
-                }
+
                 Spacer(Modifier.height(28.dp))
                 AboutSectionTitle(stringResource(R.string.about_section_built_with))
                 FlowRow(

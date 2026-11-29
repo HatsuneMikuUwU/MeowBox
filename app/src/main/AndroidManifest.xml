@@ -214,6 +214,7 @@
         <activity android:name="io.nekohasekai.sagernet.ui.profile.TrustTunnelSettingsActivity" android:configChanges="uiMode" />
         <activity android:name="io.nekohasekai.sagernet.ui.profile.ShadowQUICSettingsActivity" android:configChanges="uiMode" />
         <activity android:name="io.nekohasekai.sagernet.ui.profile.CustomPluginSettingsActivity" android:configChanges="uiMode" />
+        <activity android:name="io.nekohasekai.sagernet.ui.PluginManagerActivity" android:configChanges="uiMode" />
         <activity
             android:name="io.nekohasekai.sagernet.ui.profile.OpenConnectSettingsActivity"
             android:configChanges="uiMode" />

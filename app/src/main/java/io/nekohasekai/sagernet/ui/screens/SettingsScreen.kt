@@ -811,15 +811,20 @@ fun SettingsScreen(
 
             // Misc Settings (Connection Test, API, Keep-Alive, NTP & Maintenance)
             item {
-                var showPluginManager by remember { mutableStateOf(false) }
                 var showApprovedPlugins by remember { mutableStateOf(false) }
+                val installedPluginsSummary = remember {
+                    val installed = io.nekohasekai.sagernet.ui.components.loadInstalledPluginOptions()
+                    if (installed.isEmpty()) null else installed.joinToString(", ") { "${it.pluginId} (${it.provider})" }
+                } ?: stringResource(R.string.no_plugin_found)
                 PrefCategory(titleRes = R.string.plugin) {
                     PrefActionRow(
                         title = stringResource(R.string.plugin),
-                        summary = stringResource(R.string.manage_plugins_summary),
+                        summary = installedPluginsSummary,
                         icon = Icons.Rounded.Extension,
                         position = ExpressiveGroupPosition.TOP,
-                        onClick = { showPluginManager = true },
+                        onClick = {
+                            context.startActivity(android.content.Intent(context, io.nekohasekai.sagernet.ui.PluginManagerActivity::class.java))
+                        },
                     )
                     StoreEditTextPref(
                         store = store,
@@ -877,11 +882,6 @@ fun SettingsScreen(
                         titleRes = R.string.custom_plugin_prefix,
                         defaultValue = "",
                         position = ExpressiveGroupPosition.BOTTOM,
-                    )
-                }
-                if (showPluginManager) {
-                    io.nekohasekai.sagernet.ui.components.PluginManagerDialog(
-                        onDismiss = { showPluginManager = false },
                     )
                 }
                 if (showApprovedPlugins) {
