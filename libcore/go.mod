@@ -11,6 +11,7 @@ require (
 	github.com/sagernet/sing-box v1.0.0 // replaced
 	github.com/sagernet/sing-tun v0.9.7-0.20261126024559-1a13df1ac21f
 	github.com/ulikunitz/xz v0.5.15
+	github.com/xchacha20-poly1305/sing-trusttunnel v0.4.0-beta.1
 	golang.org/x/mobile v0.0.0-20231108233038-35478a0c49da
 	golang.org/x/sys v0.50.0
 )

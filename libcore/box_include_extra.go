@@ -1,6 +1,8 @@
 package libcore
 
 import (
+	"libcore/plugin/trusttunnel"
+
 	"github.com/sagernet/sing-box/adapter/endpoint"
 	"github.com/sagernet/sing-box/adapter/outbound"
 	C "github.com/sagernet/sing-box/constant"
@@ -17,6 +19,7 @@ import (
 func registerPreviewOutbounds(registry *outbound.Registry) {
 	snell.RegisterOutbound(registry)
 	tailscale.RegisterTailcatOutbound(registry)
+	trusttunnel.RegisterOutbound(registry)
 }
 
 func registerPreviewEndpoints(registry *endpoint.Registry) {

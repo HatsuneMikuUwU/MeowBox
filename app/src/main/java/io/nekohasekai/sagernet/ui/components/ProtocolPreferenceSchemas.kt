@@ -1110,4 +1110,62 @@ object ProtocolPreferenceSchemas {
         ),
     )
 
+
+    val TrustTunnel: List<PrefSectionSpec> = listOf(
+        PrefSectionSpec(
+            key = null,
+            title = null,
+            items = listOf(
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "name", title = PrefText.Res(R.string.profile_name), icon = Icons.Rounded.Badge, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+            ),
+        ),
+        PrefSectionSpec(
+            key = null,
+            title = PrefText.Res(R.string.proxy_cat),
+            items = listOf(
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "serverAddress", title = PrefText.Res(R.string.server_address), icon = Icons.Rounded.Dns, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "serverPort", title = PrefText.Res(R.string.server_port), icon = Icons.Rounded.SettingsInputComponent, summary = null, defaultValue = "443", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "username", title = PrefText.Res(R.string.username), icon = Icons.Rounded.Person, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "password", title = PrefText.Res(R.string.password), icon = Icons.Rounded.Password, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.SWITCH, key = "healthCheck", title = PrefText.Literal("Health Check"), icon = Icons.Rounded.Speed, summary = PrefText.Res(R.string.pref_sum_health_check), defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.SWITCH, key = "quic", title = PrefText.Literal("QUIC (HTTP/3)"), icon = Icons.Rounded.Bolt, summary = PrefText.Res(R.string.pref_sum_quic), defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "quicCongestionControl", title = PrefText.Literal("QUIC Congestion Control (bbr / cubic / reno)"), icon = Icons.Rounded.Traffic, summary = null, defaultValue = "bbr", entriesRes = null, entryValuesRes = null, dependency = null),
+            ),
+        ),
+        PrefSectionSpec(
+            key = null,
+            title = PrefText.Res(R.string.security_settings),
+            items = listOf(
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "serverName", title = PrefText.Res(R.string.sni), icon = Icons.Rounded.Public, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.SWITCH, key = "allowInsecure", title = PrefText.Res(R.string.allow_insecure), icon = Icons.Rounded.LockOpen, summary = PrefText.Res(R.string.pref_sum_allow_insecure), defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "alpn", title = PrefText.Res(R.string.alpn), icon = Icons.Rounded.Layers, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "certificates", title = PrefText.Res(R.string.certificates), icon = Icons.Rounded.WorkspacePremium, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "certificateSha256", title = PrefText.Literal("Certificate SHA-256 Pin"), icon = Icons.Rounded.Shield, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "certPublicKeySha256", title = PrefText.Literal("Public Key SHA-256 Pin"), icon = Icons.Rounded.PushPin, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.LIST, key = "utlsFingerprint", title = PrefText.Res(R.string.utls_fingerprint), icon = Icons.Rounded.VerifiedUser, summary = null, defaultValue = "", entriesRes = R.array.utls_fingerprint_entry, entryValuesRes = R.array.utls_fingerprint_entry, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "tlsSpoof", title = PrefText.Literal("TLS Spoof (split / fake / badsum)"), icon = Icons.Rounded.Shield, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "tlsSpoofMethod", title = PrefText.Literal("TLS Spoof Method"), icon = Icons.Rounded.Tune, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.SWITCH, key = "tlsFragment", title = PrefText.Literal("TLS Fragment"), icon = Icons.Rounded.Tune, summary = PrefText.Res(R.string.pref_sum_tls_fragment), defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "tlsFragmentFallbackDelay", title = PrefText.Literal("TLS Fragment Fallback Delay"), icon = Icons.Rounded.Timer, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.SWITCH, key = "tlsRecordFragment", title = PrefText.Literal("TLS Record Fragment"), icon = Icons.Rounded.Tune, summary = PrefText.Res(R.string.pref_sum_tls_record_fragment), defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+            ),
+        ),
+        PrefSectionSpec(
+            key = null,
+            title = PrefText.Literal("ECH"),
+            items = listOf(
+                PrefFieldSpec(type = PrefFieldType.SWITCH, key = "ech", title = PrefText.Literal("Enable ECH"), icon = Icons.Rounded.Shield, summary = PrefText.Res(R.string.pref_sum_enable_ech), defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "echConfig", title = PrefText.Res(R.string.ech_config), icon = Icons.Rounded.Code, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "echQueryServerName", title = PrefText.Literal("ECH Query Server Name"), icon = Icons.Rounded.Dns, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+            ),
+        ),
+        PrefSectionSpec(
+            key = null,
+            title = PrefText.Literal("Mutual TLS"),
+            items = listOf(
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "clientCert", title = PrefText.Literal("Client Certificate"), icon = Icons.Rounded.Badge, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "clientKey", title = PrefText.Literal("Client Private Key"), icon = Icons.Rounded.Key, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+            ),
+        ),
+    )
 }

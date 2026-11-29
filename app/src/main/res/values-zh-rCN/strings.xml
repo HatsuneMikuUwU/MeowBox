@@ -1039,4 +1039,6 @@
     <string name="proxy_set_proxies">成员配置</string>
     <string name="pref_sum_no_post_quantum">在 TLS 握手期间禁用后量子密钥协商</string>
     <string name="pref_sum_ssh_server">在此节点上启用内置 Tailscale SSH 服务器</string>
+    <string name="pref_sum_health_check">定期检测 TrustTunnel 上游连接健康状态</string>
+    <string name="pref_sum_quic">使用基于 QUIC 的 HTTP/3 代替基于 TCP 的 HTTP/2</string>
 </resources>

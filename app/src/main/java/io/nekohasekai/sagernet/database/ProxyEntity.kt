@@ -24,6 +24,8 @@ import moe.matsuri.nb4a.proxy.shadowtls.ShadowTLSBean
 import io.nekohasekai.sagernet.fmt.direct.DirectBean
 import io.nekohasekai.sagernet.fmt.masque.MASQUEBean
 import io.nekohasekai.sagernet.fmt.openconnect.OpenConnectBean
+import io.nekohasekai.sagernet.fmt.trusttunnel.TrustTunnelBean
+import io.nekohasekai.sagernet.fmt.trusttunnel.toUri
 import io.nekohasekai.sagernet.fmt.openvpn.OpenVPNBean
 import io.nekohasekai.sagernet.fmt.snell.SnellBean
 import io.nekohasekai.sagernet.fmt.tailscale.TailcatBean
@@ -96,6 +98,7 @@ data class ProxyEntity(
     var openVPNBean: OpenVPNBean? = null,
     var openConnectBean: OpenConnectBean? = null,
     var proxySetBean: ProxySetBean? = null,
+    var trustTunnelBean: TrustTunnelBean? = null,
 ) : Serializable() {
 
     companion object {
@@ -125,6 +128,7 @@ data class ProxyEntity(
         const val TYPE_OPENVPN = 29
         const val TYPE_OPENCONNECT = 30
         const val TYPE_PROXY_SET = 31
+        const val TYPE_TRUST_TUNNEL = 32
 
         const val TYPE_CONFIG = 998
         const val TYPE_NEKO = 999
@@ -222,6 +226,7 @@ data class ProxyEntity(
             TYPE_OPENVPN -> openVPNBean = KryoConverters.openVPNDeserialize(byteArray)
             TYPE_OPENCONNECT -> openConnectBean = KryoConverters.openConnectDeserialize(byteArray)
             TYPE_PROXY_SET -> proxySetBean = KryoConverters.proxySetDeserialize(byteArray)
+            TYPE_TRUST_TUNNEL -> trustTunnelBean = KryoConverters.trustTunnelDeserialize(byteArray)
         }
     }
 
@@ -253,6 +258,7 @@ data class ProxyEntity(
         TYPE_OPENVPN -> "OpenVPN"
         TYPE_OPENCONNECT -> "OpenConnect"
         TYPE_PROXY_SET -> proxySetBean?.displayType() ?: "Proxy Set"
+        TYPE_TRUST_TUNNEL -> "TrustTunnel"
         else -> "Undefined type $type"
     }
 
@@ -331,6 +337,7 @@ data class ProxyEntity(
             is JuicityBean -> toUri()
             is AnyTLSBean -> toUri()
             is SnellBean -> toUri()
+            is TrustTunnelBean -> toUri()
             is NekoBean -> ""
             else -> toUniversalLink()
         }
@@ -486,6 +493,7 @@ data class ProxyEntity(
         chainBean = null
         configBean = null
         nekoBean = null
+        trustTunnelBean = null
 
         when (bean) {
             is SOCKSBean -> {
@@ -608,6 +616,11 @@ data class ProxyEntity(
                 proxySetBean = bean
             }
 
+            is TrustTunnelBean -> {
+                type = TYPE_TRUST_TUNNEL
+                trustTunnelBean = bean
+            }
+
             is ChainBean -> {
                 type = TYPE_CHAIN
                 chainBean = bean
@@ -657,6 +670,7 @@ data class ProxyEntity(
                 TYPE_OPENVPN -> OpenVPNSettingsActivity::class.java
                 TYPE_OPENCONNECT -> OpenConnectSettingsActivity::class.java
                 TYPE_PROXY_SET -> ProxySetSettingsActivity::class.java
+                TYPE_TRUST_TUNNEL -> TrustTunnelSettingsActivity::class.java
                 else -> throw IllegalArgumentException()
             }
         ).apply {
