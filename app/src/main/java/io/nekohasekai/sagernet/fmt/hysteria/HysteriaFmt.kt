@@ -454,11 +454,11 @@ fun HysteriaBean.buildHysteria2Config(
                 if (down > 0) put("down", "$down mbps")
             })
         }
-        if (!hopInterval.isNullOrBlank()) {
+        if ((hopInterval ?: 0) > 0) {
             put("transport", JSONObject().apply {
                 put("type", "udp")
                 put("udp", JSONObject().apply {
-                    put("hopInterval", hopInterval.trim())
+                    put("hopInterval", "${hopInterval}s")
                 })
             })
         }
