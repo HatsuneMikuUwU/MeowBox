@@ -48,6 +48,18 @@ fun MieruBean.buildMieruConfig(port: Int): String {
                 })
                 put("servers", serverInfo)
                 put("mtu", mtu)
+                if (!trafficPattern.isNullOrBlank()) {
+                    val trimmed = trafficPattern.trim()
+                    val parsed = runCatching {
+                        val obj = JSONObject(trimmed)
+                        obj.optJSONObject("trafficPattern") ?: obj
+                    }.getOrNull()
+                    if (parsed != null) {
+                        put("trafficPattern", parsed)
+                    } else {
+                        put("trafficPattern", trimmed)
+                    }
+                }
             })
         })
     }.toStringPretty()

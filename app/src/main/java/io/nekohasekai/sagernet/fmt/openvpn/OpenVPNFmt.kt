@@ -23,6 +23,11 @@ fun buildSingBoxEndpointOpenVPNBean(bean: OpenVPNBean): SingBoxOptions.SingBoxOp
 
         val tlsMap = mutableMapOf<String, Any>()
         bean.serverName.blankAsNull()?.let { tlsMap["server_name"] = it }
+        bean.serverNameType.blankAsNull()?.let { tlsMap["server_name_type"] = it }
+        bean.remoteCertificateKU.blankAsNull()?.listByLineOrComma()?.takeIf { it.isNotEmpty() }?.let {
+            tlsMap["remote_certificate_ku"] = it
+        }
+        bean.remoteCertificateEKU.blankAsNull()?.let { tlsMap["remote_certificate_eku"] = it }
         bean.certificate.blankAsNull()?.let { tlsMap["certificate"] = listOf(it) }
         bean.clientCertificate.blankAsNull()?.let { tlsMap["client_certificate"] = listOf(it) }
         bean.clientKey.blankAsNull()?.let { tlsMap["client_key"] = listOf(it) }

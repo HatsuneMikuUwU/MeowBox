@@ -1121,4 +1121,6 @@
     <string name="proxy_set_group">Source Group</string>
     <string name="proxy_set_group_filter">Name Filter Regex</string>
     <string name="proxy_set_proxies">Member Profiles</string>
+    <string name="pref_sum_no_post_quantum">Disable post-quantum key agreement during TLS handshake</string>
+    <string name="pref_sum_ssh_server">Enable the built-in Tailscale SSH server on this node</string>
 </resources>

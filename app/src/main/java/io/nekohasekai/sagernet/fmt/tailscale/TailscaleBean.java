@@ -24,6 +24,8 @@ public class TailscaleBean extends AbstractBean {
     public Boolean advertiseExitNode;
     public String advertiseTags;
     public Integer listenPort;
+    public String taildropDirectory;
+    public Boolean sshServer;
 
     @Override
     public void initializeDefaultValues() {
@@ -42,11 +44,13 @@ public class TailscaleBean extends AbstractBean {
         if (advertiseExitNode == null) advertiseExitNode = false;
         if (advertiseTags == null) advertiseTags = "";
         if (listenPort == null) listenPort = 0;
+        if (taildropDirectory == null) taildropDirectory = "";
+        if (sshServer == null) sshServer = false;
     }
 
     @Override
     public void serialize(ByteBufferOutput output) {
-        output.writeInt(0);
+        output.writeInt(1);
         super.serialize(output);
         output.writeString(stateDirectory);
         output.writeString(authKey);
@@ -60,6 +64,8 @@ public class TailscaleBean extends AbstractBean {
         output.writeBoolean(advertiseExitNode);
         output.writeString(advertiseTags);
         output.writeInt(listenPort);
+        output.writeString(taildropDirectory);
+        output.writeBoolean(sshServer);
     }
 
     @Override
@@ -78,6 +84,10 @@ public class TailscaleBean extends AbstractBean {
         advertiseExitNode = input.readBoolean();
         advertiseTags = input.readString();
         listenPort = input.readInt();
+        if (version >= 1) {
+            taildropDirectory = input.readString();
+            sshServer = input.readBoolean();
+        }
     }
 
     @Override

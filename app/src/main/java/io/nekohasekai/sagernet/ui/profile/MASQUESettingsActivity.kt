@@ -2,6 +2,7 @@ package io.nekohasekai.sagernet.ui.profile
 
 import io.nekohasekai.sagernet.fmt.masque.MASQUEBean
 import io.nekohasekai.sagernet.ktx.applyDefaultValues
+import io.nekohasekai.sagernet.ui.components.ComposePreferenceStore
 import io.nekohasekai.sagernet.ui.components.PrefSectionSpec
 import io.nekohasekai.sagernet.ui.components.ProtocolPreferenceSchemas
 import moe.matsuri.nb4a.proxy.PreferenceBinding
@@ -30,6 +31,17 @@ class MASQUESettingsActivity : ProfileSettingsActivity<MASQUEBean>() {
     private val certificates = pbm.add(PreferenceBinding(Type.Text, "certificates"))
     private val utlsFingerprint = pbm.add(PreferenceBinding(Type.Text, "utlsFingerprint"))
     private val echConfig = pbm.add(PreferenceBinding(Type.Text, "echConfig"))
+    private val headers = pbm.add(PreferenceBinding(Type.Text, "headers"))
+    private val certPublicKeySha256 = pbm.add(PreferenceBinding(Type.Text, "certPublicKeySha256"))
+    private val clientCert = pbm.add(PreferenceBinding(Type.Text, "clientCert"))
+    private val clientKey = pbm.add(PreferenceBinding(Type.Text, "clientKey"))
+    private val enableECH = pbm.add(PreferenceBinding(Type.Bool, "enableECH"))
+    private val echQueryServerName = pbm.add(PreferenceBinding(Type.Text, "echQueryServerName"))
+    private val tlsFragment = pbm.add(PreferenceBinding(Type.Bool, "tlsFragment"))
+    private val tlsFragmentFallbackDelay = pbm.add(PreferenceBinding(Type.Text, "tlsFragmentFallbackDelay"))
+    private val tlsRecordFragment = pbm.add(PreferenceBinding(Type.Bool, "tlsRecordFragment"))
+    private val tlsSpoof = pbm.add(PreferenceBinding(Type.Text, "tlsSpoof"))
+    private val tlsSpoofMethod = pbm.add(PreferenceBinding(Type.Text, "tlsSpoofMethod"))
 
     override fun MASQUEBean.init() {
         pbm.writeToCacheAll(this)
@@ -40,5 +52,17 @@ class MASQUESettingsActivity : ProfileSettingsActivity<MASQUEBean>() {
     }
 
     override val preferenceSchema: List<PrefSectionSpec> = ProtocolPreferenceSchemas.MASQUE
-    override val passwordKeys: Set<String> = setOf("password")
+    override val passwordKeys: Set<String> = setOf("password", "clientKey")
+
+    override fun isPreferenceVisible(key: String, store: ComposePreferenceStore): Boolean {
+        val tlsOn = store.getBoolean("enableTLS", true)
+        return when (key) {
+            "sni", "allowInsecure", "disableSNI", "alpn", "certificates",
+            "clientCert", "clientKey", "certPublicKeySha256", "utlsFingerprint",
+            "enableECH", "tlsFragment", "tlsRecordFragment", "tlsSpoof", "tlsSpoofMethod" -> tlsOn
+            "echConfig", "echQueryServerName" -> tlsOn && store.getBoolean("enableECH", false)
+            "tlsFragmentFallbackDelay" -> tlsOn && store.getBoolean("tlsFragment", false)
+            else -> true
+        }
+    }
 }

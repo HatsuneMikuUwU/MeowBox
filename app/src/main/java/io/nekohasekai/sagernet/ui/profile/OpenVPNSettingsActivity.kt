@@ -33,6 +33,9 @@ class OpenVPNSettingsActivity : ProfileSettingsActivity<OpenVPNBean>() {
     private val controlWrapType = pbm.add(PreferenceBinding(Type.Text, "controlWrapType"))
     private val controlWrapKey = pbm.add(PreferenceBinding(Type.Text, "controlWrapKey"))
     private val controlWrapDirection = pbm.add(PreferenceBinding(Type.Text, "controlWrapDirection"))
+    private val serverNameType = pbm.add(PreferenceBinding(Type.Text, "serverNameType"))
+    private val remoteCertificateKU = pbm.add(PreferenceBinding(Type.Text, "remoteCertificateKU"))
+    private val remoteCertificateEKU = pbm.add(PreferenceBinding(Type.Text, "remoteCertificateEKU"))
 
     override fun OpenVPNBean.init() {
         pbm.writeToCacheAll(this)

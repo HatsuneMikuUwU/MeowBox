@@ -34,6 +34,7 @@ public class MieruBean extends AbstractBean {
     public String username;
     public String password;
     public Integer mtu;
+    public String trafficPattern;
 
     @Override
     public void initializeDefaultValues() {
@@ -42,11 +43,12 @@ public class MieruBean extends AbstractBean {
         if (username == null) username = "";
         if (password == null) password = "";
         if (mtu == null) mtu = 1400;
+        if (trafficPattern == null) trafficPattern = "";
     }
 
     @Override
     public void serialize(ByteBufferOutput output) {
-        output.writeInt(0);
+        output.writeInt(1);
         super.serialize(output);
         output.writeString(protocol);
         output.writeString(username);
@@ -54,6 +56,7 @@ public class MieruBean extends AbstractBean {
         if (protocol.equals("UDP")) {
             output.writeInt(mtu);
         }
+        output.writeString(trafficPattern);
     }
 
     @Override
@@ -65,6 +68,9 @@ public class MieruBean extends AbstractBean {
         password = input.readString();
         if (protocol.equals("UDP")) {
             mtu = input.readInt();
+        }
+        if (version >= 1) {
+            trafficPattern = input.readString();
         }
     }
 

@@ -29,6 +29,10 @@ class OpenConnectSettingsActivity : ProfileSettingsActivity<OpenConnectBean>() {
     private val clientCertificate = pbm.add(PreferenceBinding(Type.Text, "clientCertificate"))
     private val clientKey = pbm.add(PreferenceBinding(Type.Text, "clientKey"))
     private val clientKeyPassword = pbm.add(PreferenceBinding(Type.Text, "clientKeyPassword"))
+    private val localHostname = pbm.add(PreferenceBinding(Type.Text, "localHostname"))
+    private val mcaCertificate = pbm.add(PreferenceBinding(Type.Text, "mcaCertificate"))
+    private val mcaKey = pbm.add(PreferenceBinding(Type.Text, "mcaKey"))
+    private val mcaKeyPassword = pbm.add(PreferenceBinding(Type.Text, "mcaKeyPassword"))
 
     override fun OpenConnectBean.init() {
         pbm.writeToCacheAll(this)
@@ -39,5 +43,5 @@ class OpenConnectSettingsActivity : ProfileSettingsActivity<OpenConnectBean>() {
     }
 
     override val preferenceSchema: List<PrefSectionSpec> = ProtocolPreferenceSchemas.OpenConnect
-    override val passwordKeys: Set<String> = setOf("password", "clientKey", "clientKeyPassword")
+    override val passwordKeys: Set<String> = setOf("password", "clientKey", "clientKeyPassword", "mcaKey", "mcaKeyPassword")
 }

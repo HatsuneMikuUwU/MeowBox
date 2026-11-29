@@ -41,6 +41,7 @@ class AnyTLSSettingsActivity : ProfileSettingsActivity<AnyTLSBean>() {
     private val tlsRecordFragment = pbm.add(PreferenceBinding(Type.Bool, "tlsRecordFragment"))
     private val tlsSpoof = pbm.add(PreferenceBinding(Type.Text, "tlsSpoof"))
     private val tlsSpoofMethod = pbm.add(PreferenceBinding(Type.Text, "tlsSpoofMethod"))
+    private val clientMetadata = pbm.add(PreferenceBinding(Type.Text, "clientMetadata"))
 
     override fun AnyTLSBean.init() {
         pbm.writeToCacheAll(this)

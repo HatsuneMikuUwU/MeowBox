@@ -26,6 +26,17 @@ public class MASQUEBean extends AbstractBean {
     public String certificates;
     public String utlsFingerprint;
     public String echConfig;
+    public String headers;
+    public String certPublicKeySha256;
+    public String clientCert;
+    public String clientKey;
+    public Boolean enableECH;
+    public String echQueryServerName;
+    public Boolean tlsFragment;
+    public String tlsFragmentFallbackDelay;
+    public Boolean tlsRecordFragment;
+    public String tlsSpoof;
+    public String tlsSpoofMethod;
 
     @Override
     public void initializeDefaultValues() {
@@ -45,11 +56,22 @@ public class MASQUEBean extends AbstractBean {
         if (certificates == null) certificates = "";
         if (utlsFingerprint == null) utlsFingerprint = "";
         if (echConfig == null) echConfig = "";
+        if (headers == null) headers = "";
+        if (certPublicKeySha256 == null) certPublicKeySha256 = "";
+        if (clientCert == null) clientCert = "";
+        if (clientKey == null) clientKey = "";
+        if (enableECH == null) enableECH = false;
+        if (echQueryServerName == null) echQueryServerName = "";
+        if (tlsFragment == null) tlsFragment = false;
+        if (tlsFragmentFallbackDelay == null) tlsFragmentFallbackDelay = "";
+        if (tlsRecordFragment == null) tlsRecordFragment = false;
+        if (tlsSpoof == null) tlsSpoof = "";
+        if (tlsSpoofMethod == null) tlsSpoofMethod = "";
     }
 
     @Override
     public void serialize(ByteBufferOutput output) {
-        output.writeInt(0);
+        output.writeInt(1);
         super.serialize(output);
         output.writeString(username);
         output.writeString(password);
@@ -65,6 +87,17 @@ public class MASQUEBean extends AbstractBean {
         output.writeString(certificates);
         output.writeString(utlsFingerprint);
         output.writeString(echConfig);
+        output.writeString(headers);
+        output.writeString(certPublicKeySha256);
+        output.writeString(clientCert);
+        output.writeString(clientKey);
+        output.writeBoolean(enableECH);
+        output.writeString(echQueryServerName);
+        output.writeBoolean(tlsFragment);
+        output.writeString(tlsFragmentFallbackDelay);
+        output.writeBoolean(tlsRecordFragment);
+        output.writeString(tlsSpoof);
+        output.writeString(tlsSpoofMethod);
     }
 
     @Override
@@ -85,6 +118,19 @@ public class MASQUEBean extends AbstractBean {
         certificates = input.readString();
         utlsFingerprint = input.readString();
         echConfig = input.readString();
+        if (version >= 1) {
+            headers = input.readString();
+            certPublicKeySha256 = input.readString();
+            clientCert = input.readString();
+            clientKey = input.readString();
+            enableECH = input.readBoolean();
+            echQueryServerName = input.readString();
+            tlsFragment = input.readBoolean();
+            tlsFragmentFallbackDelay = input.readString();
+            tlsRecordFragment = input.readBoolean();
+            tlsSpoof = input.readString();
+            tlsSpoofMethod = input.readString();
+        }
     }
 
     @NotNull

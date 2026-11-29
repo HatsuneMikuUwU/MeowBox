@@ -51,6 +51,7 @@ public class AnyTLSBean extends AbstractBean {
     public Boolean tlsRecordFragment;
     public String tlsSpoof;
     public String tlsSpoofMethod;
+    public String clientMetadata;
 
     @Override
     public void initializeDefaultValues() {
@@ -78,11 +79,12 @@ public class AnyTLSBean extends AbstractBean {
         if (tlsRecordFragment == null) tlsRecordFragment = false;
         if (tlsSpoof == null) tlsSpoof = "";
         if (tlsSpoofMethod == null) tlsSpoofMethod = "";
+        if (clientMetadata == null) clientMetadata = "";
     }
 
     @Override
     public void serialize(ByteBufferOutput output) {
-        output.writeInt(2);
+        output.writeInt(3);
         super.serialize(output);
         output.writeString(password);
         output.writeString(sni);
@@ -108,6 +110,8 @@ public class AnyTLSBean extends AbstractBean {
         output.writeBoolean(tlsRecordFragment);
         output.writeString(tlsSpoof);
         output.writeString(tlsSpoofMethod);
+        // v3
+        output.writeString(clientMetadata);
     }
 
     @Override
@@ -143,6 +147,9 @@ public class AnyTLSBean extends AbstractBean {
             tlsRecordFragment = input.readBoolean();
             tlsSpoof = input.readString();
             tlsSpoofMethod = input.readString();
+        }
+        if (version >= 3) {
+            clientMetadata = input.readString();
         }
     }
 

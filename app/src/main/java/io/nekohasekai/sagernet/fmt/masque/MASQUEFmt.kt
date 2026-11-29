@@ -15,6 +15,20 @@ fun buildSingBoxEndpointMASQUEBean(bean: MASQUEBean): SingBoxOptions.SingBoxOpti
         if ((bean.httpVersion ?: 0) in 1..3) _hack_config_map["version"] = bean.httpVersion
         if (bean.disableVersionFallback == true) _hack_config_map["disable_version_fallback"] = true
         if ((bean.mtu ?: 0) > 0) _hack_config_map["mtu"] = bean.mtu
+        bean.headers.blankAsNull()?.let { raw ->
+            val headerMap = linkedMapOf<String, MutableList<String>>()
+            for (line in raw.lines()) {
+                val idx = line.indexOf(':')
+                if (idx > 0) {
+                    val k = line.substring(0, idx).trim()
+                    val v = line.substring(idx + 1).trim()
+                    if (k.isNotEmpty()) {
+                        headerMap.getOrPut(k) { mutableListOf() }.add(v)
+                    }
+                }
+            }
+            if (headerMap.isNotEmpty()) _hack_config_map["headers"] = headerMap
+        }
         if (bean.enableTLS != false) {
             val tlsMap = mutableMapOf<String, Any>("enabled" to true)
             bean.sni.blankAsNull()?.let { tlsMap["server_name"] = it }
@@ -24,13 +38,32 @@ fun buildSingBoxEndpointMASQUEBean(bean: MASQUEBean): SingBoxOptions.SingBoxOpti
                 tlsMap["alpn"] = it
             }
             bean.certificates.blankAsNull()?.let { tlsMap["certificate"] = it }
+            bean.clientCert.blankAsNull()?.let { tlsMap["client_certificate"] = it.lines() }
+            bean.clientKey.blankAsNull()?.let { tlsMap["client_key"] = it.lines() }
+            bean.certPublicKeySha256.blankAsNull()?.listByLineOrComma()?.takeIf { it.isNotEmpty() }?.let {
+                tlsMap["certificate_public_key_sha256"] = it
+            }
             bean.utlsFingerprint.blankAsNull()?.let {
                 tlsMap["utls"] = mapOf("enabled" to true, "fingerprint" to it)
             }
-            bean.echConfig.blankAsNull()?.let {
-                val cfg = if (it.contains("BEGIN ECH CONFIGS")) listOf(it)
-                else listOf("-----BEGIN ECH CONFIGS-----", it.trim(), "-----END ECH CONFIGS-----")
-                tlsMap["ech"] = mapOf("enabled" to true, "config" to cfg)
+            if (bean.enableECH == true || !bean.echConfig.isNullOrBlank() || !bean.echQueryServerName.isNullOrBlank()) {
+                val echMap = mutableMapOf<String, Any>("enabled" to true)
+                bean.echConfig.blankAsNull()?.let {
+                    val cfg = if (it.contains("BEGIN ECH CONFIGS")) listOf(it)
+                    else listOf("-----BEGIN ECH CONFIGS-----", it.trim(), "-----END ECH CONFIGS-----")
+                    echMap["config"] = cfg
+                }
+                bean.echQueryServerName.blankAsNull()?.let { echMap["query_server_name"] = it }
+                tlsMap["ech"] = echMap
+            }
+            if (bean.tlsFragment == true) {
+                tlsMap["fragment"] = true
+                bean.tlsFragmentFallbackDelay.blankAsNull()?.let { tlsMap["fragment_fallback_delay"] = it }
+            }
+            if (bean.tlsRecordFragment == true) tlsMap["record_fragment"] = true
+            bean.tlsSpoof.blankAsNull()?.let {
+                tlsMap["spoof"] = it
+                bean.tlsSpoofMethod.blankAsNull()?.let { m -> tlsMap["spoof_method"] = m }
             }
             _hack_config_map["tls"] = tlsMap
         }

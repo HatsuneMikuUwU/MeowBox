@@ -29,6 +29,9 @@ public class OpenVPNBean extends AbstractBean {
     public String controlWrapType;
     public String controlWrapKey;
     public String controlWrapDirection;
+    public String serverNameType;
+    public String remoteCertificateKU;
+    public String remoteCertificateEKU;
 
     @Override
     public void initializeDefaultValues() {
@@ -51,11 +54,14 @@ public class OpenVPNBean extends AbstractBean {
         if (controlWrapType == null) controlWrapType = "";
         if (controlWrapKey == null) controlWrapKey = "";
         if (controlWrapDirection == null) controlWrapDirection = "";
+        if (serverNameType == null) serverNameType = "";
+        if (remoteCertificateKU == null) remoteCertificateKU = "";
+        if (remoteCertificateEKU == null) remoteCertificateEKU = "";
     }
 
     @Override
     public void serialize(ByteBufferOutput output) {
-        output.writeInt(0);
+        output.writeInt(1);
         super.serialize(output);
         output.writeString(network);
         output.writeString(username);
@@ -74,6 +80,9 @@ public class OpenVPNBean extends AbstractBean {
         output.writeString(controlWrapType);
         output.writeString(controlWrapKey);
         output.writeString(controlWrapDirection);
+        output.writeString(serverNameType);
+        output.writeString(remoteCertificateKU);
+        output.writeString(remoteCertificateEKU);
     }
 
     @Override
@@ -97,6 +106,11 @@ public class OpenVPNBean extends AbstractBean {
         controlWrapType = input.readString();
         controlWrapKey = input.readString();
         controlWrapDirection = input.readString();
+        if (version >= 1) {
+            serverNameType = input.readString();
+            remoteCertificateKU = input.readString();
+            remoteCertificateEKU = input.readString();
+        }
     }
 
     @NotNull

@@ -25,6 +25,9 @@ public class NaiveBean extends AbstractBean {
 
     // sing-box socks
     public Boolean sUoT;
+    public Boolean noPostQuantum;
+    public Integer idleTimeout;
+    public Integer tunnelTimeout;
 
     @Override
     public void initializeDefaultValues() {
@@ -38,11 +41,14 @@ public class NaiveBean extends AbstractBean {
         if (sni == null) sni = "";
         if (insecureConcurrency == null) insecureConcurrency = 0;
         if (sUoT == null) sUoT = false;
+        if (noPostQuantum == null) noPostQuantum = false;
+        if (idleTimeout == null) idleTimeout = 0;
+        if (tunnelTimeout == null) tunnelTimeout = 0;
     }
 
     @Override
     public void serialize(ByteBufferOutput output) {
-        output.writeInt(3);
+        output.writeInt(4);
         super.serialize(output);
         output.writeString(proto);
         output.writeString(username);
@@ -53,6 +59,9 @@ public class NaiveBean extends AbstractBean {
         output.writeString(sni);
         output.writeInt(insecureConcurrency);
         output.writeBoolean(sUoT);
+        output.writeBoolean(noPostQuantum);
+        output.writeInt(idleTimeout);
+        output.writeInt(tunnelTimeout);
     }
 
     @Override
@@ -72,6 +81,11 @@ public class NaiveBean extends AbstractBean {
         }
         if (version >= 3) {
             sUoT = input.readBoolean();
+        }
+        if (version >= 4) {
+            noPostQuantum = input.readBoolean();
+            idleTimeout = input.readInt();
+            tunnelTimeout = input.readInt();
         }
     }
 

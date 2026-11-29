@@ -27,7 +27,6 @@ class SnellSettingsActivity : ProfileSettingsActivity<SnellBean>() {
     private val obfsMode = pbm.add(PreferenceBinding(Type.Text, "obfsMode"))
     private val obfsHost = pbm.add(PreferenceBinding(Type.Text, "obfsHost"))
     private val mode = pbm.add(PreferenceBinding(Type.Text, "mode"))
-    private val quicProxyMode = pbm.add(PreferenceBinding(Type.Bool, "quicProxyMode"))
     private val reuse = pbm.add(PreferenceBinding(Type.Bool, "reuse"))
 
     override fun SnellBean.init() {
@@ -47,7 +46,6 @@ class SnellSettingsActivity : ProfileSettingsActivity<SnellBean>() {
         return when (key) {
             "userKey" -> ver >= 4
             "obfsMode", "obfsHost" -> !isV6
-            "mode", "quicProxyMode" -> isV6
             else -> true
         }
     }

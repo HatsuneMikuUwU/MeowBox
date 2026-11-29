@@ -41,6 +41,7 @@ class MieruSettingsActivity : ProfileSettingsActivity<MieruBean>() {
         DataStore.serverUsername = username
         DataStore.serverPassword = password
         DataStore.serverMTU = mtu
+        DataStore.profileCacheStore.putString("trafficPattern", trafficPattern)
     }
 
     override fun MieruBean.serialize() {
@@ -51,6 +52,7 @@ class MieruSettingsActivity : ProfileSettingsActivity<MieruBean>() {
         username = DataStore.serverUsername
         password = DataStore.serverPassword
         mtu = DataStore.serverMTU
+        trafficPattern = DataStore.profileCacheStore.getString("trafficPattern") ?: ""
     }
 
     override val preferenceSchema: List<PrefSectionSpec> = ProtocolPreferenceSchemas.Mieru

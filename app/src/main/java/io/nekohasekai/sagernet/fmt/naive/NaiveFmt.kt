@@ -86,5 +86,14 @@ fun NaiveBean.buildNaiveConfig(port: Int): String {
         if (insecureConcurrency > 0) {
             put("insecure-concurrency", insecureConcurrency)
         }
+        if (noPostQuantum == true) {
+            put("no-post-quantum", true)
+        }
+        if ((idleTimeout ?: 0) > 0) {
+            put("idle-timeout", idleTimeout)
+        }
+        if ((tunnelTimeout ?: 0) > 0) {
+            put("tunnel-timeout", tunnelTimeout)
+        }
     }.toStringPretty()
 }

@@ -23,5 +23,7 @@ fun buildSingBoxEndpointTailscaleBean(bean: TailscaleBean): SingBoxOptions.SingB
             _hack_config_map["advertise_tags"] = it
         }
         if ((bean.listenPort ?: 0) > 0) _hack_config_map["listen_port"] = bean.listenPort
+        bean.taildropDirectory.blankAsNull()?.let { _hack_config_map["taildrop_directory"] = it }
+        if (bean.sshServer == true) _hack_config_map["ssh_server"] = mapOf("enabled" to true)
     }
 }

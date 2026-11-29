@@ -1037,4 +1037,6 @@
     <string name="proxy_set_group">来源分组</string>
     <string name="proxy_set_group_filter">名称过滤正则</string>
     <string name="proxy_set_proxies">成员配置</string>
+    <string name="pref_sum_no_post_quantum">在 TLS 握手期间禁用后量子密钥协商</string>
+    <string name="pref_sum_ssh_server">在此节点上启用内置 Tailscale SSH 服务器</string>
 </resources>

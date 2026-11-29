@@ -27,6 +27,10 @@ public class OpenConnectBean extends AbstractBean {
     public String clientCertificate;
     public String clientKey;
     public String clientKeyPassword;
+    public String localHostname;
+    public String mcaCertificate;
+    public String mcaKey;
+    public String mcaKeyPassword;
 
     @Override
     public void initializeDefaultValues() {
@@ -47,11 +51,15 @@ public class OpenConnectBean extends AbstractBean {
         if (clientCertificate == null) clientCertificate = "";
         if (clientKey == null) clientKey = "";
         if (clientKeyPassword == null) clientKeyPassword = "";
+        if (localHostname == null) localHostname = "";
+        if (mcaCertificate == null) mcaCertificate = "";
+        if (mcaKey == null) mcaKey = "";
+        if (mcaKeyPassword == null) mcaKeyPassword = "";
     }
 
     @Override
     public void serialize(ByteBufferOutput output) {
-        output.writeInt(0);
+        output.writeInt(1);
         super.serialize(output);
         output.writeString(server);
         output.writeString(flavor);
@@ -68,6 +76,10 @@ public class OpenConnectBean extends AbstractBean {
         output.writeString(clientCertificate);
         output.writeString(clientKey);
         output.writeString(clientKeyPassword);
+        output.writeString(localHostname);
+        output.writeString(mcaCertificate);
+        output.writeString(mcaKey);
+        output.writeString(mcaKeyPassword);
     }
 
     @Override
@@ -89,6 +101,12 @@ public class OpenConnectBean extends AbstractBean {
         clientCertificate = input.readString();
         clientKey = input.readString();
         clientKeyPassword = input.readString();
+        if (version >= 1) {
+            localHostname = input.readString();
+            mcaCertificate = input.readString();
+            mcaKey = input.readString();
+            mcaKeyPassword = input.readString();
+        }
     }
 
     @Override

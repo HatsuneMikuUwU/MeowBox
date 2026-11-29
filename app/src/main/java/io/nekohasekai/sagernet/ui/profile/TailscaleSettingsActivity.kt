@@ -26,6 +26,8 @@ class TailscaleSettingsActivity : ProfileSettingsActivity<TailscaleBean>() {
     private val advertiseExitNode = pbm.add(PreferenceBinding(Type.Bool, "advertiseExitNode"))
     private val advertiseTags = pbm.add(PreferenceBinding(Type.Text, "advertiseTags"))
     private val listenPort = pbm.add(PreferenceBinding(Type.TextToInt, "listenPort"))
+    private val taildropDirectory = pbm.add(PreferenceBinding(Type.Text, "taildropDirectory"))
+    private val sshServer = pbm.add(PreferenceBinding(Type.Bool, "sshServer"))
 
     override fun TailscaleBean.init() {
         pbm.writeToCacheAll(this)
