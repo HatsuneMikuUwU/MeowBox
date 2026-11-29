@@ -13,7 +13,6 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/matsuridayo/libneko/speedtest"
 	"github.com/sagernet/sing-box/adapter"
 	"github.com/sagernet/sing-box/adapter/certificate"
 	"github.com/sagernet/sing-box/boxapi"
@@ -240,11 +239,11 @@ func UrlTestWithMode(i *BoxInstance, link string, timeout int32, unified bool) (
 	client := boxapi.CreateProxyHttpClient(inst, connectionTracker)
 	if unified {
 		// Warm up connection & TLS handshake first, then measure steady-state RTT
-		if _, err = speedtest.UrlTest(client, link, timeout, speedtest.UrlTestStandard_RTT); err != nil {
+		if _, err = httpUrlTest(client, link, timeout); err != nil {
 			return 0, err
 		}
 	}
-	return speedtest.UrlTest(client, link, timeout, speedtest.UrlTestStandard_RTT)
+	return httpUrlTest(client, link, timeout)
 }
 
 var protectCloser io.Closer
