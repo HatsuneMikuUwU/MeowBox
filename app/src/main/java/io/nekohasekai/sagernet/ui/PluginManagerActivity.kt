@@ -21,15 +21,23 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Security
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,8 +53,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.nekohasekai.sagernet.R
+import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.fmt.PluginEntry
 import io.nekohasekai.sagernet.ui.background.screenContainerColor
+import io.nekohasekai.sagernet.ui.components.ApprovedCustomPluginsDialog
 import io.nekohasekai.sagernet.ui.components.ExpressiveGroupPosition
 import io.nekohasekai.sagernet.ui.components.ExpressiveIconBadge
 import io.nekohasekai.sagernet.ui.components.ExpressiveSurfaceItem
@@ -55,6 +65,7 @@ import io.nekohasekai.sagernet.ui.components.blurBackdropSource
 import io.nekohasekai.sagernet.ui.components.floatingTopBarSpace
 import io.nekohasekai.sagernet.ui.components.hapticClick
 import io.nekohasekai.sagernet.ui.components.loadInstalledPluginOptions
+import io.nekohasekai.sagernet.ui.components.parseApprovedPluginIds
 import io.nekohasekai.sagernet.ui.components.rememberBlurBackdrop
 import io.nekohasekai.sagernet.utils.PackageCache
 
@@ -78,10 +89,24 @@ class PluginManagerActivity : ThemedActivity() {
             val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
             val tick by refreshTrigger
 
+            var showApprovedDialog by remember { mutableStateOf(false) }
+            var showPrefixDialog by remember { mutableStateOf(false) }
+            var approvedSummaryTick by remember { mutableStateOf(0) }
+            var prefixText by remember { mutableStateOf(DataStore.customPluginPrefix) }
+
             val installedPlugins = remember(tick) { loadInstalledPluginOptions() }
             val notInstalledPlugins = remember(installedPlugins) {
                 val installedIds = installedPlugins.mapTo(HashSet()) { it.pluginId }
                 PluginEntry.values().filter { it.pluginId !in installedIds }
+            }
+            val approvedIds = remember(approvedSummaryTick) {
+                parseApprovedPluginIds(DataStore.approvedCustomPluginIds).sorted()
+            }
+
+            fun openUrl(url: String) {
+                runCatching {
+                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                }
             }
 
             Box(
@@ -135,6 +160,7 @@ class PluginManagerActivity : ThemedActivity() {
                             items = installedPlugins,
                             key = { _, item -> "inst_${item.packageName}" },
                         ) { index, plugin ->
+                            val entry = PluginEntry.find(plugin.pluginId)
                             PluginListRow(
                                 position = pluginRowPosition(index, installedPlugins.size),
                                 icon = Icons.Rounded.Extension,
@@ -152,6 +178,7 @@ class PluginManagerActivity : ThemedActivity() {
                                         )
                                     }
                                 },
+                                onLongClick = entry?.let { e -> { openUrl(e.downloadSource.downloadLink) } },
                             )
                         }
                     }
@@ -174,15 +201,44 @@ class PluginManagerActivity : ThemedActivity() {
                                 iconContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                                 title = entry.displayName,
                                 subtitle = stringResource(R.string.plugin_not_installed_summary),
-                                onClick = {
-                                    runCatching {
-                                        context.startActivity(
-                                            Intent(Intent.ACTION_VIEW, Uri.parse(entry.downloadSource.downloadLink))
-                                        )
-                                    }
-                                },
+                                onClick = { openUrl(entry.downloadSource.downloadLink) },
                             )
                         }
+                    }
+
+                    item(key = "spacer_prefs") {
+                        Spacer(Modifier.height(16.dp))
+                    }
+                    item(key = "header_prefs") {
+                        PluginSectionHeader(stringResource(R.string.settings))
+                    }
+                    item(key = "pref_approved_ids") {
+                        PluginListRow(
+                            position = ExpressiveGroupPosition.TOP,
+                            icon = Icons.Rounded.Security,
+                            iconContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                            iconContentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                            title = stringResource(R.string.custom_plugin_approved_ids),
+                            subtitle = if (approvedIds.isEmpty()) {
+                                stringResource(R.string.custom_plugin_approved_ids_summary)
+                            } else {
+                                approvedIds.joinToString(", ")
+                            },
+                            onClick = { showApprovedDialog = true },
+                        )
+                    }
+                    item(key = "pref_custom_prefix") {
+                        PluginListRow(
+                            position = ExpressiveGroupPosition.BOTTOM,
+                            icon = Icons.Rounded.Code,
+                            iconContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                            iconContentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                            title = stringResource(R.string.custom_plugin_prefix),
+                            subtitle = prefixText.trim().ifEmpty {
+                                stringResource(R.string.custom_plugin_prefix_summary)
+                            },
+                            onClick = { showPrefixDialog = true },
+                        )
                     }
                 }
 
@@ -199,8 +255,65 @@ class PluginManagerActivity : ThemedActivity() {
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Refresh,
-                                contentDescription = stringResource(R.string.update),
+                                contentDescription = "Refresh",
                             )
+                        }
+                    },
+                )
+            }
+
+            if (showApprovedDialog) {
+                ApprovedCustomPluginsDialog(
+                    onDismiss = {
+                        showApprovedDialog = false
+                        approvedSummaryTick++
+                    },
+                )
+            }
+
+            if (showPrefixDialog) {
+                val inputState = rememberTextFieldState(initialText = prefixText)
+                AlertDialog(
+                    onDismissRequest = { showPrefixDialog = false },
+                    shape = RoundedCornerShape(28.dp),
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    title = {
+                        Text(
+                            text = stringResource(R.string.custom_plugin_prefix),
+                            style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.SemiBold),
+                        )
+                    },
+                    text = {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(
+                                text = stringResource(R.string.custom_plugin_prefix_summary),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                            OutlinedTextField(
+                                state = inputState,
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(16.dp),
+                            )
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { showPrefixDialog = false }) {
+                            Text(stringResource(android.R.string.cancel))
+                        }
+                    },
+                    confirmButton = {
+                        FilledTonalButton(
+                            onClick = {
+                                val next = inputState.text.toString()
+                                DataStore.customPluginPrefix = next
+                                prefixText = next
+                                PackageCache.reload()
+                                refreshTrigger.value++
+                                showPrefixDialog = false
+                            }
+                        ) {
+                            Text(stringResource(android.R.string.ok))
                         }
                     },
                 )
@@ -235,10 +348,12 @@ private fun PluginListRow(
     title: String,
     subtitle: String,
     onClick: () -> Unit,
+    onLongClick: (() -> Unit)? = null,
 ) {
     ExpressiveSurfaceItem(
         position = position,
         onClick = onClick,
+        onLongClick = onLongClick,
     ) {
         Row(
             modifier = Modifier

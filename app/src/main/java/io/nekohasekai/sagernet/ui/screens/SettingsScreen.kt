@@ -811,7 +811,6 @@ fun SettingsScreen(
 
             // Misc Settings (Connection Test, API, Keep-Alive, NTP & Maintenance)
             item {
-                var showApprovedPlugins by remember { mutableStateOf(false) }
                 val installedPluginsSummary = remember {
                     val installed = io.nekohasekai.sagernet.ui.components.loadInstalledPluginOptions()
                     if (installed.isEmpty()) null else installed.joinToString(", ") { "${it.pluginId} (${it.provider})" }
@@ -868,25 +867,7 @@ fun SettingsScreen(
                         entriesRes = R.array.plugin_provider_entry,
                         entryValuesRes = R.array.plugin_provider_value,
                         defaultValue = "1",
-                    )
-                    PrefActionRow(
-                        title = stringResource(R.string.custom_plugin_approved_ids),
-                        summary = stringResource(R.string.custom_plugin_approved_ids_summary),
-                        icon = Icons.Rounded.Security,
-                        onClick = { showApprovedPlugins = true },
-                    )
-                    StoreEditTextPref(
-                        store = store,
-                        key = Key.CUSTOM_PLUGIN_PREFIX,
-                        icon = Icons.Rounded.Extension,
-                        titleRes = R.string.custom_plugin_prefix,
-                        defaultValue = "",
                         position = ExpressiveGroupPosition.BOTTOM,
-                    )
-                }
-                if (showApprovedPlugins) {
-                    io.nekohasekai.sagernet.ui.components.ApprovedCustomPluginsDialog(
-                        onDismiss = { showApprovedPlugins = false },
                     )
                 }
             }
