@@ -13,25 +13,22 @@ private const val ASN1_MAX_LENGTH_SIZE = 3
 private fun encodePemBlock(type: String, der: ByteString): String {
     val b64 = der.base64()
     val sb = StringBuilder()
-    sb.append("-----BEGIN ").append(type).append("-----
-")
+    sb.append("-----BEGIN ").append(type).append("-----\n")
     var i = 0
     while (i < b64.length) {
         val end = minOf(i + 64, b64.length)
-        sb.append(b64, i, end).append('
-')
+        sb.append(b64, i, end).append('\n')
         i = end
     }
-    sb.append("-----END ").append(type).append("-----
-")
+    sb.append("-----END ").append(type).append("-----\n")
     return sb.toString()
 }
 
 private fun decodePemBlocks(pem: String): List<ByteString> {
-    val regex = Regex("-----BEGIN [^-]+-----([\s\S]*?)-----END [^-]+-----")
+    val regex = Regex("""-----BEGIN [^-]+-----([\s\S]*?)-----END [^-]+-----""")
     val out = mutableListOf<ByteString>()
     for (m in regex.findAll(pem)) {
-        val body = m.groupValues[1].replace(Regex("\s+"), "")
+        val body = m.groupValues[1].replace(Regex("""\s+"""), "")
         val decoded = body.decodeBase64() ?: continue
         out += decoded
     }
