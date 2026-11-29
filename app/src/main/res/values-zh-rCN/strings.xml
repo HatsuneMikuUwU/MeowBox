@@ -1098,4 +1098,5 @@
     <string name="custom_plugin_placeholder_ca_content_json">JSON 转义后的 CA 证书包 PEM 文本</string>
     <string name="custom_plugin_placeholder_log_level">当前日志级别名称</string>
     <string name="custom_plugin_placeholder_cache_dir">插件临时缓存目录路径</string>
+    <string name="pref_sum_hysteria_disable_chrome_parrot">为 Hysteria2 禁用 Chrome TLS/QUIC 指纹伪装</string>
 </resources>

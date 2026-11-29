@@ -81,13 +81,13 @@ fun buildSingBoxOutboundTuicBean(bean: TuicBean): SingBoxOptions.Outbound_TUICOp
             "quic" -> udp_relay_mode = "quic"
         }
         zero_rtt_handshake = bean.reduceRTT
-        if (bean.disablePathMtuDiscovery == true) _hack_config_map["disable_path_mtu_discovery"] = true
-        bean.idleTimeout?.takeIf { it.isNotBlank() }?.let { _hack_config_map["idle_timeout"] = it }
-        bean.keepAlivePeriod?.takeIf { it.isNotBlank() }?.let { _hack_config_map["keep_alive_period"] = it }
-        if ((bean.initialPacketSize ?: 0) > 0) _hack_config_map["initial_packet_size"] = bean.initialPacketSize
-        if ((bean.maxConcurrentStreams ?: 0) > 0) _hack_config_map["max_concurrent_streams"] = bean.maxConcurrentStreams
-        if ((bean.streamReceiveWindow ?: 0) > 0) _hack_config_map["stream_receive_window"] = bean.streamReceiveWindow
-        if ((bean.connectionReceiveWindow ?: 0) > 0) _hack_config_map["connection_receive_window"] = bean.connectionReceiveWindow
+        if (bean.disablePathMtuDiscovery == true) disable_path_mtu_discovery = true
+        bean.idleTimeout?.takeIf { it.isNotBlank() }?.let { idle_timeout = it }
+        bean.keepAlivePeriod?.takeIf { it.isNotBlank() }?.let { keep_alive_period = it }
+        if ((bean.initialPacketSize ?: 0) > 0) initial_packet_size = bean.initialPacketSize
+        if ((bean.maxConcurrentStreams ?: 0) > 0) max_concurrent_streams = bean.maxConcurrentStreams
+        if ((bean.streamReceiveWindow ?: 0) > 0) stream_receive_window = bean.streamReceiveWindow.toLong()
+        if ((bean.connectionReceiveWindow ?: 0) > 0) connection_receive_window = bean.connectionReceiveWindow.toLong()
         tls = SingBoxOptions.OutboundTLSOptions().apply {
             if (bean.sni.isNotBlank()) {
                 server_name = bean.sni
@@ -98,10 +98,10 @@ fun buildSingBoxOutboundTuicBean(bean: TuicBean): SingBoxOptions.Outbound_TUICOp
             if (bean.caText.isNotBlank()) {
                 certificate = bean.caText
             }
-            bean.clientCert?.takeIf { it.isNotBlank() }?.let { _hack_config_map["client_certificate"] = it.lines() }
-            bean.clientKey?.takeIf { it.isNotBlank() }?.let { _hack_config_map["client_key"] = it.lines() }
-            bean.certPublicKeySha256?.takeIf { it.isNotBlank() }?.let { _hack_config_map["certificate_public_key_sha256"] = it.listByLineOrComma() }
-            bean.certificateSha256?.takeIf { it.isNotBlank() }?.let { _hack_config_map["certificate_sha256"] = it.listByLineOrComma() }
+            bean.clientCert?.takeIf { it.isNotBlank() }?.let { client_certificate = it.lines() }
+            bean.clientKey?.takeIf { it.isNotBlank() }?.let { client_key = it.lines() }
+            bean.certPublicKeySha256?.takeIf { it.isNotBlank() }?.let { certificate_public_key_sha256 = it.listByLineOrComma() }
+            bean.certificateSha256?.takeIf { it.isNotBlank() }?.let { certificate_sha256 = it.listByLineOrComma() }
             if (bean.enableECH == true) {
                 ech = SingBoxOptions.OutboundECHOptions().apply {
                     enabled = true
@@ -109,7 +109,7 @@ fun buildSingBoxOutboundTuicBean(bean: TuicBean): SingBoxOptions.Outbound_TUICOp
                         config = if (bean.echConfig.contains("BEGIN ECH CONFIGS")) bean.echConfig.lines()
                         else listOf("-----BEGIN ECH CONFIGS-----", bean.echConfig.trim(), "-----END ECH CONFIGS-----")
                     }
-                    bean.echQueryServerName?.takeIf { it.isNotBlank() }?.let { _hack_config_map["query_server_name"] = it }
+                    bean.echQueryServerName?.takeIf { it.isNotBlank() }?.let { query_server_name = it }
                 }
             }
             disable_sni = bean.disableSNI

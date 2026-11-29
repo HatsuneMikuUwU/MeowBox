@@ -31,6 +31,8 @@ class HysteriaSettingsActivity : ProfileSettingsActivity<HysteriaBean>() {
         add(PreferenceBinding(Type.Text, "keepAlivePeriod"))
         add(PreferenceBinding(Type.TextToInt, "initialPacketSize"))
         add(PreferenceBinding(Type.TextToInt, "maxConcurrentStreams"))
+        add(PreferenceBinding(Type.Text, "hopIntervalMax"))
+        add(PreferenceBinding(Type.Bool, "disableChromeParrot"))
     }
 
     override fun HysteriaBean.init() {
@@ -95,7 +97,7 @@ class HysteriaSettingsActivity : ProfileSettingsActivity<HysteriaBean>() {
                 Key.SERVER_DISABLE_MTU_DISCOVERY,
             )
         } else {
-            if (key == Key.SERVER_PASSWORD) authType != "${HysteriaBean.TYPE_NONE}" else true
+            if (key in setOf("hopIntervalMax", "disableChromeParrot")) false else if (key == Key.SERVER_PASSWORD) authType != "${HysteriaBean.TYPE_NONE}" else true
         }
     }
 }

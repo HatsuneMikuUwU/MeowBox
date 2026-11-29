@@ -1185,4 +1185,5 @@
     <string name="custom_plugin_placeholder_ca_content_json">JSON-escaped CA bundle PEM text</string>
     <string name="custom_plugin_placeholder_log_level">Current log level name</string>
     <string name="custom_plugin_placeholder_cache_dir">Plugin temporary cache directory path</string>
+    <string name="pref_sum_hysteria_disable_chrome_parrot">Disable Chrome TLS/QUIC fingerprint imitation for Hysteria2</string>
 </resources>

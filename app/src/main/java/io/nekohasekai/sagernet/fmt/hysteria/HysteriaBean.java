@@ -30,6 +30,8 @@ public class HysteriaBean extends AbstractBean {
     public String keepAlivePeriod;
     public Integer initialPacketSize;
     public Integer maxConcurrentStreams;
+    public String hopIntervalMax;
+    public Boolean disableChromeParrot;
 
     // HY1 & 2
 
@@ -104,11 +106,13 @@ public class HysteriaBean extends AbstractBean {
         if (keepAlivePeriod == null) keepAlivePeriod = "";
         if (initialPacketSize == null) initialPacketSize = 0;
         if (maxConcurrentStreams == null) maxConcurrentStreams = 0;
+        if (hopIntervalMax == null) hopIntervalMax = "";
+        if (disableChromeParrot == null) disableChromeParrot = false;
     }
 
     @Override
     public void serialize(ByteBufferOutput output) {
-        output.writeInt(8);
+        output.writeInt(9);
         super.serialize(output);
 
         output.writeInt(protocolVersion);
@@ -144,6 +148,9 @@ public class HysteriaBean extends AbstractBean {
         output.writeString(keepAlivePeriod);
         output.writeInt(initialPacketSize);
         output.writeInt(maxConcurrentStreams);
+        // v9 (husi-dev parity)
+        output.writeString(hopIntervalMax);
+        output.writeBoolean(disableChromeParrot);
     }
 
     @Override
@@ -202,6 +209,10 @@ public class HysteriaBean extends AbstractBean {
             keepAlivePeriod = input.readString();
             initialPacketSize = input.readInt();
             maxConcurrentStreams = input.readInt();
+        }
+        if (version >= 9) {
+            hopIntervalMax = input.readString();
+            disableChromeParrot = input.readBoolean();
         }
     }
 

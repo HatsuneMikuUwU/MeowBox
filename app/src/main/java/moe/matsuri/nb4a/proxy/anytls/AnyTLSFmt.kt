@@ -16,8 +16,8 @@ fun buildSingBoxOutboundAnyTLSBean(bean: AnyTLSBean): SingBoxOptions.Outbound_An
         password = bean.password
         bean.idleSessionCheckInterval.blankAsNull()?.let { _hack_config_map["idle_session_check_interval"] = it }
         bean.idleSessionTimeout.blankAsNull()?.let { _hack_config_map["idle_session_timeout"] = it }
-        if ((bean.minIdleSession ?: 0) > 0) _hack_config_map["min_idle_session"] = bean.minIdleSession
-        bean.clientMetadata.blankAsNull()?.let { _hack_config_map["client_metadata"] = it }
+        if ((bean.minIdleSession ?: 0) > 0) min_idle_session = bean.minIdleSession
+        bean.clientMetadata.blankAsNull()?.let { client_metadata = it }
 
         tls = SingBoxOptions.OutboundTLSOptions().apply {
             enabled = true
@@ -44,19 +44,19 @@ fun buildSingBoxOutboundAnyTLSBean(bean: AnyTLSBean): SingBoxOptions.Outbound_An
                     fingerprint = it
                 }
             }
-            if (bean.disableSNI == true) _hack_config_map["disable_sni"] = true
-            bean.clientCert.blankAsNull()?.let { _hack_config_map["client_certificate"] = it.lines() }
-            bean.clientKey.blankAsNull()?.let { _hack_config_map["client_key"] = it.lines() }
-            bean.certPublicKeySha256.blankAsNull()?.let { _hack_config_map["certificate_public_key_sha256"] = it.listByLineOrComma() }
-            bean.certificateSha256.blankAsNull()?.let { _hack_config_map["certificate_sha256"] = it.listByLineOrComma() }
+            if (bean.disableSNI == true) disable_sni = true
+            bean.clientCert.blankAsNull()?.let { client_certificate = it.lines() }
+            bean.clientKey.blankAsNull()?.let { client_key = it.lines() }
+            bean.certPublicKeySha256.blankAsNull()?.let { certificate_public_key_sha256 = it.listByLineOrComma() }
+            bean.certificateSha256.blankAsNull()?.let { certificate_sha256 = it.listByLineOrComma() }
             if (bean.tlsFragment == true) {
-                _hack_config_map["fragment"] = true
-                bean.tlsFragmentFallbackDelay.blankAsNull()?.let { _hack_config_map["fragment_fallback_delay"] = it }
+                fragment = true
+                bean.tlsFragmentFallbackDelay.blankAsNull()?.let { fragment_fallback_delay = it }
             }
-            if (bean.tlsRecordFragment == true) _hack_config_map["record_fragment"] = true
+            if (bean.tlsRecordFragment == true) record_fragment = true
             bean.tlsSpoof.blankAsNull()?.let {
-                _hack_config_map["spoof"] = it
-                bean.tlsSpoofMethod.blankAsNull()?.let { m -> _hack_config_map["spoof_method"] = m }
+                spoof = it
+                bean.tlsSpoofMethod.blankAsNull()?.let { m -> spoof_method = m }
             }
             if (!bean.echConfig.isNullOrBlank() || !bean.echQueryServerName.isNullOrBlank()) {
                 ech = SingBoxOptions.OutboundECHOptions().apply {
@@ -68,7 +68,7 @@ fun buildSingBoxOutboundAnyTLSBean(bean: AnyTLSBean): SingBoxOptions.Outbound_An
                             listOf("-----BEGIN ECH CONFIGS-----", it.trim(), "-----END ECH CONFIGS-----")
                         }
                     }
-                    bean.echQueryServerName.blankAsNull()?.let { _hack_config_map["query_server_name"] = it }
+                    bean.echQueryServerName.blankAsNull()?.let { query_server_name = it }
                 }
             }
         }

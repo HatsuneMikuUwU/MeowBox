@@ -4982,7 +4982,7 @@ public class SingBoxOptions {
 
         public Integer min_idle_session;
 
-        public Map<String, String> client_metadata;
+        public Object client_metadata;
 
         public Boolean bind_address_no_port;
 

@@ -505,6 +505,8 @@ object ProtocolPreferenceSchemas {
             PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "keepAlivePeriod", title = PrefText.Literal("QUIC Keep-Alive Period"), icon = Icons.Rounded.Timer, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
             PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "initialPacketSize", title = PrefText.Literal("QUIC Initial Packet Size"), icon = Icons.Rounded.Straighten, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
             PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "maxConcurrentStreams", title = PrefText.Literal("QUIC Max Concurrent Streams"), icon = Icons.Rounded.Numbers, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+            PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "hopIntervalMax", title = PrefText.Literal("Port Hopping Max Interval"), icon = Icons.Rounded.Timer, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null, dialogMessage = PrefText.Res(R.string.pref_hint_quic_idle_timeout)),
+            PrefFieldSpec(type = PrefFieldType.SWITCH, key = "disableChromeParrot", title = PrefText.Literal("Disable Chrome Parrot"), icon = Icons.Rounded.Shield, summary = PrefText.Res(R.string.pref_sum_hysteria_disable_chrome_parrot), defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
             ),
         ),
     )
