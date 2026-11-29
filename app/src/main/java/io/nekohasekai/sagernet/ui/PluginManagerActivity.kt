@@ -23,14 +23,11 @@ import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Security
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,13 +35,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.fmt.PluginEntry
 import io.nekohasekai.sagernet.ui.background.screenContainerColor
+import io.nekohasekai.sagernet.ui.components.AppDialog
 import io.nekohasekai.sagernet.ui.components.ApprovedCustomPluginsDialog
+import io.nekohasekai.sagernet.ui.components.DialogCancelButton
+import io.nekohasekai.sagernet.ui.components.DialogConfirmButton
 import io.nekohasekai.sagernet.ui.components.ExpressiveGroupPosition
 import io.nekohasekai.sagernet.ui.components.FloatingTopBar
 import io.nekohasekai.sagernet.ui.components.PrefActionRow
@@ -220,14 +219,27 @@ class PluginManagerActivity : ThemedActivity() {
 
             if (showPrefixDialog) {
                 val inputState = rememberTextFieldState(initialText = prefixText)
-                AlertDialog(
-                    onDismissRequest = { showPrefixDialog = false },
-                    shape = RoundedCornerShape(28.dp),
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    title = {
-                        Text(
-                            text = stringResource(R.string.custom_plugin_prefix),
-                            style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.SemiBold),
+                AppDialog(
+                    icon = Icons.Rounded.Code,
+                    title = stringResource(R.string.custom_plugin_prefix),
+                    onDismiss = { showPrefixDialog = false },
+                    dismissButton = {
+                        DialogCancelButton(
+                            label = stringResource(android.R.string.cancel),
+                            onClick = { showPrefixDialog = false },
+                        )
+                    },
+                    confirmButton = {
+                        DialogConfirmButton(
+                            label = stringResource(android.R.string.ok),
+                            onClick = {
+                                val next = inputState.text.toString()
+                                DataStore.customPluginPrefix = next
+                                prefixText = next
+                                PackageCache.reload()
+                                refreshTrigger.value++
+                                showPrefixDialog = false
+                            },
                         )
                     },
                     text = {
@@ -242,25 +254,6 @@ class PluginManagerActivity : ThemedActivity() {
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(16.dp),
                             )
-                        }
-                    },
-                    dismissButton = {
-                        TextButton(onClick = { showPrefixDialog = false }) {
-                            Text(stringResource(android.R.string.cancel))
-                        }
-                    },
-                    confirmButton = {
-                        FilledTonalButton(
-                            onClick = {
-                                val next = inputState.text.toString()
-                                DataStore.customPluginPrefix = next
-                                prefixText = next
-                                PackageCache.reload()
-                                refreshTrigger.value++
-                                showPrefixDialog = false
-                            }
-                        ) {
-                            Text(stringResource(android.R.string.ok))
                         }
                     },
                 )
