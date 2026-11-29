@@ -110,6 +110,11 @@ abstract class StandardV2RaySettingsActivity : ProfileSettingsActivity<StandardV
         val network = store.getString("type", "tcp")
         val security = store.getString("security", "")
         val isTls = "tls" in security
+        val disableSni = store.getBoolean("disableSNI", false)
+        val fragOn = store.getBoolean("tlsFragment", false)
+        val recFragOn = store.getBoolean("tlsRecordFragment", false)
+        val echOn = store.getBoolean("enableECH", false)
+        val muxOn = store.getBoolean("enableMux", false)
         val muxMode = store.getString("muxMode", "0").toIntOrNull() ?: 0
         val muxBrutal = store.getBoolean("muxBrutal", false)
         return when (key) {
@@ -125,9 +130,17 @@ abstract class StandardV2RaySettingsActivity : ProfileSettingsActivity<StandardV
             "serverWsCategory" -> !isHttp && network == "ws"
             "serverXhttpCategory" -> !isHttp && network == "xhttp"
             "serverSecurityCategory", "serverTlsCamouflageCategory", "serverECHCategory" -> isTls
-            "muxConcurrency" -> muxMode == 0
-            "muxMaxConnections", "muxMinStreams" -> muxMode != 0
-            "muxBrutalUpMbps", "muxBrutalDownMbps" -> muxBrutal
+            "sni" -> isTls && !disableSni
+            "realityShortId" -> isTls && store.getString("realityPubKey", "").isNotBlank()
+            "tlsFragment" -> isTls && !recFragOn
+            "tlsFragmentFallbackDelay" -> isTls && fragOn
+            "tlsRecordFragment" -> isTls && !fragOn
+            "tlsSpoofMethod" -> isTls && store.getString("tlsSpoof", "").isNotBlank()
+            "echConfig", "echQueryServerName" -> isTls && echOn
+            "muxType", "muxMode", "muxPadding", "muxBrutal" -> muxOn
+            "muxConcurrency" -> muxOn && muxMode == 0
+            "muxMaxConnections", "muxMinStreams" -> muxOn && muxMode != 0
+            "muxBrutalUpMbps", "muxBrutalDownMbps" -> muxOn && muxBrutal
             else -> true
         }
     }

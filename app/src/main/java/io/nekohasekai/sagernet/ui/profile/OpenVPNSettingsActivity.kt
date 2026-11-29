@@ -1,5 +1,7 @@
 package io.nekohasekai.sagernet.ui.profile
 
+import io.nekohasekai.sagernet.ui.components.ComposePreferenceStore
+
 import io.nekohasekai.sagernet.fmt.openvpn.OpenVPNBean
 import io.nekohasekai.sagernet.ktx.applyDefaultValues
 import io.nekohasekai.sagernet.ui.components.PrefSectionSpec
@@ -47,4 +49,12 @@ class OpenVPNSettingsActivity : ProfileSettingsActivity<OpenVPNBean>() {
 
     override val preferenceSchema: List<PrefSectionSpec> = ProtocolPreferenceSchemas.OpenVPN
     override val passwordKeys: Set<String> = setOf("password", "clientKey", "controlWrapKey")
+
+    override fun isPreferenceVisible(key: String, store: ComposePreferenceStore): Boolean {
+        return when (key) {
+            "serverNameType" -> store.getString("serverName", "").isNotBlank()
+            "controlWrapKey", "controlWrapDirection" -> store.getString("controlWrapType", "").isNotBlank()
+            else -> true
+        }
+    }
 }

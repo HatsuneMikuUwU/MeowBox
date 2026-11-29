@@ -1,4 +1,6 @@
 package io.nekohasekai.sagernet.ui.profile
+
+import io.nekohasekai.sagernet.ui.components.ComposePreferenceStore
 import io.nekohasekai.sagernet.ui.components.PrefSectionSpec
 import io.nekohasekai.sagernet.ui.components.ProtocolPreferenceSchemas
 
@@ -39,4 +41,11 @@ class ShadowsocksRSettingsActivity : ProfileSettingsActivity<ShadowsocksRBean>()
     override val preferenceSchema: List<PrefSectionSpec> = ProtocolPreferenceSchemas.ShadowsocksR
     override val passwordKeys: Set<String> = setOf(Key.SERVER_PASSWORD)
 
+    override fun isPreferenceVisible(key: String, store: ComposePreferenceStore): Boolean {
+        return when (key) {
+            Key.SERVER_PROTOCOL_PARAM -> store.getString(Key.SERVER_PROTOCOL, "origin") != "origin"
+            Key.SERVER_OBFS_PARAM -> store.getString(Key.SERVER_OBFS, "plain") != "plain"
+            else -> true
+        }
+    }
 }

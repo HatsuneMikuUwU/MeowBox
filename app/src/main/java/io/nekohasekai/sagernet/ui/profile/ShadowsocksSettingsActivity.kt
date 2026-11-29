@@ -58,12 +58,15 @@ class ShadowsocksSettingsActivity : ProfileSettingsActivity<ShadowsocksBean>() {
     override val passwordKeys: Set<String> = setOf("password")
 
     override fun isPreferenceVisible(key: String, store: ComposePreferenceStore): Boolean {
+        val muxOn = store.getBoolean("enableMux", false)
         val muxMode = store.getString("muxMode", "0").toIntOrNull() ?: 0
         val muxBrutal = store.getBoolean("muxBrutal", false)
         return when (key) {
-            "muxConcurrency" -> muxMode == 0
-            "muxMaxConnections", "muxMinStreams" -> muxMode != 0
-            "muxBrutalUpMbps", "muxBrutalDownMbps" -> muxBrutal
+            "pluginConfig" -> store.getString("pluginName", "").isNotBlank()
+            "muxType", "muxMode", "muxPadding", "muxBrutal" -> muxOn
+            "muxConcurrency" -> muxOn && muxMode == 0
+            "muxMaxConnections", "muxMinStreams" -> muxOn && muxMode != 0
+            "muxBrutalUpMbps", "muxBrutalDownMbps" -> muxOn && muxBrutal
             else -> true
         }
     }

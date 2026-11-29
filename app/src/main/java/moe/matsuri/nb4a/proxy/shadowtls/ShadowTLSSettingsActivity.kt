@@ -1,4 +1,6 @@
 package moe.matsuri.nb4a.proxy.shadowtls
+
+import io.nekohasekai.sagernet.ui.components.ComposePreferenceStore
 import io.nekohasekai.sagernet.Key
 import io.nekohasekai.sagernet.ui.components.PrefSectionSpec
 import io.nekohasekai.sagernet.ui.components.ProtocolPreferenceSchemas
@@ -38,4 +40,10 @@ class ShadowTLSSettingsActivity : ProfileSettingsActivity<ShadowTLSBean>() {
     override val preferenceSchema: List<PrefSectionSpec> = ProtocolPreferenceSchemas.ShadowTLS
     override val passwordKeys: Set<String> = setOf(Key.SERVER_PASSWORD)
 
+    override fun isPreferenceVisible(key: String, store: ComposePreferenceStore): Boolean {
+        if (key == "password") {
+            return (store.getString("version", "3").toIntOrNull() ?: 3) >= 2
+        }
+        return true
+    }
 }

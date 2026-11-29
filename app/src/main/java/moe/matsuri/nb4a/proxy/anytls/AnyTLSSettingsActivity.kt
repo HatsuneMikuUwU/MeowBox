@@ -1,4 +1,6 @@
 package moe.matsuri.nb4a.proxy.anytls
+
+import io.nekohasekai.sagernet.ui.components.ComposePreferenceStore
 import io.nekohasekai.sagernet.ui.components.PrefSectionSpec
 import io.nekohasekai.sagernet.ui.components.ProtocolPreferenceSchemas
 
@@ -55,4 +57,18 @@ class AnyTLSSettingsActivity : ProfileSettingsActivity<AnyTLSBean>() {
     override val preferenceSchema: List<PrefSectionSpec> = ProtocolPreferenceSchemas.AnyTLS
     override val passwordKeys: Set<String> = setOf(Key.SERVER_PASSWORD)
 
+    override fun isPreferenceVisible(key: String, store: ComposePreferenceStore): Boolean {
+        val disableSni = store.getBoolean("disableSNI", false)
+        val fragOn = store.getBoolean("tlsFragment", false)
+        val recFragOn = store.getBoolean("tlsRecordFragment", false)
+        return when (key) {
+            "sni" -> !disableSni
+            "realityShortId" -> store.getString("realityPubKey", "").isNotBlank()
+            "tlsFragment" -> !recFragOn
+            "tlsFragmentFallbackDelay" -> fragOn
+            "tlsRecordFragment" -> !fragOn
+            "tlsSpoofMethod" -> store.getString("tlsSpoof", "").isNotBlank()
+            else -> true
+        }
+    }
 }

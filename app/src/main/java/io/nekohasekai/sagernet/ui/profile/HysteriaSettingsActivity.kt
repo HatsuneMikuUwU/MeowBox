@@ -81,6 +81,8 @@ class HysteriaSettingsActivity : ProfileSettingsActivity<HysteriaBean>() {
     override val passwordKeys: Set<String> = setOf(Key.SERVER_PASSWORD)
 
     override fun isPreferenceVisible(key: String, store: ComposePreferenceStore): Boolean {
+        if (key == Key.SERVER_SNI && store.getBoolean("disableSNI", false)) return false
+        if (key in setOf("echConfig", "echQueryServerName") && !store.getBoolean("enableECH", false)) return false
         val version = store.getString(Key.PROTOCOL_VERSION, "2").toIntOrNull() ?: 2
         val authType = store.getString(Key.SERVER_AUTH_TYPE, "0")
         return if (version == 2) {

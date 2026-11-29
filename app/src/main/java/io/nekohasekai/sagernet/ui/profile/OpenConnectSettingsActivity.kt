@@ -1,5 +1,7 @@
 package io.nekohasekai.sagernet.ui.profile
 
+import io.nekohasekai.sagernet.ui.components.ComposePreferenceStore
+
 import io.nekohasekai.sagernet.fmt.openconnect.OpenConnectBean
 import io.nekohasekai.sagernet.ktx.applyDefaultValues
 import io.nekohasekai.sagernet.ui.components.PrefSectionSpec
@@ -44,4 +46,12 @@ class OpenConnectSettingsActivity : ProfileSettingsActivity<OpenConnectBean>() {
 
     override val preferenceSchema: List<PrefSectionSpec> = ProtocolPreferenceSchemas.OpenConnect
     override val passwordKeys: Set<String> = setOf("password", "clientKey", "clientKeyPassword", "mcaKey", "mcaKeyPassword")
+
+    override fun isPreferenceVisible(key: String, store: ComposePreferenceStore): Boolean {
+        return when (key) {
+            "clientKeyPassword" -> store.getString("clientKey", "").isNotBlank()
+            "mcaKeyPassword" -> store.getString("mcaKey", "").isNotBlank()
+            else -> true
+        }
+    }
 }

@@ -43,19 +43,13 @@ class SnellSettingsActivity : ProfileSettingsActivity<SnellBean>() {
     override fun isPreferenceVisible(key: String, store: ComposePreferenceStore): Boolean {
         val ver = store.getString("version", "4").toIntOrNull() ?: 4
         val isV6 = ver == 6
+        val obfsMode = store.getString("obfsMode", "")
         return when (key) {
-            "userKey" -> ver >= 4
-            "obfsMode", "obfsHost" -> !isV6
+            "userKey", "reuse" -> ver >= 4
+            "obfsMode" -> !isV6
+            "obfsHost" -> !isV6 && obfsMode.isNotBlank() && !obfsMode.equals("off", ignoreCase = true)
             else -> true
         }
-    }
-
-    override fun isPreferenceEnabled(key: String, store: ComposePreferenceStore): Boolean {
-        if (key == "reuse") {
-            val ver = store.getString("version", "4").toIntOrNull() ?: 4
-            return ver >= 4
-        }
-        return true
     }
 
     override fun resolvePreferenceListOptions(key: String, store: ComposePreferenceStore): Pair<List<String>, List<String>>? {

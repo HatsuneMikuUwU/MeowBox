@@ -78,4 +78,11 @@ class TuicSettingsActivity : ProfileSettingsActivity<TuicBean>() {
         return true
     }
 
+    override fun isPreferenceVisible(key: String, store: ComposePreferenceStore): Boolean {
+        return when (key) {
+            Key.SERVER_SNI -> !store.getBoolean(Key.SERVER_DISABLE_SNI, false)
+            "echConfig", "echQueryServerName" -> store.getBoolean("enableECH", false)
+            else -> true
+        }
+    }
 }

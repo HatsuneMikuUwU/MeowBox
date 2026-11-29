@@ -56,12 +56,19 @@ class MASQUESettingsActivity : ProfileSettingsActivity<MASQUEBean>() {
 
     override fun isPreferenceVisible(key: String, store: ComposePreferenceStore): Boolean {
         val tlsOn = store.getBoolean("enableTLS", true)
+        val disableSni = store.getBoolean("disableSNI", false)
+        val fragOn = store.getBoolean("tlsFragment", false)
+        val recFragOn = store.getBoolean("tlsRecordFragment", false)
         return when (key) {
-            "sni", "allowInsecure", "disableSNI", "alpn", "certificates",
+            "sni" -> tlsOn && !disableSni
+            "allowInsecure", "disableSNI", "alpn", "certificates",
             "clientCert", "clientKey", "certPublicKeySha256", "utlsFingerprint",
-            "enableECH", "tlsFragment", "tlsRecordFragment", "tlsSpoof", "tlsSpoofMethod" -> tlsOn
+            "enableECH", "tlsSpoof" -> tlsOn
             "echConfig", "echQueryServerName" -> tlsOn && store.getBoolean("enableECH", false)
-            "tlsFragmentFallbackDelay" -> tlsOn && store.getBoolean("tlsFragment", false)
+            "tlsFragment" -> tlsOn && !recFragOn
+            "tlsFragmentFallbackDelay" -> tlsOn && fragOn
+            "tlsRecordFragment" -> tlsOn && !fragOn
+            "tlsSpoofMethod" -> tlsOn && store.getString("tlsSpoof", "").isNotBlank()
             else -> true
         }
     }
