@@ -5,8 +5,11 @@ package io.nekohasekai.sagernet.ui.components
 import android.content.Intent
 import androidx.annotation.ArrayRes
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -28,6 +31,7 @@ import androidx.compose.material.icons.rounded.Title
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material.icons.rounded.Code
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -125,6 +129,7 @@ data class PrefFieldSpec(
     @ArrayRes val entriesRes: Int? = null,
     @ArrayRes val entryValuesRes: Int? = null,
     val dependency: String? = null,
+    val dialogMessage: PrefText? = null,
 )
 
 data class PrefSectionSpec(
@@ -240,12 +245,16 @@ fun ProtocolPreferenceComposeScreen(
                                     val isMultiline = item.key.contains("Certificate", ignoreCase = true) ||
                                         item.key.contains("Headers", ignoreCase = true) ||
                                         item.key.contains("PrivateKey", ignoreCase = true) ||
-                                        item.key.contains("Config", ignoreCase = true)
+                                        item.key.contains("Config", ignoreCase = true) ||
+                                        item.key.equals("environment", ignoreCase = true) ||
+                                        item.key.equals("extraPaths", ignoreCase = true)
+                                    val dialogMsgStr = item.dialogMessage?.resolve()
 
                                     PureComposeEditTextRow(
                                         store = store,
                                         key = item.key,
                                         title = titleStr,
+                                        dialogMessage = dialogMsgStr,
                                         defaultValue = item.defaultValue,
                                         icon = item.icon,
                                         isPassword = isPassword,
@@ -269,6 +278,7 @@ private fun PureComposeEditTextRow(
     store: ComposePreferenceStore,
     key: String,
     title: String,
+    dialogMessage: String? = null,
     defaultValue: String,
     icon: ImageVector?,
     isPassword: Boolean,
@@ -302,21 +312,31 @@ private fun PureComposeEditTextRow(
             title = title,
             onDismiss = { showDialog = false },
             text = {
-                OutlinedTextField(
-                    value = draft,
-                    onValueChange = { draft = it },
-                    singleLine = !multiline,
-                    minLines = if (multiline) 4 else 1,
-                    maxLines = if (multiline) 8 else 1,
-                    shape = RoundedCornerShape(16.dp),
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = when {
-                            isNumber -> KeyboardType.Number
-                            isPassword -> KeyboardType.Password
-                            else -> KeyboardType.Text
-                        }
-                    ),
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    if (!dialogMessage.isNullOrBlank()) {
+                        Text(
+                            text = dialogMessage,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    OutlinedTextField(
+                        value = draft,
+                        onValueChange = { draft = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = !multiline,
+                        minLines = if (multiline) 4 else 1,
+                        maxLines = if (multiline) 8 else 1,
+                        shape = RoundedCornerShape(16.dp),
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = when {
+                                isNumber -> KeyboardType.Number
+                                isPassword -> KeyboardType.Password
+                                else -> KeyboardType.Text
+                            }
+                        ),
+                    )
+                }
             },
             confirmButton = {
                 DialogConfirmButton(label = stringResource(android.R.string.ok)) {
@@ -382,7 +402,7 @@ object ProtocolPreferenceSchemas {
             PrefFieldSpec(type = PrefFieldType.SWITCH, key = "tlsFragment", title = PrefText.Literal("TLS Fragment"), icon = Icons.Rounded.Tune, summary = PrefText.Res(R.string.pref_sum_tls_fragment), defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
             PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "tlsFragmentFallbackDelay", title = PrefText.Literal("TLS Fragment Fallback Delay"), icon = Icons.Rounded.Timer, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = "tlsFragment"),
             PrefFieldSpec(type = PrefFieldType.SWITCH, key = "tlsRecordFragment", title = PrefText.Literal("TLS Record Fragment"), icon = Icons.Rounded.Tune, summary = PrefText.Res(R.string.pref_sum_tls_record_fragment), defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
-            PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "tlsSpoof", title = PrefText.Literal("TLS Spoof (split / fake / badsum)"), icon = Icons.Rounded.Shield, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+            PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "tlsSpoof", title = PrefText.Literal("TLS Spoof"), icon = Icons.Rounded.Shield, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null, dialogMessage = PrefText.Res(R.string.pref_hint_tls_spoof)),
             PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "tlsSpoofMethod", title = PrefText.Literal("TLS Spoof Method"), icon = Icons.Rounded.Tune, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
             ),
         ),
@@ -430,15 +450,15 @@ object ProtocolPreferenceSchemas {
             PrefFieldSpec(type = PrefFieldType.SWITCH, key = "serverDisableMtuDiscovery", title = PrefText.Res(R.string.hysteria_disable_mtu_discovery), icon = Icons.Rounded.DoNotDisturbOn, summary = PrefText.Res(R.string.pref_sum_disable_mtu_discovery), defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
             PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "hopInterval", title = PrefText.Res(R.string.hop_interval), icon = Icons.Rounded.AvTimer, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
             PrefFieldSpec(type = PrefFieldType.SWITCH, key = "disableSNI", title = PrefText.Res(R.string.tuic_disable_sni), icon = Icons.Rounded.VisibilityOff, summary = PrefText.Res(R.string.pref_sum_disable_sni), defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
-            PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "bbrProfile", title = PrefText.Literal("BBR Profile (standard / conservative / aggressive)"), icon = Icons.Rounded.Speed, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
-            PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "clientCert", title = PrefText.Literal("Client Certificate (PEM)"), icon = Icons.Rounded.VerifiedUser, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
-            PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "clientKey", title = PrefText.Literal("Client Private Key (PEM)"), icon = Icons.Rounded.Key, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+            PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "bbrProfile", title = PrefText.Literal("BBR Profile"), icon = Icons.Rounded.Speed, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null, dialogMessage = PrefText.Res(R.string.pref_hint_bbr_profile)),
+            PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "clientCert", title = PrefText.Literal("Client Certificate"), icon = Icons.Rounded.VerifiedUser, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null, dialogMessage = PrefText.Res(R.string.pref_hint_pem_cert)),
+            PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "clientKey", title = PrefText.Literal("Client Private Key"), icon = Icons.Rounded.Key, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null, dialogMessage = PrefText.Res(R.string.pref_hint_pem_key)),
             PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "certPublicKeySha256", title = PrefText.Literal("Public Key SHA-256"), icon = Icons.Rounded.Shield, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
             PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "certificateSha256", title = PrefText.Literal("Certificate SHA-256"), icon = Icons.Rounded.Shield, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
             PrefFieldSpec(type = PrefFieldType.SWITCH, key = "enableECH", title = PrefText.Literal("Enable ECH"), icon = Icons.Rounded.EnhancedEncryption, summary = PrefText.Res(R.string.pref_sum_enable_ech), defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
             PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "echConfig", title = PrefText.Res(R.string.ech_config), icon = Icons.Rounded.Code, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = "enableECH"),
             PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "echQueryServerName", title = PrefText.Literal("ECH Query Server Name"), icon = Icons.Rounded.Dns, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = "enableECH"),
-            PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "idleTimeout", title = PrefText.Literal("QUIC Idle Timeout (e.g. 30s)"), icon = Icons.Rounded.Timer, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+            PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "idleTimeout", title = PrefText.Literal("QUIC Idle Timeout"), icon = Icons.Rounded.Timer, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null, dialogMessage = PrefText.Res(R.string.pref_hint_quic_idle_timeout)),
             PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "keepAlivePeriod", title = PrefText.Literal("QUIC Keep-Alive Period"), icon = Icons.Rounded.Timer, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
             PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "initialPacketSize", title = PrefText.Literal("QUIC Initial Packet Size"), icon = Icons.Rounded.Straighten, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
             PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "maxConcurrentStreams", title = PrefText.Literal("QUIC Max Concurrent Streams"), icon = Icons.Rounded.Numbers, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
@@ -727,7 +747,7 @@ object ProtocolPreferenceSchemas {
             PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "serverPort", title = PrefText.Res(R.string.server_port), icon = Icons.Rounded.SettingsInputComponent, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
             PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "username", title = PrefText.Res(R.string.username_opt), icon = Icons.Rounded.Person, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
             PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "password", title = PrefText.Res(R.string.password_opt), icon = Icons.Rounded.Password, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
-            PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "httpVersion", title = PrefText.Literal("HTTP Version (1/2/3)"), icon = Icons.Rounded.Traffic, summary = null, defaultValue = "0", entriesRes = null, entryValuesRes = null, dependency = null),
+            PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "httpVersion", title = PrefText.Literal("HTTP Version"), icon = Icons.Rounded.Traffic, summary = null, defaultValue = "0", entriesRes = null, entryValuesRes = null, dependency = null, dialogMessage = PrefText.Res(R.string.pref_hint_http_version)),
             PrefFieldSpec(type = PrefFieldType.SWITCH, key = "disableVersionFallback", title = PrefText.Literal("Disable Version Fallback"), icon = Icons.Rounded.Bolt, summary = PrefText.Res(R.string.pref_sum_disable_version_fallback), defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
             PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "uuid", title = PrefText.Res(R.string.uuid), icon = Icons.Rounded.Fingerprint, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
             PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "alterId", title = PrefText.Res(R.string.alter_id), icon = Icons.Rounded.Tag, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
@@ -787,7 +807,7 @@ object ProtocolPreferenceSchemas {
             PrefFieldSpec(type = PrefFieldType.SWITCH, key = "tlsFragment", title = PrefText.Literal("TLS Fragment"), icon = Icons.Rounded.Tune, summary = PrefText.Res(R.string.pref_sum_tls_fragment), defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
             PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "tlsFragmentFallbackDelay", title = PrefText.Literal("TLS Fragment Fallback Delay"), icon = Icons.Rounded.Timer, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
             PrefFieldSpec(type = PrefFieldType.SWITCH, key = "tlsRecordFragment", title = PrefText.Literal("TLS Record Fragment"), icon = Icons.Rounded.Tune, summary = PrefText.Res(R.string.pref_sum_tls_record_fragment), defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
-            PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "tlsSpoof", title = PrefText.Literal("TLS Spoof (split / fake / badsum)"), icon = Icons.Rounded.Shield, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+            PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "tlsSpoof", title = PrefText.Literal("TLS Spoof"), icon = Icons.Rounded.Shield, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null, dialogMessage = PrefText.Res(R.string.pref_hint_tls_spoof)),
             PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "tlsSpoofMethod", title = PrefText.Literal("TLS Spoof Method"), icon = Icons.Rounded.Tune, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
             ),
         ),
@@ -1005,7 +1025,7 @@ object ProtocolPreferenceSchemas {
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "username", title = PrefText.Res(R.string.username_opt), icon = Icons.Rounded.Person, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "password", title = PrefText.Res(R.string.password_opt), icon = Icons.Rounded.Password, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "path", title = PrefText.Literal("Path"), icon = Icons.Rounded.Layers, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
-                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "httpVersion", title = PrefText.Literal("HTTP Version (1/2/3)"), icon = Icons.Rounded.Traffic, summary = null, defaultValue = "3", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "httpVersion", title = PrefText.Literal("HTTP Version"), icon = Icons.Rounded.Traffic, summary = null, defaultValue = "3", entriesRes = null, entryValuesRes = null, dependency = null, dialogMessage = PrefText.Res(R.string.pref_hint_http_version)),
                 PrefFieldSpec(type = PrefFieldType.SWITCH, key = "disableVersionFallback", title = PrefText.Literal("Disable Version Fallback"), icon = Icons.Rounded.Bolt, summary = PrefText.Res(R.string.pref_sum_disable_version_fallback), defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "mtu", title = PrefText.Res(R.string.mtu), icon = Icons.Rounded.Straighten, summary = null, defaultValue = "1280", entriesRes = null, entryValuesRes = null, dependency = null),
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "headers", title = PrefText.Res(R.string.extra_headers), icon = Icons.Rounded.ListAlt, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
@@ -1031,7 +1051,7 @@ object ProtocolPreferenceSchemas {
                 PrefFieldSpec(type = PrefFieldType.SWITCH, key = "tlsFragment", title = PrefText.Literal("TLS Fragment"), icon = Icons.Rounded.Tune, summary = PrefText.Res(R.string.pref_sum_tls_fragment), defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "tlsFragmentFallbackDelay", title = PrefText.Literal("TLS Fragment Fallback Delay"), icon = Icons.Rounded.Timer, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
                 PrefFieldSpec(type = PrefFieldType.SWITCH, key = "tlsRecordFragment", title = PrefText.Literal("TLS Record Fragment"), icon = Icons.Rounded.Tune, summary = PrefText.Res(R.string.pref_sum_tls_record_fragment), defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
-                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "tlsSpoof", title = PrefText.Literal("TLS Spoof (split / fake / badsum)"), icon = Icons.Rounded.Shield, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "tlsSpoof", title = PrefText.Literal("TLS Spoof"), icon = Icons.Rounded.Shield, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null, dialogMessage = PrefText.Res(R.string.pref_hint_tls_spoof)),
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "tlsSpoofMethod", title = PrefText.Literal("TLS Spoof Method"), icon = Icons.Rounded.Tune, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
             ),
         ),
@@ -1051,7 +1071,7 @@ object ProtocolPreferenceSchemas {
             items = listOf(
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "serverAddress", title = PrefText.Res(R.string.server_address), icon = Icons.Rounded.Dns, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "serverPort", title = PrefText.Res(R.string.server_port), icon = Icons.Rounded.SettingsInputComponent, summary = null, defaultValue = "1194", entriesRes = null, entryValuesRes = null, dependency = null),
-                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "network", title = PrefText.Literal("Network (udp / tcp)"), icon = Icons.Rounded.SyncAlt, summary = null, defaultValue = "udp", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "network", title = PrefText.Literal("Network"), icon = Icons.Rounded.SyncAlt, summary = null, defaultValue = "udp", entriesRes = null, entryValuesRes = null, dependency = null, dialogMessage = PrefText.Res(R.string.pref_hint_openvpn_network)),
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "username", title = PrefText.Res(R.string.username_opt), icon = Icons.Rounded.Person, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "password", title = PrefText.Res(R.string.password_opt), icon = Icons.Rounded.Password, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "cipher", title = PrefText.Literal("Cipher"), icon = Icons.Rounded.Key, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
@@ -1061,16 +1081,16 @@ object ProtocolPreferenceSchemas {
                 PrefFieldSpec(type = PrefFieldType.SWITCH, key = "redirectGateway", title = PrefText.Literal("Redirect Gateway"), icon = Icons.Rounded.Public, summary = PrefText.Res(R.string.pref_sum_redirect_gateway), defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "mtu", title = PrefText.Res(R.string.mtu), icon = Icons.Rounded.Straighten, summary = null, defaultValue = "1500", entriesRes = null, entryValuesRes = null, dependency = null),
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "serverName", title = PrefText.Res(R.string.sni), icon = Icons.Rounded.Public, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
-                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "serverNameType", title = PrefText.Literal("Server Name Type (name / name_prefix)"), icon = Icons.Rounded.ShortText, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "serverNameType", title = PrefText.Literal("Server Name Type"), icon = Icons.Rounded.ShortText, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null, dialogMessage = PrefText.Res(R.string.pref_hint_openvpn_server_name_type)),
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "remoteCertificateKU", title = PrefText.Literal("Remote Certificate Key Usage"), icon = Icons.Rounded.VerifiedUser, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "remoteCertificateEKU", title = PrefText.Literal("Remote Certificate Extended Key Usage"), icon = Icons.Rounded.Shield, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "certificate", title = PrefText.Literal("CA Certificate"), icon = Icons.Rounded.WorkspacePremium, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "clientCertificate", title = PrefText.Literal("Client Certificate"), icon = Icons.Rounded.Badge, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "clientKey", title = PrefText.Literal("Client Private Key"), icon = Icons.Rounded.Key, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "peerFingerprint", title = PrefText.Literal("Peer Fingerprint"), icon = Icons.Rounded.BookmarkBorder, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
-                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "controlWrapType", title = PrefText.Literal("Control Wrap (tls_auth / tls_crypt / tls_crypt_v2)"), icon = Icons.Rounded.Layers, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "controlWrapType", title = PrefText.Literal("Control Wrap"), icon = Icons.Rounded.Layers, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null, dialogMessage = PrefText.Res(R.string.pref_hint_openvpn_control_wrap)),
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "controlWrapKey", title = PrefText.Literal("Control Wrap Key"), icon = Icons.Rounded.VpnKey, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
-                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "controlWrapDirection", title = PrefText.Literal("Control Wrap Direction (0 / 1)"), icon = Icons.Rounded.SyncAlt, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "controlWrapDirection", title = PrefText.Literal("Control Wrap Direction"), icon = Icons.Rounded.SyncAlt, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null, dialogMessage = PrefText.Res(R.string.pref_hint_openvpn_control_wrap_direction)),
             ),
         ),
     )
@@ -1088,7 +1108,7 @@ object ProtocolPreferenceSchemas {
             title = PrefText.Res(R.string.proxy_cat),
             items = listOf(
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "server", title = PrefText.Literal("Server URL / Host"), icon = Icons.Rounded.Dns, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
-                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "flavor", title = PrefText.Literal("Protocol Flavor (anyconnect / gp / pulse / fortinet)"), icon = Icons.Rounded.Layers, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "flavor", title = PrefText.Literal("Protocol Flavor"), icon = Icons.Rounded.Layers, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null, dialogMessage = PrefText.Res(R.string.pref_hint_openconnect_flavor)),
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "username", title = PrefText.Res(R.string.username_opt), icon = Icons.Rounded.Person, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "password", title = PrefText.Res(R.string.password_opt), icon = Icons.Rounded.Password, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "authGroup", title = PrefText.Literal("Auth Group"), icon = Icons.Rounded.BookmarkBorder, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
@@ -1129,7 +1149,7 @@ object ProtocolPreferenceSchemas {
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "password", title = PrefText.Res(R.string.password), icon = Icons.Rounded.Password, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
                 PrefFieldSpec(type = PrefFieldType.SWITCH, key = "healthCheck", title = PrefText.Literal("Health Check"), icon = Icons.Rounded.Speed, summary = PrefText.Res(R.string.pref_sum_health_check), defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
                 PrefFieldSpec(type = PrefFieldType.SWITCH, key = "quic", title = PrefText.Literal("QUIC (HTTP/3)"), icon = Icons.Rounded.Bolt, summary = PrefText.Res(R.string.pref_sum_quic), defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
-                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "quicCongestionControl", title = PrefText.Literal("QUIC Congestion Control (bbr / cubic / reno)"), icon = Icons.Rounded.Traffic, summary = null, defaultValue = "bbr", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "quicCongestionControl", title = PrefText.Literal("QUIC Congestion Control"), icon = Icons.Rounded.Traffic, summary = null, defaultValue = "bbr", entriesRes = null, entryValuesRes = null, dependency = null, dialogMessage = PrefText.Res(R.string.pref_hint_trusttunnel_quic_cc)),
             ),
         ),
         PrefSectionSpec(
@@ -1143,7 +1163,7 @@ object ProtocolPreferenceSchemas {
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "certificateSha256", title = PrefText.Literal("Certificate SHA-256 Pin"), icon = Icons.Rounded.Shield, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "certPublicKeySha256", title = PrefText.Literal("Public Key SHA-256 Pin"), icon = Icons.Rounded.PushPin, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
                 PrefFieldSpec(type = PrefFieldType.LIST, key = "utlsFingerprint", title = PrefText.Res(R.string.utls_fingerprint), icon = Icons.Rounded.VerifiedUser, summary = null, defaultValue = "", entriesRes = R.array.utls_fingerprint_entry, entryValuesRes = R.array.utls_fingerprint_entry, dependency = null),
-                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "tlsSpoof", title = PrefText.Literal("TLS Spoof (split / fake / badsum)"), icon = Icons.Rounded.Shield, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "tlsSpoof", title = PrefText.Literal("TLS Spoof"), icon = Icons.Rounded.Shield, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null, dialogMessage = PrefText.Res(R.string.pref_hint_tls_spoof)),
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "tlsSpoofMethod", title = PrefText.Literal("TLS Spoof Method"), icon = Icons.Rounded.Tune, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
                 PrefFieldSpec(type = PrefFieldType.SWITCH, key = "tlsFragment", title = PrefText.Literal("TLS Fragment"), icon = Icons.Rounded.Tune, summary = PrefText.Res(R.string.pref_sum_tls_fragment), defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "tlsFragmentFallbackDelay", title = PrefText.Literal("TLS Fragment Fallback Delay"), icon = Icons.Rounded.Timer, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
@@ -1190,7 +1210,7 @@ object ProtocolPreferenceSchemas {
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "alpn", title = PrefText.Res(R.string.alpn), icon = Icons.Rounded.Layers, summary = null, defaultValue = "h3", entriesRes = null, entryValuesRes = null, dependency = null),
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "initialMTU", title = PrefText.Literal("Initial MTU"), icon = Icons.Rounded.Straighten, summary = null, defaultValue = "1300", entriesRes = null, entryValuesRes = null, dependency = null),
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "minimumMTU", title = PrefText.Literal("Minimum MTU"), icon = Icons.Rounded.Straighten, summary = null, defaultValue = "1290", entriesRes = null, entryValuesRes = null, dependency = null),
-                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "congestionControl", title = PrefText.Literal("Congestion Control (bbr / cubic / new_reno / brutal)"), icon = Icons.Rounded.Traffic, summary = null, defaultValue = "bbr", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "congestionControl", title = PrefText.Literal("Congestion Control"), icon = Icons.Rounded.Traffic, summary = null, defaultValue = "bbr", entriesRes = null, entryValuesRes = null, dependency = null, dialogMessage = PrefText.Res(R.string.pref_hint_shadowquic_cc)),
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "keepAliveInterval", title = PrefText.Literal("Keep-Alive Interval (ms)"), icon = Icons.Rounded.Timer, summary = null, defaultValue = "0", entriesRes = null, entryValuesRes = null, dependency = null),
                 PrefFieldSpec(type = PrefFieldType.SWITCH, key = "zeroRTT", title = PrefText.Res(R.string.tuic_reduce_rtt), icon = Icons.Rounded.Bolt, summary = PrefText.Res(R.string.pref_sum_reduce_rtt), defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
                 PrefFieldSpec(type = PrefFieldType.SWITCH, key = "udpOverStream", title = PrefText.Literal("UDP over Stream"), icon = Icons.Rounded.SwapVert, summary = PrefText.Res(R.string.pref_sum_udp_over_stream), defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
@@ -1199,8 +1219,8 @@ object ProtocolPreferenceSchemas {
                 PrefFieldSpec(type = PrefFieldType.SWITCH, key = "blackholeDetection", title = PrefText.Literal("Blackhole Detection"), icon = Icons.Rounded.Shield, summary = PrefText.Res(R.string.pref_sum_blackhole_detection), defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "hopInterval", title = PrefText.Literal("Port Hopping Interval"), icon = Icons.Rounded.Timer, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "hopIntervalJitter", title = PrefText.Literal("Port Hopping Jitter"), icon = Icons.Rounded.Timer, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
-                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "extraPaths", title = PrefText.Literal("Extra Paths (SunnyQUIC)"), icon = Icons.Rounded.ListAlt, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
-                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "maxPaths", title = PrefText.Literal("Max Paths (SunnyQUIC)"), icon = Icons.Rounded.Stream, summary = null, defaultValue = "0", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "extraPaths", title = PrefText.Literal("Extra Paths"), icon = Icons.Rounded.ListAlt, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null, dialogMessage = PrefText.Res(R.string.pref_hint_sunnyquic_extra_paths)),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "maxPaths", title = PrefText.Literal("Max Paths"), icon = Icons.Rounded.Stream, summary = null, defaultValue = "0", entriesRes = null, entryValuesRes = null, dependency = null, dialogMessage = PrefText.Res(R.string.pref_hint_sunnyquic_max_paths)),
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "certificates", title = PrefText.Res(R.string.certificates), icon = Icons.Rounded.WorkspacePremium, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
             ),
         ),
@@ -1220,10 +1240,10 @@ object ProtocolPreferenceSchemas {
             items = listOf(
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "pluginId", title = PrefText.Literal("Plugin ID"), icon = Icons.Rounded.Layers, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
                 PrefFieldSpec(type = PrefFieldType.SWITCH, key = "supportProtect", title = PrefText.Literal("Support Protect Socket"), icon = Icons.Rounded.Shield, summary = PrefText.Res(R.string.pref_sum_custom_plugin_protect), defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
-                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "commandArgs", title = PrefText.Literal("Command Arguments ({{config}}, {{listen_port}}, ...)"), icon = Icons.Rounded.Code, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "commandArgs", title = PrefText.Literal("Command Arguments"), icon = Icons.Rounded.Code, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null, dialogMessage = PrefText.Res(R.string.pref_hint_custom_plugin_args)),
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "configFileName", title = PrefText.Literal("Config File Name"), icon = Icons.Rounded.ListAlt, summary = null, defaultValue = "config.json", entriesRes = null, entryValuesRes = null, dependency = null),
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "config", title = PrefText.Literal("Config Content"), icon = Icons.Rounded.Code, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
-                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "environment", title = PrefText.Literal("Environment Variables (KEY=VALUE)"), icon = Icons.Rounded.Tune, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "environment", title = PrefText.Literal("Environment Variables"), icon = Icons.Rounded.Tune, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null, dialogMessage = PrefText.Res(R.string.pref_hint_custom_plugin_env)),
             ),
         ),
         PrefSectionSpec(

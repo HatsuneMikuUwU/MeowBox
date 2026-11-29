@@ -1148,4 +1148,21 @@
     <string name="custom_plugin_approved_ids_manual">Manual IDs</string>
     <string name="pref_sum_custom_plugin_protect">Enable VPN socket protection for this custom plugin</string>
     <string name="action_add">Add</string>
+    <string name="pref_hint_custom_plugin_args">Placeholders: {{config}}, {{listen_port}}, {{listen_addr}}, {{listen_host}}, {{server}}, {{server_port}}, {{cache_dir}}, {{protect_path}}</string>
+    <string name="pref_hint_custom_plugin_env">One per line in KEY=VALUE format</string>
+    <string name="pref_hint_tls_spoof">Supported values: split, fake, badsum</string>
+    <string name="pref_hint_bbr_profile">Supported values: standard, conservative, aggressive</string>
+    <string name="pref_hint_pem_cert">PEM-encoded certificate</string>
+    <string name="pref_hint_pem_key">PEM-encoded private key</string>
+    <string name="pref_hint_quic_idle_timeout">Duration string, e.g. 30s</string>
+    <string name="pref_hint_http_version">Supported values: 1, 2, 3</string>
+    <string name="pref_hint_openvpn_network">Supported values: udp, tcp</string>
+    <string name="pref_hint_openvpn_server_name_type">Supported values: name, name_prefix</string>
+    <string name="pref_hint_openvpn_control_wrap">Supported values: tls_auth, tls_crypt, tls_crypt_v2</string>
+    <string name="pref_hint_openvpn_control_wrap_direction">Supported values: 0, 1</string>
+    <string name="pref_hint_openconnect_flavor">Supported values: anyconnect, gp, pulse, fortinet</string>
+    <string name="pref_hint_trusttunnel_quic_cc">Supported values: bbr, cubic, reno</string>
+    <string name="pref_hint_shadowquic_cc">Supported values: bbr, cubic, new_reno, brutal</string>
+    <string name="pref_hint_sunnyquic_extra_paths">SunnyQUIC multipath endpoints, one per line</string>
+    <string name="pref_hint_sunnyquic_max_paths">Maximum SunnyQUIC concurrent paths (0 = default)</string>
 </resources>

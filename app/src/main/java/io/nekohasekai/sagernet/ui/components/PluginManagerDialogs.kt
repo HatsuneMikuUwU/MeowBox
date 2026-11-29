@@ -122,7 +122,13 @@ fun ApprovedCustomPluginsDialog(
                         state = manualInputState,
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(16.dp),
-                        placeholder = { Text(stringResource(R.string.custom_plugin_approved_ids_input_hint)) },
+                        placeholder = {
+                            Text(
+                                text = stringResource(R.string.custom_plugin_approved_ids_input_hint),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        },
                         lineLimits = TextFieldLineLimits.SingleLine,
                     )
                     FilledTonalIconButton(

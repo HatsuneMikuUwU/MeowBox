@@ -1061,4 +1061,21 @@
     <string name="custom_plugin_approved_ids_manual">手动添加的 ID</string>
     <string name="pref_sum_custom_plugin_protect">为此自定义插件启用 VPN 套接字保护</string>
     <string name="action_add">添加</string>
+    <string name="pref_hint_custom_plugin_args">占位符：{{config}}、{{listen_port}}、{{listen_addr}}、{{listen_host}}、{{server}}、{{server_port}}、{{cache_dir}}、{{protect_path}}</string>
+    <string name="pref_hint_custom_plugin_env">每行一项，格式为 KEY=VALUE</string>
+    <string name="pref_hint_tls_spoof">可选值：split、fake、badsum</string>
+    <string name="pref_hint_bbr_profile">可选值：standard、conservative、aggressive</string>
+    <string name="pref_hint_pem_cert">PEM 格式证书</string>
+    <string name="pref_hint_pem_key">PEM 格式私钥</string>
+    <string name="pref_hint_quic_idle_timeout">时长格式，例如 30s</string>
+    <string name="pref_hint_http_version">可选值：1、2、3</string>
+    <string name="pref_hint_openvpn_network">可选值：udp、tcp</string>
+    <string name="pref_hint_openvpn_server_name_type">可选值：name、name_prefix</string>
+    <string name="pref_hint_openvpn_control_wrap">可选值：tls_auth、tls_crypt、tls_crypt_v2</string>
+    <string name="pref_hint_openvpn_control_wrap_direction">可选值：0、1</string>
+    <string name="pref_hint_openconnect_flavor">可选值：anyconnect、gp、pulse、fortinet</string>
+    <string name="pref_hint_trusttunnel_quic_cc">可选值：bbr、cubic、reno</string>
+    <string name="pref_hint_shadowquic_cc">可选值：bbr、cubic、new_reno、brutal</string>
+    <string name="pref_hint_sunnyquic_extra_paths">SunnyQUIC 多路径端点，每行一个</string>
+    <string name="pref_hint_sunnyquic_max_paths">SunnyQUIC 最大并发路径数（0 表示默认）</string>
 </resources>

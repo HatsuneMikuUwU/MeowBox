@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Code
@@ -252,6 +253,10 @@ class PluginManagerActivity : ThemedActivity() {
                             OutlinedTextField(
                                 state = inputState,
                                 modifier = Modifier.fillMaxWidth(),
+                                lineLimits = TextFieldLineLimits.MultiLine(
+                                    minHeightInLines = 4,
+                                    maxHeightInLines = 8,
+                                ),
                                 shape = RoundedCornerShape(16.dp),
                             )
                         }
