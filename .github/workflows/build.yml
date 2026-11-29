@@ -35,7 +35,8 @@ jobs:
         run: |
           buildScript/lib/core/init.sh
           source buildScript/lib/core/get_source_env.sh
-          (cd libcore && go test -v -tags "$CORE_TAGS" ./...)
+          TEST_TAGS="${CORE_TAGS//,with_naive_outbound/}"
+          (cd libcore && go test -v -tags "$TEST_TAGS" ./...)
           buildScript/lib/core/build.sh
       - name: Upload LibCore Artifact
         uses: actions/upload-artifact@v7

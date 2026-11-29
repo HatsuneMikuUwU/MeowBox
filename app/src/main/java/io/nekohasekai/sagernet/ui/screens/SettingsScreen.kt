@@ -858,6 +858,15 @@ fun SettingsScreen(
                         entriesRes = R.array.plugin_provider_entry,
                         entryValuesRes = R.array.plugin_provider_value,
                         defaultValue = "0",
+                    )
+                    StoreListPref(
+                        store = store,
+                        key = Key.PROVIDER_NAIVE,
+                        icon = Icons.Rounded.Extension,
+                        titleRes = R.string.provider_naive,
+                        entriesRes = R.array.plugin_provider_entry,
+                        entryValuesRes = R.array.plugin_provider_value,
+                        defaultValue = "0",
                         position = ExpressiveGroupPosition.BOTTOM,
                     )
                 }

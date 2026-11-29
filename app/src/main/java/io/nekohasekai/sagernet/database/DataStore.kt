@@ -370,7 +370,7 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var approvedCustomPluginIds by configurationStore.string(Key.APPROVED_CUSTOM_PLUGIN_IDS) { "" }
     var providerHysteria2 by configurationStore.stringToInt(Key.PROVIDER_HYSTERIA2) { 0 }
     var providerJuicity by configurationStore.stringToInt(Key.PROVIDER_JUICITY) { 0 }
-    var providerNaive by configurationStore.stringToInt(Key.PROVIDER_NAIVE) { 1 }
+    var providerNaive by configurationStore.stringToInt(Key.PROVIDER_NAIVE) { 0 }
     var uploadSpeed by configurationStore.stringToInt(Key.UPLOAD_SPEED) { 0 }
     var downloadSpeed by configurationStore.stringToInt(Key.DOWNLOAD_SPEED) { 0 }
     var securityAdvisory by configurationStore.boolean(Key.SECURITY_ADVISORY) { true }
