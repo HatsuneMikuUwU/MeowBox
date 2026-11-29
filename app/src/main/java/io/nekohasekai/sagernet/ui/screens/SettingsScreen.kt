@@ -818,6 +818,7 @@ fun SettingsScreen(
                         title = stringResource(R.string.plugin),
                         summary = stringResource(R.string.manage_plugins_summary),
                         icon = Icons.Rounded.Extension,
+                        position = ExpressiveGroupPosition.TOP,
                         onClick = { showPluginManager = true },
                     )
                     StoreEditTextPref(
@@ -875,6 +876,7 @@ fun SettingsScreen(
                         icon = Icons.Rounded.Extension,
                         titleRes = R.string.custom_plugin_prefix,
                         defaultValue = "",
+                        position = ExpressiveGroupPosition.BOTTOM,
                     )
                 }
                 if (showPluginManager) {
