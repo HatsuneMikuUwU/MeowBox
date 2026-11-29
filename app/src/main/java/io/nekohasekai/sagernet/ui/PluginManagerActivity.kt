@@ -9,22 +9,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Extension
@@ -38,19 +31,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.database.DataStore
@@ -58,9 +46,9 @@ import io.nekohasekai.sagernet.fmt.PluginEntry
 import io.nekohasekai.sagernet.ui.background.screenContainerColor
 import io.nekohasekai.sagernet.ui.components.ApprovedCustomPluginsDialog
 import io.nekohasekai.sagernet.ui.components.ExpressiveGroupPosition
-import io.nekohasekai.sagernet.ui.components.ExpressiveIconBadge
-import io.nekohasekai.sagernet.ui.components.ExpressiveSurfaceItem
 import io.nekohasekai.sagernet.ui.components.FloatingTopBar
+import io.nekohasekai.sagernet.ui.components.PrefActionRow
+import io.nekohasekai.sagernet.ui.components.PrefCategory
 import io.nekohasekai.sagernet.ui.components.blurBackdropSource
 import io.nekohasekai.sagernet.ui.components.floatingTopBarSpace
 import io.nekohasekai.sagernet.ui.components.hapticClick
@@ -124,121 +112,82 @@ class PluginManagerActivity : ThemedActivity() {
                         top = topSpace + 8.dp,
                         bottom = navBottom + 24.dp,
                     ),
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
-                    item(key = "header_installed") {
-                        PluginSectionHeader(stringResource(R.string.about_section_plugins))
-                    }
-
-                    if (installedPlugins.isEmpty()) {
-                        item(key = "empty_installed") {
-                            ExpressiveSurfaceItem(
-                                position = ExpressiveGroupPosition.SINGLE,
-                            ) {
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(horizontal = 16.dp, vertical = 16.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(14.dp),
-                                ) {
-                                    ExpressiveIconBadge(
+                    item(key = "sec_installed") {
+                        PrefCategory(titleRes = R.string.about_section_plugins) {
+                            if (installedPlugins.isEmpty()) {
+                                PrefActionRow(
+                                    title = stringResource(R.string.no_plugin_found),
+                                    icon = Icons.Rounded.Extension,
+                                    enabled = false,
+                                    showChevron = false,
+                                    position = ExpressiveGroupPosition.SINGLE,
+                                    onClick = {},
+                                )
+                            } else {
+                                installedPlugins.forEachIndexed { index, plugin ->
+                                    val entry = PluginEntry.find(plugin.pluginId)
+                                    PrefActionRow(
+                                        title = "${plugin.pluginId} (${plugin.provider})",
+                                        summary = "v${plugin.version}",
                                         icon = Icons.Rounded.Extension,
-                                        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                    Text(
-                                        text = stringResource(R.string.no_plugin_found),
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        style = MaterialTheme.typography.bodyMedium,
+                                        position = pluginRowPosition(index, installedPlugins.size),
+                                        onClick = {
+                                            runCatching {
+                                                context.startActivity(
+                                                    Intent(
+                                                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                                        Uri.fromParts("package", plugin.packageName, null),
+                                                    )
+                                                )
+                                            }
+                                        },
+                                        onLongClick = entry?.let { e -> { openUrl(e.downloadSource.downloadLink) } },
                                     )
                                 }
                             }
                         }
-                    } else {
-                        itemsIndexed(
-                            items = installedPlugins,
-                            key = { _, item -> "inst_${item.packageName}" },
-                        ) { index, plugin ->
-                            val entry = PluginEntry.find(plugin.pluginId)
-                            PluginListRow(
-                                position = pluginRowPosition(index, installedPlugins.size),
-                                icon = Icons.Rounded.Extension,
-                                iconContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                iconContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                title = "${plugin.pluginId} (${plugin.provider})",
-                                subtitle = "v${plugin.version}",
-                                onClick = {
-                                    runCatching {
-                                        context.startActivity(
-                                            Intent(
-                                                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                                                Uri.fromParts("package", plugin.packageName, null),
-                                            )
-                                        )
-                                    }
-                                },
-                                onLongClick = entry?.let { e -> { openUrl(e.downloadSource.downloadLink) } },
-                            )
-                        }
                     }
 
                     if (notInstalledPlugins.isNotEmpty()) {
-                        item(key = "spacer_avail") {
-                            Spacer(Modifier.height(16.dp))
-                        }
-                        item(key = "header_avail") {
-                            PluginSectionHeader(stringResource(R.string.plugin_not_installed))
-                        }
-                        itemsIndexed(
-                            items = notInstalledPlugins,
-                            key = { _, item -> "avail_${item.pluginId}" },
-                        ) { index, entry ->
-                            PluginListRow(
-                                position = pluginRowPosition(index, notInstalledPlugins.size),
-                                icon = Icons.Rounded.Download,
-                                iconContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-                                iconContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                                title = entry.displayName,
-                                subtitle = stringResource(R.string.plugin_not_installed_summary),
-                                onClick = { openUrl(entry.downloadSource.downloadLink) },
-                            )
+                        item(key = "sec_available") {
+                            PrefCategory(titleRes = R.string.plugin_not_installed) {
+                                notInstalledPlugins.forEachIndexed { index, entry ->
+                                    PrefActionRow(
+                                        title = entry.displayName,
+                                        summary = stringResource(R.string.plugin_not_installed_summary),
+                                        icon = Icons.Rounded.Download,
+                                        position = pluginRowPosition(index, notInstalledPlugins.size),
+                                        onClick = { openUrl(entry.downloadSource.downloadLink) },
+                                    )
+                                }
+                            }
                         }
                     }
 
-                    item(key = "spacer_prefs") {
-                        Spacer(Modifier.height(16.dp))
-                    }
-                    item(key = "header_prefs") {
-                        PluginSectionHeader(stringResource(R.string.settings))
-                    }
-                    item(key = "pref_approved_ids") {
-                        PluginListRow(
-                            position = ExpressiveGroupPosition.TOP,
-                            icon = Icons.Rounded.Security,
-                            iconContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                            iconContentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-                            title = stringResource(R.string.custom_plugin_approved_ids),
-                            subtitle = if (approvedIds.isEmpty()) {
-                                stringResource(R.string.custom_plugin_approved_ids_summary)
-                            } else {
-                                approvedIds.joinToString(", ")
-                            },
-                            onClick = { showApprovedDialog = true },
-                        )
-                    }
-                    item(key = "pref_custom_prefix") {
-                        PluginListRow(
-                            position = ExpressiveGroupPosition.BOTTOM,
-                            icon = Icons.Rounded.Code,
-                            iconContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                            iconContentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-                            title = stringResource(R.string.custom_plugin_prefix),
-                            subtitle = prefixText.trim().ifEmpty {
-                                stringResource(R.string.custom_plugin_prefix_summary)
-                            },
-                            onClick = { showPrefixDialog = true },
-                        )
+                    item(key = "sec_settings") {
+                        PrefCategory(titleRes = R.string.settings) {
+                            PrefActionRow(
+                                title = stringResource(R.string.custom_plugin_approved_ids),
+                                summary = if (approvedIds.isEmpty()) {
+                                    stringResource(R.string.custom_plugin_approved_ids_summary)
+                                } else {
+                                    approvedIds.joinToString(", ")
+                                },
+                                icon = Icons.Rounded.Security,
+                                position = ExpressiveGroupPosition.TOP,
+                                onClick = { showApprovedDialog = true },
+                            )
+                            PrefActionRow(
+                                title = stringResource(R.string.custom_plugin_prefix),
+                                summary = prefixText.trim().ifEmpty {
+                                    stringResource(R.string.custom_plugin_prefix_summary)
+                                },
+                                icon = Icons.Rounded.Code,
+                                position = ExpressiveGroupPosition.BOTTOM,
+                                onClick = { showPrefixDialog = true },
+                            )
+                        }
                     }
                 }
 
@@ -327,67 +276,4 @@ private fun pluginRowPosition(index: Int, total: Int): ExpressiveGroupPosition =
     index == 0 -> ExpressiveGroupPosition.TOP
     index == total - 1 -> ExpressiveGroupPosition.BOTTOM
     else -> ExpressiveGroupPosition.MIDDLE
-}
-
-@Composable
-private fun PluginSectionHeader(text: String) {
-    Text(
-        text = text,
-        color = MaterialTheme.colorScheme.primary,
-        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-        modifier = Modifier.padding(start = 6.dp, top = 4.dp, bottom = 8.dp),
-    )
-}
-
-@Composable
-private fun PluginListRow(
-    position: ExpressiveGroupPosition,
-    icon: ImageVector,
-    iconContainerColor: Color,
-    iconContentColor: Color,
-    title: String,
-    subtitle: String,
-    onClick: () -> Unit,
-    onLongClick: (() -> Unit)? = null,
-) {
-    ExpressiveSurfaceItem(
-        position = position,
-        onClick = onClick,
-        onLongClick = onLongClick,
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            ExpressiveIconBadge(
-                icon = icon,
-                containerColor = iconContainerColor,
-                contentColor = iconContentColor,
-            )
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    text = subtitle,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            Icon(
-                imageVector = Icons.Rounded.ChevronRight,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(20.dp),
-            )
-        }
-    }
 }
