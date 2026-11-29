@@ -12,7 +12,7 @@ import (
 
 	"github.com/sagernet/sing-box/adapter"
 	box "github.com/sagernet/sing-box"
-	"github.com/sagernet/sing-box/experimental/libbox/boxapi"
+	"github.com/sagernet/sing-box/boxapi"
 )
 
 var defaultIPDetectEndpoints = []string{
