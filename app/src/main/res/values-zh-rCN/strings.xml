@@ -1237,4 +1237,9 @@
     <string name="byedpi_landing_proxy_error">ByeDPI 不允许作为落地代理。</string>
     <string name="byedpi_proxy_set_error">代理集中不允许使用 ByeDPI。</string>
 
+
+    <string name="service_mode_root">Root 模式</string>
+    <string name="title_root_lan_sharing">与局域网 / 热点设备共享 VPN（Root）</string>
+    <string name="summary_root_lan_sharing">使用 Root 权限将 Wi-Fi 热点和 USB 网络共享设备的流量通过代理转发。</string>
+    <string name="toast_root_required">此功能需要 Root 权限</string>
 </resources>

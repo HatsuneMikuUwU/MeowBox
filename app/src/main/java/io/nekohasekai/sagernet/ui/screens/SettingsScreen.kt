@@ -105,6 +105,10 @@ import io.nekohasekai.sagernet.Key
 import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.SagerNet
 import io.nekohasekai.sagernet.database.DataStore
+import io.nekohasekai.sagernet.root.RootManager
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import androidx.compose.material.icons.rounded.WifiTethering
 import io.nekohasekai.sagernet.ktx.triggerFullRestart
 import io.nekohasekai.sagernet.ui.AppManagerActivity
 import io.nekohasekai.sagernet.ui.components.ExpressiveGroupPosition
@@ -141,6 +145,7 @@ fun SettingsScreen(
     onShowMessage: (String, String?, (() -> Unit)?) -> Unit,
 ) {
     val context = LocalContext.current
+    val rootScope = rememberCoroutineScope()
     val store = rememberComposePreferenceStore(DataStore.configurationStore)
 
     LaunchedEffect(Unit) { DataStore.initGlobal() }
@@ -662,8 +667,38 @@ fun SettingsScreen(
                         defaultValue = Key.MODE_VPN,
                         icon = Icons.Rounded.Tune,
                         position = ExpressiveGroupPosition.TOP,
-                        onChanged = {
+                        onChanged = { newMode ->
                             if (DataStore.serviceState.started) SagerNet.stopService()
+                            if (newMode == Key.MODE_ROOT) {
+                                rootScope.launch {
+                                    if (!RootManager.refresh()) {
+                                        store.putString(Key.SERVICE_MODE, Key.MODE_VPN)
+                                        Toast.makeText(context, R.string.toast_root_required, Toast.LENGTH_SHORT).show()
+                                    }
+                                }
+                            }
+                        },
+                    )
+                    StoreSwitchPref(
+                        store = store,
+                        key = Key.ROOT_LAN_SHARING,
+                        titleRes = R.string.title_root_lan_sharing,
+                        summaryRes = R.string.summary_root_lan_sharing,
+                        icon = Icons.Rounded.WifiTethering,
+                        onChanged = { enabled ->
+                            if (enabled) {
+                                rootScope.launch {
+                                    if (!RootManager.refresh()) {
+                                        store.putBoolean(Key.ROOT_LAN_SHARING, false)
+                                        Toast.makeText(context, R.string.toast_root_required, Toast.LENGTH_SHORT).show()
+                                    } else {
+                                        notifyNeedReload()
+                                    }
+                                }
+                            } else {
+                                notifyNeedReload()
+                            }
+                            true
                         },
                     )
                     if (!enableHevTun) {

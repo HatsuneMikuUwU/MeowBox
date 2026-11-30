@@ -11,6 +11,7 @@ import android.os.ParcelFileDescriptor
 import android.os.PowerManager
 import io.nekohasekai.sagernet.*
 import io.nekohasekai.sagernet.database.DataStore
+import io.nekohasekai.sagernet.root.RootLanSharing
 import io.nekohasekai.sagernet.fmt.LOCALHOST
 import io.nekohasekai.sagernet.fmt.hysteria.HysteriaBean
 import io.nekohasekai.sagernet.ktx.*
@@ -47,6 +48,7 @@ class VpnService : BaseVpnService(),
             val tunFd = establishTun()
             HevTunRuntime.start(this, tunFd)
         }
+        RootLanSharing.startClientSharing(this)
     }
 
     override var wakeLock: PowerManager.WakeLock? = null
@@ -59,6 +61,7 @@ class VpnService : BaseVpnService(),
 
     @Suppress("EXPERIMENTAL_API_USAGE")
     override fun killProcesses() {
+        RootLanSharing.stopClientSharing(this)
         HevTunRuntime.stop()
         conn?.close()
         conn = null

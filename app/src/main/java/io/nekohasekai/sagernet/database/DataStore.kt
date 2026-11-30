@@ -211,6 +211,7 @@ object DataStore : OnPreferenceDataStoreChangeListener {
 
     var tunImplementation by configurationStore.stringToInt(Key.TUN_IMPLEMENTATION) { TunImplementation.GVISOR }
     var enableHevTun by configurationStore.boolean(Key.ENABLE_HEV_TUN)
+    var rootLanSharing by configurationStore.boolean(Key.ROOT_LAN_SHARING)
     var profileTrafficStatistics by configurationStore.boolean(Key.PROFILE_TRAFFIC_STATISTICS) { true }
 
     var yacdURL by configurationStore.string("yacdURL") { "http://127.0.0.1:9090/ui" }

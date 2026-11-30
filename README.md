@@ -32,7 +32,7 @@
 ## Features
 
 - **Material 3 Expressive UI**: Jetpack Compose interface with dynamic theming, custom colors, AMOLED dark mode, animated backgrounds, and blur effects.
-- **Unified sing-box Core**: Native support for modern proxy protocols, built-in **AmneziaWG (1.0–3.1)**, **MasterDnsVPN**, **ByeDPI**, NaiveProxy & TrustTunnel, advanced DNS/TUN/TLS controls, and automatic config migration.
+- **Unified sing-box Core**: Native support for modern proxy protocols, built-in **AmneziaWG (1.0–3.1)**, **MasterDnsVPN**, **ByeDPI**, NaiveProxy & TrustTunnel, advanced DNS/TUN/TLS controls, automatic config migration, and optional **Root Mode** (transparent `hev-socks5-tunnel` + iptables routing with LAN/hotspot sharing).
 - **Plugin Manager**: Supports external plugins from husi, Exclave, SagerNet, and Matsuri, plus **ShadowQUIC / SunnyQUIC** and **Custom Plugin** profiles.
 - **Subscriptions & Dashboard**: Supports common subscription formats (including `amneziawg://`, `awg://`, `wg://`, `vpn://`, `stormdns://`, `.conf`, and Clash YAML), Device ID customization, drag-and-drop sorting, and the built-in **MetaCubeXD** dashboard.
 
