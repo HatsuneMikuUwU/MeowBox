@@ -32,13 +32,13 @@
 ## Features
 
 - **Material 3 Expressive UI**: Jetpack Compose interface with dynamic theming, custom colors, AMOLED dark mode, animated backgrounds, and blur effects.
-- **Unified sing-box Core**: Native support for modern proxy protocols, built-in NaiveProxy & TrustTunnel, advanced DNS/TUN/TLS controls, and automatic config migration.
+- **Unified sing-box Core**: Native support for modern proxy protocols, built-in **AmneziaWG (1.0–3.1)**, **MasterDnsVPN**, **ByeDPI**, NaiveProxy & TrustTunnel, advanced DNS/TUN/TLS controls, and automatic config migration.
 - **Plugin Manager**: Supports external plugins from husi, Exclave, SagerNet, and Matsuri, plus **ShadowQUIC / SunnyQUIC** and **Custom Plugin** profiles.
-- **Subscriptions & Dashboard**: Supports common subscription formats, Device ID customization, drag-and-drop sorting, and the built-in **MetaCubeXD** dashboard.
+- **Subscriptions & Dashboard**: Supports common subscription formats (including `amneziawg://`, `awg://`, `wg://`, `vpn://`, `stormdns://`, `.conf`, and Clash YAML), Device ID customization, drag-and-drop sorting, and the built-in **MetaCubeXD** dashboard.
 
 ## Supported Protocols
 
-- **Core**: Direct, SOCKS, HTTP(S), SSH, WireGuard, Tailscale, Tailcat, MASQUE, OpenVPN, OpenConnect, TrustTunnel
+- **Core**: Direct, SOCKS, HTTP(S), SSH, WireGuard, AmneziaWG (1.0–3.1), MasterDnsVPN, ByeDPI, Tailscale, Tailcat, MASQUE, OpenVPN, OpenConnect, TrustTunnel
 - **Proxy**: VLESS, VMess, Trojan, Shadowsocks, ShadowsocksR, AnyTLS, ShadowTLS
 - **QUIC**: Hysteria 1 / 2, TUIC, Juicity, Snell
 - **Plugins**: NaïveProxy (built-in or plugin), Mieru, ShadowQUIC / SunnyQUIC, Trojan-Go, Custom Plugin
@@ -71,7 +71,7 @@ bash buildScript/lib/assets.sh
 
 ## Credits & License
 
-- **Core**: [SagerNet/sing-box](https://github.com/SagerNet/sing-box)
+- **Core**: [SagerNet/sing-box](https://github.com/SagerNet/sing-box), AmneziaWG (`amneziawg-go`), MasterDnsVPN, ByeDPI
 - **Upstream**: [MatsuriDayo/NekoBoxForAndroid](https://github.com/MatsuriDayo/NekoBoxForAndroid), [SagerNet/SagerNet](https://github.com/SagerNet/SagerNet), [shadowsocks/shadowsocks-android](https://github.com/shadowsocks/shadowsocks-android)
 - **Dashboard**: [MetaCubeX/metacubexd](https://github.com/MetaCubeX/metacubexd)
 - **Inspiration**: [AnimeX](https://github.com/HatsuneMikuUwU/AnimeX-App), [husi](https://github.com/xchacha20-poly1305/husi), [NekoBoxPlus](https://github.com/eleutherifer/NekoBoxPlus)
