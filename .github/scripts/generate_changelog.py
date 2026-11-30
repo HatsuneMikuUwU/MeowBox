@@ -51,20 +51,26 @@ def run_git(args: list[str]) -> str:
     return res.stdout.strip()
 
 
-def find_previous_tag(current_tag: str | None) -> str | None:
-    tags_raw = run_git(["tag", "--sort=-creatordate"])
+def tag_exists(tag: str) -> bool:
+    return bool(run_git(["rev-parse", "--verify", f"refs/tags/{tag}"]))
+
+
+def find_previous_app_tag(current_tag: str | None, target_ref: str) -> str | None:
+    tags_raw = run_git(["tag", "--merged", target_ref, "--sort=-creatordate"])
     if not tags_raw:
         return None
     tags = [t.strip() for t in tags_raw.splitlines() if t.strip()]
     for tag in tags:
         if current_tag and tag == current_tag:
             continue
+        if tag.startswith("core-"):
+            continue
         return tag
     return None
 
 
-def collect_commits(prev_tag: str | None) -> list[tuple[str, str, str]]:
-    rev_range = f"{prev_tag}..HEAD" if prev_tag else "HEAD"
+def collect_commits(prev_tag: str | None, target_ref: str) -> list[tuple[str, str, str]]:
+    rev_range = f"{prev_tag}..{target_ref}" if prev_tag else target_ref
     fmt = "%h%x1f%s%x1f%an"
     out = run_git(["log", "--no-merges", f"--pretty=format:{fmt}", rev_range])
     if not out:
@@ -90,12 +96,13 @@ def build_changelog(
     repo: str | None,
     apk_dir: Path | None,
 ) -> str:
-    prev_tag = find_previous_tag(tag)
-    commits = collect_commits(prev_tag)
+    target_ref = tag if (tag and tag_exists(tag)) else "HEAD"
+    prev_tag = find_previous_app_tag(tag, target_ref)
+    commits = collect_commits(prev_tag, target_ref)
 
     grouped: dict[str, list[str]] = {key: [] for key, _ in SECTION_ORDER}
 
-    for short_sha, subject, author in commits:
+    for short_sha, subject, _author in commits:
         sha_ref = (
             f"[`{short_sha}`](https://github.com/{repo}/commit/{short_sha})"
             if repo
@@ -146,9 +153,9 @@ def build_changelog(
             lines.append("")
 
     if repo and prev_tag:
-        target_ref = tag or run_git(["rev-parse", "--short", "HEAD"]) or "HEAD"
+        compare_to = tag or run_git(["rev-parse", "--short", target_ref]) or "HEAD"
         lines.append(
-            f"**Full Changelog**: https://github.com/{repo}/compare/{prev_tag}...{target_ref}"
+            f"**Full Changelog**: https://github.com/{repo}/compare/{prev_tag}...{compare_to}"
         )
         lines.append("")
 
