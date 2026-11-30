@@ -17,7 +17,7 @@ class TailcatBean : AbstractBean() {
 
     override fun initializeDefaultValues() {
         super.initializeDefaultValues()
-        if (serverAddress == null || serverAddress.isEmpty()) serverAddress = "tailcat"
+        if (serverAddress.isEmpty()) serverAddress = "tailcat"
     }
 
     override fun serialize(output: ByteBufferOutput) {

@@ -146,28 +146,28 @@ class GroupSettingsActivity : ThemedActivity() {
         DataStore.landingProxy = initialEntity.landingProxy
         DataStore.profileCacheStore.putString(Key.GROUP_OUTBOUND_DNS, initialEntity.outboundDns.orEmpty())
         val initialSub = initialEntity.subscription ?: SubscriptionBean().applyDefaultValues()
-        DataStore.subscriptionLink = initialSub.link ?: ""
-        DataStore.subscriptionServerDns = initialSub.serverDnsResolver ?: ""
-        DataStore.subscriptionForceResolve = initialSub.forceResolve ?: false
-        DataStore.subscriptionDeduplication = initialSub.deduplication ?: false
-        DataStore.subscriptionFilterMode = initialSub.filterMode ?: 0
-        DataStore.subscriptionFilterRegex = initialSub.filterRegex ?: ""
-        DataStore.subscriptionUpdateWhenConnectedOnly = initialSub.updateWhenConnectedOnly ?: false
-        val initialSpoofApp = initialSub.spoofApp ?: SpoofApp.NONE
-        DataStore.subscriptionUserAgent = if (initialSub.deviceHeaders == null) {
-            normalizeSpoofUserAgent(initialSpoofApp, initialSub.customUserAgent ?: "")
+        DataStore.subscriptionLink = initialSub.link
+        DataStore.subscriptionServerDns = initialSub.serverDnsResolver
+        DataStore.subscriptionForceResolve = initialSub.forceResolve
+        DataStore.subscriptionDeduplication = initialSub.deduplication
+        DataStore.subscriptionFilterMode = initialSub.filterMode
+        DataStore.subscriptionFilterRegex = initialSub.filterRegex
+        DataStore.subscriptionUpdateWhenConnectedOnly = initialSub.updateWhenConnectedOnly
+        val initialSpoofApp = initialSub.spoofApp
+        DataStore.subscriptionUserAgent = if (initialSub.deviceHeaders.isBlank()) {
+            normalizeSpoofUserAgent(initialSpoofApp, initialSub.customUserAgent)
         } else {
-            initialSub.customUserAgent ?: ""
+            initialSub.customUserAgent
         }
-        DataStore.subscriptionAutoUpdate = initialSub.autoUpdate ?: false
-        DataStore.subscriptionAutoUpdateDelay = initialSub.autoUpdateDelay ?: 1440
-        DataStore.subscriptionHwidEnabled = initialSub.hwidEnabled ?: false
+        DataStore.subscriptionAutoUpdate = initialSub.autoUpdate
+        DataStore.subscriptionAutoUpdateDelay = initialSub.autoUpdateDelay
+        DataStore.subscriptionHwidEnabled = initialSub.hwidEnabled
         DataStore.subscriptionSpoofApp = initialSpoofApp
-        DataStore.subscriptionHwid = initialSub.hwid ?: HwidGenerator.generate(this, initialSpoofApp)
-        DataStore.subscriptionSpoofDevice = initialSub.spoofDevice == true
-        DataStore.subscriptionDevicePreset = initialSub.devicePresetId.orEmpty()
+        DataStore.subscriptionHwid = initialSub.hwid.ifBlank { HwidGenerator.generate(this, initialSpoofApp) }
+        DataStore.subscriptionSpoofDevice = initialSub.spoofDevice
+        DataStore.subscriptionDevicePreset = initialSub.devicePresetId
         DataStore.subscriptionDeviceHeaders = initialSub.deviceHeaders
-            ?: JSONObject(generateSubscriptionDeviceHeaders(initialSpoofApp)).toString()
+            .ifBlank { JSONObject(generateSubscriptionDeviceHeaders(initialSpoofApp)).toString() }
         DataStore.dirty = false
 
         setComposeContent {

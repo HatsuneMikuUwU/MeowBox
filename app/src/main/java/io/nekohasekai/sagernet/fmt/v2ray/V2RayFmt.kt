@@ -658,15 +658,15 @@ fun buildSingBoxOutboundStreamSettings(bean: StandardV2RayBean): V2RayTransportO
         "kcp" -> {
             return V2RayTransportOptions_KCPOptions().apply {
                 type = "kcp"
-                mtu = if (bean.kcpMtu != null && bean.kcpMtu!! > 0) bean.kcpMtu!! else 1350
-                tti = if (bean.kcpTti != null && bean.kcpTti!! > 0) bean.kcpTti!! else 50
+                mtu = if (bean.kcpMtu > 0) bean.kcpMtu else 1350
+                tti = if (bean.kcpTti > 0) bean.kcpTti else 50
                 uplink_capacity = 12
                 downlink_capacity = 100
                 congestion = false
                 read_buffer_size = 1
                 write_buffer_size = 1
-                if (bean.kcpCwndMultiplier != null && bean.kcpCwndMultiplier!! > 0) {
-                    cwnd_multiplier = bean.kcpCwndMultiplier!!
+                if (bean.kcpCwndMultiplier > 0) {
+                    cwnd_multiplier = bean.kcpCwndMultiplier
                 }
                 header_type = bean.headerType.takeIf { it.isNotBlank() } ?: "none"
                 if (bean.mKcpSeed.isNotBlank()) {
@@ -806,20 +806,20 @@ fun buildSingBoxOutboundTLS(bean: StandardV2RayBean): OutboundTLSOptions? {
             }
         }
         if (bean.disableSNI == true) _hack_config_map["disable_sni"] = true
-        bean.clientCert?.takeIf { it.isNotBlank() }?.let { _hack_config_map["client_certificate"] = it.lines() }
-        bean.clientKey?.takeIf { it.isNotBlank() }?.let { _hack_config_map["client_key"] = it.lines() }
-        bean.certPublicKeySha256?.takeIf { it.isNotBlank() }?.let { _hack_config_map["certificate_public_key_sha256"] = it.listByLineOrComma() }
-        bean.certificateSha256?.takeIf { it.isNotBlank() }?.let { _hack_config_map["certificate_sha256"] = it.listByLineOrComma() }
+        bean.clientCert.takeIf { it.isNotBlank() }?.let { _hack_config_map["client_certificate"] = it.lines() }
+        bean.clientKey.takeIf { it.isNotBlank() }?.let { _hack_config_map["client_key"] = it.lines() }
+        bean.certPublicKeySha256.takeIf { it.isNotBlank() }?.let { _hack_config_map["certificate_public_key_sha256"] = it.listByLineOrComma() }
+        bean.certificateSha256.takeIf { it.isNotBlank() }?.let { _hack_config_map["certificate_sha256"] = it.listByLineOrComma() }
         if (bean.tlsFragment == true) {
             _hack_config_map["fragment"] = true
-            bean.tlsFragmentFallbackDelay?.takeIf { it.isNotBlank() }?.let {
+            bean.tlsFragmentFallbackDelay.takeIf { it.isNotBlank() }?.let {
                 _hack_config_map["fragment_fallback_delay"] = it
             }
         }
         if (bean.tlsRecordFragment == true) _hack_config_map["record_fragment"] = true
-        bean.tlsSpoof?.takeIf { it.isNotBlank() }?.let {
+        bean.tlsSpoof.takeIf { it.isNotBlank() }?.let {
             _hack_config_map["spoof"] = it
-            bean.tlsSpoofMethod?.takeIf { m -> m.isNotBlank() }?.let { m ->
+            bean.tlsSpoofMethod.takeIf { m -> m.isNotBlank() }?.let { m ->
                 _hack_config_map["spoof_method"] = m
             }
         }
@@ -833,7 +833,7 @@ fun buildSingBoxOutboundTLS(bean: StandardV2RayBean): OutboundTLSOptions? {
                         listOf("-----BEGIN ECH CONFIGS-----", bean.echConfig.trim(), "-----END ECH CONFIGS-----")
                     }
                 }
-                bean.echQueryServerName?.takeIf { it.isNotBlank() }?.let {
+                bean.echQueryServerName.takeIf { it.isNotBlank() }?.let {
                     _hack_config_map["query_server_name"] = it
                 }
             }
@@ -850,7 +850,7 @@ fun buildSingBoxOutboundStandardV2RayBean(bean: StandardV2RayBean): Outbound {
                 server_port = bean.serverPort
                 username = bean.username
                 password = bean.password
-                if ((bean.httpVersion ?: 0) in 1..3) _hack_config_map["version"] = bean.httpVersion
+                if (bean.httpVersion in 1..3) _hack_config_map["version"] = bean.httpVersion
                 if (bean.disableVersionFallback == true) _hack_config_map["disable_version_fallback"] = true
                 tls = buildSingBoxOutboundTLS(bean)
             }

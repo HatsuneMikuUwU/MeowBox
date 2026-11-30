@@ -85,16 +85,16 @@ class ProxySetSettingsActivity : ProfileSettingsActivity<ProxySetBean>() {
     override fun ProxySetBean.init() {
         val c = DataStore.profileCacheStore
         DataStore.profileName = name
-        c.putString("proxySetManagement", (management ?: ProxySetBean.MANAGEMENT_SELECTOR).toString())
-        c.putString("proxySetType", (type ?: ProxySetBean.TYPE_LIST).toString())
+        c.putString("proxySetManagement", management.toString())
+        c.putString("proxySetType", type.toString())
         c.putString("proxySetProxies", proxies.orEmpty().joinToString(","))
-        c.putLong("proxySetGroupId", groupId ?: 0L)
+        c.putLong("proxySetGroupId", groupId)
         c.putString("proxySetGroupFilter", groupFilterNotRegex.orEmpty())
         c.putBoolean("proxySetInterrupt", interruptExistConnections == true)
         c.putString("proxySetTestUrl", testURL.orEmpty().ifBlank { CONNECTION_TEST_URL })
         c.putString("proxySetInterval", interval.orEmpty().ifBlank { "3m" })
         c.putString("proxySetIdleTimeout", testIdleTimeout.orEmpty().ifBlank { "3m" })
-        c.putString("proxySetTolerance", (testTolerance ?: 50).toString())
+        c.putString("proxySetTolerance", testTolerance.toString())
     }
 
     override fun ProxySetBean.serialize() {

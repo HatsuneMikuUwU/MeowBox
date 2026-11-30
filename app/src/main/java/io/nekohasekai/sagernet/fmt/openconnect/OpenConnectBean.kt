@@ -64,7 +64,7 @@ class OpenConnectBean : AbstractBean() {
 
     override fun initializeDefaultValues() {
         super.initializeDefaultValues()
-        if (serverPort == null || serverPort == 0) serverPort = 443
+        if (serverPort == 0) serverPort = 443
     }
 
     override fun serialize(output: ByteBufferOutput) {

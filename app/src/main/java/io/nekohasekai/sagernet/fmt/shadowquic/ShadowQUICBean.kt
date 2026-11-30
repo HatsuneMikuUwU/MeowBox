@@ -30,13 +30,13 @@ class ShadowQUICBean : AbstractBean() {
     @JvmField var certificates: String = ""
 
     override fun initializeDefaultValues() {
-        if (serverPort == null || serverPort == 0) serverPort = 443
+        if (serverPort == 0) serverPort = 443
         super.initializeDefaultValues()
         if (subProtocol == 0) subProtocol = SUB_PROTOCOL_SHADOW_QUIC
         if (alpn.isEmpty()) alpn = "h3"
-        if (initialMTU == null || initialMTU == 0) initialMTU = 1300
-        if (minimumMTU == null || minimumMTU == 0) minimumMTU = 1290
-        if (congestionControl == null || congestionControl.isEmpty()) congestionControl = "bbr"
+        if (initialMTU == 0) initialMTU = 1300
+        if (minimumMTU == 0) minimumMTU = 1290
+        if (congestionControl.isEmpty()) congestionControl = "bbr"
     }
 
     override fun serialize(output: ByteBufferOutput) {

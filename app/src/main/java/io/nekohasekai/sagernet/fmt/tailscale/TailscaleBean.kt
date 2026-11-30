@@ -27,7 +27,7 @@ class TailscaleBean : AbstractBean() {
 
     override fun initializeDefaultValues() {
         super.initializeDefaultValues()
-        if (serverAddress == null || serverAddress.isEmpty()) serverAddress = "tailscale"
+        if (serverAddress.isEmpty()) serverAddress = "tailscale"
     }
 
     override fun serialize(output: ByteBufferOutput) {

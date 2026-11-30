@@ -342,19 +342,19 @@ fun buildSingBoxOutboundHysteriaBean(bean: HysteriaBean): SingBoxOptions.SingBox
                     if (!bean.realmId.isNullOrBlank()) realm_id = bean.realmId.trim()
                     val stuns = bean.realmStunServers.orEmpty().listByLineOrComma()
                     if (stuns.isNotEmpty()) stun_servers = stuns
-                    if ((bean.realmIpVersion ?: 0) > 0) ip_version = bean.realmIpVersion
+                    if (bean.realmIpVersion > 0) ip_version = bean.realmIpVersion
                 }
             }
-            bean.bbrProfile?.takeIf { it.isNotBlank() }?.let { bbr_profile = it }
-            bean.hopIntervalMax?.trim()?.takeIf { it.isNotEmpty() }?.let { hop_interval_max = it }
+            bean.bbrProfile.takeIf { it.isNotBlank() }?.let { bbr_profile = it }
+            bean.hopIntervalMax.trim()?.takeIf { it.isNotEmpty() }?.let { hop_interval_max = it }
             if (bean.disableChromeParrot == true) disable_chrome_parrot = true
-            bean.idleTimeout?.takeIf { it.isNotBlank() }?.let { idle_timeout = it }
-            bean.keepAlivePeriod?.takeIf { it.isNotBlank() }?.let { keep_alive_period = it }
-            if ((bean.initialPacketSize ?: 0) > 0) initial_packet_size = bean.initialPacketSize
-            if ((bean.maxConcurrentStreams ?: 0) > 0) max_concurrent_streams = bean.maxConcurrentStreams
+            bean.idleTimeout.takeIf { it.isNotBlank() }?.let { idle_timeout = it }
+            bean.keepAlivePeriod.takeIf { it.isNotBlank() }?.let { keep_alive_period = it }
+            if (bean.initialPacketSize > 0) initial_packet_size = bean.initialPacketSize
+            if (bean.maxConcurrentStreams > 0) max_concurrent_streams = bean.maxConcurrentStreams
             if (bean.disableMtuDiscovery == true) disable_path_mtu_discovery = true
-            if ((bean.streamReceiveWindow ?: 0) > 0) stream_receive_window = bean.streamReceiveWindow.toLong()
-            if ((bean.connectionReceiveWindow ?: 0) > 0) connection_receive_window = bean.connectionReceiveWindow.toLong()
+            if (bean.streamReceiveWindow > 0) stream_receive_window = bean.streamReceiveWindow.toLong()
+            if (bean.connectionReceiveWindow > 0) connection_receive_window = bean.connectionReceiveWindow.toLong()
             tls = SingBoxOptions.OutboundTLSOptions().apply {
                 if (bean.sni.isNotBlank()) {
                     server_name = bean.sni
@@ -364,10 +364,10 @@ fun buildSingBoxOutboundHysteriaBean(bean: HysteriaBean): SingBoxOptions.SingBox
                     certificate = bean.caText
                 }
                 if (bean.disableSNI == true) disable_sni = true
-                bean.clientCert?.takeIf { it.isNotBlank() }?.let { client_certificate = it.lines() }
-                bean.clientKey?.takeIf { it.isNotBlank() }?.let { client_key = it.lines() }
-                bean.certPublicKeySha256?.takeIf { it.isNotBlank() }?.let { certificate_public_key_sha256 = it.listByLineOrComma() }
-                bean.certificateSha256?.takeIf { it.isNotBlank() }?.let { certificate_sha256 = it.listByLineOrComma() }
+                bean.clientCert.takeIf { it.isNotBlank() }?.let { client_certificate = it.lines() }
+                bean.clientKey.takeIf { it.isNotBlank() }?.let { client_key = it.lines() }
+                bean.certPublicKeySha256.takeIf { it.isNotBlank() }?.let { certificate_public_key_sha256 = it.listByLineOrComma() }
+                bean.certificateSha256.takeIf { it.isNotBlank() }?.let { certificate_sha256 = it.listByLineOrComma() }
                 if (bean.enableECH == true) {
                     ech = SingBoxOptions.OutboundECHOptions().apply {
                         enabled = true
@@ -375,7 +375,7 @@ fun buildSingBoxOutboundHysteriaBean(bean: HysteriaBean): SingBoxOptions.SingBox
                             config = if (bean.echConfig.contains("BEGIN ECH CONFIGS")) bean.echConfig.lines()
                             else listOf("-----BEGIN ECH CONFIGS-----", bean.echConfig.trim(), "-----END ECH CONFIGS-----")
                         }
-                        bean.echQueryServerName?.takeIf { it.isNotBlank() }?.let { query_server_name = it }
+                        bean.echQueryServerName.takeIf { it.isNotBlank() }?.let { query_server_name = it }
                     }
                 }
                 insecure = bean.allowInsecure || DataStore.globalAllowInsecure
@@ -467,7 +467,7 @@ fun HysteriaBean.buildHysteria2Config(
                 if (down > 0) put("down", "$down mbps")
             })
         }
-        if ((hopInterval ?: 0) > 0) {
+        if (hopInterval > 0) {
             put("transport", JSONObject().apply {
                 put("type", "udp")
                 put("udp", JSONObject().apply {

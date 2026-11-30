@@ -17,7 +17,7 @@ fun buildSingBoxOutboundAnyTLSBean(bean: AnyTLSBean): SingBoxOptions.Outbound_An
         password = bean.password
         bean.idleSessionCheckInterval.blankAsNull()?.let { _hack_config_map["idle_session_check_interval"] = it }
         bean.idleSessionTimeout.blankAsNull()?.let { _hack_config_map["idle_session_timeout"] = it }
-        if ((bean.minIdleSession ?: 0) > 0) min_idle_session = bean.minIdleSession
+        if (bean.minIdleSession > 0) min_idle_session = bean.minIdleSession
         bean.clientMetadata.blankAsNull()?.let { client_metadata = it }
 
         tls = SingBoxOptions.OutboundTLSOptions().apply {

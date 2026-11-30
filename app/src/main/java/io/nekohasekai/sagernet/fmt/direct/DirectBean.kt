@@ -9,7 +9,7 @@ import io.nekohasekai.sagernet.fmt.KryoConverters
 class DirectBean : AbstractBean() {
     override fun initializeDefaultValues() {
         super.initializeDefaultValues()
-        if (serverAddress == null || serverAddress.isEmpty()) serverAddress = "direct"
+        if (serverAddress.isEmpty()) serverAddress = "direct"
     }
 
     override fun serialize(output: ByteBufferOutput) {

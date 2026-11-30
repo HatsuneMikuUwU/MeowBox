@@ -20,7 +20,7 @@ class SnellBean : AbstractBean() {
     override fun initializeDefaultValues() {
         if (serverPort == 0) serverPort = 443
         if (version == 0) version = 4
-        if (mode == null || mode.isEmpty()) mode = "default"
+        if (mode.isEmpty()) mode = "default"
 
         super.initializeDefaultValues()
     }

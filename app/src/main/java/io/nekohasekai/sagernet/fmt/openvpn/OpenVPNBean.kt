@@ -34,9 +34,9 @@ class OpenVPNBean : AbstractBean() {
 
     override fun initializeDefaultValues() {
         super.initializeDefaultValues()
-        if (serverPort == null || serverPort == 0) serverPort = 1194
-        if (network == null || network.isEmpty()) network = "udp"
-        if (mtu == null || mtu == 0) mtu = 1500
+        if (serverPort == 0) serverPort = 1194
+        if (network.isEmpty()) network = "udp"
+        if (mtu == 0) mtu = 1500
     }
 
     override fun serialize(output: ByteBufferOutput) {

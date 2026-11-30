@@ -25,8 +25,8 @@ class NaiveSettingsActivity : ProfileSettingsActivity<NaiveBean>() {
         DataStore.serverInsecureConcurrency = insecureConcurrency
         DataStore.profileCacheStore.putBoolean("sUoT", sUoT)
         DataStore.profileCacheStore.putBoolean("noPostQuantum", noPostQuantum)
-        DataStore.profileCacheStore.putString("idleTimeout", if ((idleTimeout ?: 0) > 0) idleTimeout.toString() else "")
-        DataStore.profileCacheStore.putString("tunnelTimeout", if ((tunnelTimeout ?: 0) > 0) tunnelTimeout.toString() else "")
+        DataStore.profileCacheStore.putString("idleTimeout", if (idleTimeout > 0) idleTimeout.toString() else "")
+        DataStore.profileCacheStore.putString("tunnelTimeout", if (tunnelTimeout > 0) tunnelTimeout.toString() else "")
     }
 
     override fun NaiveBean.serialize() {

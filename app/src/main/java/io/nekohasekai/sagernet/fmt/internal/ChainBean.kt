@@ -18,8 +18,6 @@ class ChainBean : InternalBean() {
 
     override fun initializeDefaultValues() {
         super.initializeDefaultValues()
-
-        if (proxies == null) {
             proxies = ArrayList()
         }
     }

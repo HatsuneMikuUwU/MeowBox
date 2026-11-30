@@ -259,7 +259,7 @@ class MasterDnsVPNBean : AbstractBean() {
     }
 
     override fun displayAddress(): String {
-        return if (domains == null || domains.isBlank()) "MasterDnsVPN" else domains
+        return if (domains.isBlank()) "MasterDnsVPN" else domains
     }
 
     override fun network(): String {

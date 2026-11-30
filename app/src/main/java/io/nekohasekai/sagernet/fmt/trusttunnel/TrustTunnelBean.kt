@@ -33,7 +33,7 @@ class TrustTunnelBean : AbstractBean() {
     @JvmField var tlsSpoofMethod: String = ""
 
     override fun initializeDefaultValues() {
-        if (serverPort == null || serverPort == 0) serverPort = 443
+        if (serverPort == 0) serverPort = 443
         super.initializeDefaultValues()
         if (quicCongestionControl.isEmpty()) quicCongestionControl = "bbr"
     }

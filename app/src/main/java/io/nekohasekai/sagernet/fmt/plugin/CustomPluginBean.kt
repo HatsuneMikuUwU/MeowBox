@@ -17,7 +17,7 @@ class CustomPluginBean : AbstractBean() {
 
     override fun initializeDefaultValues() {
         super.initializeDefaultValues()
-        if (configFileName == null || configFileName.trim().isEmpty()) {
+        if (configFileName.trim().isEmpty()) {
             configFileName = DEFAULT_CONFIG_FILE_NAME
         }
     }

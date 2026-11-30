@@ -11,7 +11,7 @@ class TrojanBean : StandardV2RayBean() {
 
     override fun initializeDefaultValues() {
         super.initializeDefaultValues()
-        if (security == null || security.isEmpty()) security = "tls"
+        if (security.isEmpty()) security = "tls"
     }
 
     override fun serialize(output: ByteBufferOutput) {

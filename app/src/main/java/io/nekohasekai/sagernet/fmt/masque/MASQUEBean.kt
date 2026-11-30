@@ -39,9 +39,9 @@ class MASQUEBean : AbstractBean() {
 
     override fun initializeDefaultValues() {
         super.initializeDefaultValues()
-        if (serverPort == null || serverPort == 0) serverPort = 443
+        if (serverPort == 0) serverPort = 443
         if (httpVersion == 0) httpVersion = 3
-        if (mtu == null || mtu == 0) mtu = 1280
+        if (mtu == 0) mtu = 1280
         // default handled in property initializer: enableTLS = true
     }
 

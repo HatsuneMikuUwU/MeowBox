@@ -93,7 +93,7 @@ object JsonUtil {
             val rawObj = pojoToJsonObject(src)
             jsonObjectToMap(rawObj)
         }
-        if (src._hack_config_map != null && src._hack_config_map.isNotEmpty()) {
+        if (src._hack_config_map.isNotEmpty()) {
             Util.mergeMap(map, src._hack_config_map)
         }
         val customCfg = src._hack_custom_config
@@ -205,16 +205,16 @@ object JsonUtil {
         if (type == String::class.java) {
             return if (el is JsonPrimitive) el.content else compactJson.encodeToString(JsonElement.serializer(), el)
         }
-        if (type == Boolean::class.java || type == java.lang.Boolean::class.java) {
+        if (type == Boolean::class.java || type == Boolean::class.javaObjectType) {
             return (el as? JsonPrimitive)?.booleanOrNull ?: (el as? JsonPrimitive)?.content?.toBooleanStrictOrNull()
         }
-        if (type == Int::class.java || type == java.lang.Integer::class.java) {
+        if (type == Int::class.java || type == Int::class.javaObjectType) {
             return (el as? JsonPrimitive)?.longOrNull?.toInt() ?: (el as? JsonPrimitive)?.content?.toIntOrNull()
         }
-        if (type == Long::class.java || type == java.lang.Long::class.java) {
+        if (type == Long::class.java || type == Long::class.javaObjectType) {
             return (el as? JsonPrimitive)?.longOrNull ?: (el as? JsonPrimitive)?.content?.toLongOrNull()
         }
-        if (type == Double::class.java || type == java.lang.Double::class.java) {
+        if (type == Double::class.java || type == Double::class.javaObjectType) {
             return (el as? JsonPrimitive)?.doubleOrNull ?: (el as? JsonPrimitive)?.content?.toDoubleOrNull()
         }
         if (List::class.java.isAssignableFrom(type) && el is JsonArray) {

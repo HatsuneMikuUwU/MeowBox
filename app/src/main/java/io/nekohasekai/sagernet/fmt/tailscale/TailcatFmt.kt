@@ -15,7 +15,7 @@ fun buildSingBoxOutboundTailcatBean(bean: TailcatBean): SingBoxOptions.SingBoxOp
         val servers = bean.derpServers.blankAsNull()?.listByLineOrComma()
         if (servers.isNullOrEmpty()) {
             bean.derpMapURL.blankAsNull()?.let { _hack_config_map["derp_map_url"] = it }
-            if ((bean.derpRegion ?: 0) > 0) _hack_config_map["derp_region"] = bean.derpRegion
+            if (bean.derpRegion > 0) _hack_config_map["derp_region"] = bean.derpRegion
         } else {
             _hack_config_map["derp_servers"] = servers.map { mapOf("host" to it) }
         }

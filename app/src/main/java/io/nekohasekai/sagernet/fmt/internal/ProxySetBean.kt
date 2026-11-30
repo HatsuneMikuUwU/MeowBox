@@ -40,16 +40,16 @@ class ProxySetBean : InternalBean() {
 
     override fun initializeDefaultValues() {
         super.initializeDefaultValues()
-        if (management == null || (management != MANAGEMENT_SELECTOR && management != MANAGEMENT_URLTEST)) {
+        if ((management != MANAGEMENT_SELECTOR && management != MANAGEMENT_URLTEST)) {
             management = MANAGEMENT_SELECTOR
         }
-        if (type == null || (type != TYPE_LIST && type != TYPE_GROUP)) {
+        if ((type != TYPE_LIST && type != TYPE_GROUP)) {
             type = TYPE_LIST
         }
         if (testURL.isEmpty()) testURL = CONNECTION_TEST_URL
         if (interval.isEmpty()) interval = "3m"
-        if (testIdleTimeout == null || testIdleTimeout.isEmpty()) testIdleTimeout = "3m"
-        if (testTolerance == null || testTolerance < 0) testTolerance = 50
+        if (testIdleTimeout.isEmpty()) testIdleTimeout = "3m"
+        if (testTolerance < 0) testTolerance = 50
     }
 
     override fun serialize(output: ByteBufferOutput) {

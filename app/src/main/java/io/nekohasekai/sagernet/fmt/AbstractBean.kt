@@ -88,7 +88,7 @@ abstract class AbstractBean : Serializable() {
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
-        if (other == null || javaClass != other.javaClass) return false
+        if (javaClass != other.javaClass) return false
         return try {
             serializeWithoutName = true
             (other as AbstractBean).serializeWithoutName = true

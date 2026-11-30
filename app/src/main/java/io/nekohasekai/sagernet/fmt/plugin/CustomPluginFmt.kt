@@ -222,7 +222,7 @@ fun CustomPluginBean.renderCommandArgs(context: CustomPluginRenderContext): List
 
 fun CustomPluginBean.renderEnvironment(context: CustomPluginRenderContext): Map<String, String> {
     val values = buildPlaceholderValues(context, includeConfig = true)
-    return parseEnvironment(environment ?: "").mapValues { (_, v) -> expandPlaceholders(v, values) }
+    return parseEnvironment(environment).mapValues { (_, v) -> expandPlaceholders(v, values) }
 }
 
 fun CustomPluginBean.buildCustomPluginConfig(

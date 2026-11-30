@@ -89,10 +89,10 @@ fun NaiveBean.buildNaiveConfig(port: Int): String {
         if (noPostQuantum == true) {
             put("no-post-quantum", true)
         }
-        if ((idleTimeout ?: 0) > 0) {
+        if (idleTimeout > 0) {
             put("idle-timeout", idleTimeout)
         }
-        if ((tunnelTimeout ?: 0) > 0) {
+        if (tunnelTimeout > 0) {
             put("tunnel-timeout", tunnelTimeout)
         }
     }.toStringPretty()

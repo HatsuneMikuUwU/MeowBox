@@ -131,8 +131,8 @@ object RawUpdater : GroupUpdater() {
 
         if (subscription.forceResolve) forceResolve(proxies, proxyGroup.id)
 
-        val filterMode = subscription.filterMode ?: SubscriptionFilterMode.DISABLED
-        val filterRegex = subscription.filterRegex ?: ""
+        val filterMode = subscription.filterMode
+        val filterRegex = subscription.filterRegex
         if (filterMode != SubscriptionFilterMode.DISABLED && filterRegex.isNotBlank()) {
             val regex = filterRegex.toRegex()
             proxies = when (filterMode) {

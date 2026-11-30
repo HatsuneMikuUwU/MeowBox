@@ -150,7 +150,7 @@ abstract class StandardV2RayBean : AbstractBean() {
         output.writeString(encryption)
         output.writeString(vlessEncryption)
         if (this is VMessBean) {
-            output.writeInt((this as VMessBean).alterId)
+            output.writeInt(alterId)
         }
 
         output.writeString(type)
@@ -238,7 +238,7 @@ abstract class StandardV2RayBean : AbstractBean() {
             vlessEncryption = input.readString() ?: ""
         }
         if (this is VMessBean) {
-            (this as VMessBean).alterId = input.readInt()
+            alterId = input.readInt()
         }
 
         type = input.readString() ?: ""

@@ -113,7 +113,7 @@ private fun parseDnsHosts(value: String): Map<String, List<String>> {
 }
 
 private fun serverHostOf(bean: AbstractBean): String? {
-    val fallback = bean.serverAddress?.takeIf { it.isNotBlank() }
+    val fallback = bean.serverAddress.takeIf { it.isNotBlank() }
     if (bean is ConfigBean) {
         return try {
             val map = JsonUtil.parseToMap(bean.config)
