@@ -31,9 +31,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Campaign
-import androidx.compose.material.icons.outlined.Forum
-import androidx.compose.material.icons.outlined.Groups
+import androidx.compose.material.icons.filled.Campaign
+import androidx.compose.material.icons.filled.Forum
+import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
@@ -126,12 +126,12 @@ private fun CommunityGroup() {
     val uriHandler = LocalUriHandler.current
 
     SettingGroup(
-        icon = Icons.Outlined.Forum,
+        icon = Icons.Filled.Forum,
         title = stringResource(R.string.ui_community),
         initiallyExpanded = true,
     ) {
         PrefItem(
-            icon = Icons.Outlined.Campaign,
+            icon = Icons.Filled.Campaign,
             title = stringResource(R.string.ui_telegram_channel),
             subtitle = stringResource(R.string.ui_telegram_channel_desc),
             shape = itemShape(0, 2),
@@ -140,7 +140,7 @@ private fun CommunityGroup() {
             onClick = { uriHandler.openUri(TELEGRAM_CHANNEL_URL) },
         )
         PrefItem(
-            icon = Icons.Outlined.Groups,
+            icon = Icons.Filled.Groups,
             title = stringResource(R.string.ui_telegram_group),
             subtitle = stringResource(R.string.ui_telegram_group_desc),
             shape = itemShape(1, 2),

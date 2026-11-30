@@ -37,7 +37,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.rounded.AccountTree
 import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.Dashboard
@@ -468,7 +468,7 @@ class MainActivity : ThemedActivity(),
                     size = FloatingBarHeight,
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.Palette,
+                        imageVector = Icons.Filled.Palette,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurface,
                     )

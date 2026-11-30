@@ -16,30 +16,30 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Animation
-import androidx.compose.material.icons.outlined.AspectRatio
-import androidx.compose.material.icons.outlined.BlurOn
-import androidx.compose.material.icons.outlined.BrightnessMedium
-import androidx.compose.material.icons.outlined.CallToAction
-import androidx.compose.material.icons.outlined.Celebration
-import androidx.compose.material.icons.outlined.Colorize
-import androidx.compose.material.icons.outlined.Contrast
-import androidx.compose.material.icons.outlined.DarkMode
-import androidx.compose.material.icons.outlined.DesignServices
-import androidx.compose.material.icons.outlined.Devices
-import androidx.compose.material.icons.outlined.FormatColorFill
-import androidx.compose.material.icons.outlined.FormatSize
-import androidx.compose.material.icons.outlined.Layers
-import androidx.compose.material.icons.outlined.LightMode
-import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.outlined.SettingsSuggest
-import androidx.compose.material.icons.outlined.Shuffle
-import androidx.compose.material.icons.outlined.Style
-import androidx.compose.material.icons.outlined.Tab
-import androidx.compose.material.icons.outlined.Timer
-import androidx.compose.material.icons.outlined.TouchApp
-import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material.icons.outlined.ZoomIn
+import androidx.compose.material.icons.filled.Animation
+import androidx.compose.material.icons.filled.AspectRatio
+import androidx.compose.material.icons.filled.BlurOn
+import androidx.compose.material.icons.filled.BrightnessMedium
+import androidx.compose.material.icons.filled.CallToAction
+import androidx.compose.material.icons.filled.Celebration
+import androidx.compose.material.icons.filled.Colorize
+import androidx.compose.material.icons.filled.Contrast
+import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.DesignServices
+import androidx.compose.material.icons.filled.Devices
+import androidx.compose.material.icons.filled.FormatColorFill
+import androidx.compose.material.icons.filled.FormatSize
+import androidx.compose.material.icons.filled.Layers
+import androidx.compose.material.icons.filled.LightMode
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.SettingsSuggest
+import androidx.compose.material.icons.filled.Shuffle
+import androidx.compose.material.icons.filled.Style
+import androidx.compose.material.icons.filled.Tab
+import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.filled.TouchApp
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.ZoomIn
 import androidx.compose.material.icons.rounded.RadioButtonChecked
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -103,12 +103,12 @@ internal fun UiScaleGroup() {
     var showFontDialog by rememberSaveable { mutableStateOf(false) }
 
     SettingGroup(
-        icon = Icons.Outlined.ZoomIn,
+        icon = Icons.Filled.ZoomIn,
         title = stringResource(R.string.ui_scale_group),
         initiallyExpanded = false,
     ) {
         SwitchItem(
-            icon = Icons.Outlined.AspectRatio,
+            icon = Icons.Filled.AspectRatio,
             title = stringResource(R.string.ui_auto_scale),
             subtitle = stringResource(R.string.ui_auto_scale_desc),
             shape = itemShape(0, 3),
@@ -117,7 +117,7 @@ internal fun UiScaleGroup() {
             onChange = Appearance::setAutoScaleUi,
         )
         PrefItem(
-            icon = Icons.Outlined.ZoomIn,
+            icon = Icons.Filled.ZoomIn,
             title = stringResource(R.string.ui_display_scale),
             subtitle =
                 if (settings.autoScaleUi) {
@@ -134,7 +134,7 @@ internal fun UiScaleGroup() {
             onClick = { showDensityDialog = true },
         )
         PrefItem(
-            icon = Icons.Outlined.FormatSize,
+            icon = Icons.Filled.FormatSize,
             title = stringResource(R.string.ui_font_size),
             subtitle =
                 if (settings.autoScaleUi) {
@@ -154,7 +154,7 @@ internal fun UiScaleGroup() {
 
     if (showDensityDialog) {
         LiveScaleDialog(
-            icon = Icons.Outlined.ZoomIn,
+            icon = Icons.Filled.ZoomIn,
             title = stringResource(R.string.ui_display_scale),
             description =
                 stringResource(R.string.ui_display_scale_dialog_desc),
@@ -171,7 +171,7 @@ internal fun UiScaleGroup() {
 
     if (showFontDialog) {
         LiveScaleDialog(
-            icon = Icons.Outlined.FormatSize,
+            icon = Icons.Filled.FormatSize,
             title = stringResource(R.string.ui_font_size),
             description =
                 stringResource(R.string.ui_font_size_dialog_desc),
@@ -210,12 +210,12 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
     val barEffectEnabled = settings.blur && BlurSupported
 
     SettingGroup(
-        icon = Icons.Outlined.DesignServices,
+        icon = Icons.Filled.DesignServices,
         title = stringResource(R.string.ui_customization),
         initiallyExpanded = initiallyExpanded,
     ) {
         PrefItem(
-            icon = Icons.Outlined.Palette,
+            icon = Icons.Filled.Palette,
             title = stringResource(R.string.ui_color_scheme),
             subtitle = stringResource(R.string.ui_color_scheme_desc),
             shape = itemShape(0, itemCount),
@@ -231,7 +231,7 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
             end = { ColorSchemePreview() },
         )
         PrefItem(
-            icon = Icons.Outlined.Colorize,
+            icon = Icons.Filled.Colorize,
             title = stringResource(R.string.ui_custom_color),
             subtitle =
                 if (settings.customSeed != 0) {
@@ -251,7 +251,7 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
             badgeTint = cs.onPrimary,
         )
         PrefItem(
-            icon = Icons.Outlined.Style,
+            icon = Icons.Filled.Style,
             title = stringResource(R.string.ui_palette_style),
             subtitle = stringResource(settings.paletteStyle.labelRes),
             shape = itemShape(2, itemCount),
@@ -262,7 +262,7 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
             onClick = { showStyleDialog = true },
         )
         PrefItem(
-            icon = Icons.Outlined.Tune,
+            icon = Icons.Filled.Tune,
             title = stringResource(R.string.ui_color_spec),
             subtitle =
                 if (settings.paletteStyle.forcesSpec2026) {
@@ -284,7 +284,7 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
             badgeTint = cs.onPrimary,
         )
         PrefItem(
-            icon = Icons.Outlined.Devices,
+            icon = Icons.Filled.Devices,
             title = stringResource(R.string.ui_scheme_platform),
             subtitle = stringResource(settings.schemePlatform.labelRes),
             shape = itemShape(4, itemCount),
@@ -295,7 +295,7 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
             onClick = { showPlatformDialog = true },
         )
         PrefItem(
-            icon = Icons.Outlined.Contrast,
+            icon = Icons.Filled.Contrast,
             title = stringResource(R.string.ui_contrast),
             subtitle = settings.contrast.contrastLabel(ctx),
             shape = itemShape(5, itemCount),
@@ -306,7 +306,7 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
             onClick = { showContrastDialog = true },
         )
         PrefItem(
-            icon = Icons.Outlined.Palette,
+            icon = Icons.Filled.Palette,
             title = stringResource(R.string.ui_per_role_colors),
             subtitle =
                 if (settings.roleOverrides.isEmpty) {
@@ -322,7 +322,7 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
             onClick = { showRoleSheet = true },
         )
         SwitchItem(
-            icon = Icons.Outlined.Animation,
+            icon = Icons.Filled.Animation,
             title = stringResource(R.string.ui_animate_color),
             subtitle = stringResource(R.string.ui_animate_color_desc),
             shape = itemShape(7, itemCount),
@@ -332,7 +332,7 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
         )
         if (settings.animateColorChange) {
             PrefItem(
-                icon = Icons.Outlined.Timer,
+                icon = Icons.Filled.Timer,
                 title = stringResource(R.string.ui_animation_duration),
                 subtitle = stringResource(R.string.ui_animation_duration_ms, settings.colorAnimationMs),
                 shape = itemShape(8, itemCount),
@@ -344,7 +344,7 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
             )
         }
         SwitchItem(
-            icon = Icons.Outlined.FormatColorFill,
+            icon = Icons.Filled.FormatColorFill,
             title = stringResource(R.string.ui_dynamic_colors),
             subtitle =
                 if (DynamicColorSupported) {
@@ -358,7 +358,7 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
             onChange = Appearance::setDynamicColor,
         )
         SwitchItem(
-            icon = Icons.Outlined.Contrast,
+            icon = Icons.Filled.Contrast,
             title = stringResource(R.string.ui_amoled_mode),
             subtitle = stringResource(R.string.ui_amoled_mode_desc),
             shape = itemShape(9 + animExtra, itemCount),
@@ -367,7 +367,7 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
             onChange = Appearance::setAmoled,
         )
         SwitchItem(
-            icon = Icons.Outlined.BlurOn,
+            icon = Icons.Filled.BlurOn,
             title = stringResource(R.string.ui_blur_effect),
             subtitle =
                 if (BlurSupported) {
@@ -381,7 +381,7 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
             onChange = Appearance::setBlur,
         )
         PrefItem(
-            icon = Icons.Outlined.CallToAction,
+            icon = Icons.Filled.CallToAction,
             title = stringResource(R.string.ui_nav_bar_style),
             subtitle = stringResource(settings.navigationBarStyle.labelRes),
             shape = itemShape(11 + animExtra, itemCount),
@@ -392,7 +392,7 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
             badgeTint = cs.onPrimary,
         )
         PrefItem(
-            icon = Icons.Outlined.Tab,
+            icon = Icons.Filled.Tab,
             title = stringResource(R.string.ui_bar_effect),
             subtitle =
                 if (barEffectEnabled) {
@@ -412,7 +412,7 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
             badgeTint = cs.onPrimary,
         )
         SwitchItem(
-            icon = Icons.Outlined.TouchApp,
+            icon = Icons.Filled.TouchApp,
             title = stringResource(R.string.ui_haptics),
             subtitle = stringResource(R.string.ui_haptics_desc),
             shape = itemShape(13 + animExtra, itemCount),
@@ -451,7 +451,7 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
 
     if (showStyleDialog) {
         OptionDialog(
-            icon = Icons.Outlined.Style,
+            icon = Icons.Filled.Style,
             title = stringResource(R.string.ui_palette_style),
             options = PaletteStyle.entries,
             selected = settings.paletteStyle,
@@ -463,7 +463,7 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
 
     if (showBarEffectDialog) {
         OptionDialog(
-            icon = Icons.Outlined.Tab,
+            icon = Icons.Filled.Tab,
             title = stringResource(R.string.ui_bar_effect),
             options = BarEffect.entries,
             selected = settings.barEffect,
@@ -475,7 +475,7 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
 
     if (showNavBarStyleDialog) {
         OptionDialog(
-            icon = Icons.Outlined.CallToAction,
+            icon = Icons.Filled.CallToAction,
             title = stringResource(R.string.ui_nav_bar_style),
             options = NavigationBarStyle.entries,
             selected = settings.navigationBarStyle,
@@ -487,7 +487,7 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
 
     if (showSpecDialog) {
         OptionDialog(
-            icon = Icons.Outlined.Tune,
+            icon = Icons.Filled.Tune,
             title = stringResource(R.string.ui_color_spec),
             options = offeredSpecs,
             selected = if (settings.colorSpec in offeredSpecs) settings.colorSpec else runningSpec,
@@ -499,7 +499,7 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
 
     if (showPlatformDialog) {
         OptionDialog(
-            icon = Icons.Outlined.Devices,
+            icon = Icons.Filled.Devices,
             title = stringResource(R.string.ui_scheme_platform),
             options = SchemePlatform.entries,
             selected = settings.schemePlatform,
@@ -613,12 +613,12 @@ internal fun BackgroundGroup() {
     val types = remember { BackgroundType.entries.filter { it !in BackgroundType.SEASONAL } }
 
     SettingGroup(
-        icon = Icons.Outlined.Animation,
+        icon = Icons.Filled.Animation,
         title = stringResource(R.string.ui_animated_background),
         initiallyExpanded = false,
     ) {
         PrefItem(
-            icon = Icons.Outlined.Animation,
+            icon = Icons.Filled.Animation,
             title = stringResource(R.string.ui_choose_background),
             subtitle = "${stringResource(settings.backgroundType.labelRes)}: ${stringResource(settings.backgroundType.descriptionRes)}",
             shape = itemShape(0, count),
@@ -630,7 +630,7 @@ internal fun BackgroundGroup() {
         )
         if (random) {
             PrefItem(
-                icon = Icons.Outlined.Shuffle,
+                icon = Icons.Filled.Shuffle,
                 title = stringResource(R.string.ui_random_interval),
                 subtitle = stringResource(settings.randomInterval.labelRes),
                 shape = itemShape(1, count),
@@ -642,7 +642,7 @@ internal fun BackgroundGroup() {
             )
         }
         SwitchItem(
-            icon = Icons.Outlined.Layers,
+            icon = Icons.Filled.Layers,
             title = stringResource(R.string.ui_background_parallax),
             subtitle =
                 if (none) {
@@ -656,7 +656,7 @@ internal fun BackgroundGroup() {
             onChange = Appearance::setBackgroundParallax,
         )
         SwitchItem(
-            icon = Icons.Outlined.Celebration,
+            icon = Icons.Filled.Celebration,
             title = stringResource(R.string.ui_seasonal_themes),
             subtitle =
                 when {
@@ -673,7 +673,7 @@ internal fun BackgroundGroup() {
 
     if (showPicker) {
         OptionDialog(
-            icon = Icons.Outlined.Animation,
+            icon = Icons.Filled.Animation,
             title = stringResource(R.string.ui_animated_background),
             options = types,
             selected = settings.backgroundType,
@@ -684,7 +684,7 @@ internal fun BackgroundGroup() {
     }
     if (showIntervalDialog) {
         OptionDialog(
-            icon = Icons.Outlined.Shuffle,
+            icon = Icons.Filled.Shuffle,
             title = stringResource(R.string.ui_random_interval),
             options = RandomInterval.entries,
             selected = settings.randomInterval,
@@ -699,15 +699,15 @@ internal fun BackgroundGroup() {
 internal fun NightModeGroup() {
     val settings by Appearance.settings.collectAsStateWithLifecycle()
     SettingGroup(
-        icon = Icons.Outlined.BrightnessMedium,
+        icon = Icons.Filled.BrightnessMedium,
         title = stringResource(R.string.ui_night_mode),
         initiallyExpanded = false,
     ) {
         val options =
             listOf(
-                Triple(R.string.ui_theme_dark, Icons.Outlined.DarkMode, ThemeMode.DARK),
-                Triple(R.string.ui_theme_light, Icons.Outlined.LightMode, ThemeMode.LIGHT),
-                Triple(R.string.ui_theme_system, Icons.Outlined.SettingsSuggest, ThemeMode.SYSTEM),
+                Triple(R.string.ui_theme_dark, Icons.Filled.DarkMode, ThemeMode.DARK),
+                Triple(R.string.ui_theme_light, Icons.Filled.LightMode, ThemeMode.LIGHT),
+                Triple(R.string.ui_theme_system, Icons.Filled.SettingsSuggest, ThemeMode.SYSTEM),
             )
         options.forEachIndexed { index, (labelRes, icon, mode) ->
             NightModeItem(

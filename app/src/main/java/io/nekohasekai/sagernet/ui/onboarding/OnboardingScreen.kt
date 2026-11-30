@@ -42,15 +42,15 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.ArrowForward
-import androidx.compose.material.icons.outlined.AccountTree
-import androidx.compose.material.icons.outlined.BatteryChargingFull
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Notifications
-import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.outlined.Router
-import androidx.compose.material.icons.outlined.Speed
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.AccountTree
+import androidx.compose.material.icons.filled.BatteryChargingFull
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Router
+import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -131,28 +131,28 @@ fun OnboardingScreen(
         } else {
             listOf(
                 OnboardPage(
-                    icon = Icons.Outlined.Router,
+                    icon = Icons.Filled.Router,
                     title = stringResource(R.string.onboarding_welcome_title),
                     body = stringResource(R.string.onboarding_welcome_body),
                     heroShape = MaterialShapes.Cookie9Sided.toShape(),
                     accentShape = MaterialShapes.Sunny.toShape(),
                 ),
                 OnboardPage(
-                    icon = Icons.Outlined.AccountTree,
+                    icon = Icons.Filled.AccountTree,
                     title = stringResource(R.string.onboarding_routing_title),
                     body = stringResource(R.string.onboarding_routing_body),
                     heroShape = MaterialShapes.Clover4Leaf.toShape(),
                     accentShape = MaterialShapes.Cookie6Sided.toShape(),
                 ),
                 OnboardPage(
-                    icon = Icons.Outlined.Palette,
+                    icon = Icons.Filled.Palette,
                     title = stringResource(R.string.onboarding_customize_title),
                     body = stringResource(R.string.onboarding_customize_body),
                     heroShape = MaterialShapes.SoftBurst.toShape(),
                     accentShape = MaterialShapes.Pill.toShape(),
                 ),
                 OnboardPage(
-                    icon = Icons.Outlined.Speed,
+                    icon = Icons.Filled.Speed,
                     title = stringResource(R.string.onboarding_connect_title),
                     body = stringResource(R.string.onboarding_connect_body),
                     heroShape = MaterialShapes.Flower.toShape(),
@@ -170,7 +170,7 @@ fun OnboardingScreen(
         setup.items.mapIndexed { index, item ->
             val shapePair = permissionShapes[index % permissionShapes.size]
             OnboardPage(
-                icon = if (item.granted) Icons.Outlined.Check else item.icon,
+                icon = if (item.granted) Icons.Filled.Check else item.icon,
                 title = item.title,
                 body = item.body,
                 heroShape = shapePair.first,
@@ -192,13 +192,13 @@ fun OnboardingScreen(
     val cta =
         when {
             current != null && !current.granted -> CtaState(current.cta, current.icon)
-            !isLast -> CtaState(stringResource(R.string.onboarding_next), Icons.AutoMirrored.Outlined.ArrowForward)
+            !isLast -> CtaState(stringResource(R.string.onboarding_next), Icons.AutoMirrored.Filled.ArrowForward)
             setup.allGranted ->
                 CtaState(
                     stringResource(if (permissionsOnly) R.string.onboarding_ready else R.string.onboarding_start),
-                    Icons.Outlined.Check,
+                    Icons.Filled.Check,
                 )
-            else -> CtaState(stringResource(R.string.onboarding_complete_permissions), Icons.AutoMirrored.Outlined.ArrowBack)
+            else -> CtaState(stringResource(R.string.onboarding_complete_permissions), Icons.AutoMirrored.Filled.ArrowBack)
         }
 
     BackHandler(enabled = permissionsOnly || pagerState.currentPage > 0) {
@@ -278,7 +278,7 @@ fun OnboardingScreen(
                                 shapes = IconButtonDefaults.shapes(),
                             ) {
                                 Icon(
-                                    Icons.AutoMirrored.Outlined.ArrowBack,
+                                    Icons.AutoMirrored.Filled.ArrowBack,
                                     contentDescription = stringResource(R.string.onboarding_back),
                                     modifier = Modifier.size(24.dp),
                                 )
@@ -594,7 +594,7 @@ private fun rememberSetupState(): SetupState {
     return SetupState(
         listOf(
             SetupItem(
-                icon = Icons.Outlined.Notifications,
+                icon = Icons.Filled.Notifications,
                 title = stringResource(R.string.onboarding_perm_notif_title),
                 cta = stringResource(R.string.onboarding_perm_notif_cta),
                 body = stringResource(R.string.onboarding_perm_notif_body),
@@ -608,7 +608,7 @@ private fun rememberSetupState(): SetupState {
                 },
             ),
             SetupItem(
-                icon = Icons.Outlined.BatteryChargingFull,
+                icon = Icons.Filled.BatteryChargingFull,
                 title = stringResource(R.string.onboarding_perm_battery_title),
                 cta = stringResource(R.string.onboarding_perm_battery_cta),
                 body = stringResource(R.string.onboarding_perm_battery_body),

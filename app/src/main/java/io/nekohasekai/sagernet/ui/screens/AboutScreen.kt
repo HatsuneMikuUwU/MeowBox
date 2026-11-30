@@ -37,18 +37,18 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.AccountTree
-import androidx.compose.material.icons.outlined.BugReport
-import androidx.compose.material.icons.outlined.Code
-import androidx.compose.material.icons.outlined.Extension
-import androidx.compose.material.icons.outlined.Favorite
-import androidx.compose.material.icons.outlined.Hub
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Layers
-import androidx.compose.material.icons.outlined.NewReleases
-import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.outlined.Router
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.AccountTree
+import androidx.compose.material.icons.filled.BugReport
+import androidx.compose.material.icons.filled.Code
+import androidx.compose.material.icons.filled.Extension
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Hub
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Layers
+import androidx.compose.material.icons.filled.NewReleases
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Router
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -117,10 +117,10 @@ private data class AboutLink(
 
 private val HIGHLIGHTS =
     listOf(
-        AboutHighlight(Icons.Outlined.Router, R.string.about_hl_core_title, R.string.about_hl_core_desc),
-        AboutHighlight(Icons.Outlined.Hub, R.string.about_hl_protocols_title, R.string.about_hl_protocols_desc),
-        AboutHighlight(Icons.Outlined.AccountTree, R.string.about_hl_routing_title, R.string.about_hl_routing_desc),
-        AboutHighlight(Icons.Outlined.Palette, R.string.about_hl_material_title, R.string.about_hl_material_desc),
+        AboutHighlight(Icons.Filled.Router, R.string.about_hl_core_title, R.string.about_hl_core_desc),
+        AboutHighlight(Icons.Filled.Hub, R.string.about_hl_protocols_title, R.string.about_hl_protocols_desc),
+        AboutHighlight(Icons.Filled.AccountTree, R.string.about_hl_routing_title, R.string.about_hl_routing_desc),
+        AboutHighlight(Icons.Filled.Palette, R.string.about_hl_material_title, R.string.about_hl_material_desc),
     )
 
 private val STACK =
@@ -161,7 +161,7 @@ fun AboutScreen(
     val links = buildList {
         add(
             AboutLink(
-                icon = Icons.Outlined.Code,
+                icon = Icons.Filled.Code,
                 title = stringResource(R.string.github),
                 subtitle = "HatsuneMikuUwU/MeowBox",
                 onClick = { context.launchCustomTab(REPO_URL) },
@@ -169,7 +169,7 @@ fun AboutScreen(
         )
         add(
             AboutLink(
-                icon = Icons.Outlined.NewReleases,
+                icon = Icons.Filled.NewReleases,
                 title = stringResource(R.string.about_releases),
                 subtitle = stringResource(R.string.about_releases_desc),
                 onClick = { context.launchCustomTab("$REPO_URL/releases") },
@@ -177,7 +177,7 @@ fun AboutScreen(
         )
         add(
             AboutLink(
-                icon = Icons.Outlined.BugReport,
+                icon = Icons.Filled.BugReport,
                 title = stringResource(R.string.about_report_issue),
                 subtitle = stringResource(R.string.about_report_issue_desc),
                 onClick = { context.launchCustomTab("$REPO_URL/issues") },
@@ -185,7 +185,7 @@ fun AboutScreen(
         )
         add(
             AboutLink(
-                icon = Icons.Outlined.Layers,
+                icon = Icons.Filled.Layers,
                 title = stringResource(R.string.about_upstream),
                 subtitle = "MatsuriDayo/NekoBoxForAndroid",
                 onClick = { context.launchCustomTab(UPSTREAM_URL) },
@@ -242,7 +242,7 @@ fun AboutScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
-                        Icons.Outlined.Favorite,
+                        Icons.Filled.Favorite,
                         contentDescription = null,
                         modifier = Modifier.size(16.dp),
                         tint = MaterialTheme.colorScheme.primary,
@@ -499,7 +499,7 @@ private fun AboutLinkGroup(links: List<AboutLink>) {
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(
-                                Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                                Icons.AutoMirrored.Filled.KeyboardArrowRight,
                                 contentDescription = null,
                                 tint = cs.onSurface,
                                 modifier = Modifier.size(16.dp),
@@ -559,7 +559,7 @@ private fun LicenseCard(
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.Top,
         ) {
-            Icon(Icons.Outlined.Info, contentDescription = null, tint = cs.onTertiaryContainer)
+            Icon(Icons.Filled.Info, contentDescription = null, tint = cs.onTertiaryContainer)
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
                     stringResource(R.string.about_license_title),

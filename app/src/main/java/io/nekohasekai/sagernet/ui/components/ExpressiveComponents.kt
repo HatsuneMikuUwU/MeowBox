@@ -6,9 +6,9 @@ import androidx.compose.material3.SwitchDefaults
 
 import androidx.compose.material3.Switch
 
-import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.filled.Close
 
-import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.filled.Check
 
 import androidx.compose.material.icons.rounded.QrCode2
 import android.graphics.Bitmap
@@ -487,7 +487,7 @@ fun ExpressiveSwitch(
         enabled = enabled,
         thumbContent = {
             Icon(
-                imageVector = if (checked) Icons.Outlined.Check else Icons.Outlined.Close,
+                imageVector = if (checked) Icons.Filled.Check else Icons.Filled.Close,
                 contentDescription = null,
                 modifier = Modifier.size(SwitchDefaults.IconSize),
             )

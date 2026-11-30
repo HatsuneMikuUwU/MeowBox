@@ -27,19 +27,19 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AutoFixHigh
-import androidx.compose.material.icons.outlined.Brush
-import androidx.compose.material.icons.outlined.ColorLens
-import androidx.compose.material.icons.outlined.Colorize
-import androidx.compose.material.icons.outlined.Contrast
-import androidx.compose.material.icons.outlined.ErrorOutline
-import androidx.compose.material.icons.outlined.Image
-import androidx.compose.material.icons.outlined.InvertColors
-import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.outlined.Restore
-import androidx.compose.material.icons.outlined.Tag
-import androidx.compose.material.icons.outlined.Timer
-import androidx.compose.material.icons.outlined.Tonality
+import androidx.compose.material.icons.filled.AutoFixHigh
+import androidx.compose.material.icons.filled.Brush
+import androidx.compose.material.icons.filled.ColorLens
+import androidx.compose.material.icons.filled.Colorize
+import androidx.compose.material.icons.filled.Contrast
+import androidx.compose.material.icons.filled.ErrorOutline
+import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.InvertColors
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Restore
+import androidx.compose.material.icons.filled.Tag
+import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.filled.Tonality
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ColorScheme
@@ -129,7 +129,7 @@ internal fun ContrastDialog(onDismiss: () -> Unit) {
     }
 
     AppDialog(
-        icon = Icons.Outlined.Contrast,
+        icon = Icons.Filled.Contrast,
         title = stringResource(R.string.ui_contrast),
         onDismiss = cancel,
         confirmButton = {
@@ -168,7 +168,7 @@ internal fun ColorAnimationDialog(onDismiss: () -> Unit) {
     var selected by rememberSaveable { mutableIntStateOf(original) }
 
     AppDialog(
-        icon = Icons.Outlined.Timer,
+        icon = Icons.Filled.Timer,
         title = stringResource(R.string.ui_animation_duration),
         onDismiss = onDismiss,
         confirmButton = {
@@ -339,7 +339,7 @@ internal fun CustomColorSheet(onDismiss: () -> Unit) {
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                ShapedIconBadge(Icons.Outlined.Image)
+                ShapedIconBadge(Icons.Filled.Image)
                 Text(
                     stringResource(if (extracting) R.string.ui_reading_image else R.string.ui_extract_from_image),
                     modifier = Modifier.padding(start = 16.dp),
@@ -381,7 +381,7 @@ internal fun CustomColorSheet(onDismiss: () -> Unit) {
         if (settings.paletteStyle == PaletteStyle.Cmf) {
             Spacer(Modifier.height(SheetGroupGap))
             ColorRoleRow(
-                icon = Icons.Outlined.ColorLens,
+                icon = Icons.Filled.ColorLens,
                 title = stringResource(R.string.ui_cmf_tertiary_seed),
                 argb = settings.cmfTertiarySeed,
                 emptyLabel = stringResource(R.string.ui_auto_from_seed),
@@ -402,7 +402,7 @@ internal fun CustomColorSheet(onDismiss: () -> Unit) {
                     Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    ShapedIconBadge(Icons.Outlined.AutoFixHigh)
+                    ShapedIconBadge(Icons.Filled.AutoFixHigh)
                     Column(Modifier.weight(1f).padding(start = 16.dp)) {
                         Text(
                             stringResource(R.string.ui_fix_disliked_color),
@@ -555,7 +555,7 @@ private fun ColorEditorGroup(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ShapedIconBadge(Icons.Outlined.Colorize)
+            ShapedIconBadge(Icons.Filled.Colorize)
             Column(Modifier.weight(1f).padding(horizontal = 16.dp)) {
                 Text(
                     label,
@@ -576,7 +576,7 @@ private fun ColorEditorGroup(
             Modifier.fillMaxWidth().padding(start = 16.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ShapedIconBadge(Icons.Outlined.Tag)
+            ShapedIconBadge(Icons.Filled.Tag)
             val hexState = rememberTextFieldState(initialText = hexText)
             val currentHexText by rememberUpdatedState(hexText)
             val currentOnHexChange by rememberUpdatedState(onHexChange)
@@ -639,7 +639,7 @@ private fun ColorRoleRow(
             }
             if (argb != 0) {
                 IconButton(onClick = hapticClick(block = onReset), shapes = IconButtonDefaults.shapes()) {
-                    Icon(Icons.Outlined.Restore, contentDescription = stringResource(R.string.ui_reset))
+                    Icon(Icons.Filled.Restore, contentDescription = stringResource(R.string.ui_reset))
                 }
             }
             SeedPreview(if (argb != 0) Color(argb) else autoColor)
@@ -687,12 +687,12 @@ private fun PaletteRole.themeColor(cs: ColorScheme): Color =
 private val PaletteRole.icon: ImageVector
     get() =
         when (this) {
-            PaletteRole.PRIMARY -> Icons.Outlined.Palette
-            PaletteRole.SECONDARY -> Icons.Outlined.ColorLens
-            PaletteRole.TERTIARY -> Icons.Outlined.Brush
-            PaletteRole.NEUTRAL -> Icons.Outlined.Tonality
-            PaletteRole.NEUTRAL_VARIANT -> Icons.Outlined.InvertColors
-            PaletteRole.ERROR -> Icons.Outlined.ErrorOutline
+            PaletteRole.PRIMARY -> Icons.Filled.Palette
+            PaletteRole.SECONDARY -> Icons.Filled.ColorLens
+            PaletteRole.TERTIARY -> Icons.Filled.Brush
+            PaletteRole.NEUTRAL -> Icons.Filled.Tonality
+            PaletteRole.NEUTRAL_VARIANT -> Icons.Filled.InvertColors
+            PaletteRole.ERROR -> Icons.Filled.ErrorOutline
         }
 
 @Composable

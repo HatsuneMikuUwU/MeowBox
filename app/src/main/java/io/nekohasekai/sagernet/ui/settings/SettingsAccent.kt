@@ -26,8 +26,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -94,7 +94,7 @@ fun ColorSchemePreview() {
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    Icons.Outlined.Edit,
+                    Icons.Filled.Edit,
                     contentDescription = stringResource(R.string.ui_change),
                     modifier = Modifier.size(16.dp),
                     tint = scheme.inversePrimary,
@@ -218,7 +218,7 @@ internal fun SwatchContent(
             ) {
                 if (selected) {
                     Icon(
-                        Icons.Outlined.Check,
+                        Icons.Filled.Check,
                         contentDescription = null,
                         tint = scheme.inversePrimary,
                         modifier = Modifier.size(16.dp),
@@ -248,7 +248,7 @@ internal fun FallbackSwatchContent(
             ) {
                 if (selected) {
                     Icon(
-                        Icons.Outlined.Check,
+                        Icons.Filled.Check,
                         contentDescription = null,
                         tint = Color.White,
                         modifier = Modifier.size(16.dp),

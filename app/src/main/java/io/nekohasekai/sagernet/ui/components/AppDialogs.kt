@@ -19,7 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
@@ -434,7 +434,7 @@ fun SheetOptionItem(
             if (trailing != null) {
                 trailing()
             } else if (selected) {
-                Icon(Icons.Outlined.Check, contentDescription = null, tint = content)
+                Icon(Icons.Filled.Check, contentDescription = null, tint = content)
             }
         }
     }
