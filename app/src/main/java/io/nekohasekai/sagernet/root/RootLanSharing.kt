@@ -49,7 +49,7 @@ object RootLanSharing {
         for (cmd in cmds) {
             val res = RootShell.exec(cmd)
             if (enable && !res.success) {
-                Logs.w("RootLanSharing: failed `$cmd`: ${res.stderr}")
+                Logs.w("RootLanSharing: failed `$cmd`: ${res.output}")
             }
         }
     }

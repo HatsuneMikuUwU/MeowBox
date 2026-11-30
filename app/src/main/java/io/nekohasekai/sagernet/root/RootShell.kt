@@ -29,7 +29,7 @@ object RootShell {
         return exec("timeout -s TERM -k 2 25 sh '$safePath'")
     }
 
-    private fun exec(command: String, timeoutSeconds: Long = 30): Result {
+    fun exec(command: String, timeoutSeconds: Long = 30): Result {
         return try {
             val outcome = RootProcessRunner.run(listOf("su", "-c", command), timeoutSeconds * 1000)
             val result = Result(outcome.code, outcome.output)
