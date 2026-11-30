@@ -18,8 +18,6 @@ class ChainBean : InternalBean() {
 
     override fun initializeDefaultValues() {
         super.initializeDefaultValues()
-            proxies = ArrayList()
-        }
     }
 
     override fun serialize(output: ByteBufferOutput) {

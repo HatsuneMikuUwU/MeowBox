@@ -115,7 +115,7 @@ abstract class GroupUpdater {
                 }
             }
 
-            bean.serverAddress = address ?: continue
+            bean.serverAddress = address ?: return
         }
     }
 
