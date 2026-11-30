@@ -2,6 +2,7 @@ package libcore
 
 import (
 	"libcore/plugin/awg"
+	"libcore/plugin/byedpi"
 	"libcore/plugin/juicity"
 	"libcore/plugin/masterdnsvpn"
 	"libcore/plugin/trusttunnel"
@@ -22,6 +23,7 @@ import (
 func registerPreviewOutbounds(registry *outbound.Registry) {
 	snell.RegisterOutbound(registry)
 	tailscale.RegisterTailcatOutbound(registry)
+	byedpi.RegisterOutbound(registry)
 	juicity.RegisterOutbound(registry)
 	masterdnsvpn.RegisterOutbound(registry)
 	trusttunnel.RegisterOutbound(registry)

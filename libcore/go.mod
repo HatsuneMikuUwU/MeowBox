@@ -17,6 +17,7 @@ require (
 	github.com/ulikunitz/xz v0.5.15
 	github.com/amnezia-vpn/amneziawg-go/v3 v3.0.0
 	github.com/exclavenetwork/sing-juicity v0.3.1
+	github.com/google/shlex v0.0.0-20191202100458-e7afc7fbc510
 	masterdnsvpn-go v0.0.0
 	github.com/xchacha20-poly1305/sing-trusttunnel v0.4.0-beta.1
 	github.com/sagernet/gomobile v0.1.13

@@ -1316,4 +1316,11 @@
     <string name="masterdnsvpn_arq_data_nack_repeat_seconds">ARQ data NACK repeat seconds</string>
     <string name="masterdnsvpn_arq_terminal_drain_timeout_seconds">ARQ terminal drain timeout seconds</string>
     <string name="masterdnsvpn_arq_terminal_ack_wait_timeout_seconds">ARQ terminal ACK wait timeout seconds</string>
+
+    <string name="action_byedpi" translatable="false">ByeDPI</string>
+    <string name="byedpi_cli_strategy">CLI strategy</string>
+    <string name="byedpi_chain_position_error">ByeDPI can only appear as the first profile in a chain.</string>
+    <string name="byedpi_front_proxy_error">ByeDPI can only appear as the first profile in front proxy chains.</string>
+    <string name="byedpi_landing_proxy_error">ByeDPI is not allowed as landing proxy.</string>
+    <string name="byedpi_proxy_set_error">ByeDPI is not allowed in proxy sets.</string>
 </resources>

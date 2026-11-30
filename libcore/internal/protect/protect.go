@@ -9,6 +9,7 @@ import (
 	"io"
 	"net"
 	"os"
+	"sync"
 	"syscall"
 	"time"
 )
@@ -100,4 +101,25 @@ func handle(c *net.UnixConn, control func(int) error) {
 		}
 	}
 	_, _ = c.Write([]byte{ack})
+}
+
+var (
+	protectorAccess sync.RWMutex
+	protectorFn     func(fd int) error
+)
+
+func SetProtector(fn func(fd int) error) {
+	protectorAccess.Lock()
+	defer protectorAccess.Unlock()
+	protectorFn = fn
+}
+
+func FD(fd int) error {
+	protectorAccess.RLock()
+	fn := protectorFn
+	protectorAccess.RUnlock()
+	if fn == nil {
+		return errors.New("protect function is not set")
+	}
+	return fn(fd)
 }

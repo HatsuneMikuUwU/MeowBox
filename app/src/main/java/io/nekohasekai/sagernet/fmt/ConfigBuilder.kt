@@ -60,6 +60,8 @@ import moe.matsuri.nb4a.*
 import moe.matsuri.nb4a.SingBoxOptions.*
 import moe.matsuri.nb4a.plugin.Plugins
 import moe.matsuri.nb4a.proxy.anytls.AnyTLSBean
+import moe.matsuri.nb4a.proxy.byedpi.ByeDPIBean
+import moe.matsuri.nb4a.proxy.byedpi.buildSingBoxOutboundByeDPIBean
 import moe.matsuri.nb4a.proxy.anytls.buildSingBoxOutboundAnyTLSBean
 import moe.matsuri.nb4a.proxy.config.ConfigBean
 import moe.matsuri.nb4a.proxy.shadowtls.ShadowTLSBean
@@ -543,6 +545,9 @@ fun buildConfig(
 
                         is MasterDnsVPNBean ->
                             buildSingBoxOutboundMasterDnsVPNBean(bean, proxyEntity.id)
+
+                        is ByeDPIBean ->
+                            buildSingBoxOutboundByeDPIBean(bean)
 
                         is SSHBean ->
                             buildSingBoxOutboundSSHBean(bean)

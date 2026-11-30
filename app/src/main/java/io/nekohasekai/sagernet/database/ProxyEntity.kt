@@ -63,6 +63,8 @@ import moe.matsuri.nb4a.SingBoxOptions.BrutalOptions
 import moe.matsuri.nb4a.SingBoxOptions.MultiplexOptions
 import moe.matsuri.nb4a.proxy.anytls.AnyTLSBean
 import moe.matsuri.nb4a.proxy.anytls.AnyTLSSettingsActivity
+import moe.matsuri.nb4a.proxy.byedpi.ByeDPIBean
+import moe.matsuri.nb4a.proxy.byedpi.ByeDPISettingsActivity
 import moe.matsuri.nb4a.proxy.anytls.toUri
 import moe.matsuri.nb4a.proxy.config.ConfigBean
 import moe.matsuri.nb4a.proxy.config.ConfigSettingActivity
@@ -99,6 +101,7 @@ data class ProxyEntity(
     var wgBean: WireGuardBean? = null,
     var awgBean: AmneziaWGBean? = null,
     var masterDnsVPNBean: MasterDnsVPNBean? = null,
+    var byeDPIBean: ByeDPIBean? = null,
     var shadowTLSBean: ShadowTLSBean? = null,
     var anyTLSBean: AnyTLSBean? = null,
     var chainBean: ChainBean? = null,
@@ -149,6 +152,7 @@ data class ProxyEntity(
         const val TYPE_CUSTOM_PLUGIN = 34
         const val TYPE_AWG = 35
         const val TYPE_MASTERDNSVPN = 36
+        const val TYPE_BYEDPI = 37
 
         const val TYPE_CONFIG = 998
         const val TYPE_NEKO = 999
@@ -233,6 +237,7 @@ data class ProxyEntity(
             TYPE_WG -> wgBean = KryoConverters.wireguardDeserialize(byteArray)
             TYPE_AWG -> awgBean = KryoConverters.amneziaWGDeserialize(byteArray)
             TYPE_MASTERDNSVPN -> masterDnsVPNBean = KryoConverters.masterDnsVPNDeserialize(byteArray)
+            TYPE_BYEDPI -> byeDPIBean = KryoConverters.byeDPIDeserialize(byteArray)
             TYPE_TUIC -> tuicBean = KryoConverters.tuicDeserialize(byteArray)
             TYPE_JUICITY -> juicityBean = KryoConverters.juicityDeserialize(byteArray)
             TYPE_SHADOWTLS -> shadowTLSBean = KryoConverters.shadowTLSDeserialize(byteArray)
@@ -273,6 +278,7 @@ data class ProxyEntity(
             else -> "AmneziaWG"
         }
         TYPE_MASTERDNSVPN -> "MasterDnsVPN"
+        TYPE_BYEDPI -> "ByeDPI"
         TYPE_TUIC -> "TUIC"
         TYPE_JUICITY -> "Juicity"
         TYPE_SHADOWTLS -> "ShadowTLS"
@@ -313,6 +319,7 @@ data class ProxyEntity(
             TYPE_WG -> wgBean
             TYPE_AWG -> awgBean
             TYPE_MASTERDNSVPN -> masterDnsVPNBean
+            TYPE_BYEDPI -> byeDPIBean
             TYPE_TUIC -> tuicBean
             TYPE_JUICITY -> juicityBean
             TYPE_SHADOWTLS -> shadowTLSBean
@@ -356,6 +363,7 @@ data class ProxyEntity(
             is OpenVPNBean -> false
             is OpenConnectBean -> false
             is CustomPluginBean -> false
+            is ByeDPIBean -> false
             else -> true
         }
     }
@@ -378,6 +386,7 @@ data class ProxyEntity(
             is TrustTunnelBean -> toUri()
             is AmneziaWGBean -> toAmneziaWGUri()
             is MasterDnsVPNBean -> toUri()
+            is ByeDPIBean -> ""
             is ShadowQUICBean -> if (subProtocol == ShadowQUICBean.SUB_PROTOCOL_SHADOW_QUIC) toUri() else toUniversalLink()
             is NekoBean -> ""
             else -> toUniversalLink()
@@ -545,6 +554,7 @@ data class ProxyEntity(
         wgBean = null
         awgBean = null
         masterDnsVPNBean = null
+        byeDPIBean = null
         tuicBean = null
         juicityBean = null
         shadowTLSBean = null
@@ -625,6 +635,11 @@ data class ProxyEntity(
             is MasterDnsVPNBean -> {
                 type = TYPE_MASTERDNSVPN
                 masterDnsVPNBean = bean
+            }
+
+            is ByeDPIBean -> {
+                type = TYPE_BYEDPI
+                byeDPIBean = bean
             }
 
             is TuicBean -> {
@@ -739,6 +754,7 @@ data class ProxyEntity(
                 TYPE_WG -> WireGuardSettingsActivity::class.java
                 TYPE_AWG -> AmneziaWGSettingsActivity::class.java
                 TYPE_MASTERDNSVPN -> MasterDnsVPNSettingsActivity::class.java
+                TYPE_BYEDPI -> ByeDPISettingsActivity::class.java
                 TYPE_TUIC -> TuicSettingsActivity::class.java
                 TYPE_JUICITY -> JuicitySettingsActivity::class.java
                 TYPE_SHADOWTLS -> ShadowTLSSettingsActivity::class.java

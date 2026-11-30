@@ -4191,6 +4191,13 @@ public class SingBoxOptions {
 
     }
 
+
+    public static class Outbound_ByeDPIOptions extends Outbound {
+
+        public String cli;
+
+    }
+
     public static class Outbound_HysteriaOptions extends Outbound {
 
         // Generate note: nested type DialerOptions

@@ -129,6 +129,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import moe.matsuri.nb4a.proxy.anytls.AnyTLSSettingsActivity
+import moe.matsuri.nb4a.proxy.byedpi.ByeDPISettingsActivity
 import moe.matsuri.nb4a.proxy.config.ConfigSettingActivity
 import moe.matsuri.nb4a.proxy.shadowtls.ShadowTLSSettingsActivity
 import java.net.InetSocketAddress
@@ -769,6 +770,9 @@ fun ConfigurationScreen(
                                         },
                                         Triple(stringResource(R.string.masterdnsvpn), Icons.Rounded.Public) {
                                             context.startActivity(Intent(context, MasterDnsVPNSettingsActivity::class.java))
+                                        },
+                                        Triple(stringResource(R.string.action_byedpi), Icons.Rounded.Terminal) {
+                                            context.startActivity(Intent(context, ByeDPISettingsActivity::class.java))
                                         },
                                         Triple(stringResource(R.string.action_direct), Icons.Rounded.Public) {
                                             context.startActivity(Intent(context, DirectSettingsActivity::class.java))

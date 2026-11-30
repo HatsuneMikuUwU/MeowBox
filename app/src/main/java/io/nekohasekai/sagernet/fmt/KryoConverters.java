@@ -22,6 +22,7 @@ import io.nekohasekai.sagernet.fmt.naive.NaiveBean;
 import io.nekohasekai.sagernet.fmt.shadowsocks.ShadowsocksBean;
 import io.nekohasekai.sagernet.fmt.shadowsocksr.ShadowsocksRBean;
 import moe.matsuri.nb4a.proxy.anytls.AnyTLSBean;
+import moe.matsuri.nb4a.proxy.byedpi.ByeDPIBean;
 import moe.matsuri.nb4a.proxy.shadowtls.ShadowTLSBean;
 import io.nekohasekai.sagernet.fmt.direct.DirectBean;
 import io.nekohasekai.sagernet.fmt.masque.MASQUEBean;
@@ -162,6 +163,12 @@ public class KryoConverters {
     public static MasterDnsVPNBean masterDnsVPNDeserialize(byte[] bytes) {
         if (JavaUtil.isEmpty(bytes)) return null;
         return deserialize(new MasterDnsVPNBean(), bytes);
+    }
+
+    @TypeConverter
+    public static ByeDPIBean byeDPIDeserialize(byte[] bytes) {
+        if (JavaUtil.isEmpty(bytes)) return null;
+        return deserialize(new ByeDPIBean(), bytes);
     }
 
     @TypeConverter

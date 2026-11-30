@@ -274,7 +274,8 @@ fun ProtocolPreferenceComposeScreen(
                                         item.key.equals("environment", ignoreCase = true) ||
                                         item.key.equals("extraPaths", ignoreCase = true) ||
                                         item.key.equals("resolvers", ignoreCase = true) ||
-                                        item.key.equals("domains", ignoreCase = true)
+                                        item.key.equals("domains", ignoreCase = true) ||
+                                        item.key.equals("cliStrategy", ignoreCase = true)
                                     val dialogMsgStr = item.dialogMessage?.resolve()
 
                                     PureComposeEditTextRow(
@@ -1208,6 +1209,24 @@ object ProtocolPreferenceSchemas {
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "arqDataNackRepeatSeconds", title = PrefText.Res(R.string.masterdnsvpn_arq_data_nack_repeat_seconds), icon = Icons.Rounded.SyncAlt, defaultValue = "1.0"),
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "arqTerminalDrainTimeoutSeconds", title = PrefText.Res(R.string.masterdnsvpn_arq_terminal_drain_timeout_seconds), icon = Icons.Rounded.LockOpen, defaultValue = "120.0"),
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "arqTerminalAckWaitTimeoutSeconds", title = PrefText.Res(R.string.masterdnsvpn_arq_terminal_ack_wait_timeout_seconds), icon = Icons.Rounded.Person, defaultValue = "90.0"),
+            ),
+        ),
+    )
+
+
+    val ByeDPI: List<PrefSectionSpec> = listOf(
+        PrefSectionSpec(
+            key = null,
+            title = null,
+            items = listOf(
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "name", title = PrefText.Res(R.string.profile_name), icon = Icons.Rounded.Badge),
+            ),
+        ),
+        PrefSectionSpec(
+            key = null,
+            title = PrefText.Res(R.string.action_byedpi),
+            items = listOf(
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "cliStrategy", title = PrefText.Res(R.string.byedpi_cli_strategy), icon = Icons.Rounded.Code),
             ),
         ),
     )

@@ -1229,4 +1229,11 @@
     <string name="masterdnsvpn_arq_data_nack_repeat_seconds">ARQ 数据 NACK 重复间隔（秒）</string>
     <string name="masterdnsvpn_arq_terminal_drain_timeout_seconds">ARQ 终止排空超时（秒）</string>
     <string name="masterdnsvpn_arq_terminal_ack_wait_timeout_seconds">ARQ 终止 ACK 等待超时（秒）</string>
+
+    <string name="action_byedpi" translatable="false">ByeDPI</string>
+    <string name="byedpi_cli_strategy">CLI 策略</string>
+    <string name="byedpi_chain_position_error">ByeDPI 只能作为代理链中的第一个配置。</string>
+    <string name="byedpi_front_proxy_error">ByeDPI 只能作为前置代理链中的第一个配置。</string>
+    <string name="byedpi_landing_proxy_error">ByeDPI 不允许作为落地代理。</string>
+    <string name="byedpi_proxy_set_error">代理集中不允许使用 ByeDPI。</string>
 </resources>
