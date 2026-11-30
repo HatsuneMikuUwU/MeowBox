@@ -15,7 +15,7 @@ private lateinit var localProperties: Properties
 fun Project.requireMetadata(): Properties {
     if (!::metadata.isInitialized) {
         metadata = Properties().apply {
-            load(rootProject.file("nb4a.properties").inputStream())
+            rootProject.file("nb4a.properties").inputStream().use { load(it) }
         }
     }
     return metadata
@@ -28,22 +28,33 @@ fun Project.requireLocalProperties(): Properties {
         if (!base64.isNullOrBlank()) {
             localProperties.load(Base64.getDecoder().decode(base64).inputStream())
         } else if (project.rootProject.file("local.properties").exists()) {
-            localProperties.load(rootProject.file("local.properties").inputStream())
+            rootProject.file("local.properties").inputStream().use { localProperties.load(it) }
         }
     }
     return localProperties
 }
 
+private val coreEnvPattern = Regex("""^export\s+(\w+)="?([^"]*)"?\s*$""")
+
+private fun Project.requireCoreEnv(): Map<String, String> {
+    val file = rootProject.file("buildScript/lib/core/get_source_env.sh")
+    if (!file.exists()) return emptyMap()
+    return file.readLines()
+        .mapNotNull { coreEnvPattern.matchEntire(it.trim()) }
+        .associate { it.groupValues[1] to it.groupValues[2] }
+}
+
 fun Project.setupCommon() {
+    val coreEnv = requireCoreEnv()
     android.apply {
         compileSdk {
             version = release(37) {
                 minorApiLevel = 2
             }
         }
-        ndkVersion = "30.0.16248370"
+        ndkVersion = coreEnv["ANDROID_NDK_VERSION"] ?: "30.0.16248370"
         defaultConfig {
-            minSdk = 24
+            minSdk = coreEnv["ANDROID_MIN_API"]?.toIntOrNull() ?: 24
             targetSdk = 37
         }
         buildTypes {
@@ -165,7 +176,7 @@ fun Project.setupApp() {
                 buildConfigField(
                     "String",
                     "PRE_VERSION_NAME",
-                    "\"${requireMetadata().getProperty("PRE_VERSION_NAME")}\""
+                    "\"${requireMetadata().getProperty("PRE_VERSION_NAME").orEmpty()}\""
                 )
             }
         }
