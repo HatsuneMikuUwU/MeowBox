@@ -307,9 +307,9 @@ object RawUpdater : GroupUpdater() {
                             proxies.add(SOCKSBean().apply {
                                 serverAddress = proxy["server"] as String
                                 serverPort = proxy["port"].toString().toInt()
-                                username = proxy["username"]?.toString()
-                                password = proxy["password"]?.toString()
-                                name = proxy["name"]?.toString()
+                                username = proxy["username"]?.toString().orEmpty().orEmpty()
+                                password = proxy["password"]?.toString().orEmpty().orEmpty().orEmpty()
+                                name = proxy["name"]?.toString().orEmpty().orEmpty().orEmpty()
                             })
                         }
 
@@ -320,7 +320,7 @@ object RawUpdater : GroupUpdater() {
                                 username = proxy["username"]?.toString()
                                 password = proxy["password"]?.toString()
                                 setTLS(proxy["tls"]?.toString() == "true")
-                                sni = proxy["sni"]?.toString()
+                                sni = proxy["sni"]?.toString().orEmpty()
                                 name = proxy["name"]?.toString()
                                 allowInsecure = proxy["skip-cert-verify"]?.toString() == "true"
                             })
@@ -400,7 +400,7 @@ object RawUpdater : GroupUpdater() {
 
                             for (opt in proxy) {
                                 when (opt.key) {
-                                    "name" -> bean.name = opt.value?.toString()
+                                    "name" -> bean.name = opt.value?.toString().orEmpty()
                                     "password" -> if (bean is TrojanBean) bean.password =
                                         opt.value?.toString()
 
@@ -438,7 +438,7 @@ object RawUpdater : GroupUpdater() {
                                             if (opt.value as? Boolean == true) "tls" else ""
                                     }
 
-                                    "servername", "sni" -> bean.sni = opt.value?.toString()
+                                    "servername", "sni" -> bean.sni = opt.value?.toString().orEmpty()
 
                                     "alpn" -> bean.alpn =
                                         (opt.value as? List<Any>)?.joinToString("\n")
@@ -477,13 +477,13 @@ object RawUpdater : GroupUpdater() {
                                                 "headers" -> (wsOpt.value as? Map<Any, Any?>)?.forEach { (key, value) ->
                                                     when (key.toString().lowercase()) {
                                                         "host" -> {
-                                                            bean.host = value?.toString()
+                                                            bean.host = value?.toString().orEmpty()
                                                         }
                                                     }
                                                 }
 
                                                 "path" -> {
-                                                    bean.path = wsOpt.value?.toString()
+                                                    bean.path = wsOpt.value?.toString().orEmpty()
                                                 }
 
                                                 "max-early-data" -> {
@@ -511,7 +511,7 @@ object RawUpdater : GroupUpdater() {
                                                 "host" -> bean.host =
                                                     (h2Opt.value as? List<Any>)?.joinToString("\n")
 
-                                                "path" -> bean.path = h2Opt.value?.toString()
+                                                "path" -> bean.path = h2Opt.value?.toString().orEmpty()
                                             }
                                         }
                                     }
@@ -691,7 +691,7 @@ object RawUpdater : GroupUpdater() {
 
                                     "alpn" -> {
                                         val alpn = (opt.value as? (List<String>))
-                                        bean.alpn = alpn?.joinToString("\n")
+                                        bean.alpn = alpn?.joinToString("\n").orEmpty().orEmpty()
                                     }
                                     "reality-pub-key", "public-key" -> bean.realityPubKey =
                                         opt.value.toString()

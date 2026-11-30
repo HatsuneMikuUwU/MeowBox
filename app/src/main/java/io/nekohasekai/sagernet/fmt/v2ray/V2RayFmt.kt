@@ -389,7 +389,7 @@ fun parseV2RayN(link: String): VMessBean {
 
     bean.name = vmessQRCode.ps
     bean.serverAddress = vmessQRCode.add
-    bean.serverPort = vmessQRCode.port.toIntOrNull()
+    bean.serverPort = vmessQRCode.port.toIntOrNull() ?: 0
     bean.encryption = vmessQRCode.scy
     bean.uuid = vmessQRCode.id
     bean.alterId = vmessQRCode.aid.toIntOrNull()
