@@ -4,12 +4,6 @@ set -euo pipefail
 source ../buildScript/lib/core/get_source_env.sh
 source ../buildScript/init/env_ndk.sh
 
-core_changelog="../../sing-box/docs/changelog.md"
-if [ -f "$core_changelog" ]; then
-  detected_version="$(sed -n 's/^#### \([0-9][^ ]*\).*/\1/p' "$core_changelog" | head -1)"
-  [ -n "$detected_version" ] && CORE_VERSION="$detected_version"
-fi
-
 export GOPATH="${GOPATH:-$(go env GOPATH)}"
 export PATH="$GOPATH/bin:$PATH"
 export CGO_ENABLED=1
