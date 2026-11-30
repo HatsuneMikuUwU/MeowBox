@@ -1,7 +1,6 @@
 package io.nekohasekai.sagernet.ktx
 
 
-import com.google.gson.JsonParser
 import io.nekohasekai.sagernet.fmt.AbstractBean
 import io.nekohasekai.sagernet.fmt.Serializable
 import io.nekohasekai.sagernet.fmt.http.parseHttp
@@ -30,7 +29,7 @@ import io.nekohasekai.sagernet.group.RawUpdater
 import java.io.ByteArrayOutputStream
 import java.util.zip.InflaterOutputStream
 import moe.matsuri.nb4a.proxy.anytls.parseAnytls
-import moe.matsuri.nb4a.utils.JavaUtil.gson
+import moe.matsuri.nb4a.utils.JsonUtil
 import moe.matsuri.nb4a.utils.Util
 import okhttp3.HttpUrl
 import org.json.JSONArray
@@ -40,7 +39,7 @@ import org.json.JSONObject
 // JSON & Base64
 
 fun JSONObject.toStringPretty(): String {
-    return gson.toJson(JsonParser.parseString(this.toString()))
+    return JsonUtil.prettyPrint(this.toString())
 }
 
 inline fun <reified T : Any> JSONArray.filterIsInstance(): List<T> {

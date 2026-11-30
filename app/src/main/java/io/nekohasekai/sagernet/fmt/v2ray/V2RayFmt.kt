@@ -2,7 +2,7 @@ package io.nekohasekai.sagernet.fmt.v2ray
 
 
 import android.text.TextUtils
-import com.google.gson.Gson
+import moe.matsuri.nb4a.utils.JsonUtil
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.fmt.http.HttpBean
 import io.nekohasekai.sagernet.fmt.trojan.TrojanBean
@@ -376,7 +376,7 @@ fun parseV2RayN(link: String): VMessBean {
         return parseCsvVMess(result)
     }
     val bean = VMessBean()
-    val vmessQRCode = Gson().fromJson(result, VmessQRCode::class.java)
+    val vmessQRCode = JsonUtil.fromJsonToObject(result, VmessQRCode::class.java)
 
     // Although VmessQRCode fields are non null, looks like Gson may still create null fields
     if (TextUtils.isEmpty(vmessQRCode.add)
@@ -487,7 +487,7 @@ fun VMessBean.toV2rayN(): String {
         alpn = bean.alpn.replace("\n", ",")
         fp = bean.utlsFingerprint
     }.let {
-        NGUtil.encode(Gson().toJson(it))
+        NGUtil.encode(JsonUtil.toCompactJson(it))
     }
 }
 
@@ -718,9 +718,8 @@ fun buildSingBoxOutboundStreamSettings(bean: StandardV2RayBean): V2RayTransportO
             // Merge xhttpExtra JSON config if present
             if (bean.xhttpExtra.isNotBlank()) {
                 try {
-                    val gson = Gson()
                     // Convert base config to JSON
-                    val baseJson = JSONObject(gson.toJson(baseConfig))
+                    val baseJson = JSONObject(JsonUtil.toCompactJson(baseConfig))
                     // Parse extra config
                     val extraJson = JSONObject(bean.xhttpExtra)
                     // Merge extra fields into base config
@@ -760,7 +759,7 @@ fun buildSingBoxOutboundStreamSettings(bean: StandardV2RayBean): V2RayTransportO
                         }
                     }
                     // Convert merged JSON back to object
-                    return gson.fromJson(baseJson.toString(), V2RayTransportOptions_XHTTPOptions::class.java)
+                    return JsonUtil.fromJsonToObject(baseJson.toString(), V2RayTransportOptions_XHTTPOptions::class.java)
                 } catch (e: Exception) {
                     // If parsing fails, return base config
                     e.printStackTrace()

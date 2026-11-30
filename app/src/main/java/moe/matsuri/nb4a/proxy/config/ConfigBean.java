@@ -4,7 +4,10 @@ import androidx.annotation.NonNull;
 
 import com.esotericsoftware.kryo.io.ByteBufferInput;
 import com.esotericsoftware.kryo.io.ByteBufferOutput;
-import com.google.gson.JsonObject;
+import kotlinx.serialization.json.JsonElement;
+import kotlinx.serialization.json.JsonObject;
+import kotlinx.serialization.json.JsonPrimitive;
+import moe.matsuri.nb4a.utils.JsonUtil;
 
 import org.jetbrains.annotations.NotNull;
 
@@ -52,9 +55,12 @@ public class ConfigBean extends InternalBean {
     public String displayType() {
         if (type != null && type == 1 && JavaUtil.isNotBlank(config)) {
             try {
-                JsonObject json = JavaUtil.gson.fromJson(config, JsonObject.class);
-                if (json != null && json.has("type")) {
-                    return json.get("type").getAsString() + " (sing-box)";
+                JsonObject json = JsonUtil.parseJsonObject(config);
+                if (json != null && json.containsKey("type")) {
+                    JsonElement typeEl = json.get("type");
+                    if (typeEl instanceof JsonPrimitive) {
+                        return ((JsonPrimitive) typeEl).getContent() + " (sing-box)";
+                    }
                 }
             } catch (Exception ignored) {
             }

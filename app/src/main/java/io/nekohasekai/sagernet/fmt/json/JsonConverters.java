@@ -1,4 +1,4 @@
-package io.nekohasekai.sagernet.fmt.gson;
+package io.nekohasekai.sagernet.fmt.json;
 
 import androidx.room.TypeConverter;
 
@@ -9,27 +9,28 @@ import java.util.Set;
 import kotlin.collections.CollectionsKt;
 import kotlin.collections.SetsKt;
 import moe.matsuri.nb4a.utils.JavaUtil;
+import moe.matsuri.nb4a.utils.JsonUtil;
 
-public class GsonConverters {
+public class JsonConverters {
 
     @TypeConverter
     public static String toJson(Object value) {
         if (value instanceof Collection) {
             if (((Collection<?>) value).isEmpty()) return "";
         }
-        return JavaUtil.gson.toJson(value);
+        return JsonUtil.toJson(value);
     }
 
     @TypeConverter
     public static List toList(String value) {
         if (JavaUtil.isNullOrBlank(value)) return CollectionsKt.listOf();
-        return JavaUtil.gson.fromJson(value, List.class);
+        return JsonUtil.parseToList(value);
     }
 
     @TypeConverter
     public static Set toSet(String value) {
         if (JavaUtil.isNullOrBlank(value)) return SetsKt.setOf();
-        return JavaUtil.gson.fromJson(value, Set.class);
+        return JsonUtil.parseToSet(value);
     }
 
 }

@@ -66,7 +66,7 @@ import moe.matsuri.nb4a.proxy.anytls.buildSingBoxOutboundAnyTLSBean
 import moe.matsuri.nb4a.proxy.config.ConfigBean
 import moe.matsuri.nb4a.proxy.shadowtls.ShadowTLSBean
 import moe.matsuri.nb4a.proxy.shadowtls.buildSingBoxOutboundShadowTLSBean
-import moe.matsuri.nb4a.utils.JavaUtil.gson
+import moe.matsuri.nb4a.utils.JsonUtil
 import moe.matsuri.nb4a.utils.Util
 import moe.matsuri.nb4a.utils.listByLineOrComma
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -116,7 +116,7 @@ private fun serverHostOf(bean: AbstractBean): String? {
     val fallback = bean.serverAddress?.takeIf { it.isNotBlank() }
     if (bean is ConfigBean) {
         return try {
-            val map = gson.fromJson(bean.config, mutableMapOf<String, Any>().javaClass)
+            val map = JsonUtil.parseToMap(bean.config)
             map["server"]?.toString()?.takeIf { it.isNotBlank() } ?: fallback
         } catch (_: Exception) {
             fallback
@@ -1080,7 +1080,7 @@ fun buildConfig(
 
             if (it is ConfigBean) {
                 var config = mutableMapOf<String, Any>()
-                config = gson.fromJson(it.config, config.javaClass)
+                config = JsonUtil.parseToMap(it.config)
                 config["server"]?.apply {
                     serverAddr = toString()
                 }
@@ -1285,7 +1285,7 @@ fun buildConfig(
         val configMap = it.asMap()
         Util.mergeJSON(configMap, proxy.requireBean().customConfigJson)
         var tunedJson = ConnectionOptions.apply(
-            gson.toJson(configMap),
+            JsonUtil.toJson(configMap),
             DataStore.udpTimeout,
             "off",
             0,

@@ -1,41 +1,19 @@
 package moe.matsuri.nb4a;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonSerializationContext;
-import com.google.gson.JsonSerializer;
-import com.google.gson.ToNumberPolicy;
-import com.google.gson.TypeAdapter;
-import com.google.gson.TypeAdapterFactory;
-import com.google.gson.annotations.SerializedName;
-import com.google.gson.reflect.TypeToken;
-
-import java.lang.reflect.Type;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import moe.matsuri.nb4a.utils.Util;
+import moe.matsuri.nb4a.utils.JsonName;
+import moe.matsuri.nb4a.utils.JsonUtil;
 
 public class SingBoxOptions {
 
     // base
 
-    private static final Gson gsonSingbox = new GsonBuilder()
-            .registerTypeHierarchyAdapter(SingBoxOption.class, new SingBoxOptionSerializer())
-            .setPrettyPrinting()
-            .setNumberToNumberStrategy(ToNumberPolicy.LONG_OR_DOUBLE)
-            .setObjectToNumberStrategy(ToNumberPolicy.LONG_OR_DOUBLE)
-            .setLenient()
-            .disableHtmlEscaping()
-            .create();
-
-    private static final Type MAP_TYPE = TypeToken.getParameterized(Map.class, String.class, Object.class).getType();
-
     public static class SingBoxOption {
 
-        public transient Map<String, Object> _hack_config_map; // 仍然用普通json方式合并，所以Object内不要使用 _hack
+        public transient Map<String, Object> _hack_config_map;
 
         public transient String _hack_custom_config;
 
@@ -44,7 +22,7 @@ public class SingBoxOptions {
         }
 
         public Map<String, Object> asMap() {
-            return gsonSingbox.fromJson(gsonSingbox.toJson(this), MAP_TYPE);
+            return JsonUtil.singBoxOptionToMap(this);
         }
 
     }
@@ -59,42 +37,7 @@ public class SingBoxOptions {
         }
 
         public Map<String, Object> getBasicMap() {
-            Map<String, Object> map = gsonSingbox.fromJson(config, MAP_TYPE);
-            if (map == null) {
-                map = new HashMap<>();
-            }
-            return map;
-        }
-    }
-
-    // 自定义序列化器
-    public static class SingBoxOptionSerializer implements JsonSerializer<SingBoxOption> {
-        @Override
-        @SuppressWarnings("unchecked")
-        public JsonElement serialize(SingBoxOption src, Type typeOfSrc, JsonSerializationContext context) {
-            // 拿到原始的 delegate（默认序列化器）
-            TypeAdapter<?> delegate = gsonSingbox.getDelegateAdapter(
-                    new TypeAdapterFactory() {
-                        @Override
-                        public <T> TypeAdapter<T> create(Gson gson, TypeToken<T> type) {
-                            return null; // 返回 null，表示只作为“跳过当前自定义”的 marker
-                        }
-                    },
-                    TypeToken.get(src.getClass())
-            );
-            Map<String, Object> map;
-            if (src instanceof CustomSingBoxOption) {
-                map = ((CustomSingBoxOption) src).getBasicMap();
-            } else {
-                map = gsonSingbox.fromJson(((TypeAdapter<SingBoxOption>) delegate).toJson(src), MAP_TYPE);
-            }
-            if (src._hack_config_map != null && !src._hack_config_map.isEmpty()) {
-                Util.INSTANCE.mergeMap(map, src._hack_config_map);
-            }
-            if (src._hack_custom_config != null && !src._hack_custom_config.isBlank()) {
-                Util.INSTANCE.mergeJSON(map, src._hack_custom_config);
-            }
-            return gsonSingbox.toJsonTree(map);
+            return JsonUtil.parseToMap(config);
         }
     }
 
@@ -148,7 +91,7 @@ public class SingBoxOptions {
 
         public List<String> outbounds;
 
-        @SerializedName("default")
+        @JsonName("default")
         public String default_;
 
     }
@@ -312,7 +255,7 @@ public class SingBoxOptions {
 
         public List<DNSRule> rules;
 
-        @SerializedName("final")
+        @JsonName("final")
         public String final_;
 
         public Boolean reverse_mapping;
@@ -1100,7 +1043,7 @@ public class SingBoxOptions {
 
         public List<RuleSet> rule_set;
 
-        @SerializedName("final")
+        @JsonName("final")
         public String final_;
 
         public Boolean find_process;
@@ -4905,7 +4848,7 @@ public class SingBoxOptions {
 
         public List<String> outbounds;
 
-        @SerializedName("default")
+        @JsonName("default")
         public String default_;
 
     }
@@ -5138,34 +5081,34 @@ public class SingBoxOptions {
         public String path;
 
         // Advanced field from extra config
-        public com.google.gson.JsonElement download;
-        public com.google.gson.JsonElement xmux;
+        public kotlinx.serialization.json.JsonElement download;
+        public kotlinx.serialization.json.JsonElement xmux;
         public Map<String, String> headers;
-        public com.google.gson.JsonElement x_padding_bytes;
-        public com.google.gson.JsonElement no_grpc_header;
-        public com.google.gson.JsonElement sc_max_each_post_bytes;
-        public com.google.gson.JsonElement sc_min_posts_interval_ms;
-        public com.google.gson.JsonElement x_padding_obfs_mode;
-        public com.google.gson.JsonElement x_padding_key;
-        public com.google.gson.JsonElement x_padding_header;
-        public com.google.gson.JsonElement x_padding_placement;
-        public com.google.gson.JsonElement x_padding_method;
-        public com.google.gson.JsonElement uplink_http_method;
-        public com.google.gson.JsonElement session_placement;
-        public com.google.gson.JsonElement session_key;
-        public com.google.gson.JsonElement session_id_table;
-        public com.google.gson.JsonElement session_id_length;
-        public com.google.gson.JsonElement congestion_controller;
-        public com.google.gson.JsonElement cwnd;
-        public com.google.gson.JsonElement seq_placement;
-        public com.google.gson.JsonElement seq_key;
-        public com.google.gson.JsonElement uplink_data_placement;
-        public com.google.gson.JsonElement uplink_data_key;
-        public com.google.gson.JsonElement uplink_chunk_size;
-        public com.google.gson.JsonElement no_sse_header;
-        public com.google.gson.JsonElement sc_max_buffered_posts;
-        public com.google.gson.JsonElement sc_stream_up_server_secs;
-        public com.google.gson.JsonElement server_max_header_bytes;
+        public kotlinx.serialization.json.JsonElement x_padding_bytes;
+        public kotlinx.serialization.json.JsonElement no_grpc_header;
+        public kotlinx.serialization.json.JsonElement sc_max_each_post_bytes;
+        public kotlinx.serialization.json.JsonElement sc_min_posts_interval_ms;
+        public kotlinx.serialization.json.JsonElement x_padding_obfs_mode;
+        public kotlinx.serialization.json.JsonElement x_padding_key;
+        public kotlinx.serialization.json.JsonElement x_padding_header;
+        public kotlinx.serialization.json.JsonElement x_padding_placement;
+        public kotlinx.serialization.json.JsonElement x_padding_method;
+        public kotlinx.serialization.json.JsonElement uplink_http_method;
+        public kotlinx.serialization.json.JsonElement session_placement;
+        public kotlinx.serialization.json.JsonElement session_key;
+        public kotlinx.serialization.json.JsonElement session_id_table;
+        public kotlinx.serialization.json.JsonElement session_id_length;
+        public kotlinx.serialization.json.JsonElement congestion_controller;
+        public kotlinx.serialization.json.JsonElement cwnd;
+        public kotlinx.serialization.json.JsonElement seq_placement;
+        public kotlinx.serialization.json.JsonElement seq_key;
+        public kotlinx.serialization.json.JsonElement uplink_data_placement;
+        public kotlinx.serialization.json.JsonElement uplink_data_key;
+        public kotlinx.serialization.json.JsonElement uplink_chunk_size;
+        public kotlinx.serialization.json.JsonElement no_sse_header;
+        public kotlinx.serialization.json.JsonElement sc_max_buffered_posts;
+        public kotlinx.serialization.json.JsonElement sc_stream_up_server_secs;
+        public kotlinx.serialization.json.JsonElement server_max_header_bytes;
 
     }
 

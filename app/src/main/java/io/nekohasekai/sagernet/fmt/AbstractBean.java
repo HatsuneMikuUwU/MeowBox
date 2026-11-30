@@ -11,6 +11,7 @@ import java.util.Arrays;
 
 import io.nekohasekai.sagernet.ktx.NetsKt;
 import moe.matsuri.nb4a.utils.JavaUtil;
+import moe.matsuri.nb4a.utils.JsonUtil;
 
 public abstract class AbstractBean extends Serializable {
 
@@ -142,6 +143,6 @@ public abstract class AbstractBean extends Serializable {
     @NotNull
     @Override
     public String toString() {
-        return getClass().getSimpleName() + " " + JavaUtil.gson.toJson(this);
+        return getClass().getSimpleName() + " " + JsonUtil.toJson(this);
     }
 }
