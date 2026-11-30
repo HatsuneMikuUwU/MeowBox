@@ -96,8 +96,9 @@ object JsonUtil {
         if (src._hack_config_map != null && src._hack_config_map.isNotEmpty()) {
             Util.mergeMap(map, src._hack_config_map)
         }
-        if (!src._hack_custom_config.isNullOrBlank()) {
-            Util.mergeJSON(map, src._hack_custom_config)
+        val customCfg = src._hack_custom_config
+        if (!customCfg.isNullOrBlank()) {
+            Util.mergeJSON(map, customCfg)
         }
         return map
     }

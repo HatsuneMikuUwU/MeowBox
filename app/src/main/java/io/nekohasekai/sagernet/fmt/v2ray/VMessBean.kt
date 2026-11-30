@@ -9,12 +9,10 @@ class VMessBean : StandardV2RayBean() {
     override fun initializeDefaultValues() {
         super.initializeDefaultValues()
 
-        alterId = alterId != null ? alterId : 0
-        
         if (alterId == -1) {
-            encryption = encryption.isNotBlank() ? encryption : ""
-        } else if (!isVLESS()) {
-            encryption = encryption.isNotBlank() ? encryption : "auto"
+            if (encryption.isBlank()) encryption = ""
+        } else if (!isVLESS) {
+            if (encryption.isBlank()) encryption = "auto"
         }
     }
 

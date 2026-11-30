@@ -40,8 +40,8 @@ class NaiveSettingsActivity : ProfileSettingsActivity<NaiveBean>() {
         certificates = DataStore.serverCertificates
         extraHeaders = DataStore.serverHeaders.replace("\r\n", "\n")
         insecureConcurrency = DataStore.serverInsecureConcurrency
-        sUoT = DataStore.profileCacheStore.getBoolean("sUoT")
-        noPostQuantum = DataStore.profileCacheStore.getBoolean("noPostQuantum")
+        sUoT = DataStore.profileCacheStore.getBoolean("sUoT") ?: false
+        noPostQuantum = DataStore.profileCacheStore.getBoolean("noPostQuantum") ?: false
         idleTimeout = DataStore.profileCacheStore.getString("idleTimeout")?.toIntOrNull() ?: 0
         tunnelTimeout = DataStore.profileCacheStore.getString("tunnelTimeout")?.toIntOrNull() ?: 0
     }

@@ -180,9 +180,9 @@ abstract class StandardV2RayBean : AbstractBean() {
             "kcp" -> {
                 output.writeString(mKcpSeed)
                 output.writeString(headerType)
-                output.writeInt(kcpMtu == null ? 0 : kcpMtu)
-                output.writeInt(kcpTti == null ? 0 : kcpTti)
-                output.writeInt(kcpCwndMultiplier == null ? 0 : kcpCwndMultiplier)
+                output.writeInt(kcpMtu)
+                output.writeInt(kcpTti)
+                output.writeInt(kcpCwndMultiplier)
             }
         }
 
@@ -281,11 +281,11 @@ abstract class StandardV2RayBean : AbstractBean() {
                 if (version >= 9) {
                 val mtu = input.readInt()
                 val tti = input.readInt()
-                kcpMtu = mtu == 0 ? null : mtu
-                kcpTti = tti == 0 ? null : tti
+                kcpMtu = mtu
+                kcpTti = tti
                 if (version >= 10) {
                 val cwnd = input.readInt()
-                kcpCwndMultiplier = cwnd == 0 ? null : cwnd
+                kcpCwndMultiplier = cwnd
                 }
                 }
                 }
@@ -376,11 +376,6 @@ abstract class StandardV2RayBean : AbstractBean() {
         // Note: kcp fields are read in the switch case above when version >= 6
     }
 
-    fun isVLESS(): Boolean {
-        if (this is VMessBean) {
-            Integer aid = (this as VMessBean).alterId
-            return aid == -1
-        }
-        return false
-    }
+    val isVLESS: Boolean
+        get() = this is VMessBean && alterId == -1
 }

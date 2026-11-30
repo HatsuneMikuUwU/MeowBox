@@ -44,8 +44,8 @@ class ConfigBean : InternalBean() {
         if (type == 1 && config.isNotBlank()) {
             try {
                 val json = JsonUtil.parseJsonObject(config)
-                if (json.containsKey("type")) {
-                    val typeEl = json.get("type")
+                if (json != null && json.containsKey("type")) {
+                    val typeEl = json["type"]
                     if (typeEl is JsonPrimitive) {
                         return typeEl.content + " (sing-box)"
                     }

@@ -70,7 +70,7 @@ class SubscriptionBean : Serializable() {
 
         // v4
         output.writeBoolean(Boolean.TRUE.equals(hwidEnabled))
-        output.writeInt(spoofApp != null ? spoofApp : 0)
+        output.writeInt(spoofApp)
         output.writeString(hwid)
         output.writeBoolean(Boolean.TRUE.equals(spoofDevice))
         output.writeString(devicePresetId)

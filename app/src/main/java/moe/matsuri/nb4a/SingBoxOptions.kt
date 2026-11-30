@@ -518,12 +518,12 @@ object SingBoxOptions {
         @JvmField var network: List<String>? = null
         @JvmField var auth_user: List<String>? = null
         @JvmField var protocol: List<String>? = null
-        @JvmField var domain: List<String>? = null
-        @JvmField var domain_suffix: List<String>? = null
-        @JvmField var domain_keyword: List<String>? = null
-        @JvmField var domain_regex: List<String>? = null
+        @JvmField var domain: MutableList<String>? = null
+        @JvmField var domain_suffix: MutableList<String>? = null
+        @JvmField var domain_keyword: MutableList<String>? = null
+        @JvmField var domain_regex: MutableList<String>? = null
         @JvmField var source_ip_cidr: List<String>? = null
-        @JvmField var ip_cidr: List<String>? = null
+        @JvmField var ip_cidr: MutableList<String>? = null
         @JvmField var source_port: MutableList<Int>? = null
         @JvmField var source_port_range: MutableList<String>? = null
         @JvmField var port: MutableList<Int>? = null
@@ -549,10 +549,10 @@ object SingBoxOptions {
         @JvmField var network: List<String>? = null
         @JvmField var auth_user: List<String>? = null
         @JvmField var protocol: List<String>? = null
-        @JvmField var domain: List<String>? = null
-        @JvmField var domain_suffix: List<String>? = null
-        @JvmField var domain_keyword: List<String>? = null
-        @JvmField var domain_regex: List<String>? = null
+        @JvmField var domain: MutableList<String>? = null
+        @JvmField var domain_suffix: MutableList<String>? = null
+        @JvmField var domain_keyword: MutableList<String>? = null
+        @JvmField var domain_regex: MutableList<String>? = null
         @JvmField var geosite: List<String>? = null
         @JvmField var source_ip_cidr: List<String>? = null
         @JvmField var source_port: MutableList<Int>? = null
@@ -983,7 +983,7 @@ object SingBoxOptions {
     }
 
     open class InboundACMEOptions : SingBoxOption() {
-        @JvmField var domain: List<String>? = null
+        @JvmField var domain: MutableList<String>? = null
         @JvmField var data_directory: String? = null
         @JvmField var default_server_name: String? = null
         @JvmField var email: String? = null
@@ -2236,15 +2236,15 @@ object SingBoxOptions {
         @JvmField var network: List<String>? = null
         @JvmField var auth_user: List<String>? = null
         @JvmField var protocol: List<String>? = null
-        @JvmField var domain: List<String>? = null
-        @JvmField var domain_suffix: List<String>? = null
-        @JvmField var domain_keyword: List<String>? = null
-        @JvmField var domain_regex: List<String>? = null
+        @JvmField var domain: MutableList<String>? = null
+        @JvmField var domain_suffix: MutableList<String>? = null
+        @JvmField var domain_keyword: MutableList<String>? = null
+        @JvmField var domain_regex: MutableList<String>? = null
         @JvmField var rule_set: MutableList<String>? = null
         @JvmField var source_ip_is_private: Boolean? = null
         @JvmField var ip_is_private: Boolean? = null
         @JvmField var source_ip_cidr: List<String>? = null
-        @JvmField var ip_cidr: List<String>? = null
+        @JvmField var ip_cidr: MutableList<String>? = null
         @JvmField var source_port: MutableList<Int>? = null
         @JvmField var source_port_range: MutableList<String>? = null
         @JvmField var port: MutableList<Int>? = null
@@ -2267,10 +2267,10 @@ object SingBoxOptions {
         @JvmField var network: List<String>? = null
         @JvmField var auth_user: List<String>? = null
         @JvmField var protocol: List<String>? = null
-        @JvmField var domain: List<String>? = null
-        @JvmField var domain_suffix: List<String>? = null
-        @JvmField var domain_keyword: List<String>? = null
-        @JvmField var domain_regex: List<String>? = null
+        @JvmField var domain: MutableList<String>? = null
+        @JvmField var domain_suffix: MutableList<String>? = null
+        @JvmField var domain_keyword: MutableList<String>? = null
+        @JvmField var domain_regex: MutableList<String>? = null
         @JvmField var rule_set: MutableList<String>? = null
         @JvmField var source_ip_cidr: List<String>? = null
         @JvmField var source_port: MutableList<Int>? = null

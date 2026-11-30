@@ -110,7 +110,7 @@ fun parseAnytls(url: String): AnyTLSBean {
     return AnyTLSBean().apply {
         serverAddress = link.host
         serverPort = link.port
-        name = link.fragment
+        name = link.fragment.orEmpty()
         password = link.username
         sni = link.queryParameter("sni") ?: ""
         link.queryParameter("insecure")?.also {
