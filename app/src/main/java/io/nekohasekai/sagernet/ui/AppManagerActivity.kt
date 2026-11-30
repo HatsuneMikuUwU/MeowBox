@@ -36,7 +36,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Deselect
 import androidx.compose.material.icons.rounded.SwapHoriz
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
@@ -47,12 +46,15 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import io.nekohasekai.sagernet.ui.components.FloatingTopBar
+import io.nekohasekai.sagernet.ui.components.blurBackdropSource
+import io.nekohasekai.sagernet.ui.components.floatingTopBarSpace
+import io.nekohasekai.sagernet.ui.components.rememberBlurBackdrop
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -152,68 +154,18 @@ class AppManagerActivity : ThemedActivity() {
                 }
             }
 
+            val backdrop = rememberBlurBackdrop()
+            val topSpace = floatingTopBarSpace()
             Scaffold(
                 containerColor = screenContainerColor(),
-                topBar = {
-                    TopAppBar(
-                        title = { Text(stringResource(R.string.proxied_apps), fontWeight = FontWeight.Bold) },
-                        navigationIcon = {
-                            IconButton(onClick = hapticClick { finish() }) {
-                                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
-                            }
-                        },
-                        actions = {
-                            ExpressiveSwitch(
-                                checked = proxyAppsEnabled,
-                                onCheckedChange = hapticBooleanChange {
-                                    proxyAppsEnabled = it
-                                    DataStore.proxyApps = it
-                                },
-                                modifier = Modifier.padding(end = 6.dp),
-                            )
-                            Box {
-                                IconButton(onClick = hapticClick { menuOpen = true }) {
-                                    Icon(Icons.Rounded.MoreVert, contentDescription = "More")
-                                }
-                                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                                    DropdownMenuItem(
-                                        text = { Text(stringResource(R.string.action_invert_selections)) },
-                                        leadingIcon = { Icon(Icons.Rounded.SwapHoriz, null) },
-                                        onClick = hapticClick {
-                                            menuOpen = false
-                                            val allVisible = filtered.map { it.packageName }.toSet()
-                                            val next = (selectedPackages - allVisible) + (allVisible - selectedPackages)
-                                            persist(next)
-                                        },
-                                    )
-                                    DropdownMenuItem(
-                                        text = { Text(stringResource(R.string.clear_selections)) },
-                                        leadingIcon = { Icon(Icons.Rounded.Deselect, null) },
-                                        onClick = hapticClick {
-                                            menuOpen = false
-                                            persist(emptySet())
-                                        },
-                                    )
-                                    DropdownMenuItem(
-                                        text = { Text(stringResource(R.string.action_copy)) },
-                                        leadingIcon = { Icon(Icons.Rounded.ContentCopy, null) },
-                                        onClick = hapticClick {
-                                            menuOpen = false
-                                            SagerNet.trySetPrimaryClip(selectedPackages.joinToString("\n"))
-                                            showComposeSnackbar(getString(R.string.copy_success))
-                                        },
-                                    )
-                                }
-                            }
-                        },
-                    )
-                },
             ) { padding ->
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(padding),
-                ) {
+                Box(modifier = Modifier.fillMaxSize()) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .blurBackdropSource(backdrop)
+                            .padding(top = topSpace + 4.dp, bottom = padding.calculateBottomPadding()),
+                    ) {
                     SingleChoiceSegmentedButtonRow(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -333,6 +285,57 @@ class AppManagerActivity : ThemedActivity() {
                             }
                         }
                     }
+                    }
+                    FloatingTopBar(
+                        title = stringResource(R.string.proxied_apps),
+                        onBack = { finish() },
+                        backdrop = backdrop,
+                        actions = {
+                            ExpressiveSwitch(
+                                checked = proxyAppsEnabled,
+                                onCheckedChange = hapticBooleanChange {
+                                    proxyAppsEnabled = it
+                                    DataStore.proxyApps = it
+                                },
+                                modifier = Modifier.padding(end = 6.dp),
+                            )
+                            Box {
+                                IconButton(onClick = hapticClick { menuOpen = true }) {
+                                    Icon(Icons.Rounded.MoreVert, contentDescription = "More")
+                                }
+                                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.action_invert_selections)) },
+                                        leadingIcon = { Icon(Icons.Rounded.SwapHoriz, null) },
+                                        onClick = hapticClick {
+                                            menuOpen = false
+                                            val allVisible = filtered.map { it.packageName }.toSet()
+                                            val next = (selectedPackages - allVisible) + (allVisible - selectedPackages)
+                                            persist(next)
+                                        },
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.clear_selections)) },
+                                        leadingIcon = { Icon(Icons.Rounded.Deselect, null) },
+                                        onClick = hapticClick {
+                                            menuOpen = false
+                                            persist(emptySet())
+                                        },
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.action_copy)) },
+                                        leadingIcon = { Icon(Icons.Rounded.ContentCopy, null) },
+                                        onClick = hapticClick {
+                                            menuOpen = false
+                                            SagerNet.trySetPrimaryClip(selectedPackages.joinToString("\n"))
+                                            showComposeSnackbar(getString(R.string.copy_success))
+                                        },
+                                    )
+                                }
+                            }
+                        },
+                        modifier = Modifier.align(Alignment.TopCenter),
+                    )
                 }
             }
         }

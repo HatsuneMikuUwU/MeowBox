@@ -26,7 +26,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
@@ -35,8 +34,11 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import io.nekohasekai.sagernet.ui.components.FloatingTopBar
+import io.nekohasekai.sagernet.ui.components.blurBackdropSource
+import io.nekohasekai.sagernet.ui.components.floatingTopBarSpace
+import io.nekohasekai.sagernet.ui.components.rememberBlurBackdrop
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -112,82 +114,18 @@ class AppListActivity : ThemedActivity() {
                 }
             }
 
+            val backdrop = rememberBlurBackdrop()
+            val topSpace = floatingTopBarSpace()
             Scaffold(
                 containerColor = screenContainerColor(),
-                topBar = {
-                    TopAppBar(
-                        title = { Text(stringResource(R.string.apps), fontWeight = FontWeight.Bold) },
-                        navigationIcon = {
-                            IconButton(onClick = hapticClick { finish() }) {
-                                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
-                            }
-                        },
-                        actions = {
-                            var moreOpen by remember { mutableStateOf(false) }
-                            IconButton(onClick = hapticClick {
-                                DataStore.routePackages = selectedPackages.joinToString("\n")
-                                setResult(RESULT_OK)
-                                finish()
-                            }) {
-                                Icon(Icons.Rounded.Check, contentDescription = stringResource(R.string.apply))
-                            }
-                            Box {
-                                IconButton(onClick = hapticClick { moreOpen = true }) {
-                                    Icon(Icons.Rounded.MoreVert, contentDescription = "More")
-                                }
-                                DropdownMenu(expanded = moreOpen, onDismissRequest = { moreOpen = false }) {
-                                    DropdownMenuItem(
-                                        text = { Text(stringResource(R.string.action_invert_selections)) },
-                                        leadingIcon = { Icon(Icons.Rounded.SwapHoriz, null) },
-                                        onClick = hapticClick {
-                                            moreOpen = false
-                                            val allVisible = filtered.map { it.packageName }.toSet()
-                                            selectedPackages = (selectedPackages - allVisible) + (allVisible - selectedPackages)
-                                        },
-                                    )
-                                    DropdownMenuItem(
-                                        text = { Text(stringResource(R.string.clear_selections)) },
-                                        leadingIcon = { Icon(Icons.Rounded.ClearAll, null) },
-                                        onClick = hapticClick {
-                                            moreOpen = false
-                                            selectedPackages = emptySet()
-                                        },
-                                    )
-                                    DropdownMenuItem(
-                                        text = { Text(stringResource(R.string.action_export_clipboard)) },
-                                        leadingIcon = { Icon(Icons.Rounded.ContentCopy, null) },
-                                        onClick = hapticClick {
-                                            moreOpen = false
-                                            SagerNet.trySetPrimaryClip(selectedPackages.joinToString("\n"))
-                                            showComposeSnackbar(getString(R.string.copy_success))
-                                        },
-                                    )
-                                    DropdownMenuItem(
-                                        text = { Text(stringResource(R.string.action_import)) },
-                                        leadingIcon = { Icon(Icons.Rounded.ContentPaste, null) },
-                                        onClick = hapticClick {
-                                            moreOpen = false
-                                            val clip = SagerNet.getClipboardText()
-                                            if (clip.isNotBlank()) {
-                                                val imported = clip.lineSequence()
-                                                    .map { it.trim() }
-                                                    .filter { it.isNotEmpty() }
-                                                    .toSet()
-                                                selectedPackages = selectedPackages + imported
-                                            }
-                                        },
-                                    )
-                                }
-                            }
-                        },
-                    )
-                },
             ) { padding ->
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(padding),
-                ) {
+                Box(modifier = Modifier.fillMaxSize()) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .blurBackdropSource(backdrop)
+                            .padding(top = topSpace + 4.dp, bottom = padding.calculateBottomPadding()),
+                    ) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -279,6 +217,71 @@ class AppListActivity : ThemedActivity() {
                             }
                         }
                     }
+                    }
+                    FloatingTopBar(
+                        title = stringResource(R.string.apps),
+                        onBack = { finish() },
+                        backdrop = backdrop,
+                        actions = {
+                            var moreOpen by remember { mutableStateOf(false) }
+                            IconButton(onClick = hapticClick {
+                                DataStore.routePackages = selectedPackages.joinToString("\n")
+                                setResult(RESULT_OK)
+                                finish()
+                            }) {
+                                Icon(Icons.Rounded.Check, contentDescription = stringResource(R.string.apply))
+                            }
+                            Box {
+                                IconButton(onClick = hapticClick { moreOpen = true }) {
+                                    Icon(Icons.Rounded.MoreVert, contentDescription = "More")
+                                }
+                                DropdownMenu(expanded = moreOpen, onDismissRequest = { moreOpen = false }) {
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.action_invert_selections)) },
+                                        leadingIcon = { Icon(Icons.Rounded.SwapHoriz, null) },
+                                        onClick = hapticClick {
+                                            moreOpen = false
+                                            val allVisible = filtered.map { it.packageName }.toSet()
+                                            selectedPackages = (selectedPackages - allVisible) + (allVisible - selectedPackages)
+                                        },
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.clear_selections)) },
+                                        leadingIcon = { Icon(Icons.Rounded.ClearAll, null) },
+                                        onClick = hapticClick {
+                                            moreOpen = false
+                                            selectedPackages = emptySet()
+                                        },
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.action_export_clipboard)) },
+                                        leadingIcon = { Icon(Icons.Rounded.ContentCopy, null) },
+                                        onClick = hapticClick {
+                                            moreOpen = false
+                                            SagerNet.trySetPrimaryClip(selectedPackages.joinToString("\n"))
+                                            showComposeSnackbar(getString(R.string.copy_success))
+                                        },
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.action_import)) },
+                                        leadingIcon = { Icon(Icons.Rounded.ContentPaste, null) },
+                                        onClick = hapticClick {
+                                            moreOpen = false
+                                            val clip = SagerNet.getClipboardText()
+                                            if (clip.isNotBlank()) {
+                                                val imported = clip.lineSequence()
+                                                    .map { it.trim() }
+                                                    .filter { it.isNotEmpty() }
+                                                    .toSet()
+                                                selectedPackages = selectedPackages + imported
+                                            }
+                                        },
+                                    )
+                                }
+                            }
+                        },
+                        modifier = Modifier.align(Alignment.TopCenter),
+                    )
                 }
             }
         }

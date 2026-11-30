@@ -21,15 +21,17 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.FlashOff
 import androidx.compose.material.icons.rounded.FlashOn
 import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
+import io.nekohasekai.sagernet.ui.components.FloatingTopBar
+import io.nekohasekai.sagernet.ui.components.blurBackdropSource
+import io.nekohasekai.sagernet.ui.components.floatingTopBarSpace
+import io.nekohasekai.sagernet.ui.components.rememberBlurBackdrop
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -117,36 +119,10 @@ class ScannerActivity : ThemedActivity() {
                 }
             }
 
-            Scaffold(
-                topBar = {
-                    TopAppBar(
-                        title = { Text(stringResource(R.string.add_profile_methods_scan_qr_code), fontWeight = FontWeight.Bold) },
-                        navigationIcon = {
-                            IconButton(onClick = hapticClick { finish() }) {
-                                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
-                            }
-                        },
-                        actions = {
-                            IconButton(onClick = hapticClick {
-                                torchOn = !torchOn
-                                cameraRef?.cameraControl?.enableTorch(torchOn)
-                            }) {
-                                Icon(
-                                    imageVector = if (torchOn) Icons.Rounded.FlashOff else Icons.Rounded.FlashOn,
-                                    contentDescription = "Flashlight",
-                                )
-                            }
-                            IconButton(onClick = hapticClick { galleryLauncher.launch("image/*") }) {
-                                Icon(Icons.Rounded.PhotoLibrary, contentDescription = "Import from Gallery")
-                            }
-                        },
-                    )
-                },
-            ) { padding ->
+            val backdrop = rememberBlurBackdrop()
+            Scaffold { _ ->
                 Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(padding),
+                    modifier = Modifier.fillMaxSize(),
                 ) {
                     if (hasCameraPermission) {
                         AndroidView(
@@ -205,6 +181,26 @@ class ScannerActivity : ThemedActivity() {
                             },
                         )
                     }
+                    FloatingTopBar(
+                        title = stringResource(R.string.add_profile_methods_scan_qr_code),
+                        onBack = { finish() },
+                        backdrop = backdrop,
+                        actions = {
+                            IconButton(onClick = hapticClick {
+                                torchOn = !torchOn
+                                cameraRef?.cameraControl?.enableTorch(torchOn)
+                            }) {
+                                Icon(
+                                    imageVector = if (torchOn) Icons.Rounded.FlashOff else Icons.Rounded.FlashOn,
+                                    contentDescription = "Flashlight",
+                                )
+                            }
+                            IconButton(onClick = hapticClick { galleryLauncher.launch("image/*") }) {
+                                Icon(Icons.Rounded.PhotoLibrary, contentDescription = "Import from Gallery")
+                            }
+                        },
+                        modifier = Modifier.align(Alignment.TopCenter),
+                    )
                 }
             }
         }

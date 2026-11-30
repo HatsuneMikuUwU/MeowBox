@@ -18,18 +18,20 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.NetworkPing
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.foundation.layout.Box
+import io.nekohasekai.sagernet.ui.components.FloatingTopBar
+import io.nekohasekai.sagernet.ui.components.blurBackdropSource
+import io.nekohasekai.sagernet.ui.components.floatingTopBarSpace
+import io.nekohasekai.sagernet.ui.components.rememberBlurBackdrop
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -57,24 +59,18 @@ class StunActivity : ThemedActivity() {
             var resultText by remember { mutableStateOf<String?>(null) }
             var errorText by remember { mutableStateOf<String?>(null) }
 
+            val backdrop = rememberBlurBackdrop()
+            val topSpace = floatingTopBarSpace()
             Scaffold(
                 containerColor = screenContainerColor(),
-                topBar = {
-                    TopAppBar(
-                        title = { Text(stringResource(R.string.stun_test), fontWeight = FontWeight.Bold) },
-                        navigationIcon = {
-                            IconButton(onClick = hapticClick { finish() }) {
-                                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
-                            }
-                        },
-                    )
-                },
             ) { padding ->
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(padding)
-                        .padding(20.dp),
+                Box(modifier = Modifier.fillMaxSize()) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .blurBackdropSource(backdrop)
+                            .padding(bottom = padding.calculateBottomPadding())
+                            .padding(top = topSpace + 8.dp, start = 20.dp, end = 20.dp, bottom = 20.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     OutlinedTextField(
@@ -164,6 +160,13 @@ class StunActivity : ThemedActivity() {
                             )
                         }
                     }
+                }
+                    FloatingTopBar(
+                        title = stringResource(R.string.stun_test),
+                        onBack = { finish() },
+                        backdrop = backdrop,
+                        modifier = Modifier.align(Alignment.TopCenter),
+                    )
                 }
             }
         }

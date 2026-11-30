@@ -22,16 +22,20 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.AutoFixHigh
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.Alignment
+import io.nekohasekai.sagernet.ui.components.FloatingTopBar
+import io.nekohasekai.sagernet.ui.components.blurBackdropSource
+import io.nekohasekai.sagernet.ui.components.floatingTopBarSpace
+import io.nekohasekai.sagernet.ui.components.rememberBlurBackdrop
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -67,58 +71,20 @@ class ConfigEditActivity : ThemedActivity() {
             var showPlaceholdersDialog by remember { mutableStateOf(false) }
             val quickSymbols = remember { listOf("{", "}", "[", "]", "\"", ":", ",", "  ") }
 
+            val backdrop = rememberBlurBackdrop()
+            val topSpace = floatingTopBarSpace()
             Scaffold(
                 containerColor = screenContainerColor(),
                 snackbarHost = { SnackbarHost(composeSnackbarHostState) },
-                topBar = {
-                    TopAppBar(
-                        title = { Text(customTitle ?: stringResource(R.string.custom_config), fontWeight = FontWeight.Bold) },
-                        navigationIcon = {
-                            IconButton(onClick = hapticClick { finish() }) {
-                                Icon(Icons.Rounded.Close, contentDescription = "Close")
-                            }
-                        },
-                        actions = {
-                            if (showPluginPlaceholders) {
-                                IconButton(onClick = hapticClick { showPlaceholdersDialog = true }) {
-                                    Icon(
-                                        Icons.AutoMirrored.Rounded.HelpOutline,
-                                        contentDescription = stringResource(R.string.custom_plugin_placeholder_reference),
-                                    )
-                                }
-                            }
-                            IconButton(onClick = hapticClick {
-                                val trimmed = content.trim()
-                                try {
-                                    content = when {
-                                        trimmed.startsWith("{") -> JSONObject(trimmed).toString(2)
-                                        trimmed.startsWith("[") -> JSONArray(trimmed).toString(2)
-                                        else -> content
-                                    }
-                                } catch (e: Exception) {
-                                    showComposeSnackbar("Invalid JSON: ${e.message}")
-                                }
-                            }) {
-                                Icon(Icons.Rounded.AutoFixHigh, contentDescription = "Format JSON")
-                            }
-                            IconButton(onClick = hapticClick {
-                                store.putString(key, content)
-                                DataStore.dirty = true
-                                setResult(RESULT_OK)
-                                finish()
-                            }) {
-                                Icon(Icons.Rounded.Check, contentDescription = stringResource(R.string.apply))
-                            }
-                        },
-                    )
-                },
             ) { padding ->
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(padding)
-                        .imePadding(),
-                ) {
+                Box(modifier = Modifier.fillMaxSize()) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .blurBackdropSource(backdrop)
+                            .padding(top = topSpace + 4.dp, bottom = padding.calculateBottomPadding())
+                            .imePadding(),
+                    ) {
                     OutlinedTextField(
                         value = content,
                         onValueChange = { content = it },
@@ -152,6 +118,45 @@ class ConfigEditActivity : ThemedActivity() {
                             }
                         }
                     }
+                    }
+                    FloatingTopBar(
+                        title = customTitle ?: stringResource(R.string.custom_config),
+                        onBack = { finish() },
+                        backdrop = backdrop,
+                        actions = {
+                            if (showPluginPlaceholders) {
+                                IconButton(onClick = hapticClick { showPlaceholdersDialog = true }) {
+                                    Icon(
+                                        Icons.AutoMirrored.Rounded.HelpOutline,
+                                        contentDescription = stringResource(R.string.custom_plugin_placeholder_reference),
+                                    )
+                                }
+                            }
+                            IconButton(onClick = hapticClick {
+                                val trimmed = content.trim()
+                                try {
+                                    content = when {
+                                        trimmed.startsWith("{") -> JSONObject(trimmed).toString(2)
+                                        trimmed.startsWith("[") -> JSONArray(trimmed).toString(2)
+                                        else -> content
+                                    }
+                                } catch (e: Exception) {
+                                    showComposeSnackbar("Invalid JSON: ${e.message}")
+                                }
+                            }) {
+                                Icon(Icons.Rounded.AutoFixHigh, contentDescription = "Format JSON")
+                            }
+                            IconButton(onClick = hapticClick {
+                                store.putString(key, content)
+                                DataStore.dirty = true
+                                setResult(RESULT_OK)
+                                finish()
+                            }) {
+                                Icon(Icons.Rounded.Check, contentDescription = stringResource(R.string.apply))
+                            }
+                        },
+                        modifier = Modifier.align(Alignment.TopCenter),
+                    )
                 }
             }
             if (showPlaceholdersDialog) {

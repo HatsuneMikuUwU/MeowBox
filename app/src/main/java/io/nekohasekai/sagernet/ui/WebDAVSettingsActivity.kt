@@ -2,7 +2,6 @@ package io.nekohasekai.sagernet.ui
 
 import io.nekohasekai.sagernet.ui.background.screenContainerColor
 
-import io.nekohasekai.sagernet.ui.components.hapticClick
 
 import android.os.Bundle
 import androidx.compose.foundation.layout.PaddingValues
@@ -10,21 +9,21 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.CloudQueue
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.NetworkCheck
 import androidx.compose.material.icons.rounded.Password
 import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.Alignment
+import io.nekohasekai.sagernet.ui.components.FloatingTopBar
+import io.nekohasekai.sagernet.ui.components.blurBackdropSource
+import io.nekohasekai.sagernet.ui.components.floatingTopBarSpace
+import io.nekohasekai.sagernet.ui.components.rememberBlurBackdrop
 import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.database.DataStore
@@ -49,26 +48,22 @@ class WebDAVSettingsActivity : ThemedActivity() {
         setComposeContent {
             val store = rememberComposePreferenceStore(DataStore.configurationStore)
 
+            val backdrop = rememberBlurBackdrop()
+            val topSpace = floatingTopBarSpace()
             Scaffold(
                 containerColor = screenContainerColor(),
                 snackbarHost = { SnackbarHost(composeSnackbarHostState) },
-                topBar = {
-                    TopAppBar(
-                        title = { Text(stringResource(R.string.webdav_settings), fontWeight = FontWeight.Bold) },
-                        navigationIcon = {
-                            IconButton(onClick = hapticClick { finish() }) {
-                                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
-                            }
-                        },
-                    )
-                },
             ) { padding ->
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(padding),
-                    contentPadding = PaddingValues(vertical = 8.dp),
-                ) {
+                Box(modifier = Modifier.fillMaxSize()) {
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .blurBackdropSource(backdrop),
+                        contentPadding = PaddingValues(
+                            top = topSpace + 4.dp,
+                            bottom = padding.calculateBottomPadding() + 24.dp,
+                        ),
+                    ) {
                     item {
                         PrefCategory(titleRes = R.string.webdav_settings) {
                             StoreEditTextPref(
@@ -139,6 +134,13 @@ class WebDAVSettingsActivity : ThemedActivity() {
                             )
                         }
                     }
+                    }
+                    FloatingTopBar(
+                        title = stringResource(R.string.webdav_settings),
+                        onBack = { finish() },
+                        backdrop = backdrop,
+                        modifier = Modifier.align(Alignment.TopCenter),
+                    )
                 }
             }
         }
