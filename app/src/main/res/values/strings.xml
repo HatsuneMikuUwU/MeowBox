@@ -1323,4 +1323,5 @@
     <string name="byedpi_front_proxy_error">ByeDPI can only appear as the first profile in front proxy chains.</string>
     <string name="byedpi_landing_proxy_error">ByeDPI is not allowed as landing proxy.</string>
     <string name="byedpi_proxy_set_error">ByeDPI is not allowed in proxy sets.</string>
+
 </resources>
