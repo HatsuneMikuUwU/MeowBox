@@ -10,7 +10,7 @@ class MasterDnsVPNBean : AbstractBean() {
     private val DEFAULT_RESOLVERS = listOf(
         "1.1.1.1", "1.0.0.1", "8.8.8.8", "8.8.4.4", "9.9.9.9",
         "77.88.8.8", "77.88.8.1", "77.88.8.2", "77.88.8.3", "77.88.8.7", "77.88.8.88",
-    ).joinToString("\n"))
+    ).joinToString("\n")
 
     @JvmField var domains: String = ""
     @JvmField var dataEncryptionMethod: Int = 0
