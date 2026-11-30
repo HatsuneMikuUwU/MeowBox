@@ -1,5 +1,7 @@
 package io.nekohasekai.sagernet.ui
 
+import androidx.compose.material3.MaterialTheme
+
 import io.nekohasekai.sagernet.ui.background.screenContainerColor
 import io.nekohasekai.sagernet.ui.components.hapticClick
 

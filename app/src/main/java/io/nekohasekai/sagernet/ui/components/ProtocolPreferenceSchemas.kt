@@ -183,7 +183,7 @@ fun ProtocolPreferenceComposeScreen(
             } else emptyList()
 
             if (visibleItems.isNotEmpty()) {
-                item(key = Key.SEC_IDX_SECTION_KEY_VISIBLE_ITEMS_FIRST_KEY) {
+                item(key = "${secIdx}_${section.key ?: visibleItems.first().key}") {
                     val headerTitle = section.title?.resolve() ?: stringResource(R.string.profile_config)
                     PrefCategory(title = headerTitle) {
                         visibleItems.forEachIndexed { idx, item ->

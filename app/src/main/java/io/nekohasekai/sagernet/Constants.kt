@@ -254,7 +254,6 @@ object Key {
     const val IP_TEST_SERVERS = "ipTestServers"
     const val AUTO_DETECT_IP = "autoDetectIP"
     // Profile, Protocol & Extended Preference Keys
-    const val SEC_IDX_SECTION_KEY_VISIBLE_ITEMS_FIRST_KEY = "${secIdx}_${section.key ?: visibleItems.first().key}"
     const val ACCEPT_ROUTES = "acceptRoutes"
     const val ADVERTISE_EXIT_NODE = "advertiseExitNode"
     const val ADVERTISE_ROUTES = "advertiseRoutes"
