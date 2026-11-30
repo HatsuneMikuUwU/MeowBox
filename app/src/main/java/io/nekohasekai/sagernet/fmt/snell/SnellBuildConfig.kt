@@ -4,6 +4,7 @@ package io.nekohasekai.sagernet.fmt.snell
 import moe.matsuri.nb4a.SingBoxOptions
 
 fun buildSingBoxOutboundSnellBean(bean: SnellBean): SingBoxOptions.Outbound_SnellOptions {
+    val coreVersion = if (bean.version == 6) 6 else 4
     return SingBoxOptions.Outbound_SnellOptions().apply {
         type = "snell"
         server = bean.serverAddress
@@ -12,19 +13,19 @@ fun buildSingBoxOutboundSnellBean(bean: SnellBean): SingBoxOptions.Outbound_Snel
         if (!bean.userKey.isNullOrBlank()) {
             userkey = bean.userKey
         }
-        version = bean.version
+        version = coreVersion
 
         if (bean.network != null && bean.network.isNotBlank()) {
             network = bean.network
         }
 
-        if (bean.version == 6) {
+        if (coreVersion == 6) {
             if (!bean.mode.isNullOrBlank() && bean.mode != "default") {
                 mode = bean.mode
             }
             // quic_proxy_mode is not a field in upstream sing-box 1.15 SnellOutboundOptions
         } else if (bean.obfsMode != null && bean.obfsMode.isNotBlank()) {
-            obfs_mode = if (bean.version != null && bean.version >= 4 && bean.obfsMode == "tls") "" else bean.obfsMode
+            obfs_mode = if (bean.obfsMode == "tls") "" else bean.obfsMode
             if (obfs_mode.isNotBlank() && bean.obfsHost != null && bean.obfsHost.isNotBlank()) {
                 obfs_host = bean.obfsHost
             }
