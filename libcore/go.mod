@@ -11,9 +11,9 @@ require (
 	github.com/miekg/dns v1.1.72
 	github.com/oschwald/maxminddb-golang v1.13.1
 	github.com/sagernet/quic-go v0.66.0-sing-box-mod.1
-	github.com/sagernet/sing v0.9.7-0.20261125122036-9b11dbe28a7d
+	github.com/sagernet/sing v0.9.7-0.20261127131308-bbcd8ecc42a3
 	github.com/sagernet/sing-box v1.0.0 // replaced
-	github.com/sagernet/sing-tun v0.9.7-0.20261126024559-1a13df1ac21f
+	github.com/sagernet/sing-tun v0.9.7-0.20261129041512-1ed04e37e0a2
 	github.com/ulikunitz/xz v0.5.15
 	github.com/amnezia-vpn/amneziawg-go/v3 v3.0.0
 	github.com/exclavenetwork/sing-juicity v0.3.1

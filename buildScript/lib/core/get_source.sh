@@ -29,7 +29,9 @@ ds = dp.read_text()
 if 'var DoNotSelectInterface' not in ds:
     assert '\nvar (\n' in ds, 'Expected var ( block in common/dialer/default.go'
     ds = ds.replace('\nvar (\n', '\nvar DoNotSelectInterface = false\n\nvar (\n', 1)
-if 'if d.networkStrategy == nil {' in ds:
+if 'if d.networkStrategy == nil || !d.canUseNetworkStrategy.Load() {' in ds:
+    ds = ds.replace('if d.networkStrategy == nil || !d.canUseNetworkStrategy.Load() {', 'if DoNotSelectInterface || d.networkStrategy == nil || !d.canUseNetworkStrategy.Load() {')
+elif 'if d.networkStrategy == nil {' in ds:
     ds = ds.replace('if d.networkStrategy == nil {', 'if DoNotSelectInterface || d.networkStrategy == nil {')
 dp.write_text(ds)
 PY
