@@ -8,7 +8,7 @@ import io.nekohasekai.sagernet.R
 
 @StringRes
 fun resolvePreferenceHelpRes(key: String): Int? = when (key) {
-    Key.PROFILE_NAME, "name", "profileName" -> R.string.pref_help_profile_name
+    Key.PROFILE_NAME, "name" -> R.string.pref_help_profile_name
     Key.GROUP_NAME -> R.string.pref_help_group_name
     "groupOutboundDns" -> R.string.pref_help_group_outbound_dns
     Key.SUBSCRIPTION_LINK -> R.string.pref_help_subscription_link
@@ -72,27 +72,27 @@ fun resolvePreferenceHelpRes(key: String): Int? = when (key) {
     Key.TCP_KEEP_ALIVE_IDLE -> R.string.pref_help_tcp_keep_alive_idle
     Key.TCP_KEEP_ALIVE_INTERVAL -> R.string.pref_help_tcp_keep_alive_interval
     Key.UDP_TIMEOUT -> R.string.pref_help_udp_timeout
-    Key.UPLOAD_SPEED, Key.DEFAULT_UPLOAD_SPEED, "serverUploadSpeed" -> R.string.pref_help_upload_speed
-    Key.DOWNLOAD_SPEED, Key.DEFAULT_DOWNLOAD_SPEED, "serverDownloadSpeed" -> R.string.pref_help_download_speed
-    "webdavServer" -> R.string.pref_help_webdav_server
-    "webdavPath" -> R.string.pref_help_webdav_path
-    "webdavUsername" -> R.string.pref_help_webdav_username
-    "webdavPassword" -> R.string.pref_help_webdav_password
-    "serverAddress", "server" -> R.string.pref_help_server_address
-    "serverPort" -> R.string.pref_help_server_port
+    Key.UPLOAD_SPEED, Key.DEFAULT_UPLOAD_SPEED, Key.SERVER_UPLOAD_SPEED -> R.string.pref_help_upload_speed
+    Key.DOWNLOAD_SPEED, Key.DEFAULT_DOWNLOAD_SPEED, Key.SERVER_DOWNLOAD_SPEED -> R.string.pref_help_download_speed
+    Key.WEBDAV_SERVER -> R.string.pref_help_webdav_server
+    Key.WEBDAV_PATH -> R.string.pref_help_webdav_path
+    Key.WEBDAV_USERNAME -> R.string.pref_help_webdav_username
+    Key.WEBDAV_PASSWORD -> R.string.pref_help_webdav_password
+    Key.SERVER_ADDRESS, "server" -> R.string.pref_help_server_address
+    Key.SERVER_PORT -> R.string.pref_help_server_port
     "serverPorts" -> R.string.pref_help_server_ports
-    "username", "serverUsername" -> R.string.pref_help_username
-    "password", "serverPassword", "serverPassword1", "auth" -> R.string.pref_help_password
-    "uuid", "serverUserId" -> R.string.pref_help_uuid
+    "username", Key.SERVER_USERNAME -> R.string.pref_help_username
+    "password", Key.SERVER_PASSWORD, Key.SERVER_PASSWORD1, "auth" -> R.string.pref_help_password
+    "uuid", Key.SERVER_USER_ID -> R.string.pref_help_uuid
     "alterId" -> R.string.pref_help_alter_id
     "vlessEncryption" -> R.string.pref_help_vless_encryption
-    "sni", "serverSNI", "tlsServerName", "serverName" -> R.string.pref_help_sni
-    "alpn", "serverALPN" -> R.string.pref_help_alpn
-    "host", "serverHost", "obfsHost" -> R.string.pref_help_host
-    "path", "serverPath" -> R.string.pref_help_path
-    "headers", "serverHeaders" -> R.string.pref_help_headers
-    "certificate", "certificates", "serverCertificates", "certificateAuthority" -> R.string.pref_help_certificates
-    "certificateSha256", "certPublicKeySha256", "serverPinnedCertChainSha256", "peerFingerprint", "tlsPeerFingerprint" -> R.string.pref_help_cert_sha256
+    "sni", Key.SERVER_SNI, "tlsServerName", "serverName" -> R.string.pref_help_sni
+    "alpn", Key.SERVER_ALPN -> R.string.pref_help_alpn
+    "host", Key.SERVER_HOST, "obfsHost" -> R.string.pref_help_host
+    "path", Key.SERVER_PATH -> R.string.pref_help_path
+    "headers", Key.SERVER_HEADERS -> R.string.pref_help_headers
+    "certificate", "certificates", Key.SERVER_CERTIFICATES, "certificateAuthority" -> R.string.pref_help_certificates
+    "certificateSha256", "certPublicKeySha256", Key.SERVER_PINNED_CERT_CHAIN_SHA256, "peerFingerprint", "tlsPeerFingerprint" -> R.string.pref_help_cert_sha256
     "clientCert", "clientCertificate", "mcaCertificate" -> R.string.pref_help_client_cert
     "clientKey", "mcaKey" -> R.string.pref_help_client_key
     "clientKeyPassword", "mcaKeyPassword" -> R.string.pref_help_client_key_password
@@ -106,15 +106,15 @@ fun resolvePreferenceHelpRes(key: String): Int? = when (key) {
     "mKcpSeed" -> R.string.pref_help_mkcp_seed
     "kcpMtu" -> R.string.pref_help_kcp_mtu
     "kcpTti" -> R.string.pref_help_kcp_tti
-    "serverObfs", "serverObfsParam", "serverProtocolParam", "pluginConfig" -> R.string.pref_help_obfs
-    "mtu", "serverMTU", "initialMTU", "minimumMTU" -> R.string.pref_help_mtu
-    "muxConcurrency", "maxConcurrentStreams", "serverInsecureConcurrency" -> R.string.pref_help_mux_concurrency
+    Key.SERVER_OBFS, Key.SERVER_OBFS_PARAM, Key.SERVER_PROTOCOL_PARAM, "pluginConfig" -> R.string.pref_help_obfs
+    Key.MTU, Key.SERVER_MTU, "initialMTU", "minimumMTU" -> R.string.pref_help_mtu
+    "muxConcurrency", "maxConcurrentStreams", Key.SERVER_INSECURE_CONCURRENCY -> R.string.pref_help_mux_concurrency
     "muxMaxConnections" -> R.string.pref_help_mux_max_connections
     "muxMinStreams" -> R.string.pref_help_mux_min_streams
     "muxBrutalUpMbps" -> R.string.pref_help_mux_brutal_up
     "muxBrutalDownMbps" -> R.string.pref_help_mux_brutal_down
-    "hopInterval", "hopIntervalMax", "hopIntervalJitter" -> R.string.pref_help_hop_interval
-    "streamReceiveWindow", "connectionReceiveWindow", "serverStreamReceiveWindow", "serverConnectionReceiveWindow" -> R.string.pref_help_receive_window
+    Key.SERVER_HOP_INTERVAL, "hopIntervalMax", "hopIntervalJitter" -> R.string.pref_help_hop_interval
+    "streamReceiveWindow", "connectionReceiveWindow", Key.SERVER_STREAM_RECEIVE_WINDOW, Key.SERVER_CONNECTION_RECEIVE_WINDOW -> R.string.pref_help_receive_window
     "congestionControl", "quicCongestionControl", "bbrProfile" -> R.string.pref_help_congestion_control
     "idleSessionCheckInterval", "idleSessionTimeout", "idleTimeout", "tunnelTimeout" -> R.string.pref_help_idle_session
     "minIdleSession" -> R.string.pref_help_min_idle_session
@@ -124,7 +124,7 @@ fun resolvePreferenceHelpRes(key: String): Int? = when (key) {
     "maxPaths" -> R.string.pref_help_max_paths
     "extraPaths" -> R.string.pref_help_extra_paths
     "localAddress" -> R.string.pref_help_local_address
-    "privateKey", "serverPrivateKey" -> R.string.pref_help_private_key
+    "privateKey", Key.SERVER_PRIVATE_KEY -> R.string.pref_help_private_key
     "peerPublicKey", "serverPublicKey" -> R.string.pref_help_public_key
     "peerPreSharedKey", "preSharedKey", "psk" -> R.string.pref_help_psk
     "reserved" -> R.string.pref_help_reserved

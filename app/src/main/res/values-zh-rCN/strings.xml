@@ -1400,4 +1400,8 @@
     <string name="pref_help_openvpn_cert_ku">用于验证远程服务器证书的期望 X.509 密钥用法（KU/EKU）。</string>
     <string name="pref_help_openconnect_auth_group">OpenConnect/AnyConnect 服务器上选择的 VPN 认证分组名称。</string>
     <string name="pref_help_custom_plugin">运行外部插件二进制文件的配置（命令行参数、配置文件名或环境变量）。</string>
+
+    <string name="pref_help_local_proxy_settings">配置本地混合（HTTP/SOCKS5）入站监听端口及可选的认证凭据。</string>
+    <string name="pref_help_connection_test_dialog">配置测试节点延迟时使用的目标 URL、并发数与超时时间。</string>
+    <string name="pref_help_log_buf_size">在内存中为核心日志输出保留的环形缓冲区大小（单位：KB）。</string>
 </resources>

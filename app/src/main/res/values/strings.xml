@@ -1487,4 +1487,8 @@
     <string name="pref_help_openvpn_cert_ku">Expected X.509 Key Usage / Extended Key Usage values for verifying the remote server certificate.</string>
     <string name="pref_help_openconnect_auth_group">VPN authentication group name selected on the OpenConnect/AnyConnect server.</string>
     <string name="pref_help_custom_plugin">Configuration for running an external plugin binary (arguments, config filename, or environment variables).</string>
+
+    <string name="pref_help_local_proxy_settings">Configure the local mixed (HTTP/SOCKS5) inbound port and optional authentication credentials.</string>
+    <string name="pref_help_connection_test_dialog">Configure the URL, concurrency, and timeout used when testing profile latency.</string>
+    <string name="pref_help_log_buf_size">Ring buffer size in kilobytes reserved in memory for core log output.</string>
 </resources>
