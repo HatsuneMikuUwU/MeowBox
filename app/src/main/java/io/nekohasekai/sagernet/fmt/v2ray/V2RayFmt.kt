@@ -1,5 +1,6 @@
 package io.nekohasekai.sagernet.fmt.v2ray
 
+
 import android.text.TextUtils
 import com.google.gson.Gson
 import io.nekohasekai.sagernet.database.DataStore

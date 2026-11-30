@@ -1,5 +1,6 @@
 package io.nekohasekai.sagernet.fmt.wireguard
 
+
 import io.nekohasekai.sagernet.fmt.AbstractBean
 import io.nekohasekai.sagernet.group.RawUpdater
 import io.nekohasekai.sagernet.ktx.toStringPretty

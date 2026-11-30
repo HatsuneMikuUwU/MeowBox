@@ -1,5 +1,6 @@
 package io.nekohasekai.sagernet.fmt.wireguard
 
+
 import io.nekohasekai.sagernet.ktx.isIpAddressV6
 import io.nekohasekai.sagernet.ktx.linkBuilder
 import io.nekohasekai.sagernet.ktx.toLink

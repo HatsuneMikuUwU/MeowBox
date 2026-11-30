@@ -1,5 +1,7 @@
 package io.nekohasekai.sagernet.ui
 
+import io.nekohasekai.sagernet.Key
+
 import io.nekohasekai.sagernet.ui.background.screenContainerColor
 
 
@@ -68,27 +70,27 @@ class WebDAVSettingsActivity : ThemedActivity() {
                         PrefCategory(titleRes = R.string.webdav_settings) {
                             StoreEditTextPref(
                                 store = store,
-                                key = "webdavServer",
+                                key = Key.WEBDAV_SERVER,
                                 titleRes = R.string.webdav_server,
                                 icon = Icons.Rounded.CloudQueue,
                                 position = ExpressiveGroupPosition.TOP,
                             )
                             StoreEditTextPref(
                                 store = store,
-                                key = "webdavUsername",
+                                key = Key.WEBDAV_USERNAME,
                                 titleRes = R.string.webdav_username,
                                 icon = Icons.Rounded.Person,
                             )
                             StoreEditTextPref(
                                 store = store,
-                                key = "webdavPassword",
+                                key = Key.WEBDAV_PASSWORD,
                                 titleRes = R.string.webdav_password,
                                 icon = Icons.Rounded.Password,
                                 isPassword = true,
                             )
                             StoreEditTextPref(
                                 store = store,
-                                key = "webdavPath",
+                                key = Key.WEBDAV_PATH,
                                 titleRes = R.string.webdav_path,
                                 defaultValue = "NekoBox",
                                 icon = Icons.Rounded.FolderOpen,
@@ -98,9 +100,9 @@ class WebDAVSettingsActivity : ThemedActivity() {
                                 icon = Icons.Rounded.NetworkCheck,
                                 position = ExpressiveGroupPosition.BOTTOM,
                                 onClick = {
-                                    val server = store.getString("webdavServer").trim()
-                                    val user = store.getString("webdavUsername")
-                                    val pass = store.getString("webdavPassword")
+                                    val server = store.getString(Key.WEBDAV_SERVER).trim()
+                                    val user = store.getString(Key.WEBDAV_USERNAME)
+                                    val pass = store.getString(Key.WEBDAV_PASSWORD)
                                     if (server.isBlank()) {
                                         showComposeSnackbar("WebDAV server URL is empty")
                                         return@PrefActionRow

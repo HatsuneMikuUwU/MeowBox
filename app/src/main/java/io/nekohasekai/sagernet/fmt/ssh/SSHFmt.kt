@@ -1,5 +1,6 @@
 package io.nekohasekai.sagernet.fmt.ssh
 
+
 import moe.matsuri.nb4a.SingBoxOptions
 import moe.matsuri.nb4a.utils.listByLineOrComma
 

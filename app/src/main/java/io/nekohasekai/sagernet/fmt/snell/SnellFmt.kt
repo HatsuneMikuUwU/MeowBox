@@ -1,5 +1,6 @@
 package io.nekohasekai.sagernet.fmt.snell
 
+
 import io.nekohasekai.sagernet.ktx.urlSafe
 import io.nekohasekai.sagernet.ktx.unUrlSafe
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull

@@ -1,5 +1,7 @@
 package moe.matsuri.nb4a.proxy.byedpi
 
+import io.nekohasekai.sagernet.Key
+
 import io.nekohasekai.sagernet.ui.components.PrefSectionSpec
 import io.nekohasekai.sagernet.ui.components.ProtocolPreferenceSchemas
 import io.nekohasekai.sagernet.ui.profile.ProfileSettingsActivity
@@ -12,8 +14,8 @@ class ByeDPISettingsActivity : ProfileSettingsActivity<ByeDPIBean>() {
     override fun createEntity() = ByeDPIBean()
 
     private val pbm = PreferenceBindingManager()
-    private val name = pbm.add(PreferenceBinding(Type.Text, "name"))
-    private val cliStrategy = pbm.add(PreferenceBinding(Type.Text, "cliStrategy"))
+    private val name = pbm.add(PreferenceBinding(Type.Text, Key.NAME))
+    private val cliStrategy = pbm.add(PreferenceBinding(Type.Text, Key.CLI_STRATEGY))
 
     override fun ByeDPIBean.init() {
         pbm.writeToCacheAll(this)

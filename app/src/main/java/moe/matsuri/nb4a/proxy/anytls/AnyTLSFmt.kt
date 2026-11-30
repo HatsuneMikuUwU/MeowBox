@@ -1,5 +1,6 @@
 package moe.matsuri.nb4a.proxy.anytls
 
+
 import io.nekohasekai.sagernet.ktx.blankAsNull
 import io.nekohasekai.sagernet.ktx.linkBuilder
 import io.nekohasekai.sagernet.ktx.toLink

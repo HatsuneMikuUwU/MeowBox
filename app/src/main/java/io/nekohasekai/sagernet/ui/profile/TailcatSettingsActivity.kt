@@ -1,5 +1,7 @@
 package io.nekohasekai.sagernet.ui.profile
 
+import io.nekohasekai.sagernet.Key
+
 import io.nekohasekai.sagernet.fmt.tailscale.TailcatBean
 import io.nekohasekai.sagernet.ktx.applyDefaultValues
 import io.nekohasekai.sagernet.ui.components.PrefSectionSpec
@@ -13,14 +15,14 @@ class TailcatSettingsActivity : ProfileSettingsActivity<TailcatBean>() {
     override fun createEntity() = TailcatBean().applyDefaultValues()
 
     private val pbm = PreferenceBindingManager()
-    private val name = pbm.add(PreferenceBinding(Type.Text, "name"))
-    private val privateKey = pbm.add(PreferenceBinding(Type.Text, "privateKey"))
-    private val serverPublicKey = pbm.add(PreferenceBinding(Type.Text, "serverPublicKey"))
-    private val serverDiscoKey = pbm.add(PreferenceBinding(Type.Text, "serverDiscoKey"))
-    private val preSharedKey = pbm.add(PreferenceBinding(Type.Text, "preSharedKey"))
-    private val derpMapURL = pbm.add(PreferenceBinding(Type.Text, "derpMapURL"))
-    private val derpRegion = pbm.add(PreferenceBinding(Type.TextToInt, "derpRegion"))
-    private val derpServers = pbm.add(PreferenceBinding(Type.Text, "derpServers"))
+    private val name = pbm.add(PreferenceBinding(Type.Text, Key.NAME))
+    private val privateKey = pbm.add(PreferenceBinding(Type.Text, Key.PRIVATE_KEY))
+    private val serverPublicKey = pbm.add(PreferenceBinding(Type.Text, Key.SERVER_PUBLIC_KEY))
+    private val serverDiscoKey = pbm.add(PreferenceBinding(Type.Text, Key.SERVER_DISCO_KEY))
+    private val preSharedKey = pbm.add(PreferenceBinding(Type.Text, Key.PRE_SHARED_KEY))
+    private val derpMapURL = pbm.add(PreferenceBinding(Type.Text, Key.DERP_MAP_URL))
+    private val derpRegion = pbm.add(PreferenceBinding(Type.TextToInt, Key.DERP_REGION))
+    private val derpServers = pbm.add(PreferenceBinding(Type.Text, Key.DERP_SERVERS))
 
     override fun TailcatBean.init() {
         pbm.writeToCacheAll(this)

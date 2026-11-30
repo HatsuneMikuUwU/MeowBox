@@ -1,5 +1,6 @@
 package io.nekohasekai.sagernet.fmt.masterdns
 
+
 import android.util.Base64
 import io.nekohasekai.sagernet.SagerNet
 import io.nekohasekai.sagernet.database.DataStore

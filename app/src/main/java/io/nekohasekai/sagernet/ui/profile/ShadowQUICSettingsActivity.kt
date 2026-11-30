@@ -1,5 +1,7 @@
 package io.nekohasekai.sagernet.ui.profile
 
+import io.nekohasekai.sagernet.Key
+
 import io.nekohasekai.sagernet.fmt.shadowquic.ShadowQUICBean
 import io.nekohasekai.sagernet.ktx.applyDefaultValues
 import io.nekohasekai.sagernet.ui.components.ComposePreferenceStore
@@ -14,28 +16,28 @@ class ShadowQUICSettingsActivity : ProfileSettingsActivity<ShadowQUICBean>() {
     override fun createEntity() = ShadowQUICBean().applyDefaultValues()
 
     private val pbm = PreferenceBindingManager()
-    private val name = pbm.add(PreferenceBinding(Type.Text, "name"))
-    private val subProtocol = pbm.add(PreferenceBinding(Type.TextToInt, "subProtocol"))
-    private val serverAddress = pbm.add(PreferenceBinding(Type.Text, "serverAddress"))
-    private val serverPort = pbm.add(PreferenceBinding(Type.TextToInt, "serverPort"))
-    private val username = pbm.add(PreferenceBinding(Type.Text, "username"))
-    private val password = pbm.add(PreferenceBinding(Type.Text, "password"))
-    private val sni = pbm.add(PreferenceBinding(Type.Text, "sni"))
-    private val alpn = pbm.add(PreferenceBinding(Type.Text, "alpn"))
-    private val initialMTU = pbm.add(PreferenceBinding(Type.TextToInt, "initialMTU"))
-    private val minimumMTU = pbm.add(PreferenceBinding(Type.TextToInt, "minimumMTU"))
-    private val congestionControl = pbm.add(PreferenceBinding(Type.Text, "congestionControl"))
-    private val zeroRTT = pbm.add(PreferenceBinding(Type.Bool, "zeroRTT"))
-    private val udpOverStream = pbm.add(PreferenceBinding(Type.Bool, "udpOverStream"))
-    private val gso = pbm.add(PreferenceBinding(Type.Bool, "gso"))
-    private val keepAliveInterval = pbm.add(PreferenceBinding(Type.TextToInt, "keepAliveInterval"))
-    private val mtuDiscovery = pbm.add(PreferenceBinding(Type.Bool, "mtuDiscovery"))
-    private val blackholeDetection = pbm.add(PreferenceBinding(Type.Bool, "blackholeDetection"))
-    private val hopInterval = pbm.add(PreferenceBinding(Type.Text, "hopInterval"))
-    private val hopIntervalJitter = pbm.add(PreferenceBinding(Type.Text, "hopIntervalJitter"))
-    private val extraPaths = pbm.add(PreferenceBinding(Type.Text, "extraPaths"))
-    private val maxPaths = pbm.add(PreferenceBinding(Type.TextToInt, "maxPaths"))
-    private val certificates = pbm.add(PreferenceBinding(Type.Text, "certificates"))
+    private val name = pbm.add(PreferenceBinding(Type.Text, Key.NAME))
+    private val subProtocol = pbm.add(PreferenceBinding(Type.TextToInt, Key.SUB_PROTOCOL))
+    private val serverAddress = pbm.add(PreferenceBinding(Type.Text, Key.SERVER_ADDRESS))
+    private val serverPort = pbm.add(PreferenceBinding(Type.TextToInt, Key.SERVER_PORT))
+    private val username = pbm.add(PreferenceBinding(Type.Text, Key.USERNAME))
+    private val password = pbm.add(PreferenceBinding(Type.Text, Key.PASSWORD))
+    private val sni = pbm.add(PreferenceBinding(Type.Text, Key.SNI))
+    private val alpn = pbm.add(PreferenceBinding(Type.Text, Key.ALPN))
+    private val initialMTU = pbm.add(PreferenceBinding(Type.TextToInt, Key.INITIAL_MTU))
+    private val minimumMTU = pbm.add(PreferenceBinding(Type.TextToInt, Key.MINIMUM_MTU))
+    private val congestionControl = pbm.add(PreferenceBinding(Type.Text, Key.CONGESTION_CONTROL))
+    private val zeroRTT = pbm.add(PreferenceBinding(Type.Bool, Key.ZERO_RTT))
+    private val udpOverStream = pbm.add(PreferenceBinding(Type.Bool, Key.UDP_OVER_STREAM))
+    private val gso = pbm.add(PreferenceBinding(Type.Bool, Key.GSO))
+    private val keepAliveInterval = pbm.add(PreferenceBinding(Type.TextToInt, Key.KEEP_ALIVE_INTERVAL))
+    private val mtuDiscovery = pbm.add(PreferenceBinding(Type.Bool, Key.MTU_DISCOVERY))
+    private val blackholeDetection = pbm.add(PreferenceBinding(Type.Bool, Key.BLACKHOLE_DETECTION))
+    private val hopInterval = pbm.add(PreferenceBinding(Type.Text, Key.SERVER_HOP_INTERVAL))
+    private val hopIntervalJitter = pbm.add(PreferenceBinding(Type.Text, Key.HOP_INTERVAL_JITTER))
+    private val extraPaths = pbm.add(PreferenceBinding(Type.Text, Key.EXTRA_PATHS))
+    private val maxPaths = pbm.add(PreferenceBinding(Type.TextToInt, Key.MAX_PATHS))
+    private val certificates = pbm.add(PreferenceBinding(Type.Text, Key.CERTIFICATES))
 
     override fun ShadowQUICBean.init() {
         pbm.writeToCacheAll(this)

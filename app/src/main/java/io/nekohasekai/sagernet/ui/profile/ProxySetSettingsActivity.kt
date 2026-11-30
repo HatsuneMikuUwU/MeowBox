@@ -117,14 +117,14 @@ class ProxySetSettingsActivity : ProfileSettingsActivity<ProxySetBean>() {
     @Composable
     override fun ProfileSettingsContent(store: ComposePreferenceStore) {
         val context = LocalContext.current
-        val management = store.getString("proxySetManagement", "0").toIntOrNull() ?: ProxySetBean.MANAGEMENT_SELECTOR
-        val sourceType = store.getString("proxySetType", "0").toIntOrNull() ?: ProxySetBean.TYPE_LIST
+        val management = store.getString(Key.PROXY_SET_MANAGEMENT, "0").toIntOrNull() ?: ProxySetBean.MANAGEMENT_SELECTOR
+        val sourceType = store.getString(Key.PROXY_SET_TYPE, "0").toIntOrNull() ?: ProxySetBean.TYPE_LIST
         val isUrlTest = management == ProxySetBean.MANAGEMENT_URLTEST
         val isGroupSource = sourceType == ProxySetBean.TYPE_GROUP
 
         var proxyIds by remember {
             mutableStateOf(
-                store.getString("proxySetProxies")
+                store.getString(Key.PROXY_SET_PROXIES)
                     .split(",")
                     .mapNotNull { it.trim().toLongOrNull() }
             )
@@ -132,7 +132,7 @@ class ProxySetSettingsActivity : ProfileSettingsActivity<ProxySetBean>() {
         var entities by remember { mutableStateOf<List<ProxyEntity>>(emptyList()) }
         var allGroups by remember { mutableStateOf<List<ProxyGroup>>(emptyList()) }
         var selectedGroupId by remember {
-            mutableLongStateOf(DataStore.profileCacheStore.getLong("proxySetGroupId", 0L))
+            mutableLongStateOf(DataStore.profileCacheStore.getLong(Key.PROXY_SET_GROUP_ID, 0L))
         }
         var showGroupPicker by remember { mutableStateOf(false) }
 
@@ -149,7 +149,7 @@ class ProxySetSettingsActivity : ProfileSettingsActivity<ProxySetBean>() {
 
         fun updateIds(newIds: List<Long>) {
             proxyIds = newIds
-            store.putString("proxySetProxies", newIds.joinToString(","))
+            store.putString(Key.PROXY_SET_PROXIES, newIds.joinToString(","))
         }
 
         val selectLauncher = rememberLauncherForActivityResult(
@@ -182,7 +182,7 @@ class ProxySetSettingsActivity : ProfileSettingsActivity<ProxySetBean>() {
                     )
                     StoreListPref(
                         store = store,
-                        key = "proxySetManagement",
+                        key = Key.PROXY_SET_MANAGEMENT,
                         titleRes = R.string.proxy_set_management,
                         entriesRes = R.array.proxy_set_management_entries,
                         entryValuesRes = R.array.int_array_2,
@@ -191,7 +191,7 @@ class ProxySetSettingsActivity : ProfileSettingsActivity<ProxySetBean>() {
                     )
                     StoreListPref(
                         store = store,
-                        key = "proxySetType",
+                        key = Key.PROXY_SET_TYPE,
                         titleRes = R.string.proxy_set_type,
                         entriesRes = R.array.proxy_set_type_entries,
                         entryValuesRes = R.array.int_array_2,
@@ -200,7 +200,7 @@ class ProxySetSettingsActivity : ProfileSettingsActivity<ProxySetBean>() {
                     )
                     StoreSwitchPref(
                         store = store,
-                        key = "proxySetInterrupt",
+                        key = Key.PROXY_SET_INTERRUPT,
                         titleRes = R.string.proxy_set_interrupt,
                         summaryRes = R.string.proxy_set_interrupt_summary,
                         icon = Icons.Rounded.PowerSettingsNew,
@@ -209,28 +209,28 @@ class ProxySetSettingsActivity : ProfileSettingsActivity<ProxySetBean>() {
                     if (isUrlTest) {
                         StoreEditTextPref(
                             store = store,
-                            key = "proxySetTestUrl",
+                            key = Key.PROXY_SET_TEST_URL,
                             titleRes = R.string.connection_test_url,
                             defaultValue = CONNECTION_TEST_URL,
                             icon = Icons.Rounded.NetworkCheck,
                         )
                         StoreEditTextPref(
                             store = store,
-                            key = "proxySetInterval",
+                            key = Key.PROXY_SET_INTERVAL,
                             titleRes = R.string.proxy_set_interval,
                             defaultValue = "3m",
                             icon = Icons.Rounded.Timer,
                         )
                         StoreEditTextPref(
                             store = store,
-                            key = "proxySetIdleTimeout",
+                            key = Key.PROXY_SET_IDLE_TIMEOUT,
                             titleRes = R.string.proxy_set_idle_timeout,
                             defaultValue = "3m",
                             icon = Icons.Rounded.Timer,
                         )
                         StoreEditTextPref(
                             store = store,
-                            key = "proxySetTolerance",
+                            key = Key.PROXY_SET_TOLERANCE,
                             titleRes = R.string.proxy_set_tolerance,
                             defaultValue = "50",
                             isNumber = true,
@@ -249,7 +249,7 @@ class ProxySetSettingsActivity : ProfileSettingsActivity<ProxySetBean>() {
                         )
                         StoreEditTextPref(
                             store = store,
-                            key = "proxySetGroupFilter",
+                            key = Key.PROXY_SET_GROUP_FILTER,
                             titleRes = R.string.proxy_set_group_filter,
                             icon = Icons.Rounded.FilterAlt,
                             position = ExpressiveGroupPosition.BOTTOM,
@@ -357,7 +357,7 @@ class ProxySetSettingsActivity : ProfileSettingsActivity<ProxySetBean>() {
                                 selected = grp.id == selectedGroupId,
                                 onClick = {
                                     selectedGroupId = grp.id
-                                    DataStore.profileCacheStore.putLong("proxySetGroupId", grp.id)
+                                    DataStore.profileCacheStore.putLong(Key.PROXY_SET_GROUP_ID, grp.id)
                                     DataStore.dirty = true
                                     showGroupPicker = false
                                 },

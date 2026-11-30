@@ -1,5 +1,7 @@
 package io.nekohasekai.sagernet.ui.profile
 
+import io.nekohasekai.sagernet.Key
+
 import io.nekohasekai.sagernet.ui.components.ComposePreferenceStore
 
 import io.nekohasekai.sagernet.fmt.openvpn.OpenVPNBean
@@ -15,29 +17,29 @@ class OpenVPNSettingsActivity : ProfileSettingsActivity<OpenVPNBean>() {
     override fun createEntity() = OpenVPNBean().applyDefaultValues()
 
     private val pbm = PreferenceBindingManager()
-    private val name = pbm.add(PreferenceBinding(Type.Text, "name"))
-    private val serverAddress = pbm.add(PreferenceBinding(Type.Text, "serverAddress"))
-    private val serverPort = pbm.add(PreferenceBinding(Type.TextToInt, "serverPort"))
-    private val network = pbm.add(PreferenceBinding(Type.Text, "network"))
-    private val username = pbm.add(PreferenceBinding(Type.Text, "username"))
-    private val password = pbm.add(PreferenceBinding(Type.Text, "password"))
-    private val cipher = pbm.add(PreferenceBinding(Type.Text, "cipher"))
-    private val dataCiphers = pbm.add(PreferenceBinding(Type.Text, "dataCiphers"))
-    private val auth = pbm.add(PreferenceBinding(Type.Text, "auth"))
-    private val compression = pbm.add(PreferenceBinding(Type.Text, "compression"))
-    private val redirectGateway = pbm.add(PreferenceBinding(Type.Bool, "redirectGateway"))
-    private val mtu = pbm.add(PreferenceBinding(Type.TextToInt, "mtu"))
-    private val serverName = pbm.add(PreferenceBinding(Type.Text, "serverName"))
-    private val certificate = pbm.add(PreferenceBinding(Type.Text, "certificate"))
-    private val clientCertificate = pbm.add(PreferenceBinding(Type.Text, "clientCertificate"))
-    private val clientKey = pbm.add(PreferenceBinding(Type.Text, "clientKey"))
-    private val peerFingerprint = pbm.add(PreferenceBinding(Type.Text, "peerFingerprint"))
-    private val controlWrapType = pbm.add(PreferenceBinding(Type.Text, "controlWrapType"))
-    private val controlWrapKey = pbm.add(PreferenceBinding(Type.Text, "controlWrapKey"))
-    private val controlWrapDirection = pbm.add(PreferenceBinding(Type.Text, "controlWrapDirection"))
-    private val serverNameType = pbm.add(PreferenceBinding(Type.Text, "serverNameType"))
-    private val remoteCertificateKU = pbm.add(PreferenceBinding(Type.Text, "remoteCertificateKU"))
-    private val remoteCertificateEKU = pbm.add(PreferenceBinding(Type.Text, "remoteCertificateEKU"))
+    private val name = pbm.add(PreferenceBinding(Type.Text, Key.NAME))
+    private val serverAddress = pbm.add(PreferenceBinding(Type.Text, Key.SERVER_ADDRESS))
+    private val serverPort = pbm.add(PreferenceBinding(Type.TextToInt, Key.SERVER_PORT))
+    private val network = pbm.add(PreferenceBinding(Type.Text, Key.NETWORK))
+    private val username = pbm.add(PreferenceBinding(Type.Text, Key.USERNAME))
+    private val password = pbm.add(PreferenceBinding(Type.Text, Key.PASSWORD))
+    private val cipher = pbm.add(PreferenceBinding(Type.Text, Key.CIPHER))
+    private val dataCiphers = pbm.add(PreferenceBinding(Type.Text, Key.DATA_CIPHERS))
+    private val auth = pbm.add(PreferenceBinding(Type.Text, Key.AUTH))
+    private val compression = pbm.add(PreferenceBinding(Type.Text, Key.COMPRESSION))
+    private val redirectGateway = pbm.add(PreferenceBinding(Type.Bool, Key.REDIRECT_GATEWAY))
+    private val mtu = pbm.add(PreferenceBinding(Type.TextToInt, Key.MTU))
+    private val serverName = pbm.add(PreferenceBinding(Type.Text, Key.SERVER_NAME))
+    private val certificate = pbm.add(PreferenceBinding(Type.Text, Key.CERTIFICATE))
+    private val clientCertificate = pbm.add(PreferenceBinding(Type.Text, Key.CLIENT_CERTIFICATE))
+    private val clientKey = pbm.add(PreferenceBinding(Type.Text, Key.CLIENT_KEY))
+    private val peerFingerprint = pbm.add(PreferenceBinding(Type.Text, Key.PEER_FINGERPRINT))
+    private val controlWrapType = pbm.add(PreferenceBinding(Type.Text, Key.CONTROL_WRAP_TYPE))
+    private val controlWrapKey = pbm.add(PreferenceBinding(Type.Text, Key.CONTROL_WRAP_KEY))
+    private val controlWrapDirection = pbm.add(PreferenceBinding(Type.Text, Key.CONTROL_WRAP_DIRECTION))
+    private val serverNameType = pbm.add(PreferenceBinding(Type.Text, Key.SERVER_NAME_TYPE))
+    private val remoteCertificateKU = pbm.add(PreferenceBinding(Type.Text, Key.REMOTE_CERTIFICATE_KU))
+    private val remoteCertificateEKU = pbm.add(PreferenceBinding(Type.Text, Key.REMOTE_CERTIFICATE_EKU))
 
     override fun OpenVPNBean.init() {
         pbm.writeToCacheAll(this)

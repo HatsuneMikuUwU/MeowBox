@@ -1,5 +1,6 @@
 package io.nekohasekai.sagernet.fmt.snell
 
+
 import moe.matsuri.nb4a.SingBoxOptions
 
 fun buildSingBoxOutboundSnellBean(bean: SnellBean): SingBoxOptions.Outbound_SnellOptions {

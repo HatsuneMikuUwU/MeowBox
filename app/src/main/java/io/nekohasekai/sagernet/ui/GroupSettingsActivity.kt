@@ -142,7 +142,7 @@ class GroupSettingsActivity : ThemedActivity() {
         DataStore.groupIsSelector = initialEntity.isSelector
         DataStore.frontProxy = initialEntity.frontProxy
         DataStore.landingProxy = initialEntity.landingProxy
-        DataStore.profileCacheStore.putString("groupOutboundDns", initialEntity.outboundDns.orEmpty())
+        DataStore.profileCacheStore.putString(Key.GROUP_OUTBOUND_DNS, initialEntity.outboundDns.orEmpty())
         val initialSub = initialEntity.subscription ?: SubscriptionBean().applyDefaultValues()
         DataStore.subscriptionLink = initialSub.link ?: ""
         DataStore.subscriptionServerDns = initialSub.serverDnsResolver ?: ""
@@ -301,7 +301,7 @@ class GroupSettingsActivity : ThemedActivity() {
                     entity.isSelector = DataStore.groupIsSelector
                     entity.frontProxy = frontProxyId
                     entity.landingProxy = landingProxyId
-                    entity.outboundDns = DataStore.profileCacheStore.getString("groupOutboundDns")?.trim()?.ifEmpty { null }
+                    entity.outboundDns = DataStore.profileCacheStore.getString(Key.GROUP_OUTBOUND_DNS)?.trim()?.ifEmpty { null }
                     if (entity.type == GroupType.SUBSCRIPTION) {
                         val sub = (entity.subscription ?: SubscriptionBean().applyDefaultValues()).apply {
                             link = DataStore.subscriptionLink
@@ -402,7 +402,7 @@ class GroupSettingsActivity : ThemedActivity() {
                                 )
                                 StoreEditTextPref(
                                     store = store,
-                                    key = "groupOutboundDns",
+                                    key = Key.GROUP_OUTBOUND_DNS,
                                     icon = Icons.Rounded.Dns,
                                     titleRes = R.string.group_outbound_dns,
                                     dialogMessageRes = R.string.group_outbound_dns_summary,
@@ -630,7 +630,7 @@ class GroupSettingsActivity : ThemedActivity() {
                             modifier = Modifier.heightIn(max = 360.dp),
                             verticalArrangement = Arrangement.spacedBy(2.dp),
                         ) {
-                            item(key = "random") {
+                            item(key = Key.RANDOM) {
                                 DialogOptionRow(
                                     label = randomLabel,
                                     selected = false,

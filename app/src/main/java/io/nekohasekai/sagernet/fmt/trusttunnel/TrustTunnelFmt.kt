@@ -1,5 +1,6 @@
 package io.nekohasekai.sagernet.fmt.trusttunnel
 
+
 import io.nekohasekai.sagernet.ktx.applyDefaultValues
 import io.nekohasekai.sagernet.ktx.blankAsNull
 import moe.matsuri.nb4a.SingBoxOptions

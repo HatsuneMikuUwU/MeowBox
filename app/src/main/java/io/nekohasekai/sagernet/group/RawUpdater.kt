@@ -1,5 +1,6 @@
 package io.nekohasekai.sagernet.group
 
+
 import android.annotation.SuppressLint
 import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.SubscriptionFilterMode

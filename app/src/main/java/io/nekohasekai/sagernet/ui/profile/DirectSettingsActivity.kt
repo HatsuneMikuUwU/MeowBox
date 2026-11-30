@@ -1,5 +1,7 @@
 package io.nekohasekai.sagernet.ui.profile
 
+import io.nekohasekai.sagernet.Key
+
 import io.nekohasekai.sagernet.fmt.direct.DirectBean
 import io.nekohasekai.sagernet.ktx.applyDefaultValues
 import io.nekohasekai.sagernet.ui.components.PrefSectionSpec
@@ -13,7 +15,7 @@ class DirectSettingsActivity : ProfileSettingsActivity<DirectBean>() {
     override fun createEntity() = DirectBean().applyDefaultValues()
 
     private val pbm = PreferenceBindingManager()
-    private val name = pbm.add(PreferenceBinding(Type.Text, "name"))
+    private val name = pbm.add(PreferenceBinding(Type.Text, Key.NAME))
 
     override fun DirectBean.init() {
         pbm.writeToCacheAll(this)

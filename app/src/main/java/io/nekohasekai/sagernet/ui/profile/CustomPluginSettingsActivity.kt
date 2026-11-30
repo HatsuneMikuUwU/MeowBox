@@ -1,5 +1,7 @@
 package io.nekohasekai.sagernet.ui.profile
 
+import io.nekohasekai.sagernet.Key
+
 import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.fmt.plugin.CustomPluginBean
@@ -17,15 +19,15 @@ class CustomPluginSettingsActivity : ProfileSettingsActivity<CustomPluginBean>()
     override fun createEntity() = CustomPluginBean().applyDefaultValues()
 
     private val pbm = PreferenceBindingManager()
-    private val name = pbm.add(PreferenceBinding(Type.Text, "name"))
-    private val pluginId = pbm.add(PreferenceBinding(Type.Text, "pluginId"))
-    private val commandArgs = pbm.add(PreferenceBinding(Type.Text, "commandArgs"))
-    private val configFileName = pbm.add(PreferenceBinding(Type.Text, "configFileName"))
-    private val config = pbm.add(PreferenceBinding(Type.Text, "config"))
-    private val environment = pbm.add(PreferenceBinding(Type.Text, "environment"))
-    private val supportProtect = pbm.add(PreferenceBinding(Type.Bool, "supportProtect"))
-    private val serverAddress = pbm.add(PreferenceBinding(Type.Text, "serverAddress"))
-    private val serverPort = pbm.add(PreferenceBinding(Type.TextToInt, "serverPort"))
+    private val name = pbm.add(PreferenceBinding(Type.Text, Key.NAME))
+    private val pluginId = pbm.add(PreferenceBinding(Type.Text, Key.PLUGIN_ID))
+    private val commandArgs = pbm.add(PreferenceBinding(Type.Text, Key.COMMAND_ARGS))
+    private val configFileName = pbm.add(PreferenceBinding(Type.Text, Key.CONFIG_FILE_NAME))
+    private val config = pbm.add(PreferenceBinding(Type.Text, Key.CONFIG))
+    private val environment = pbm.add(PreferenceBinding(Type.Text, Key.ENVIRONMENT))
+    private val supportProtect = pbm.add(PreferenceBinding(Type.Bool, Key.SUPPORT_PROTECT))
+    private val serverAddress = pbm.add(PreferenceBinding(Type.Text, Key.SERVER_ADDRESS))
+    private val serverPort = pbm.add(PreferenceBinding(Type.TextToInt, Key.SERVER_PORT))
 
     override fun CustomPluginBean.init() {
         pbm.writeToCacheAll(this)
