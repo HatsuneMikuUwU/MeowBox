@@ -6,7 +6,6 @@ import com.esotericsoftware.kryo.io.ByteBufferOutput
 import io.nekohasekai.sagernet.fmt.AbstractBean
 import io.nekohasekai.sagernet.fmt.KryoConverters
 import io.nekohasekai.sagernet.ktx.wrapIPV6Host
-import kotlin.text.StringsKt
 
 class HysteriaBean : AbstractBean() {
     @JvmField var protocolVersion: Int = 0
@@ -158,9 +157,9 @@ class HysteriaBean : AbstractBean() {
             serverPorts = input.readString() ?: ""
         } else {
             // old update to new
-            if (HysteriaFmtKt.isMultiPort(serverAddress)) {
-                serverPorts = StringsKt.substringAfterLast(serverAddress, ":", serverAddress)
-                serverAddress = StringsKt.substringBeforeLast(serverAddress, ":", serverAddress)
+            if (isMultiPort(serverAddress)) {
+                serverPorts = serverAddress.substringAfterLast(":", serverAddress)
+                serverAddress = serverAddress.substringBeforeLast(":", serverAddress)
             } else {
                 serverPorts = serverPort.toString()
             }

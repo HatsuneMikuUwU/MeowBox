@@ -3,7 +3,7 @@ package moe.matsuri.nb4a
 import moe.matsuri.nb4a.utils.JsonName
 import moe.matsuri.nb4a.utils.JsonUtil
 
-object SingBoxOptions {
+class SingBoxOptions {
 
     open class SingBoxOption {
         @Transient
@@ -800,7 +800,7 @@ object SingBoxOptions {
         @JvmField var password: String? = null
         @JvmField var tls: OutboundTLSOptions? = null
         @JvmField var path: String? = null
-        @JvmField var headers: Map<String, String>? = null
+        @JvmField var headers: MutableMap<String, String>? = null
     }
 
     open class SSHOutboundOptions : SingBoxOption() {
@@ -1188,14 +1188,14 @@ object SingBoxOptions {
         @JvmField var host: List<String>? = null
         @JvmField var path: String? = null
         @JvmField var method: String? = null
-        @JvmField var headers: Map<String, String>? = null
+        @JvmField var headers: MutableMap<String, String>? = null
         @JvmField var idle_timeout: Long? = null
         @JvmField var ping_timeout: Long? = null
     }
 
     open class V2RayWebsocketOptions : SingBoxOption() {
         @JvmField var path: String? = null
-        @JvmField var headers: Map<String, String>? = null
+        @JvmField var headers: MutableMap<String, String>? = null
         @JvmField var max_early_data: Int? = null
         @JvmField var early_data_header_name: String? = null
     }
@@ -1210,7 +1210,7 @@ object SingBoxOptions {
     open class V2RayHTTPUpgradeOptions : SingBoxOption() {
         @JvmField var host: String? = null
         @JvmField var path: String? = null
-        @JvmField var headers: Map<String, String>? = null
+        @JvmField var headers: MutableMap<String, String>? = null
     }
 
     open class VLESSInboundOptions : SingBoxOption() {
@@ -1759,7 +1759,7 @@ object SingBoxOptions {
         @JvmField var password: String? = null
         @JvmField var tls: OutboundTLSOptions? = null
         @JvmField var path: String? = null
-        @JvmField var headers: Map<String, String>? = null
+        @JvmField var headers: MutableMap<String, String>? = null
     }
 
     open class Outbound_ShadowsocksOptions : Outbound() {
@@ -2294,14 +2294,14 @@ object SingBoxOptions {
         @JvmField var host: List<String>? = null
         @JvmField var path: String? = null
         @JvmField var method: String? = null
-        @JvmField var headers: Map<String, String>? = null
+        @JvmField var headers: MutableMap<String, String>? = null
         @JvmField var idle_timeout: Long? = null
         @JvmField var ping_timeout: Long? = null
     }
 
     open class V2RayTransportOptions_WebsocketOptions : V2RayTransportOptions() {
         @JvmField var path: String? = null
-        @JvmField var headers: Map<String, String>? = null
+        @JvmField var headers: MutableMap<String, String>? = null
         @JvmField var max_early_data: Int? = null
         @JvmField var early_data_header_name: String? = null
     }
@@ -2324,7 +2324,7 @@ object SingBoxOptions {
         @JvmField var path: String? = null
         @JvmField var download: kotlinx.serialization.json.JsonElement? = null
         @JvmField var xmux: kotlinx.serialization.json.JsonElement? = null
-        @JvmField var headers: Map<String, String>? = null
+        @JvmField var headers: MutableMap<String, String>? = null
         @JvmField var x_padding_bytes: kotlinx.serialization.json.JsonElement? = null
         @JvmField var no_grpc_header: kotlinx.serialization.json.JsonElement? = null
         @JvmField var sc_max_each_post_bytes: kotlinx.serialization.json.JsonElement? = null

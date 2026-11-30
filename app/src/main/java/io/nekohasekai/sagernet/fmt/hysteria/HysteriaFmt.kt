@@ -20,7 +20,7 @@ fun parseHysteria1(url: String): HysteriaBean {
         protocolVersion = 1
         serverAddress = link.host
         serverPorts = link.port.toString()
-        name = link.fragment
+        name = link.fragment.orEmpty()
 
         link.queryParameter("mport")?.also {
             serverPorts = it
@@ -76,7 +76,7 @@ fun parseHysteria2(url: String): HysteriaBean {
         } else {
             link.username
         }
-        name = link.fragment
+        name = link.fragment.orEmpty()
 
         link.queryParameter("mport")?.also {
             serverPorts = it
@@ -171,9 +171,9 @@ fun JSONObject.parseHysteria1Json(): HysteriaBean {
         protocolVersion = 1
         serverAddress = optString("server").substringBeforeLast(":")
         serverPorts = optString("server").substringAfterLast(":")
-        uploadMbps = getIntNya("up_mbps")
-        downloadMbps = getIntNya("down_mbps")
-        obfuscation = getStr("obfs")
+        uploadMbps = getIntNya("up_mbps") ?: 0
+        downloadMbps = getIntNya("down_mbps") ?: 0
+        obfuscation = getStr("obfs").orEmpty()
         getStr("auth")?.also {
             authPayloadType = HysteriaBean.TYPE_BASE64
             authPayload = it
@@ -193,13 +193,13 @@ fun JSONObject.parseHysteria1Json(): HysteriaBean {
                 }
             }
         }
-        sni = getStr("server_name")
+        sni = getStr("server_name").orEmpty()
         getStr("alpn")?.also { if (it != "none") alpn = it }
-        allowInsecure = getBool("insecure")
+        allowInsecure = getBool("insecure") ?: false
 
-        streamReceiveWindow = getIntNya("recv_window_conn")
-        connectionReceiveWindow = getIntNya("recv_window")
-        disableMtuDiscovery = getBool("disable_mtu_discovery")
+        streamReceiveWindow = getIntNya("recv_window_conn") ?: 0
+        connectionReceiveWindow = getIntNya("recv_window") ?: 0
+        disableMtuDiscovery = getBool("disable_mtu_discovery") ?: false
     }
 }
 

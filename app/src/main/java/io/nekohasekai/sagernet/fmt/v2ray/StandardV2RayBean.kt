@@ -106,7 +106,7 @@ abstract class StandardV2RayBean : AbstractBean() {
         if (type.isBlank()) type = "tcp"
         else if (type == "h2") type = "http"
 
-        type = type.toLowerCase()
+        type = type.lowercase()
 
         if (host.isBlank()) host = ""
         if (path.isBlank()) path = ""

@@ -3,7 +3,7 @@ package io.nekohasekai.sagernet.fmt.internal
 import android.os.Parcelable
 import com.esotericsoftware.kryo.io.ByteBufferInput
 import com.esotericsoftware.kryo.io.ByteBufferOutput
-import io.nekohasekai.sagernet.ConstantsKt
+import io.nekohasekai.sagernet.CONNECTION_TEST_URL
 import io.nekohasekai.sagernet.fmt.KryoConverters
 
 class ProxySetBean : InternalBean() {
@@ -46,8 +46,8 @@ class ProxySetBean : InternalBean() {
         if (type == null || (type != TYPE_LIST && type != TYPE_GROUP)) {
             type = TYPE_LIST
         }
-        if (testURL == null || testURL.isEmpty()) testURL = ConstantsKt.CONNECTION_TEST_URL
-        if (interval == null || interval.isEmpty()) interval = "3m"
+        if (testURL.isEmpty()) testURL = CONNECTION_TEST_URL
+        if (interval.isEmpty()) interval = "3m"
         if (testIdleTimeout == null || testIdleTimeout.isEmpty()) testIdleTimeout = "3m"
         if (testTolerance == null || testTolerance < 0) testTolerance = 50
     }
@@ -61,7 +61,7 @@ class ProxySetBean : InternalBean() {
         output.writeString(interval)
         output.writeString(testIdleTimeout)
         output.writeInt(testTolerance)
-        output.writeInt(proxies.size())
+        output.writeInt(proxies.size)
         for (proxy in proxies) {
             output.writeLong(proxy)
         }
@@ -79,10 +79,11 @@ class ProxySetBean : InternalBean() {
         testIdleTimeout = input.readString() ?: ""
         testTolerance = input.readInt()
         val len = input.readInt()
-        proxies = ArrayList()
+        val list = ArrayList<Long>(len)
         for (i in 0 until len) {
-            proxies.add(input.readLong())
+            list.add(input.readLong())
         }
+        proxies = list
         groupId = input.readLong()
         groupFilterNotRegex = input.readString() ?: ""
     }

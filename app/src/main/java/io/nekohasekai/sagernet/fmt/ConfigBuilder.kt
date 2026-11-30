@@ -304,7 +304,7 @@ fun buildConfig(
         inbounds = mutableListOf()
 
         if (!forTest) {
-            if ((isVPN && !DataStore.enableHevTun) || isRoot) inbounds.add(Inbound_TunOptions().apply {
+            if ((isVPN && !DataStore.enableHevTun) || isRoot) inbounds!!.add(Inbound_TunOptions().apply {
                 type = "tun"
                 tag = "tun-in"
                 interface_name = "tun0"
@@ -336,7 +336,7 @@ fun buildConfig(
                     }
                 }
             })
-            inbounds.add(Inbound_MixedOptions().apply {
+            inbounds!!.add(Inbound_MixedOptions().apply {
                 type = "mixed"
                 tag = TAG_MIXED
                 listen = bind
@@ -353,7 +353,7 @@ fun buildConfig(
             })
             val localDnsPort = DataStore.localDnsPort
             if (localDnsPort in 1..65535) {
-                inbounds.add(Inbound_DirectOptions().apply {
+                inbounds!!.add(Inbound_DirectOptions().apply {
                     type = "direct"
                     tag = "dns-in"
                     listen = bind
@@ -391,7 +391,7 @@ fun buildConfig(
                 val setOutbound = buildSingBoxOutboundProxySetBean(psBean, memberTags).apply {
                     tag = setTag
                 }
-                outbounds.add(setOutbound)
+                outbounds!!.add(setOutbound)
                 globalOutbounds[entity.id] = setTag
                 tagMap[chainId] = setTag
                 return setTag
@@ -480,7 +480,7 @@ fun buildConfig(
                 if (index > 0) {
                     // chain route/proxy rules
                     if (pastEntity!!.needExternal()) {
-                        route.rules.add(Rule_DefaultOptions().apply {
+                        route!!.rules!!.add(Rule_DefaultOptions().apply {
                             inbound = listOf(pastInboundTag)
                             outbound = tagOut
                         })
@@ -590,7 +590,7 @@ fun buildConfig(
                     // internal mux
                     if (!muxApplied) {
                         val muxObj = proxyEntity.singMux()
-                        if (muxObj != null && muxObj.enabled) {
+                        if (muxObj != null && muxObj.enabled == true) {
                             muxApplied = true
                             currentOutbound._hack_config_map["multiplex"] = muxObj.asMap()
                         }
@@ -678,7 +678,7 @@ fun buildConfig(
                         bean.finalAddress = LOCALHOST
                         bean.finalPort = mappingPort
 
-                        inbounds.add(Inbound_DirectOptions().apply {
+                        inbounds!!.add(Inbound_DirectOptions().apply {
                             type = "direct"
                             listen = LOCALHOST
                             listen_port = mappingPort
@@ -687,12 +687,12 @@ fun buildConfig(
                             override_address = bean.serverAddress
                             override_port = bean.serverPort
 
-                            pastInboundTag = tag
+                            pastInboundTag = tag.orEmpty()
 
                             // no chain rule and not outbound, so need to set to direct
                             if (index == profileList.lastIndex) {
-                                route.rules.add(Rule_DefaultOptions().apply {
-                                    inbound = listOf(tag)
+                                route!!.rules!!.add(Rule_DefaultOptions().apply {
+                                    inbound = listOf(tag.orEmpty())
                                     outbound = TAG_DIRECT
                                 })
                             }
@@ -704,7 +704,7 @@ fun buildConfig(
                 if (isEndpoint) {
                     endpointsList.add(currentOutbound)
                 } else {
-                    outbounds.add(currentOutbound)
+                    outbounds!!.add(currentOutbound)
                 }
                 chainOutbounds.add(currentOutbound)
                 pastOutbound = currentOutbound
@@ -721,11 +721,11 @@ fun buildConfig(
             list.forEach {
                 tagMap[it.id] = buildChain(it.id, it)
             }
-            outbounds.add(0, Outbound_SelectorOptions().apply {
+            outbounds!!.add(0, Outbound_SelectorOptions().apply {
                 type = "selector"
                 tag = TAG_PROXY
                 default_ = tagMap[proxy.id]
-                outbounds = tagMap.values.toList()
+                outbounds = tagMap.values.toMutableList()
             })
         } else {
             val mainTag = buildChain(0, proxy)
@@ -744,8 +744,8 @@ fun buildConfig(
             
             // 绕过内部网络（如果启用）
             if (DataStore.bypassLan) {
-                route.rules.add(Rule_DefaultOptions().apply {
-                    ip_cidr = listOf(
+                route!!.rules!!.add(Rule_DefaultOptions().apply {
+                    ip_cidr = mutableListOf(
                         "224.0.0.0/3",
                         "172.16.0.0/12",
                         "127.0.0.0/8",
@@ -760,17 +760,17 @@ fun buildConfig(
                 })
             }
 
-            route.rules.add(Rule_DefaultOptions().apply {
+            route!!.rules!!.add(Rule_DefaultOptions().apply {
                 inbound = listOf(deviceInboundTag)
                 outbound = mainProxyTag
             })
 
-            route.rules.add(Rule_DefaultOptions().apply {
+            route!!.rules!!.add(Rule_DefaultOptions().apply {
                 inbound = listOf(TAG_MIXED)
                 outbound = mainProxyTag
             })
 
-            route.final_ = mainProxyTag
+            route!!.final_ = mainProxyTag
         } else {
             // 应用用户规则
             for (rule in extraRules) {
@@ -803,7 +803,7 @@ fun buildConfig(
                         makeSingBoxRule(rule.ip.listByLineOrComma(), true)
                     }
                     
-                    if (rule_set != null) generateRuleSet(rule_set, ruleSets)
+                    rule_set?.let { generateRuleSet(it, ruleSets) }
                     
 		    // 存储ruleset标签和类型信息
                     val rulesetTags = mutableListOf<Pair<String, Boolean>>()
@@ -829,9 +829,9 @@ fun buildConfig(
                         port_range = mutableListOf<String>()
                         rule.port.listByLineOrComma().map {
                             if (it.contains(":")) {
-                                port_range.add(it)
+                                port_range!!.add(it)
                             } else {
-                                it.toIntOrNull()?.apply { port.add(this) }
+                                it.toIntOrNull()?.apply { port!!.add(this) }
                             }
                         }
                     }
@@ -840,9 +840,9 @@ fun buildConfig(
                         source_port_range = mutableListOf<String>()
                         rule.sourcePort.listByLineOrComma().map {
                             if (it.contains(":")) {
-                                source_port_range.add(it)
+                                source_port_range!!.add(it)
                             } else {
-                                it.toIntOrNull()?.apply { source_port.add(this) }
+                                it.toIntOrNull()?.apply { source_port!!.add(this) }
                             }
                         }
                     }
@@ -1044,19 +1044,19 @@ fun buildConfig(
                             ruleObj.outbound = null
                             ruleObj.action = "reject"
                         }
-                        route.rules.add(ruleObj)
-                        route.rule_set.addAll(ruleSets)
+                        route!!.rules!!.add(ruleObj)
+                        route!!.rule_set!!.addAll(ruleSets)
                     }
                 }
             }
         }
 
         // 对 rule_set tag 去重
-        if (route.rule_set != null) {
-            route.rule_set = route.rule_set.distinctBy { it.tag }
+        route?.rule_set?.let { rs ->
+            route!!.rule_set = rs.distinctBy { it.tag }.toMutableList()
         }
 
-        for (freedom in arrayOf(TAG_DIRECT, TAG_BYPASS)) outbounds.add(Outbound().apply {
+        for (freedom in arrayOf(TAG_DIRECT, TAG_BYPASS)) outbounds!!.add(Outbound().apply {
             tag = freedom
             type = "direct"
             if (!forTest) {
@@ -1104,30 +1104,30 @@ fun buildConfig(
             }
         }
 
-        dns.servers.add(DNSServerOptions().apply {
+        dns!!.servers!!.add(DNSServerOptions().apply {
             address = "rcode://success"
             tag = "dns-block"
         })
 
-        dns.servers.add(DNSServerOptions().apply {
+        dns!!.servers!!.add(DNSServerOptions().apply {
             address = "local"
             tag = "dns-local"
             detour = TAG_DIRECT
         })
 
         directDNS.firstOrNull().let {
-            dns.servers.add(DNSServerOptions().apply {
+            dns!!.servers!!.add(DNSServerOptions().apply {
                 address = it ?: throw Exception("No direct DNS, check your settings!")
                 tag = "dns-direct"
                 detour = TAG_DIRECT
                 address_resolver = "dns-local"
-                strategy = autoDnsDomainStrategy(SingBoxOptionsUtil.domainStrategy(tag))
+                strategy = autoDnsDomainStrategy(SingBoxOptionsUtil.domainStrategy(tag.orEmpty()))
             })
         }
 
         groupOutboundDnsMap.forEach { (gid, dnsAddr) ->
             if (dnsAddr.isNotEmpty()) {
-                dns.servers.add(DNSServerOptions().apply {
+                dns!!.servers!!.add(DNSServerOptions().apply {
                     address = dnsAddr
                     tag = "dns-group-$gid"
                     detour = TAG_DIRECT
@@ -1147,68 +1147,68 @@ fun buildConfig(
 
         remoteDns.firstOrNull().let {
             // Always use direct DNS for urlTest
-            if (!forTest) dns.servers.add(DNSServerOptions().apply {
+            if (!forTest) dns!!.servers!!.add(DNSServerOptions().apply {
                 address = it ?: throw Exception("No remote DNS, check your settings!")
                 tag = "dns-remote"
                 address_resolver = "dns-direct"
-                strategy = autoDnsDomainStrategy(SingBoxOptionsUtil.domainStrategy(tag))
+                strategy = autoDnsDomainStrategy(SingBoxOptionsUtil.domainStrategy(tag.orEmpty()))
             })
         }
         if (dnsHosts.isNotEmpty()) {
-            dns.servers.add(DNSServerOptions().apply {
+            dns!!.servers!!.add(DNSServerOptions().apply {
                 tag = TAG_DNS_HOSTS
                 _hack_config_map["type"] = "hosts"
                 _hack_config_map["predefined"] = dnsHosts
             })
         }
 
-        dns.final_ = if (forTest) "dns-direct" else "dns-remote"
+        dns!!.final_ = if (forTest) "dns-direct" else "dns-remote"
 
         // dns object user rules
         if (enableDnsRouting) {
             userDNSRuleList.forEach {
-                if (!it.checkEmpty()) dns.rules.add(it)
+                if (!it.checkEmpty()) dns!!.rules!!.add(it)
             }
         }
 
         if (forTest) {
-            dns.rules = listOf()
+            dns!!.rules = mutableListOf()
         } else {
             // built-in DNS rules
-            route.rules.add(0, Rule_DefaultOptions().apply {
+            route!!.rules!!.add(0, Rule_DefaultOptions().apply {
                 protocol = listOf("dns")
                 action = "hijack-dns"
             })
-            route.rules.add(0, Rule_DefaultOptions().apply {
-                port = listOf(53)
+            route!!.rules!!.add(0, Rule_DefaultOptions().apply {
+                port = mutableListOf(53)
                 action = "hijack-dns"
             })
             if (DataStore.bypassLanInCore) {
-                route.rules.add(Rule_DefaultOptions().apply {
+                route!!.rules!!.add(Rule_DefaultOptions().apply {
                     outbound = TAG_BYPASS
                     ip_is_private = true
                 })
             }
             // block mcast
-            route.rules.add(Rule_DefaultOptions().apply {
-                ip_cidr = listOf("224.0.0.0/3", "ff00::/8")
-                source_ip_cidr = listOf("224.0.0.0/3", "ff00::/8")
+            route!!.rules!!.add(Rule_DefaultOptions().apply {
+                ip_cidr = mutableListOf("224.0.0.0/3", "ff00::/8")
+                source_ip_cidr = mutableListOf("224.0.0.0/3", "ff00::/8")
                 action = "reject"
             })
             if (DataStore.localDnsPort in 1..65535) {
-                route.rules.add(0, Rule_DefaultOptions().apply {
+                route!!.rules!!.add(0, Rule_DefaultOptions().apply {
                     inbound = listOf("dns-in")
                     action = "hijack-dns"
                 })
             }
             // FakeDNS obj
             if (useFakeDns) {
-                dns.fakeip = DNSFakeIPOptions().apply {
+                dns!!.fakeip = DNSFakeIPOptions().apply {
                     enabled = true
                     inet4_range = DataStore.fakeDnsRange4.trim().ifEmpty { "198.18.0.0/15" }
                     inet6_range = DataStore.fakeDnsRange6.trim().ifEmpty { "fc00::/18" }
                 }
-                dns.servers.add(DNSServerOptions().apply {
+                dns!!.servers!!.add(DNSServerOptions().apply {
                     address = "fakeip"
                     tag = "dns-fake"
                     strategy = "ipv4_only"
@@ -1220,35 +1220,35 @@ fun buildConfig(
                     query_type = listOf("A", "AAAA")
                 }
                 if (DataStore.fakeDnsForAll) {
-                    dns.rules.add(0, fakeRule)
+                    dns!!.rules!!.add(0, fakeRule)
                 } else {
-                    dns.rules.add(fakeRule)
+                    dns!!.rules!!.add(fakeRule)
                 }
             }
             if (DataStore.mdnsInterfaces.isNotBlank()) {
-                dns.servers.add(DNSServerOptions().apply {
+                dns!!.servers!!.add(DNSServerOptions().apply {
                     tag = "dns-mdns"
                     _hack_config_map["type"] = "mdns"
                 })
-                dns.rules.add(0, DNSRule_DefaultOptions().apply {
-                    domain_suffix = listOf(".local")
+                dns!!.rules!!.add(0, DNSRule_DefaultOptions().apply {
+                    domain_suffix = mutableListOf(".local")
                     server = "dns-mdns"
                 })
             }
             if (dnsHosts.isNotEmpty()) {
-                dns.rules.add(0, DNSRule_DefaultOptions().apply {
+                dns!!.rules!!.add(0, DNSRule_DefaultOptions().apply {
                     server = TAG_DNS_HOSTS
                     _hack_config_map["ip_accept_any"] = true
                 })
             }
             // avoid loopback
-            dns.rules.add(0, DNSRule_DefaultOptions().apply {
+            dns!!.rules!!.add(0, DNSRule_DefaultOptions().apply {
                 outbound = mutableListOf("any")
                 server = "dns-direct"
             })
             // force bypass (always top DNS rule)
             if (domainListDNSDirectForce.isNotEmpty()) {
-                dns.rules.add(0, DNSRule_DefaultOptions().apply {
+                dns!!.rules!!.add(0, DNSRule_DefaultOptions().apply {
                     makeSingBoxRule(domainListDNSDirectForce.toHashSet().toList())
                     server = "dns-direct"
                 })
@@ -1260,7 +1260,7 @@ fun buildConfig(
                 if (hosts.isNullOrEmpty()) return@forEach
 
                 val serverTag = "dns-sub-$gid"
-                dns.servers.add(DNSServerOptions().apply {
+                dns!!.servers!!.add(DNSServerOptions().apply {
                     address = resolver
                     tag = serverTag
                     detour = TAG_DIRECT
@@ -1269,7 +1269,7 @@ fun buildConfig(
                     }
                     strategy = autoDnsDomainStrategy(SingBoxOptionsUtil.domainStrategy("server"))
                 })
-                dns.rules.add(0, DNSRule_DefaultOptions().apply {
+                dns!!.rules!!.add(0, DNSRule_DefaultOptions().apply {
                     makeSingBoxRule(hosts)
                     server = serverTag
                 })

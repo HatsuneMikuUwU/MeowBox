@@ -26,7 +26,7 @@ class ChainBean : InternalBean() {
 
     override fun serialize(output: ByteBufferOutput) {
         output.writeInt(1)
-        output.writeInt(proxies.size())
+        output.writeInt(proxies.size)
         for (proxy in proxies) {
             output.writeLong(proxy)
         }
@@ -39,10 +39,11 @@ class ChainBean : InternalBean() {
             input.readInt()
         }
         val length = input.readInt()
-        proxies = ArrayList()
+        val list = ArrayList<Long>(length)
         for (i in 0 until length) {
-            proxies.add(input.readLong())
+            list.add(input.readLong())
         }
+        proxies = list
     }
 
 

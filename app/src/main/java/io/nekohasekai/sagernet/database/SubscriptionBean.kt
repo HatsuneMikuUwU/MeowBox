@@ -69,10 +69,10 @@ class SubscriptionBean : Serializable() {
         output.writeString(serverDnsResolver)
 
         // v4
-        output.writeBoolean(Boolean.TRUE.equals(hwidEnabled))
+        output.writeBoolean(hwidEnabled)
         output.writeInt(spoofApp)
         output.writeString(hwid)
-        output.writeBoolean(Boolean.TRUE.equals(spoofDevice))
+        output.writeBoolean(spoofDevice)
         output.writeString(devicePresetId)
         output.writeString(deviceHeaders)
     }

@@ -84,7 +84,7 @@ abstract class AbstractBean : Serializable() {
         serverPort = input.readInt()
     }
 
-    abstract override fun clone(): AbstractBean
+    abstract fun clone(): AbstractBean
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true

@@ -17,7 +17,7 @@ fun parseHttp(link: String): HttpBean {
         username = httpUrl.username
         password = httpUrl.password
         sni = httpUrl.queryParameter("sni").orEmpty()
-        name = httpUrl.fragment
+        name = httpUrl.fragment.orEmpty()
         setTLS(httpUrl.scheme == "https")
     }
 }

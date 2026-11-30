@@ -5,8 +5,6 @@ import com.esotericsoftware.kryo.io.ByteBufferInput
 import com.esotericsoftware.kryo.io.ByteBufferOutput
 import io.nekohasekai.sagernet.fmt.AbstractBean
 import io.nekohasekai.sagernet.fmt.KryoConverters
-import java.util.stream.Collectors
-import java.util.stream.Stream
 
 class MasterDnsVPNBean : AbstractBean() {
     private static final val DEFAULT_RESOLVERS = Stream.of(
@@ -86,7 +84,7 @@ class MasterDnsVPNBean : AbstractBean() {
     override fun initializeDefaultValues() {
         super.initializeDefaultValues()
         if (dataEncryptionMethod == 0) dataEncryptionMethod = 1
-        if (resolvers == 0) resolvers = DEFAULT_RESOLVERS
+        if (resolvers.isBlank()) resolvers = DEFAULT_RESOLVERS
 
         initializeDefaultAdditionalSettings()
     }
@@ -97,19 +95,19 @@ class MasterDnsVPNBean : AbstractBean() {
 
     fun initializeDefaultAdditionalSettings() {
         if (localDNSCacheMaxRecords == 0) localDNSCacheMaxRecords = 10000
-        if (localDNSCacheTTLSeconds == 0) localDNSCacheTTLSeconds = 14400.0
-        if (localDNSPendingTimeoutSeconds == 0) localDNSPendingTimeoutSeconds = 300.0
-        if (dnsResponseFragmentTimeoutSeconds == 0) dnsResponseFragmentTimeoutSeconds = 60.0
+        if (localDNSCacheTTLSeconds == 0.0) localDNSCacheTTLSeconds = 14400.0
+        if (localDNSPendingTimeoutSeconds == 0.0) localDNSPendingTimeoutSeconds = 300.0
+        if (dnsResponseFragmentTimeoutSeconds == 0.0) dnsResponseFragmentTimeoutSeconds = 60.0
         // default handled in property initializer: localDNSCachePersistToFile = true
-        if (localDNSCacheFlushIntervalSeconds == 0) localDNSCacheFlushIntervalSeconds = 60.0
+        if (localDNSCacheFlushIntervalSeconds == 0.0) localDNSCacheFlushIntervalSeconds = 60.0
         if (resolverBalancingStrategy == 0) resolverBalancingStrategy = 2
         if (packetDuplicationCount == 0) packetDuplicationCount = 2
         if (setupPacketDuplicationCount == 0) setupPacketDuplicationCount = 2
         if (streamResolverFailoverResendThreshold == 0) streamResolverFailoverResendThreshold = 2
-        if (streamResolverFailoverCooldown == 0) streamResolverFailoverCooldown = 2.5
+        if (streamResolverFailoverCooldown == 0.0) streamResolverFailoverCooldown = 2.5
         // default handled in property initializer: recheckInactiveServersEnabled = true
         // default handled in property initializer: autoDisableTimeoutServers = true
-        if (autoDisableTimeoutWindowSeconds == 0) autoDisableTimeoutWindowSeconds = 30.0
+        if (autoDisableTimeoutWindowSeconds == 0.0) autoDisableTimeoutWindowSeconds = 30.0
         if (compressionMinSize == 0) compressionMinSize = 120
         if (minUploadMTU == 0) minUploadMTU = 38
         if (minDownloadMTU == 0) minDownloadMTU = 100
@@ -117,44 +115,44 @@ class MasterDnsVPNBean : AbstractBean() {
         if (maxDownloadMTU == 0) maxDownloadMTU = 500
         // default handled in property initializer: autoRemoveLowMTUServers = true
         if (mtuTestRetries == 0) mtuTestRetries = 2
-        if (mtuTestTimeout == 0) mtuTestTimeout = 2.0
+        if (mtuTestTimeout == 0.0) mtuTestTimeout = 2.0
         if (mtuTestParallelism == 0) mtuTestParallelism = 16
         if (rxTxWorkers == 0) rxTxWorkers = 4
-        if (tunnelPacketTimeoutSeconds == 0) tunnelPacketTimeoutSeconds = 10.0
-        if (dispatcherIdlePollIntervalSeconds == 0) dispatcherIdlePollIntervalSeconds = 0.020
+        if (tunnelPacketTimeoutSeconds == 0.0) tunnelPacketTimeoutSeconds = 10.0
+        if (dispatcherIdlePollIntervalSeconds == 0.0) dispatcherIdlePollIntervalSeconds = 0.020
         if (rxChannelSize == 0) rxChannelSize = 4096
-        if (socksUDPAssociateReadTimeoutSeconds == 0) socksUDPAssociateReadTimeoutSeconds = 30.0
-        if (clientTerminalStreamRetentionSeconds == 0) clientTerminalStreamRetentionSeconds = 45.0
-        if (clientCancelledSetupRetentionSeconds == 0) clientCancelledSetupRetentionSeconds = 120.0
-        if (sessionInitRetryBaseSeconds == 0) sessionInitRetryBaseSeconds = 1.0
-        if (sessionInitRetryStepSeconds == 0) sessionInitRetryStepSeconds = 1.0
+        if (socksUDPAssociateReadTimeoutSeconds == 0.0) socksUDPAssociateReadTimeoutSeconds = 30.0
+        if (clientTerminalStreamRetentionSeconds == 0.0) clientTerminalStreamRetentionSeconds = 45.0
+        if (clientCancelledSetupRetentionSeconds == 0.0) clientCancelledSetupRetentionSeconds = 120.0
+        if (sessionInitRetryBaseSeconds == 0.0) sessionInitRetryBaseSeconds = 1.0
+        if (sessionInitRetryStepSeconds == 0.0) sessionInitRetryStepSeconds = 1.0
         if (sessionInitRetryLinearAfter == 0) sessionInitRetryLinearAfter = 5
-        if (sessionInitRetryMaxSeconds == 0) sessionInitRetryMaxSeconds = 60.0
-        if (sessionInitBusyRetryIntervalSeconds == 0) sessionInitBusyRetryIntervalSeconds = 60.0
+        if (sessionInitRetryMaxSeconds == 0.0) sessionInitRetryMaxSeconds = 60.0
+        if (sessionInitBusyRetryIntervalSeconds == 0.0) sessionInitBusyRetryIntervalSeconds = 60.0
         if (sessionInitRacingCount == 0) sessionInitRacingCount = 3
-        if (pingAggressiveIntervalSeconds == 0) pingAggressiveIntervalSeconds = 0.100
-        if (pingLazyIntervalSeconds == 0) pingLazyIntervalSeconds = 0.750
-        if (pingCooldownIntervalSeconds == 0) pingCooldownIntervalSeconds = 2.0
-        if (pingColdIntervalSeconds == 0) pingColdIntervalSeconds = 15.0
-        if (pingWarmThresholdSeconds == 0) pingWarmThresholdSeconds = 8.0
-        if (pingCoolThresholdSeconds == 0) pingCoolThresholdSeconds = 20.0
-        if (pingColdThresholdSeconds == 0) pingColdThresholdSeconds = 30.0
+        if (pingAggressiveIntervalSeconds == 0.0) pingAggressiveIntervalSeconds = 0.100
+        if (pingLazyIntervalSeconds == 0.0) pingLazyIntervalSeconds = 0.750
+        if (pingCooldownIntervalSeconds == 0.0) pingCooldownIntervalSeconds = 2.0
+        if (pingColdIntervalSeconds == 0.0) pingColdIntervalSeconds = 15.0
+        if (pingWarmThresholdSeconds == 0.0) pingWarmThresholdSeconds = 8.0
+        if (pingCoolThresholdSeconds == 0.0) pingCoolThresholdSeconds = 20.0
+        if (pingColdThresholdSeconds == 0.0) pingColdThresholdSeconds = 30.0
         if (maxPacketsPerBatch == 0) maxPacketsPerBatch = 8
         if (arqWindowSize == 0) arqWindowSize = 600
-        if (arqInitialRTOSeconds == 0) arqInitialRTOSeconds = 1.0
-        if (arqMaxRTOSeconds == 0) arqMaxRTOSeconds = 5.0
-        if (arqControlInitialRTOSeconds == 0) arqControlInitialRTOSeconds = 0.5
-        if (arqControlMaxRTOSeconds == 0) arqControlMaxRTOSeconds = 3.0
+        if (arqInitialRTOSeconds == 0.0) arqInitialRTOSeconds = 1.0
+        if (arqMaxRTOSeconds == 0.0) arqMaxRTOSeconds = 5.0
+        if (arqControlInitialRTOSeconds == 0.0) arqControlInitialRTOSeconds = 0.5
+        if (arqControlMaxRTOSeconds == 0.0) arqControlMaxRTOSeconds = 3.0
         if (arqMaxControlRetries == 0) arqMaxControlRetries = 400
-        if (arqInactivityTimeoutSeconds == 0) arqInactivityTimeoutSeconds = 1800.0
-        if (arqDataPacketTTLSeconds == 0) arqDataPacketTTLSeconds = 2400.0
-        if (arqControlPacketTTLSeconds == 0) arqControlPacketTTLSeconds = 1200.0
+        if (arqInactivityTimeoutSeconds == 0.0) arqInactivityTimeoutSeconds = 1800.0
+        if (arqDataPacketTTLSeconds == 0.0) arqDataPacketTTLSeconds = 2400.0
+        if (arqControlPacketTTLSeconds == 0.0) arqControlPacketTTLSeconds = 1200.0
         if (arqMaxDataRetries == 0) arqMaxDataRetries = 1200
         if (arqDataNackMaxGap == 0) arqDataNackMaxGap = 16
-        if (arqDataNackInitialDelaySeconds == 0) arqDataNackInitialDelaySeconds = 0.1
-        if (arqDataNackRepeatSeconds == 0) arqDataNackRepeatSeconds = 1.0
-        if (arqTerminalDrainTimeoutSeconds == 0) arqTerminalDrainTimeoutSeconds = 120.0
-        if (arqTerminalAckWaitTimeoutSeconds == 0) arqTerminalAckWaitTimeoutSeconds = 90.0
+        if (arqDataNackInitialDelaySeconds == 0.0) arqDataNackInitialDelaySeconds = 0.1
+        if (arqDataNackRepeatSeconds == 0.0) arqDataNackRepeatSeconds = 1.0
+        if (arqTerminalDrainTimeoutSeconds == 0.0) arqTerminalDrainTimeoutSeconds = 120.0
+        if (arqTerminalAckWaitTimeoutSeconds == 0.0) arqTerminalAckWaitTimeoutSeconds = 90.0
     }
 
     fun resetAdditionalSettingsToDefaults() {

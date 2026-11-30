@@ -70,7 +70,7 @@ fun parseV2Ray(link: String): StandardV2RayBean {
         // https://github.com/v2fly/v2fly-github-io/issues/26 (rarely use)
         bean.serverAddress = url.host
         bean.serverPort = url.port
-        bean.name = url.fragment
+        bean.name = url.fragment.orEmpty()
 
         var protocol = url.username
         bean.type = protocol
@@ -159,7 +159,7 @@ fun parseV2Ray(link: String): StandardV2RayBean {
 fun StandardV2RayBean.parseDuckSoft(url: HttpUrl) {
     serverAddress = url.host
     serverPort = url.port
-    name = url.fragment
+    name = url.fragment.orEmpty()
 
     if (this is TrojanBean) {
         password = url.username
@@ -175,7 +175,7 @@ fun StandardV2RayBean.parseDuckSoft(url: HttpUrl) {
     type = url.queryParameter("type") ?: "tcp"
     if (type == "h2" || url.queryParameter("headerType") == "http") type = "http"
 
-    security = url.queryParameter("security")
+    security = url.queryParameter("security").orEmpty()
     if (security.isNullOrBlank()) {
         security = if (this is TrojanBean) "tls" else "none"
     }
@@ -228,13 +228,13 @@ fun StandardV2RayBean.parseDuckSoft(url: HttpUrl) {
                 }
             }
             url.queryParameter("mtu")?.let {
-                kcpMtu = it.toIntOrNull()
+                kcpMtu = it.toIntOrNull() ?: 0
             }
             url.queryParameter("tti")?.let {
-                kcpTti = it.toIntOrNull()
+                kcpTti = it.toIntOrNull() ?: 0
             }
             url.queryParameter("cwnd")?.let {
-                kcpCwndMultiplier = it.toIntOrNull()
+                kcpCwndMultiplier = it.toIntOrNull() ?: 0
             }
         }
 
@@ -358,7 +358,7 @@ private fun tryResolveVmess4Kitsunebi(server: String): VMessBean {
             if (type == "ws") {
                 url.queryParameter("obfsParam")?.apply {
                     if (this.startsWith("{")) {
-                        host = JSONObject(this).getStr("Host")
+                        host = JSONObject(this).getStr("Host").orEmpty()
                     } else if (security == "tls") {
                         sni = this
                     }
@@ -392,7 +392,7 @@ fun parseV2RayN(link: String): VMessBean {
     bean.serverPort = vmessQRCode.port.toIntOrNull() ?: 0
     bean.encryption = vmessQRCode.scy
     bean.uuid = vmessQRCode.id
-    bean.alterId = vmessQRCode.aid.toIntOrNull()
+    bean.alterId = vmessQRCode.aid.toIntOrNull() ?: 0
     bean.type = vmessQRCode.net
     bean.host = vmessQRCode.host
     bean.path = vmessQRCode.path

@@ -92,9 +92,9 @@ class TrustTunnelBean : AbstractBean() {
         tlsSpoofMethod = input.readString() ?: ""
     }
 
-    override fun applyFeatureSettings(other: AbstractBean) {
+    fun applyFeatureSettings(other: AbstractBean) {
         if (other !is TrustTunnelBean) return
-        TrustTunnelBean bean = (other as TrustTunnelBean)
+        val bean = other
         bean.allowInsecure = allowInsecure
         bean.utlsFingerprint = utlsFingerprint
         bean.ech = ech

@@ -16,7 +16,7 @@ fun parseTuic(url: String): TuicBean {
     return TuicBean().apply {
         protocolVersion = 5
 
-        name = link.fragment
+        name = link.fragment.orEmpty()
         serverAddress = link.host
         serverPort = link.port
 

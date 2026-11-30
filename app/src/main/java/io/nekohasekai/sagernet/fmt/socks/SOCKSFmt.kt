@@ -20,7 +20,7 @@ fun parseSOCKS(link: String): SOCKSBean {
             link.startsWith("socks4a://") -> SOCKSBean.PROTOCOL_SOCKS4A
             else -> SOCKSBean.PROTOCOL_SOCKS5
         }
-        name = url.fragment
+        name = url.fragment.orEmpty()
         serverAddress = url.host
         serverPort = url.port
         username = url.username

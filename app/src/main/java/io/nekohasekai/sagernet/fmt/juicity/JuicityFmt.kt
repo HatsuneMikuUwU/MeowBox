@@ -16,7 +16,7 @@ fun parseJuicity(url: String): JuicityBean {
         "invalid juicity link $url"
     )
     return JuicityBean().apply {
-        name = link.fragment
+        name = link.fragment.orEmpty()
         uuid = link.username
         password = link.password
         serverAddress = link.host
