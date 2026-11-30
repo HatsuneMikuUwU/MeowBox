@@ -92,7 +92,7 @@ class WebDAVSettingsActivity : ThemedActivity() {
                                 store = store,
                                 key = Key.WEBDAV_PATH,
                                 titleRes = R.string.webdav_path,
-                                defaultValue = "NekoBox",
+                                defaultValue = "MeowBox",
                                 icon = Icons.Rounded.FolderOpen,
                             )
                             PrefActionRow(

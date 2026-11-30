@@ -168,7 +168,7 @@ fun LogcatScreen(
                 }
                 IconButton(onClick = hapticClick {
                     runOnDefaultDispatcher {
-                        SendLog.sendLog(context, "NB4A")
+                        SendLog.sendLog(context, "MeowBox")
                     }
                 }) {
                     Icon(Icons.Rounded.Share, contentDescription = "Send Log")

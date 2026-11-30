@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">Re:NekoBox</string>
-    <string name="app_name_long" translatable="false">Re:NekoBox for Android</string>
+    <string name="app_name" translatable="false">MeowBox</string>
+    <string name="app_name_long" translatable="false">MeowBox for Android</string>
     <string name="app_desc">The universal proxy toolchain for Android, written in Kotlin.</string>
     <string name="project">Project</string>
     <string name="github">Source code</string>
@@ -852,7 +852,7 @@
     <string name="ui_collapse">Collapse</string>
 
     <!-- Onboarding -->
-    <string name="onboarding_welcome_title">Welcome to Re:NekoBox</string>
+    <string name="onboarding_welcome_title">Welcome to MeowBox</string>
     <string name="onboarding_welcome_body">A modern, expressive proxy client powered by sing-box. Fast, clean, and built for Android.</string>
     <string name="onboarding_routing_title">Smart routing &amp; protocols</string>
     <string name="onboarding_routing_body">Manage subscriptions, 20+ proxy protocols, and flexible routing rules with ease.</string>
@@ -936,8 +936,8 @@
     <string name="core_download">Download update</string>
     <string name="core_switch">Apply and restart</string>
     <string name="core_restore">Restore built-in core</string>
-    <string name="core_restart_title">Restart Re:NekoBox?</string>
-    <string name="core_restart_message">The proxy will stop and Re:NekoBox will restart with %1$s. Your profiles and settings will be kept.</string>
+    <string name="core_restart_title">Restart MeowBox?</string>
+    <string name="core_restart_message">The proxy will stop and MeowBox will restart with %1$s. Your profiles and settings will be kept.</string>
     <string name="core_ready">Core verified and saved. Tap Apply and restart to use it.</string>
     <string name="core_latest">No newer compatible core is available for this channel.</string>
     <string name="core_available">Available: %1$s</string>
@@ -952,7 +952,7 @@
     <string name="update_invalid">The update data is invalid. No changes were applied.</string>
     <string name="update_signature">Core signature verification failed. The download was rejected.</string>
     <string name="update_checksum">The core download is incomplete or damaged. Please download it again.</string>
-    <string name="update_incompatible">This core requires a newer Re:NekoBox app. Update the app first.</string>
+    <string name="update_incompatible">This core requires a newer MeowBox app. Update the app first.</string>
     <string name="update_storage">Could not save the core. Check available storage and try again.</string>
     <string name="update_stop_failed">The proxy has not stopped yet. Stop it and try again.</string>
     <string name="update_downloading">Downloading: %1$d%%</string>

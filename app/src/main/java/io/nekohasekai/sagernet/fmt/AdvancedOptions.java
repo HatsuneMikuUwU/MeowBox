@@ -78,13 +78,13 @@ public final class AdvancedOptions {
                 validateIp(cleanBootstrap);
                 JsonObject bootstrap = new JsonObject();
                 bootstrap.addProperty("type", "udp");
-                bootstrap.addProperty("tag", "renekobox-bootstrap");
+                bootstrap.addProperty("tag", "meowbox-bootstrap");
                 bootstrap.addProperty("server", cleanBootstrap);
                 servers.add(bootstrap);
                 for (JsonElement element : servers) {
                     JsonObject server = element.getAsJsonObject();
                     if (server.has("tag") && "dns-direct".equals(server.get("tag").getAsString())) {
-                        server.addProperty("address_resolver", "renekobox-bootstrap");
+                        server.addProperty("address_resolver", "meowbox-bootstrap");
                     }
                 }
             }
@@ -106,15 +106,15 @@ public final class AdvancedOptions {
             if (options.systemHosts) {
                 JsonObject hosts = new JsonObject();
                 hosts.addProperty("type", "hosts");
-                hosts.addProperty("tag", "renekobox-system-hosts");
+                hosts.addProperty("tag", "meowbox-system-hosts");
                 JsonArray paths = new JsonArray();
                 paths.add("/system/etc/hosts");
                 hosts.add("path", paths);
                 servers.add(hosts);
                 JsonObject rule = new JsonObject();
-                rule.addProperty("preferred_by", "renekobox-system-hosts");
+                rule.addProperty("preferred_by", "meowbox-system-hosts");
                 rule.addProperty("action", "route");
-                rule.addProperty("server", "renekobox-system-hosts");
+                rule.addProperty("server", "meowbox-system-hosts");
                 rules.add(rule);
             }
             if (dns.has("rules")) {

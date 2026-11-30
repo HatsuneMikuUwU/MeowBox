@@ -104,7 +104,7 @@ class AssetsActivity : ThemedActivity() {
         try {
             val req = client.newRequest().apply {
                 setURL(url)
-                setUserAgent("Re:NekoBox")
+                setUserAgent("MeowBox")
             }
             val resp = req.execute()
             val tmp = File(dest.parentFile, "${dest.name}.tmp")

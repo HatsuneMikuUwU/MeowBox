@@ -64,7 +64,7 @@
         android:networkSecurityConfig="@xml/network_security_config"
         android:roundIcon="@mipmap/ic_launcher"
         android:supportsRtl="true"
-        android:theme="@style/Theme.ReNekoBox">
+        android:theme="@style/Theme.MeowBox">
         <meta-data
             android:name="android.app.shortcuts"
             android:resource="@xml/shortcuts" />
@@ -78,7 +78,7 @@
             android:configChanges="uiMode"
             android:exported="true"
             android:launchMode="singleTask"
-            android:theme="@style/Theme.ReNekoBox.Starting">
+            android:theme="@style/Theme.MeowBox.Starting">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
@@ -313,13 +313,13 @@
             android:configChanges="uiMode"
             android:excludeFromRecents="true"
             android:launchMode="singleInstance"
-            android:theme="@style/Theme.ReNekoBox.Dialog" />
+            android:theme="@style/Theme.MeowBox.Dialog" />
 
         <activity
             android:name=".ui.WebDAVSettingsActivity"
             android:label="@string/webdav_settings"
             android:configChanges="uiMode"
-            android:theme="@style/Theme.ReNekoBox" />
+            android:theme="@style/Theme.MeowBox" />
 
         <service
             android:name="io.nekohasekai.sagernet.bg.ProxyService"

@@ -29,7 +29,7 @@ import io.nekohasekai.sagernet.ui.background.LocalAnimatedBackgroundActive
 import io.nekohasekai.sagernet.ui.background.rememberActiveBackground
 import io.nekohasekai.sagernet.ui.components.AppMotion
 import io.nekohasekai.sagernet.ui.theme.Appearance
-import io.nekohasekai.sagernet.ui.theme.ReNekoBoxTheme
+import io.nekohasekai.sagernet.ui.theme.MeowBoxTheme
 import io.nekohasekai.sagernet.ui.theme.UiScaled
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.utils.Theme
@@ -102,7 +102,7 @@ abstract class ThemedActivity : AppCompatActivity() {
                 LocalAnimatedBackgroundActive provides backgroundActive,
             ) {
                 UiScaled {
-                    ReNekoBoxTheme {
+                    MeowBoxTheme {
                         if (renderBackground) {
                             Box(
                                 modifier = Modifier

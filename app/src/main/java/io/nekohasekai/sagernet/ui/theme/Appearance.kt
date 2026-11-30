@@ -200,7 +200,7 @@ val AppearanceSettings.seedColor: Color
     get() = if (customSeed != 0) Color(customSeed) else accent.seed
 
 private object AppearancePrefKeys {
-    const val FILE = "re_nekobox_appearance"
+    const val FILE = "meowbox_appearance"
     const val MODE = "mode"
     const val DYNAMIC = "dynamic"
     const val ACCENT = "accent"

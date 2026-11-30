@@ -33,7 +33,7 @@ import com.materialkolor.material3.DynamicMaterialExpressiveTheme
 import com.materialkolor.material3.dynamicColorScheme as kolorScheme
 import com.materialkolor.material3.rememberDynamicMaterialThemeState
 
-val ReNekoBoxExpressiveShapes = Shapes(
+val MeowBoxExpressiveShapes = Shapes(
     extraSmall = RoundedCornerShape(10.dp),
     small = RoundedCornerShape(14.dp),
     medium = RoundedCornerShape(20.dp),
@@ -41,7 +41,7 @@ val ReNekoBoxExpressiveShapes = Shapes(
     extraLarge = RoundedCornerShape(36.dp),
 )
 
-val ReNekoBoxExpressiveTypography = Typography(
+val MeowBoxExpressiveTypography = Typography(
     displayLarge = TextStyle(
         fontSize = 57.sp,
         lineHeight = 62.sp,
@@ -204,7 +204,7 @@ fun rememberAppDarkTheme(mode: ThemeMode): Boolean =
     }
 
 @Composable
-fun ReNekoBoxTheme(
+fun MeowBoxTheme(
     settings: AppearanceSettings? = null,
     content: @Composable () -> Unit,
 ) {
@@ -239,8 +239,8 @@ fun ReNekoBoxTheme(
     DynamicMaterialExpressiveTheme(
         state = state,
         motionScheme = MotionScheme.expressive(),
-        shapes = ReNekoBoxExpressiveShapes,
-        typography = ReNekoBoxExpressiveTypography,
+        shapes = MeowBoxExpressiveShapes,
+        typography = MeowBoxExpressiveTypography,
         animate = active.animateColorChange,
         animationSpec = colorSpec,
     ) {

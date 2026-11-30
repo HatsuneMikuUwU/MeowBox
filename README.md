@@ -1,14 +1,14 @@
 <div align="center">
-  <img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" width="112" height="112" alt="Re:NekoBox Icon" />
-  <h1>Re:NekoBox</h1>
+  <img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" width="112" height="112" alt="MeowBox Icon" />
+  <h1>MeowBox</h1>
   <p><strong>A modern Material 3 Expressive proxy client for Android powered by sing-box.</strong></p>
 
   <p>
-    <a href="https://github.com/HatsuneMikuUwU/Re-NekoBox/releases">
-      <img src="https://img.shields.io/github/v/release/HatsuneMikuUwU/Re-NekoBox?style=for-the-badge&logo=github&color=6750A4" alt="Release" />
+    <a href="https://github.com/HatsuneMikuUwU/MeowBox/releases">
+      <img src="https://img.shields.io/github/v/release/HatsuneMikuUwU/MeowBox?style=for-the-badge&logo=github&color=6750A4" alt="Release" />
     </a>
-    <a href="https://github.com/HatsuneMikuUwU/Re-NekoBox/releases">
-      <img src="https://img.shields.io/github/downloads/HatsuneMikuUwU/Re-NekoBox/total?style=for-the-badge&logo=github&color=415F91" alt="Downloads" />
+    <a href="https://github.com/HatsuneMikuUwU/MeowBox/releases">
+      <img src="https://img.shields.io/github/downloads/HatsuneMikuUwU/MeowBox/total?style=for-the-badge&logo=github&color=415F91" alt="Downloads" />
     </a>
     <img src="https://img.shields.io/badge/Android-7.0%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 7.0+" />
     <a href="LICENSE">
@@ -17,13 +17,13 @@
   </p>
 
   <p>
-    <a href="https://github.com/HatsuneMikuUwU/Re-NekoBox/releases">Downloads</a>
+    <a href="https://github.com/HatsuneMikuUwU/MeowBox/releases">Downloads</a>
     ·
     <a href="https://t.me/uwuowoumuchannel">Telegram Channel</a>
     ·
     <a href="https://t.me/+MEVNxO_1OjM0Mjll">Telegram Group</a>
     ·
-    <a href="https://github.com/HatsuneMikuUwU/Re-NekoBox/issues">Issues</a>
+    <a href="https://github.com/HatsuneMikuUwU/MeowBox/issues">Issues</a>
   </p>
 </div>
 
@@ -45,16 +45,16 @@
 
 ## Downloads
 
-Get the latest builds from **[GitHub Releases](https://github.com/HatsuneMikuUwU/Re-NekoBox/releases)**.
+Get the latest builds from **[GitHub Releases](https://github.com/HatsuneMikuUwU/MeowBox/releases)**.
 
 > [!WARNING]
-> Re:NekoBox is distributed exclusively through GitHub Releases and the official Telegram channels. Do not install unofficial reuploads.
+> MeowBox is distributed exclusively through GitHub Releases and the official Telegram channels. Do not install unofficial reuploads.
 
 ## Building from Source
 
 ```bash
-git clone --recursive https://github.com/HatsuneMikuUwU/Re-NekoBox.git
-cd Re-NekoBox
+git clone --recursive https://github.com/HatsuneMikuUwU/MeowBox.git
+cd MeowBox
 
 # Build native libcore
 buildScript/lib/core/init.sh

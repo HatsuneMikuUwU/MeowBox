@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 object Onboarding {
-    private const val PREF_FILE = "re_nekobox_onboarding"
+    private const val PREF_FILE = "meowbox_onboarding"
     private const val KEY_DONE = "done"
 
     @Volatile

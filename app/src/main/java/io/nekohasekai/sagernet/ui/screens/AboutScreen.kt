@@ -98,7 +98,7 @@ import kotlinx.coroutines.withContext
 import libcore.Libcore
 import moe.matsuri.nb4a.plugin.Plugins
 
-private const val REPO_URL = "https://github.com/HatsuneMikuUwU/Re-NekoBox"
+private const val REPO_URL = "https://github.com/HatsuneMikuUwU/MeowBox"
 private const val UPSTREAM_URL = "https://github.com/MatsuriDayo/NekoBoxForAndroid"
 
 private data class AboutHighlight(
@@ -163,7 +163,7 @@ fun AboutScreen(
             AboutLink(
                 icon = Icons.Outlined.Code,
                 title = stringResource(R.string.github),
-                subtitle = "HatsuneMikuUwU/Re-NekoBox",
+                subtitle = "HatsuneMikuUwU/MeowBox",
                 onClick = { context.launchCustomTab(REPO_URL) },
             ),
         )

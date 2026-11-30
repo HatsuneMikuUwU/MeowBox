@@ -215,7 +215,7 @@ fun ToolsScreen(
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
                             Button(
-                                onClick = hapticClick { exportBackupLauncher.launch("nekobox_backup.json") },
+                                onClick = hapticClick { exportBackupLauncher.launch("meowbox_backup.json") },
                                 modifier = Modifier.weight(1f),
                                 shape = CircleShape,
                             ) {

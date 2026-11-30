@@ -9,11 +9,11 @@ import io.nekohasekai.sagernet.ktx.app
 object Theme {
 
     fun apply(context: Context) {
-        context.setTheme(R.style.Theme_ReNekoBox)
+        context.setTheme(R.style.Theme_MeowBox)
     }
 
     fun applyDialog(context: Context) {
-        context.setTheme(R.style.Theme_ReNekoBox_Dialog)
+        context.setTheme(R.style.Theme_MeowBox_Dialog)
     }
 
     fun applyNightTheme() {
