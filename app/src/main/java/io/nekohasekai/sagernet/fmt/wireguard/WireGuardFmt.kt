@@ -1,6 +1,7 @@
 package io.nekohasekai.sagernet.fmt.wireguard
 
 
+import io.nekohasekai.sagernet.ktx.blankAsNull
 import io.nekohasekai.sagernet.ktx.isIpAddressV6
 import io.nekohasekai.sagernet.ktx.linkBuilder
 import io.nekohasekai.sagernet.ktx.toLink
@@ -145,5 +146,10 @@ fun buildSingBoxOutboundWireguardBean(bean: WireGuardBean): SingBoxOptions.Outbo
         if (bean.reserved.isNotBlank()) reserved = genReserved(bean.reserved)
         if ((bean.listenPort ?: 0) > 0) _hack_config_map["listen_port"] = bean.listenPort
         if ((bean.persistentKeepaliveInterval ?: 0) > 0) _hack_config_map["persistent_keepalive_interval"] = bean.persistentKeepaliveInterval
+        bean.udpTimeout.blankAsNull()?.let { _hack_config_map["udp_timeout"] = it }
+        bean.udpMapping.blankAsNull()?.let { _hack_config_map["udp_mapping"] = it }
+        bean.udpFiltering.blankAsNull()?.let { _hack_config_map["udp_filtering"] = it }
+        if ((bean.udpNatMax ?: 0) > 0) _hack_config_map["udp_nat_max"] = bean.udpNatMax
+        if (bean.onDemand == true) _hack_config_map["on_demand"] = true
     }
 }

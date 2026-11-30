@@ -31,6 +31,41 @@ public class OpenConnectBean extends AbstractBean {
     public String mcaCertificate;
     public String mcaKey;
     public String mcaKeyPassword;
+    public String cookie;
+    public String clientVersion;
+    public String tokenMode;
+    public String tokenSecret;
+    public String tokenPin;
+    public String tokenDeviceId;
+    public String mobilePlatformVersion;
+    public String mobileDeviceType;
+    public String mobileDeviceUniqueId;
+    public String csdWrapperPath;
+    public String hipWrapperPath;
+    public String tnccWrapperPath;
+    public String fortinetHostCheck;
+    public Boolean noUdp;
+    public Integer dtlsLocalPort;
+    public Boolean compressionDisabled;
+    public String compressionMode;
+    public Boolean ipv6Disabled;
+    public Boolean httpKeepAliveDisabled;
+    public Boolean xmlPostDisabled;
+    public Boolean externalAuthDisabled;
+    public Boolean passwordAuthenticationDisabled;
+    public Boolean tcpKeepAliveEnabled;
+    public Boolean pfs;
+    public Integer mtu;
+    public Integer baseMtu;
+    public String dpdInterval;
+    public String reconnectTimeout;
+    public String trojanInterval;
+    public Integer queueLength;
+    public String udpTimeout;
+    public String udpMapping;
+    public String udpFiltering;
+    public Integer udpNatMax;
+    public Boolean onDemand;
 
     @Override
     public void initializeDefaultValues() {
@@ -55,11 +90,46 @@ public class OpenConnectBean extends AbstractBean {
         if (mcaCertificate == null) mcaCertificate = "";
         if (mcaKey == null) mcaKey = "";
         if (mcaKeyPassword == null) mcaKeyPassword = "";
+        if (cookie == null) cookie = "";
+        if (clientVersion == null) clientVersion = "";
+        if (tokenMode == null) tokenMode = "";
+        if (tokenSecret == null) tokenSecret = "";
+        if (tokenPin == null) tokenPin = "";
+        if (tokenDeviceId == null) tokenDeviceId = "";
+        if (mobilePlatformVersion == null) mobilePlatformVersion = "";
+        if (mobileDeviceType == null) mobileDeviceType = "";
+        if (mobileDeviceUniqueId == null) mobileDeviceUniqueId = "";
+        if (csdWrapperPath == null) csdWrapperPath = "";
+        if (hipWrapperPath == null) hipWrapperPath = "";
+        if (tnccWrapperPath == null) tnccWrapperPath = "";
+        if (fortinetHostCheck == null) fortinetHostCheck = "";
+        if (noUdp == null) noUdp = false;
+        if (dtlsLocalPort == null) dtlsLocalPort = 0;
+        if (compressionDisabled == null) compressionDisabled = false;
+        if (compressionMode == null) compressionMode = "";
+        if (ipv6Disabled == null) ipv6Disabled = false;
+        if (httpKeepAliveDisabled == null) httpKeepAliveDisabled = false;
+        if (xmlPostDisabled == null) xmlPostDisabled = false;
+        if (externalAuthDisabled == null) externalAuthDisabled = false;
+        if (passwordAuthenticationDisabled == null) passwordAuthenticationDisabled = false;
+        if (tcpKeepAliveEnabled == null) tcpKeepAliveEnabled = false;
+        if (pfs == null) pfs = false;
+        if (mtu == null) mtu = 0;
+        if (baseMtu == null) baseMtu = 0;
+        if (dpdInterval == null) dpdInterval = "";
+        if (reconnectTimeout == null) reconnectTimeout = "";
+        if (trojanInterval == null) trojanInterval = "";
+        if (queueLength == null) queueLength = 0;
+        if (udpTimeout == null) udpTimeout = "";
+        if (udpMapping == null) udpMapping = "";
+        if (udpFiltering == null) udpFiltering = "";
+        if (udpNatMax == null) udpNatMax = 0;
+        if (onDemand == null) onDemand = false;
     }
 
     @Override
     public void serialize(ByteBufferOutput output) {
-        output.writeInt(1);
+        output.writeInt(2);
         super.serialize(output);
         output.writeString(server);
         output.writeString(flavor);
@@ -80,6 +150,41 @@ public class OpenConnectBean extends AbstractBean {
         output.writeString(mcaCertificate);
         output.writeString(mcaKey);
         output.writeString(mcaKeyPassword);
+        output.writeString(cookie);
+        output.writeString(clientVersion);
+        output.writeString(tokenMode);
+        output.writeString(tokenSecret);
+        output.writeString(tokenPin);
+        output.writeString(tokenDeviceId);
+        output.writeString(mobilePlatformVersion);
+        output.writeString(mobileDeviceType);
+        output.writeString(mobileDeviceUniqueId);
+        output.writeString(csdWrapperPath);
+        output.writeString(hipWrapperPath);
+        output.writeString(tnccWrapperPath);
+        output.writeString(fortinetHostCheck);
+        output.writeBoolean(noUdp);
+        output.writeInt(dtlsLocalPort);
+        output.writeBoolean(compressionDisabled);
+        output.writeString(compressionMode);
+        output.writeBoolean(ipv6Disabled);
+        output.writeBoolean(httpKeepAliveDisabled);
+        output.writeBoolean(xmlPostDisabled);
+        output.writeBoolean(externalAuthDisabled);
+        output.writeBoolean(passwordAuthenticationDisabled);
+        output.writeBoolean(tcpKeepAliveEnabled);
+        output.writeBoolean(pfs);
+        output.writeInt(mtu);
+        output.writeInt(baseMtu);
+        output.writeString(dpdInterval);
+        output.writeString(reconnectTimeout);
+        output.writeString(trojanInterval);
+        output.writeInt(queueLength);
+        output.writeString(udpTimeout);
+        output.writeString(udpMapping);
+        output.writeString(udpFiltering);
+        output.writeInt(udpNatMax);
+        output.writeBoolean(onDemand);
     }
 
     @Override
@@ -106,6 +211,43 @@ public class OpenConnectBean extends AbstractBean {
             mcaCertificate = input.readString();
             mcaKey = input.readString();
             mcaKeyPassword = input.readString();
+        }
+        if (version >= 2) {
+            cookie = input.readString();
+            clientVersion = input.readString();
+            tokenMode = input.readString();
+            tokenSecret = input.readString();
+            tokenPin = input.readString();
+            tokenDeviceId = input.readString();
+            mobilePlatformVersion = input.readString();
+            mobileDeviceType = input.readString();
+            mobileDeviceUniqueId = input.readString();
+            csdWrapperPath = input.readString();
+            hipWrapperPath = input.readString();
+            tnccWrapperPath = input.readString();
+            fortinetHostCheck = input.readString();
+            noUdp = input.readBoolean();
+            dtlsLocalPort = input.readInt();
+            compressionDisabled = input.readBoolean();
+            compressionMode = input.readString();
+            ipv6Disabled = input.readBoolean();
+            httpKeepAliveDisabled = input.readBoolean();
+            xmlPostDisabled = input.readBoolean();
+            externalAuthDisabled = input.readBoolean();
+            passwordAuthenticationDisabled = input.readBoolean();
+            tcpKeepAliveEnabled = input.readBoolean();
+            pfs = input.readBoolean();
+            mtu = input.readInt();
+            baseMtu = input.readInt();
+            dpdInterval = input.readString();
+            reconnectTimeout = input.readString();
+            trojanInterval = input.readString();
+            queueLength = input.readInt();
+            udpTimeout = input.readString();
+            udpMapping = input.readString();
+            udpFiltering = input.readString();
+            udpNatMax = input.readInt();
+            onDemand = input.readBoolean();
         }
     }
 

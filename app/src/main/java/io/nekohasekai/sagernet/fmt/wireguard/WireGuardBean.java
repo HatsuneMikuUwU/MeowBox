@@ -20,6 +20,11 @@ public class WireGuardBean extends AbstractBean {
     public String reserved;
     public Integer listenPort;
     public Integer persistentKeepaliveInterval;
+    public String udpTimeout;
+    public String udpMapping;
+    public String udpFiltering;
+    public Integer udpNatMax;
+    public Boolean onDemand;
 
     @Override
     public void initializeDefaultValues() {
@@ -32,11 +37,16 @@ public class WireGuardBean extends AbstractBean {
         if (reserved == null) reserved = "";
         if (listenPort == null) listenPort = 0;
         if (persistentKeepaliveInterval == null) persistentKeepaliveInterval = 0;
+        if (udpTimeout == null) udpTimeout = "";
+        if (udpMapping == null) udpMapping = "";
+        if (udpFiltering == null) udpFiltering = "";
+        if (udpNatMax == null) udpNatMax = 0;
+        if (onDemand == null) onDemand = false;
     }
 
     @Override
     public void serialize(ByteBufferOutput output) {
-        output.writeInt(3);
+        output.writeInt(4);
         super.serialize(output);
         output.writeString(localAddress);
         output.writeString(privateKey);
@@ -46,6 +56,11 @@ public class WireGuardBean extends AbstractBean {
         output.writeString(reserved);
         output.writeInt(listenPort);
         output.writeInt(persistentKeepaliveInterval);
+        output.writeString(udpTimeout);
+        output.writeString(udpMapping);
+        output.writeString(udpFiltering);
+        output.writeInt(udpNatMax);
+        output.writeBoolean(onDemand);
     }
 
     @Override
@@ -61,6 +76,13 @@ public class WireGuardBean extends AbstractBean {
         if (version >= 3) {
             listenPort = input.readInt();
             persistentKeepaliveInterval = input.readInt();
+        }
+        if (version >= 4) {
+            udpTimeout = input.readString();
+            udpMapping = input.readString();
+            udpFiltering = input.readString();
+            udpNatMax = input.readInt();
+            onDemand = input.readBoolean();
         }
     }
 

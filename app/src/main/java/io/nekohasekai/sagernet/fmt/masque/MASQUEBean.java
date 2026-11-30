@@ -37,6 +37,10 @@ public class MASQUEBean extends AbstractBean {
     public Boolean tlsRecordFragment;
     public String tlsSpoof;
     public String tlsSpoofMethod;
+    public String udpMapping;
+    public String udpFiltering;
+    public Integer udpNatMax;
+    public Boolean onDemand;
 
     @Override
     public void initializeDefaultValues() {
@@ -67,11 +71,15 @@ public class MASQUEBean extends AbstractBean {
         if (tlsRecordFragment == null) tlsRecordFragment = false;
         if (tlsSpoof == null) tlsSpoof = "";
         if (tlsSpoofMethod == null) tlsSpoofMethod = "";
+        if (udpMapping == null) udpMapping = "";
+        if (udpFiltering == null) udpFiltering = "";
+        if (udpNatMax == null) udpNatMax = 0;
+        if (onDemand == null) onDemand = false;
     }
 
     @Override
     public void serialize(ByteBufferOutput output) {
-        output.writeInt(1);
+        output.writeInt(2);
         super.serialize(output);
         output.writeString(username);
         output.writeString(password);
@@ -98,6 +106,10 @@ public class MASQUEBean extends AbstractBean {
         output.writeBoolean(tlsRecordFragment);
         output.writeString(tlsSpoof);
         output.writeString(tlsSpoofMethod);
+        output.writeString(udpMapping);
+        output.writeString(udpFiltering);
+        output.writeInt(udpNatMax);
+        output.writeBoolean(onDemand);
     }
 
     @Override
@@ -130,6 +142,12 @@ public class MASQUEBean extends AbstractBean {
             tlsRecordFragment = input.readBoolean();
             tlsSpoof = input.readString();
             tlsSpoofMethod = input.readString();
+        }
+        if (version >= 2) {
+            udpMapping = input.readString();
+            udpFiltering = input.readString();
+            udpNatMax = input.readInt();
+            onDemand = input.readBoolean();
         }
     }
 

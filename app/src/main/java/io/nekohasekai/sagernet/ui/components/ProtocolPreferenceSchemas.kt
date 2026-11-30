@@ -20,6 +20,9 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Link
+import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material.icons.rounded.CallSplit
 import androidx.compose.material.icons.rounded.Dns
 import androidx.compose.material.icons.rounded.Extension
@@ -526,6 +529,17 @@ object ProtocolPreferenceSchemas {
             PrefFieldSpec(type = PrefFieldType.SWITCH, key = Key.DISABLE_CHROME_PARROT, title = PrefText.Literal("Disable Chrome Parrot"), icon = Icons.Rounded.Shield, summary = PrefText.Res(R.string.pref_sum_hysteria_disable_chrome_parrot), defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
             ),
         ),
+        PrefSectionSpec(
+            key = null,
+            title = PrefText.Literal("Hysteria2 Realm"),
+            items = listOf(
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.REALM_SERVER_URL, title = PrefText.Literal("Realm Server URL"), icon = Icons.Rounded.Link, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.REALM_TOKEN, title = PrefText.Literal("Realm Token"), icon = Icons.Rounded.VpnKey, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.REALM_ID, title = PrefText.Literal("Realm ID"), icon = Icons.Rounded.Badge, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.REALM_STUN_SERVERS, title = PrefText.Literal("Realm STUN Servers"), icon = Icons.Rounded.Dns, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.LIST, key = Key.REALM_IP_VERSION, title = PrefText.Literal("Realm IP Version"), icon = Icons.Rounded.Language, summary = null, defaultValue = "0", entriesRes = R.array.hysteria_realm_ip_version_entries, entryValuesRes = R.array.hysteria_realm_ip_version_values, dependency = null),
+            ),
+        ),
     )
 
     val Juicity: List<PrefSectionSpec> = listOf(
@@ -789,6 +803,9 @@ object ProtocolPreferenceSchemas {
             PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.SERVER_PRIVATE_KEY, title = PrefText.Res(R.string.ssh_private_key), icon = Icons.Rounded.Key, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
             PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.SERVER_PASSWORD1, title = PrefText.Res(R.string.ssh_private_key_passphrase), icon = Icons.Rounded.VpnKey, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
             PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.SERVER_CERTIFICATES, title = PrefText.Res(R.string.ssh_public_key), icon = Icons.Rounded.WorkspacePremium, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+            PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.SSH_CIPHER, title = PrefText.Literal("SSH Cipher"), icon = Icons.Rounded.Lock, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+            PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.SSH_MAC, title = PrefText.Literal("SSH MAC"), icon = Icons.Rounded.VerifiedUser, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+            PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.SSH_KEX_ALGORITHM, title = PrefText.Literal("SSH KEX Algorithm"), icon = Icons.Rounded.Key, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
             ),
         ),
     )
@@ -1003,6 +1020,11 @@ object ProtocolPreferenceSchemas {
             PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.RESERVED, title = PrefText.Literal("Reserved"), icon = Icons.Rounded.BookmarkBorder, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
             PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.LISTEN_PORT, title = PrefText.Literal("Listen Port"), icon = Icons.Rounded.SettingsInputComponent, summary = null, defaultValue = "0", entriesRes = null, entryValuesRes = null, dependency = null),
             PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.PERSISTENT_KEEPALIVE_INTERVAL, title = PrefText.Literal("Persistent Keepalive Interval (s)"), icon = Icons.Rounded.Timer, summary = null, defaultValue = "0", entriesRes = null, entryValuesRes = null, dependency = null),
+            PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.UDP_TIMEOUT, title = PrefText.Literal("UDP Timeout"), icon = Icons.Rounded.Timer, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+            PrefFieldSpec(type = PrefFieldType.LIST, key = Key.UDP_MAPPING, title = PrefText.Literal("UDP NAT Mapping"), icon = Icons.Rounded.Tune, summary = null, defaultValue = "", entriesRes = R.array.udp_nat_behavior_entries, entryValuesRes = R.array.udp_nat_behavior_values, dependency = null),
+            PrefFieldSpec(type = PrefFieldType.LIST, key = Key.UDP_FILTERING, title = PrefText.Literal("UDP NAT Filtering"), icon = Icons.Rounded.Tune, summary = null, defaultValue = "", entriesRes = R.array.udp_nat_behavior_entries, entryValuesRes = R.array.udp_nat_behavior_values, dependency = null),
+            PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.UDP_NAT_MAX, title = PrefText.Literal("UDP NAT Max"), icon = Icons.Rounded.Numbers, summary = null, defaultValue = "0", entriesRes = null, entryValuesRes = null, dependency = null),
+            PrefFieldSpec(type = PrefFieldType.SWITCH, key = Key.ON_DEMAND, title = PrefText.Literal("On Demand"), icon = Icons.Rounded.Bolt, summary = PrefText.Res(R.string.pref_sum_endpoint_on_demand), defaultValue = "false", entriesRes = null, entryValuesRes = null, dependency = null),
             ),
         ),
     )
@@ -1270,6 +1292,9 @@ object ProtocolPreferenceSchemas {
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.LISTEN_PORT, title = PrefText.Literal("Listen Port"), icon = Icons.Rounded.SettingsInputComponent, summary = null, defaultValue = "0", entriesRes = null, entryValuesRes = null, dependency = null),
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.TAILDROP_DIRECTORY, title = PrefText.Literal("Taildrop Directory"), icon = Icons.Rounded.Layers, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
                 PrefFieldSpec(type = PrefFieldType.SWITCH, key = Key.SSH_SERVER, title = PrefText.Literal("SSH Server"), icon = Icons.Rounded.Code, summary = PrefText.Res(R.string.pref_sum_ssh_server), defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.RELAY_SERVER_PORT, title = PrefText.Literal("Relay Server Port"), icon = Icons.Rounded.SettingsInputComponent, summary = null, defaultValue = "0", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.RELAY_SERVER_STATIC_ENDPOINTS, title = PrefText.Literal("Relay Static Endpoints"), icon = Icons.Rounded.Dns, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.SWITCH, key = Key.ON_DEMAND, title = PrefText.Literal("On Demand"), icon = Icons.Rounded.Bolt, summary = PrefText.Res(R.string.pref_sum_endpoint_on_demand), defaultValue = "false", entriesRes = null, entryValuesRes = null, dependency = null),
             ),
         ),
     )
@@ -1344,6 +1369,16 @@ object ProtocolPreferenceSchemas {
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.TLS_SPOOF_METHOD, title = PrefText.Literal("TLS Spoof Method"), icon = Icons.Rounded.Tune, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
             ),
         ),
+        PrefSectionSpec(
+            key = null,
+            title = PrefText.Literal("Endpoint Options"),
+            items = listOf(
+                PrefFieldSpec(type = PrefFieldType.LIST, key = Key.UDP_MAPPING, title = PrefText.Literal("UDP NAT Mapping"), icon = Icons.Rounded.Tune, summary = null, defaultValue = "", entriesRes = R.array.udp_nat_behavior_entries, entryValuesRes = R.array.udp_nat_behavior_values, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.LIST, key = Key.UDP_FILTERING, title = PrefText.Literal("UDP NAT Filtering"), icon = Icons.Rounded.Tune, summary = null, defaultValue = "", entriesRes = R.array.udp_nat_behavior_entries, entryValuesRes = R.array.udp_nat_behavior_values, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.UDP_NAT_MAX, title = PrefText.Literal("UDP NAT Max"), icon = Icons.Rounded.Numbers, summary = null, defaultValue = "0", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.SWITCH, key = Key.ON_DEMAND, title = PrefText.Literal("On Demand"), icon = Icons.Rounded.Bolt, summary = PrefText.Res(R.string.pref_sum_endpoint_on_demand), defaultValue = "false", entriesRes = null, entryValuesRes = null, dependency = null),
+            ),
+        ),
     )
 
     val OpenVPN: List<PrefSectionSpec> = listOf(
@@ -1382,6 +1417,16 @@ object ProtocolPreferenceSchemas {
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.CONTROL_WRAP_DIRECTION, title = PrefText.Literal("Control Wrap Direction"), icon = Icons.Rounded.SyncAlt, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null, dialogMessage = PrefText.Res(R.string.pref_hint_openvpn_control_wrap_direction)),
             ),
         ),
+        PrefSectionSpec(
+            key = null,
+            title = PrefText.Literal("Endpoint Options"),
+            items = listOf(
+                PrefFieldSpec(type = PrefFieldType.LIST, key = Key.UDP_MAPPING, title = PrefText.Literal("UDP NAT Mapping"), icon = Icons.Rounded.Tune, summary = null, defaultValue = "", entriesRes = R.array.udp_nat_behavior_entries, entryValuesRes = R.array.udp_nat_behavior_values, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.LIST, key = Key.UDP_FILTERING, title = PrefText.Literal("UDP NAT Filtering"), icon = Icons.Rounded.Tune, summary = null, defaultValue = "", entriesRes = R.array.udp_nat_behavior_entries, entryValuesRes = R.array.udp_nat_behavior_values, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.UDP_NAT_MAX, title = PrefText.Literal("UDP NAT Max"), icon = Icons.Rounded.Numbers, summary = null, defaultValue = "0", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.SWITCH, key = Key.ON_DEMAND, title = PrefText.Literal("On Demand"), icon = Icons.Rounded.Bolt, summary = PrefText.Res(R.string.pref_sum_endpoint_on_demand), defaultValue = "false", entriesRes = null, entryValuesRes = null, dependency = null),
+            ),
+        ),
     )
 
     val OpenConnect: List<PrefSectionSpec> = listOf(
@@ -1415,6 +1460,53 @@ object ProtocolPreferenceSchemas {
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.MCA_CERTIFICATE, title = PrefText.Literal("MCA Certificate"), icon = Icons.Rounded.Badge, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.MCA_KEY, title = PrefText.Literal("MCA Private Key"), icon = Icons.Rounded.Key, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.MCA_KEY_PASSWORD, title = PrefText.Literal("MCA Key Password"), icon = Icons.Rounded.Password, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+            ),
+        ),
+        PrefSectionSpec(
+            key = null,
+            title = PrefText.Literal("Session, Token & Host Check"),
+            items = listOf(
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.COOKIE, title = PrefText.Literal("Session Cookie"), icon = Icons.Rounded.VpnKey, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.CLIENT_VERSION, title = PrefText.Literal("Client Version"), icon = Icons.Rounded.Info, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.LIST, key = Key.TOKEN_MODE, title = PrefText.Literal("Token Mode"), icon = Icons.Rounded.Key, summary = null, defaultValue = "", entriesRes = R.array.openconnect_token_mode_entries, entryValuesRes = R.array.openconnect_token_mode_values, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.TOKEN_SECRET, title = PrefText.Literal("Token Secret"), icon = Icons.Rounded.Password, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.TOKEN_PIN, title = PrefText.Literal("Token PIN"), icon = Icons.Rounded.Password, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.TOKEN_DEVICE_ID, title = PrefText.Literal("Token Device ID"), icon = Icons.Rounded.Badge, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.MOBILE_PLATFORM_VERSION, title = PrefText.Literal("Mobile Platform Version"), icon = Icons.Rounded.PhoneAndroid, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.MOBILE_DEVICE_TYPE, title = PrefText.Literal("Mobile Device Type"), icon = Icons.Rounded.PhoneAndroid, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.MOBILE_DEVICE_UNIQUE_ID, title = PrefText.Literal("Mobile Unique ID"), icon = Icons.Rounded.Badge, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.CSD_WRAPPER_PATH, title = PrefText.Literal("CSD Wrapper Path"), icon = Icons.Rounded.Code, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.HIP_WRAPPER_PATH, title = PrefText.Literal("HIP Wrapper Path"), icon = Icons.Rounded.Code, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.TNCC_WRAPPER_PATH, title = PrefText.Literal("TNCC Wrapper Path"), icon = Icons.Rounded.Code, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.FORTINET_HOST_CHECK, title = PrefText.Literal("Fortinet Host Check"), icon = Icons.Rounded.Shield, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+            ),
+        ),
+        PrefSectionSpec(
+            key = null,
+            title = PrefText.Literal("Transport & Endpoint Tuning"),
+            items = listOf(
+                PrefFieldSpec(type = PrefFieldType.SWITCH, key = Key.NO_UDP, title = PrefText.Literal("Disable UDP (DTLS)"), icon = Icons.Rounded.Tune, summary = null, defaultValue = "false", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.DTLS_LOCAL_PORT, title = PrefText.Literal("DTLS Local Port"), icon = Icons.Rounded.SettingsInputComponent, summary = null, defaultValue = "0", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.SWITCH, key = Key.COMPRESSION_DISABLED, title = PrefText.Literal("Disable Compression"), icon = Icons.Rounded.Tune, summary = null, defaultValue = "false", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.LIST, key = Key.COMPRESSION_MODE, title = PrefText.Literal("Compression Mode"), icon = Icons.Rounded.Tune, summary = null, defaultValue = "", entriesRes = R.array.openconnect_compression_mode_entries, entryValuesRes = R.array.openconnect_compression_mode_values, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.SWITCH, key = Key.IPV6_DISABLED, title = PrefText.Literal("Disable IPv6"), icon = Icons.Rounded.Language, summary = null, defaultValue = "false", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.SWITCH, key = Key.HTTP_KEEP_ALIVE_DISABLED, title = PrefText.Literal("Disable HTTP Keep-Alive"), icon = Icons.Rounded.Tune, summary = null, defaultValue = "false", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.SWITCH, key = Key.XML_POST_DISABLED, title = PrefText.Literal("Disable XML POST"), icon = Icons.Rounded.Tune, summary = null, defaultValue = "false", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.SWITCH, key = Key.EXTERNAL_AUTH_DISABLED, title = PrefText.Literal("Disable External Auth"), icon = Icons.Rounded.Lock, summary = null, defaultValue = "false", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.SWITCH, key = Key.PASSWORD_AUTHENTICATION_DISABLED, title = PrefText.Literal("Disable Password Auth"), icon = Icons.Rounded.Lock, summary = null, defaultValue = "false", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.SWITCH, key = Key.TCP_KEEP_ALIVE_ENABLED, title = PrefText.Literal("Enable TCP Keep-Alive"), icon = Icons.Rounded.SyncAlt, summary = null, defaultValue = "false", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.SWITCH, key = Key.PFS, title = PrefText.Literal("Require PFS"), icon = Icons.Rounded.Shield, summary = null, defaultValue = "false", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.MTU, title = PrefText.Literal("MTU"), icon = Icons.Rounded.Numbers, summary = null, defaultValue = "0", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.BASE_MTU, title = PrefText.Literal("Base MTU"), icon = Icons.Rounded.Numbers, summary = null, defaultValue = "0", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.DPD_INTERVAL, title = PrefText.Literal("DPD Interval"), icon = Icons.Rounded.Timer, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.RECONNECT_TIMEOUT, title = PrefText.Literal("Reconnect Timeout"), icon = Icons.Rounded.Timer, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.TROJAN_INTERVAL, title = PrefText.Literal("CSD/Trojan Interval"), icon = Icons.Rounded.Timer, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.QUEUE_LENGTH, title = PrefText.Literal("Queue Length"), icon = Icons.Rounded.Numbers, summary = null, defaultValue = "0", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.UDP_TIMEOUT, title = PrefText.Literal("UDP Timeout"), icon = Icons.Rounded.Timer, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.LIST, key = Key.UDP_MAPPING, title = PrefText.Literal("UDP NAT Mapping"), icon = Icons.Rounded.Tune, summary = null, defaultValue = "", entriesRes = R.array.udp_nat_behavior_entries, entryValuesRes = R.array.udp_nat_behavior_values, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.LIST, key = Key.UDP_FILTERING, title = PrefText.Literal("UDP NAT Filtering"), icon = Icons.Rounded.Tune, summary = null, defaultValue = "", entriesRes = R.array.udp_nat_behavior_entries, entryValuesRes = R.array.udp_nat_behavior_values, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.UDP_NAT_MAX, title = PrefText.Literal("UDP NAT Max"), icon = Icons.Rounded.Numbers, summary = null, defaultValue = "0", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.SWITCH, key = Key.ON_DEMAND, title = PrefText.Literal("On Demand"), icon = Icons.Rounded.Bolt, summary = PrefText.Res(R.string.pref_sum_endpoint_on_demand), defaultValue = "false", entriesRes = null, entryValuesRes = null, dependency = null),
             ),
         ),
     )

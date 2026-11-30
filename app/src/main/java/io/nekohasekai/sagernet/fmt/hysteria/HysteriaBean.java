@@ -32,6 +32,11 @@ public class HysteriaBean extends AbstractBean {
     public Integer maxConcurrentStreams;
     public String hopIntervalMax;
     public Boolean disableChromeParrot;
+    public String realmServerUrl;
+    public String realmToken;
+    public String realmId;
+    public String realmStunServers;
+    public Integer realmIpVersion;
 
     // HY1 & 2
 
@@ -108,11 +113,16 @@ public class HysteriaBean extends AbstractBean {
         if (maxConcurrentStreams == null) maxConcurrentStreams = 0;
         if (hopIntervalMax == null) hopIntervalMax = "";
         if (disableChromeParrot == null) disableChromeParrot = false;
+        if (realmServerUrl == null) realmServerUrl = "";
+        if (realmToken == null) realmToken = "";
+        if (realmId == null) realmId = "";
+        if (realmStunServers == null) realmStunServers = "";
+        if (realmIpVersion == null) realmIpVersion = 0;
     }
 
     @Override
     public void serialize(ByteBufferOutput output) {
-        output.writeInt(9);
+        output.writeInt(10);
         super.serialize(output);
 
         output.writeInt(protocolVersion);
@@ -151,6 +161,11 @@ public class HysteriaBean extends AbstractBean {
         // v9 (husi-dev parity)
         output.writeString(hopIntervalMax);
         output.writeBoolean(disableChromeParrot);
+        output.writeString(realmServerUrl);
+        output.writeString(realmToken);
+        output.writeString(realmId);
+        output.writeString(realmStunServers);
+        output.writeInt(realmIpVersion);
     }
 
     @Override
@@ -213,6 +228,13 @@ public class HysteriaBean extends AbstractBean {
         if (version >= 9) {
             hopIntervalMax = input.readString();
             disableChromeParrot = input.readBoolean();
+        }
+        if (version >= 10) {
+            realmServerUrl = input.readString();
+            realmToken = input.readString();
+            realmId = input.readString();
+            realmStunServers = input.readString();
+            realmIpVersion = input.readInt();
         }
     }
 

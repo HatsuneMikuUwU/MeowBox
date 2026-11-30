@@ -32,6 +32,9 @@ class TailscaleSettingsActivity : ProfileSettingsActivity<TailscaleBean>() {
     private val listenPort = pbm.add(PreferenceBinding(Type.TextToInt, Key.LISTEN_PORT))
     private val taildropDirectory = pbm.add(PreferenceBinding(Type.Text, Key.TAILDROP_DIRECTORY))
     private val sshServer = pbm.add(PreferenceBinding(Type.Bool, Key.SSH_SERVER))
+    private val relayServerPort = pbm.add(PreferenceBinding(Type.TextToInt, Key.RELAY_SERVER_PORT))
+    private val relayServerStaticEndpoints = pbm.add(PreferenceBinding(Type.Text, Key.RELAY_SERVER_STATIC_ENDPOINTS))
+    private val onDemand = pbm.add(PreferenceBinding(Type.Bool, Key.ON_DEMAND))
 
     override fun TailscaleBean.init() {
         pbm.writeToCacheAll(this)

@@ -33,6 +33,11 @@ class HysteriaSettingsActivity : ProfileSettingsActivity<HysteriaBean>() {
         add(PreferenceBinding(Type.TextToInt, Key.MAX_CONCURRENT_STREAMS))
         add(PreferenceBinding(Type.Text, Key.HOP_INTERVAL_MAX))
         add(PreferenceBinding(Type.Bool, Key.DISABLE_CHROME_PARROT))
+        add(PreferenceBinding(Type.Text, Key.REALM_SERVER_URL))
+        add(PreferenceBinding(Type.Text, Key.REALM_TOKEN))
+        add(PreferenceBinding(Type.Text, Key.REALM_ID))
+        add(PreferenceBinding(Type.Text, Key.REALM_STUN_SERVERS))
+        add(PreferenceBinding(Type.TextToInt, Key.REALM_IP_VERSION))
     }
 
     override fun HysteriaBean.init() {

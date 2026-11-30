@@ -1495,4 +1495,13 @@
     <string name="pref_help_assets_download_url">Download a custom GeoIP, GeoSite, or sing-box rule-set (.srs) file from a remote URL.</string>
     <string name="pref_help_subscription_device_header">Custom device HTTP header value sent to the provider when updating this subscription.</string>
     <string name="pref_help_panel_url">Dashboard URL for the Clash API web panel (default http://127.0.0.1:9090/ui).</string>
+    <string name="pref_sum_endpoint_on_demand">Start this endpoint lazily only when matching traffic arrives.</string>
+    <string name="pref_help_hysteria_realm">Configure Hysteria2 Realm coordination server, token, realm ID, and STUN servers (comma or line separated) for NAT traversal.</string>
+    <string name="pref_help_ssh_algorithms">Optional comma- or newline-separated SSH cipher, MAC, or key-exchange (KEX) algorithms to override defaults.</string>
+    <string name="pref_help_tailscale_relay">Configure optional Tailscale peer relay UDP port and static ip:port endpoints (comma or line separated).</string>
+    <string name="pref_help_endpoint_udp_nat">Configure endpoint UDP NAT session timeout (e.g. 5m) and maximum concurrent NAT entries (0 for default).</string>
+    <string name="pref_help_openconnect_session">Optional OpenConnect pre-authenticated session cookie, reported client version, or OTP/OIDC token parameters.</string>
+    <string name="pref_help_openconnect_mobile">Optional mobile client identity fields (platform version, device type, unique ID) sent during OpenConnect handshake.</string>
+    <string name="pref_help_openconnect_hostcheck">Optional host-check wrapper path (CSD/HIP/TNCC) or Fortinet hostcheck string required by corporate VPN gateways.</string>
+    <string name="pref_help_openconnect_tuning">Optional OpenConnect transport tuning: local DTLS port, base MTU, DPD/reconnect/trojan intervals (e.g. 30s), and queue length.</string>
 </resources>

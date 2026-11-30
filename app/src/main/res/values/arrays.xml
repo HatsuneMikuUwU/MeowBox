@@ -855,4 +855,58 @@
         <item>5</item>
     </string-array>
 
+
+    <string-array name="udp_nat_behavior_entries">
+        <item>Default</item>
+        <item>Endpoint Independent</item>
+        <item>Address Dependent</item>
+        <item>Address and Port Dependent</item>
+    </string-array>
+
+    <string-array name="udp_nat_behavior_values" translatable="false">
+        <item></item>
+        <item>endpoint_independent</item>
+        <item>address_dependent</item>
+        <item>address_and_port_dependent</item>
+    </string-array>
+
+    <string-array name="openconnect_token_mode_entries" translatable="false">
+        <item>Default</item>
+        <item>TOTP</item>
+        <item>HOTP</item>
+        <item>SToken</item>
+        <item>OIDC</item>
+    </string-array>
+
+    <string-array name="openconnect_token_mode_values" translatable="false">
+        <item></item>
+        <item>totp</item>
+        <item>hotp</item>
+        <item>stoken</item>
+        <item>oidc</item>
+    </string-array>
+
+    <string-array name="openconnect_compression_mode_entries" translatable="false">
+        <item>Default</item>
+        <item>Stateless</item>
+        <item>All</item>
+    </string-array>
+
+    <string-array name="openconnect_compression_mode_values" translatable="false">
+        <item></item>
+        <item>stateless</item>
+        <item>all</item>
+    </string-array>
+
+    <string-array name="hysteria_realm_ip_version_entries" translatable="false">
+        <item>Auto</item>
+        <item>IPv4</item>
+        <item>IPv6</item>
+    </string-array>
+
+    <string-array name="hysteria_realm_ip_version_values" translatable="false">
+        <item>0</item>
+        <item>4</item>
+        <item>6</item>
+    </string-array>
 </resources>

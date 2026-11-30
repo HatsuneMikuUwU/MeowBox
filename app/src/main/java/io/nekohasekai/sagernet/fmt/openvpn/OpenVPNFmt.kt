@@ -45,5 +45,9 @@ fun buildSingBoxEndpointOpenVPNBean(bean: OpenVPNBean): SingBoxOptions.SingBoxOp
         if (tlsMap.isNotEmpty()) {
             _hack_config_map["tls"] = tlsMap
         }
+        bean.udpMapping.blankAsNull()?.let { _hack_config_map["udp_mapping"] = it }
+        bean.udpFiltering.blankAsNull()?.let { _hack_config_map["udp_filtering"] = it }
+        if ((bean.udpNatMax ?: 0) > 0) _hack_config_map["udp_nat_max"] = bean.udpNatMax
+        if (bean.onDemand == true) _hack_config_map["on_demand"] = true
     }
 }

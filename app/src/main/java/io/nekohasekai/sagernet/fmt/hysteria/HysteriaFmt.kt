@@ -335,6 +335,16 @@ fun buildSingBoxOutboundHysteriaBean(bean: HysteriaBean): SingBoxOptions.SingBox
             }
 //            disable_mtu_discovery = bean.disableMtuDiscovery
             password = bean.authPayload
+            if (!bean.realmServerUrl.isNullOrBlank() || !bean.realmId.isNullOrBlank()) {
+                realm = SingBoxOptions.Hysteria2Realm().apply {
+                    if (!bean.realmServerUrl.isNullOrBlank()) server_url = bean.realmServerUrl.trim()
+                    if (!bean.realmToken.isNullOrBlank()) token = bean.realmToken.trim()
+                    if (!bean.realmId.isNullOrBlank()) realm_id = bean.realmId.trim()
+                    val stuns = bean.realmStunServers.orEmpty().listByLineOrComma()
+                    if (stuns.isNotEmpty()) stun_servers = stuns
+                    if ((bean.realmIpVersion ?: 0) > 0) ip_version = bean.realmIpVersion
+                }
+            }
             bean.bbrProfile?.takeIf { it.isNotBlank() }?.let { bbr_profile = it }
             bean.hopIntervalMax?.trim()?.takeIf { it.isNotEmpty() }?.let { hop_interval_max = it }
             if (bean.disableChromeParrot == true) disable_chrome_parrot = true

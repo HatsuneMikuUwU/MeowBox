@@ -32,6 +32,10 @@ public class OpenVPNBean extends AbstractBean {
     public String serverNameType;
     public String remoteCertificateKU;
     public String remoteCertificateEKU;
+    public String udpMapping;
+    public String udpFiltering;
+    public Integer udpNatMax;
+    public Boolean onDemand;
 
     @Override
     public void initializeDefaultValues() {
@@ -57,11 +61,15 @@ public class OpenVPNBean extends AbstractBean {
         if (serverNameType == null) serverNameType = "";
         if (remoteCertificateKU == null) remoteCertificateKU = "";
         if (remoteCertificateEKU == null) remoteCertificateEKU = "";
+        if (udpMapping == null) udpMapping = "";
+        if (udpFiltering == null) udpFiltering = "";
+        if (udpNatMax == null) udpNatMax = 0;
+        if (onDemand == null) onDemand = false;
     }
 
     @Override
     public void serialize(ByteBufferOutput output) {
-        output.writeInt(1);
+        output.writeInt(2);
         super.serialize(output);
         output.writeString(network);
         output.writeString(username);
@@ -83,6 +91,10 @@ public class OpenVPNBean extends AbstractBean {
         output.writeString(serverNameType);
         output.writeString(remoteCertificateKU);
         output.writeString(remoteCertificateEKU);
+        output.writeString(udpMapping);
+        output.writeString(udpFiltering);
+        output.writeInt(udpNatMax);
+        output.writeBoolean(onDemand);
     }
 
     @Override
@@ -110,6 +122,12 @@ public class OpenVPNBean extends AbstractBean {
             serverNameType = input.readString();
             remoteCertificateKU = input.readString();
             remoteCertificateEKU = input.readString();
+        }
+        if (version >= 2) {
+            udpMapping = input.readString();
+            udpFiltering = input.readString();
+            udpNatMax = input.readInt();
+            onDemand = input.readBoolean();
         }
     }
 

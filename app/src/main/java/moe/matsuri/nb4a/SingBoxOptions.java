@@ -2065,6 +2065,95 @@ public class SingBoxOptions {
 
     }
 
+
+    public static class Hysteria2Realm extends SingBoxOption {
+
+        public String server_url;
+
+        public String token;
+
+        public String realm_id;
+
+        public List<String> stun_servers;
+
+        public Integer ip_version;
+
+    }
+
+    public static class OpenConnectTokenOptions extends SingBoxOption {
+
+        public String mode;
+
+        public String secret;
+
+        public String secret_path;
+
+        public String pin;
+
+        public String password;
+
+        public String device_id;
+
+        public Long counter;
+
+    }
+
+    public static class OpenConnectMobileOptions extends SingBoxOption {
+
+        public String platform_version;
+
+        public String device_type;
+
+        public String device_unique_id;
+
+    }
+
+    public static class OpenConnectCSDOptions extends SingBoxOption {
+
+        public String wrapper_path;
+
+    }
+
+    public static class OpenConnectHIPOptions extends SingBoxOption {
+
+        public String wrapper_path;
+
+    }
+
+    public static class OpenConnectTNCCOptions extends SingBoxOption {
+
+        public String wrapper_path;
+
+        public String device_id;
+
+        public String user_agent;
+
+        public Boolean machine_identification_enabled;
+
+    }
+
+    public static class OpenConnectFortinetHostCheckOptions extends SingBoxOption {
+
+        public String hostcheck;
+
+        public String check_virtual_desktop;
+
+    }
+
+    public static class OpenConnectFormEntryOptions extends SingBoxOption {
+
+        public String form_id;
+
+        public String submission_key;
+
+        public String name;
+
+        public String value;
+
+        public Boolean promote;
+
+    }
+
     public static class OutboundECHOptions extends SingBoxOption {
 
         public Boolean enabled;
@@ -2075,6 +2164,11 @@ public class SingBoxOptions {
         public String config_path;
 
         public String query_server_name;
+
+
+        public Boolean pq_signature_schemes_enabled;
+
+        public Boolean dynamic_record_sizing_disabled;
 
     }
 
@@ -4049,6 +4143,19 @@ public class SingBoxOptions {
 
         public String network;
 
+
+        public Integer listen_port;
+
+        public String udp_timeout;
+
+        public String udp_mapping;
+
+        public String udp_filtering;
+
+        public Integer udp_nat_max;
+
+        public Boolean on_demand;
+
     }
 
 
@@ -4366,6 +4473,13 @@ public class SingBoxOptions {
         public List<String> host_key_algorithms;
 
         public String client_version;
+
+
+        public List<String> cipher;
+
+        public List<String> mac;
+
+        public List<String> kex_algorithm;
 
     }
 
@@ -4781,6 +4895,9 @@ public class SingBoxOptions {
         public String tcp_keep_alive;
 
         public String tcp_keep_alive_interval;
+
+
+        public Hysteria2Realm realm;
 
     }
 
@@ -5457,6 +5574,13 @@ public class SingBoxOptions {
 
         public Object domain_resolver;
 
+
+        public Integer relay_server_port;
+
+        public List<String> relay_server_static_endpoints;
+
+        public Boolean on_demand;
+
     }
 
     public static class Endpoint_MASQUEClientOptions extends Endpoint {
@@ -5482,6 +5606,15 @@ public class SingBoxOptions {
         public String detour;
 
         public Object domain_resolver;
+
+
+        public String udp_mapping;
+
+        public String udp_filtering;
+
+        public Integer udp_nat_max;
+
+        public Boolean on_demand;
 
     }
 
@@ -5547,6 +5680,15 @@ public class SingBoxOptions {
 
         public Object domain_resolver;
 
+
+        public String udp_mapping;
+
+        public String udp_filtering;
+
+        public Integer udp_nat_max;
+
+        public Boolean on_demand;
+
     }
 
     public static class OpenConnectTLSOptions extends SingBoxOption {
@@ -5594,6 +5736,69 @@ public class SingBoxOptions {
         public String detour;
 
         public Object domain_resolver;
+
+
+        public String cookie;
+
+        public OpenConnectTokenOptions token;
+
+        public String version;
+
+        public OpenConnectMobileOptions mobile;
+
+        public OpenConnectCSDOptions csd;
+
+        public OpenConnectHIPOptions hip;
+
+        public OpenConnectTNCCOptions tncc;
+
+        public OpenConnectFortinetHostCheckOptions fortinet_host_check;
+
+        public Boolean no_udp;
+
+        public Integer dtls_local_port;
+
+        public Boolean compression_disabled;
+
+        public String compression_mode;
+
+        public Boolean ipv6_disabled;
+
+        public Boolean http_keepalive_disabled;
+
+        public Boolean xml_post_disabled;
+
+        public Boolean external_auth_disabled;
+
+        public Boolean password_authentication_disabled;
+
+        public Boolean tcp_keep_alive_enabled;
+
+        public Boolean pfs;
+
+        public Integer mtu;
+
+        public Integer base_mtu;
+
+        public String dpd_interval;
+
+        public String reconnect_timeout;
+
+        public String trojan_interval;
+
+        public Integer queue_length;
+
+        public List<OpenConnectFormEntryOptions> form_entries;
+
+        public String udp_timeout;
+
+        public String udp_mapping;
+
+        public String udp_filtering;
+
+        public Integer udp_nat_max;
+
+        public Boolean on_demand;
 
     }
 

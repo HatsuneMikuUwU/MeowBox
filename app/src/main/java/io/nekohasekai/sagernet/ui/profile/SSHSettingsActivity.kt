@@ -8,10 +8,19 @@ import io.nekohasekai.sagernet.Key
 import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.fmt.ssh.SSHBean
+import moe.matsuri.nb4a.proxy.PreferenceBinding
+import moe.matsuri.nb4a.proxy.PreferenceBindingManager
+import moe.matsuri.nb4a.proxy.Type
 
 class SSHSettingsActivity : ProfileSettingsActivity<SSHBean>() {
 
     override fun createEntity() = SSHBean()
+
+    private val pbm = PreferenceBindingManager().apply {
+        add(PreferenceBinding(Type.Text, Key.SSH_CIPHER))
+        add(PreferenceBinding(Type.Text, Key.SSH_MAC))
+        add(PreferenceBinding(Type.Text, Key.SSH_KEX_ALGORITHM))
+    }
 
     override fun SSHBean.init() {
         DataStore.profileName = name
@@ -23,6 +32,7 @@ class SSHSettingsActivity : ProfileSettingsActivity<SSHBean>() {
         DataStore.serverPrivateKey = privateKey
         DataStore.serverPassword1 = privateKeyPassphrase
         DataStore.serverCertificates = publicKey
+        pbm.writeToCacheAll(this)
     }
 
     override fun SSHBean.serialize() {
@@ -43,6 +53,7 @@ class SSHSettingsActivity : ProfileSettingsActivity<SSHBean>() {
             }
         }
         publicKey = DataStore.serverCertificates
+        pbm.fromCacheAll(this)
     }
 
     override val preferenceSchema: List<PrefSectionSpec> = ProtocolPreferenceSchemas.SSH

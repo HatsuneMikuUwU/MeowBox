@@ -13,6 +13,9 @@ fun buildSingBoxOutboundSSHBean(bean: SSHBean): SingBoxOptions.Outbound_SSHOptio
         if (bean.publicKey.isNotBlank()) {
             host_key = bean.publicKey.listByLineOrComma()
         }
+        bean.sshCipher.orEmpty().listByLineOrComma().takeIf { it.isNotEmpty() }?.let { cipher = it }
+        bean.sshMac.orEmpty().listByLineOrComma().takeIf { it.isNotEmpty() }?.let { mac = it }
+        bean.sshKexAlgorithm.orEmpty().listByLineOrComma().takeIf { it.isNotEmpty() }?.let { kex_algorithm = it }
         when (bean.authType) {
             SSHBean.AUTH_TYPE_PRIVATE_KEY -> {
                 private_key = bean.privateKey

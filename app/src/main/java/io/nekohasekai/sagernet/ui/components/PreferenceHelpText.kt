@@ -165,6 +165,14 @@ fun resolvePreferenceHelpRes(key: String): Int? = when (key) {
     Key.REMOTE_CERTIFICATE_KU, Key.REMOTE_CERTIFICATE_EKU -> R.string.pref_help_openvpn_cert_ku
     Key.AUTH_GROUP, Key.FLAVOR, Key.REPORTED_OS, Key.USER_AGENT, Key.SERVER_NAME_TYPE, Key.HTTP_VERSION, Key.NETWORK, Key.TRAFFIC_PATTERN, Key.USER_KEY -> R.string.pref_help_openconnect_auth_group
     Key.COMMAND_ARGS, Key.CONFIG_FILE_NAME, Key.ENVIRONMENT -> R.string.pref_help_custom_plugin
+    Key.REALM_SERVER_URL, Key.REALM_TOKEN, Key.REALM_ID, Key.REALM_STUN_SERVERS -> R.string.pref_help_hysteria_realm
+    Key.SSH_CIPHER, Key.SSH_MAC, Key.SSH_KEX_ALGORITHM -> R.string.pref_help_ssh_algorithms
+    Key.RELAY_SERVER_PORT, Key.RELAY_SERVER_STATIC_ENDPOINTS -> R.string.pref_help_tailscale_relay
+    Key.UDP_TIMEOUT, Key.UDP_NAT_MAX -> R.string.pref_help_endpoint_udp_nat
+    Key.COOKIE, Key.CLIENT_VERSION, Key.TOKEN_SECRET, Key.TOKEN_PIN, Key.TOKEN_DEVICE_ID -> R.string.pref_help_openconnect_session
+    Key.MOBILE_PLATFORM_VERSION, Key.MOBILE_DEVICE_TYPE, Key.MOBILE_DEVICE_UNIQUE_ID -> R.string.pref_help_openconnect_mobile
+    Key.CSD_WRAPPER_PATH, Key.HIP_WRAPPER_PATH, Key.TNCC_WRAPPER_PATH, Key.FORTINET_HOST_CHECK -> R.string.pref_help_openconnect_hostcheck
+    Key.DTLS_LOCAL_PORT, Key.BASE_MTU, Key.DPD_INTERVAL, Key.RECONNECT_TIMEOUT, Key.TROJAN_INTERVAL, Key.QUEUE_LENGTH -> R.string.pref_help_openconnect_tuning
     else -> null
 }
 

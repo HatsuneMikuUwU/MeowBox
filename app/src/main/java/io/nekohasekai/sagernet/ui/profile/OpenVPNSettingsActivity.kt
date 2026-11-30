@@ -40,6 +40,10 @@ class OpenVPNSettingsActivity : ProfileSettingsActivity<OpenVPNBean>() {
     private val serverNameType = pbm.add(PreferenceBinding(Type.Text, Key.SERVER_NAME_TYPE))
     private val remoteCertificateKU = pbm.add(PreferenceBinding(Type.Text, Key.REMOTE_CERTIFICATE_KU))
     private val remoteCertificateEKU = pbm.add(PreferenceBinding(Type.Text, Key.REMOTE_CERTIFICATE_EKU))
+    private val udpMapping = pbm.add(PreferenceBinding(Type.Text, Key.UDP_MAPPING))
+    private val udpFiltering = pbm.add(PreferenceBinding(Type.Text, Key.UDP_FILTERING))
+    private val udpNatMax = pbm.add(PreferenceBinding(Type.TextToInt, Key.UDP_NAT_MAX))
+    private val onDemand = pbm.add(PreferenceBinding(Type.Bool, Key.ON_DEMAND))
 
     override fun OpenVPNBean.init() {
         pbm.writeToCacheAll(this)

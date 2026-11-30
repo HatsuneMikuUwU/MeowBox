@@ -26,6 +26,11 @@ class WireGuardSettingsActivity : ProfileSettingsActivity<WireGuardBean>() {
     private val reserved = pbm.add(PreferenceBinding(Type.Text, Key.RESERVED))
     private val listenPort = pbm.add(PreferenceBinding(Type.TextToInt, Key.LISTEN_PORT))
     private val persistentKeepaliveInterval = pbm.add(PreferenceBinding(Type.TextToInt, Key.PERSISTENT_KEEPALIVE_INTERVAL))
+    private val udpTimeout = pbm.add(PreferenceBinding(Type.Text, Key.UDP_TIMEOUT))
+    private val udpMapping = pbm.add(PreferenceBinding(Type.Text, Key.UDP_MAPPING))
+    private val udpFiltering = pbm.add(PreferenceBinding(Type.Text, Key.UDP_FILTERING))
+    private val udpNatMax = pbm.add(PreferenceBinding(Type.TextToInt, Key.UDP_NAT_MAX))
+    private val onDemand = pbm.add(PreferenceBinding(Type.Bool, Key.ON_DEMAND))
 
     override fun WireGuardBean.init() {
         pbm.writeToCacheAll(this)

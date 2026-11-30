@@ -44,6 +44,10 @@ class MASQUESettingsActivity : ProfileSettingsActivity<MASQUEBean>() {
     private val tlsRecordFragment = pbm.add(PreferenceBinding(Type.Bool, Key.TLS_RECORD_FRAGMENT))
     private val tlsSpoof = pbm.add(PreferenceBinding(Type.Text, Key.TLS_SPOOF))
     private val tlsSpoofMethod = pbm.add(PreferenceBinding(Type.Text, Key.TLS_SPOOF_METHOD))
+    private val udpMapping = pbm.add(PreferenceBinding(Type.Text, Key.UDP_MAPPING))
+    private val udpFiltering = pbm.add(PreferenceBinding(Type.Text, Key.UDP_FILTERING))
+    private val udpNatMax = pbm.add(PreferenceBinding(Type.TextToInt, Key.UDP_NAT_MAX))
+    private val onDemand = pbm.add(PreferenceBinding(Type.Bool, Key.ON_DEMAND))
 
     override fun MASQUEBean.init() {
         pbm.writeToCacheAll(this)

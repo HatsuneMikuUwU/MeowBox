@@ -1408,4 +1408,13 @@
     <string name="pref_help_assets_download_url">从远程 URL 下载自定义 GeoIP、GeoSite 或 sing-box 规则集（.srs）文件。</string>
     <string name="pref_help_subscription_device_header">更新此订阅时向服务商发送的自定义设备 HTTP 请求头值。</string>
     <string name="pref_help_panel_url">Clash API 网页控制面板地址（默认 http://127.0.0.1:9090/ui）。</string>
+    <string name="pref_sum_endpoint_on_demand">仅在有匹配流量到达时按需启动此端点。</string>
+    <string name="pref_help_hysteria_realm">配置 Hysteria2 Realm 协调服务器地址、令牌、Realm ID 及 STUN 服务器（逗号或换行分隔）用于 NAT 穿透。</string>
+    <string name="pref_help_ssh_algorithms">可选的 SSH 加密套件、MAC 或密钥交换（KEX）算法列表（逗号或换行分隔），留空使用默认值。</string>
+    <string name="pref_help_tailscale_relay">配置可选的 Tailscale 节点中继 UDP 端口和静态 ip:port 端点（逗号或换行分隔）。</string>
+    <string name="pref_help_endpoint_udp_nat">配置端点 UDP NAT 会话超时（如 5m）及最大并发 NAT 条目数（0 表示默认）。</string>
+    <string name="pref_help_openconnect_session">可选的 OpenConnect 预认证会话 Cookie、上报客户端版本或 OTP/OIDC 令牌参数。</string>
+    <string name="pref_help_openconnect_mobile">可选的移动端身份参数（平台版本、设备类型、唯一 ID），用于 OpenConnect 握手。</string>
+    <string name="pref_help_openconnect_hostcheck">可选的主机检查脚本路径（CSD/HIP/TNCC）或企业网关所需的 Fortinet Host Check 字段。</string>
+    <string name="pref_help_openconnect_tuning">可选的 OpenConnect 传输调优：本地 DTLS 端口、基础 MTU、DPD/重连/Trojan 间隔（如 30s）与队列长度。</string>
 </resources>
