@@ -634,7 +634,7 @@ fun buildSingBoxOutboundStreamSettings(bean: StandardV2RayBean): V2RayTransportO
                 headers = mutableMapOf()
 
                 if (bean.host.isNotBlank()) {
-                    headers["Host"] = bean.host
+                    headers!!["Host"] = bean.host
                 }
 
                 if (bean.path.contains("?ed=")) {
