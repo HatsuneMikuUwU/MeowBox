@@ -1192,4 +1192,39 @@
     <string name="ip_test_servers_description">Custom endpoints for IP / exit address detection, one URL per line</string>
     <string name="auto_detect_ip">Auto Detect IP</string>
     <string name="auto_detect_ip_summary">Automatically detect outbound IP address after connecting or testing</string>
+
+    <string name="action_amneziawg" translatable="false">AmneziaWG 2/3</string>
+    <string name="wireguard_persistent_keepalive">Persistent Keepalive</string>
+    <string name="wireguard_reserved">Reserved</string>
+    <string name="amneziawg_obfuscation_awg10">AmneziaWG 1.0 Obfuscation</string>
+    <string name="amneziawg_obfuscation_awg15">AmneziaWG 1.5 Obfuscation</string>
+    <string name="amneziawg_obfuscation_awg20">AmneziaWG 2.0 Obfuscation</string>
+    <string name="amneziawg_obfuscation_awg30">AmneziaWG 3.0</string>
+    <string name="amneziawg_obfuscation_awg31">AmneziaWG 3.1</string>
+    <string name="amneziawg_random_trailers">Randomize packet trailers</string>
+    <string name="amneziawg_disable_cookies">Disable cookie replies</string>
+    <string name="amneziawg_header_protection_key">Header protection key</string>
+    <string name="amneziawg_content_padding_addition">Content padding addition (value or range)</string>
+    <string name="amneziawg_rekey_after_time">Rekey after time, seconds (value or range)</string>
+    <string name="amneziawg_rekey_timeout">Rekey timeout, seconds (value or range)</string>
+    <string name="amneziawg_reject_after_time">Reject after time, seconds (value or range)</string>
+    <string name="amneziawg_keepalive_timeout">Keepalive timeout, seconds (value or range)</string>
+    <string name="amneziawg_max_handshake_attempts">Maximum handshake attempts (value or range)</string>
+    <string name="amneziawg_jc">Jc (Junk packet count)</string>
+    <string name="amneziawg_jmin">Jmin (Junk min size, bytes)</string>
+    <string name="amneziawg_jmax">Jmax (Junk max size, bytes)</string>
+    <string name="amneziawg_s1">S1 (Init packet junk size)</string>
+    <string name="amneziawg_s2">S2 (Response junk size)</string>
+    <string name="amneziawg_s3">S3 (Cookie packet junk size)</string>
+    <string name="amneziawg_s4">S4 (Data packet junk size)</string>
+    <string name="amneziawg_h1">H1 (Header obfuscation range)</string>
+    <string name="amneziawg_h2">H2 (Header obfuscation range)</string>
+    <string name="amneziawg_h3">H3 (Header obfuscation range)</string>
+    <string name="amneziawg_h4">H4 (Header obfuscation range)</string>
+    <string name="amneziawg_i1">I1 (Obfuscation chain)</string>
+    <string name="amneziawg_i2">I2 (Obfuscation chain)</string>
+    <string name="amneziawg_i3">I3 (Obfuscation chain)</string>
+    <string name="amneziawg_i4">I4 (Obfuscation chain)</string>
+    <string name="amneziawg_i5">I5 (Obfuscation chain)</string>
+    <string name="amnezia_api_key_unsupported">Amnezia API VPN keys are not supported. Import a self-hosted protocol configuration instead.</string>
 </resources>

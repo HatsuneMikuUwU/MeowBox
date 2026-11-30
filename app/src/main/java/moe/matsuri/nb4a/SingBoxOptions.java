@@ -4051,6 +4051,135 @@ public class SingBoxOptions {
 
     }
 
+
+    public static class AwgEndpointOptions extends SingBoxOption {
+
+        public String type;
+
+        public String tag;
+
+        // Generate note: nested type DialerOptions
+        public String detour;
+
+        public String bind_interface;
+
+        public String inet4_bind_address;
+
+        public String inet6_bind_address;
+
+        public String protect_path;
+
+        public Integer routing_mark;
+
+        public Boolean reuse_addr;
+
+        public Long connect_timeout;
+
+        public Boolean tcp_fast_open;
+
+        public Boolean tcp_multi_path;
+
+        public Boolean udp_fragment;
+
+        public String domain_strategy;
+
+        public Long fallback_delay;
+
+        // End of public DialerOptions ;
+
+        public Boolean useIntegratedTun;
+
+        // Generate note: Listable
+        public List<String> address;
+
+        public String private_key;
+
+        public Integer mtu;
+
+        public Integer listen_port;
+
+        // AWG 1.0 obfuscation parameters
+        public Integer jc;
+
+        public Integer jmin;
+
+        public Integer jmax;
+
+        public Integer s1;
+
+        public Integer s2;
+
+        public String h1;
+
+        public String h2;
+
+        public String h3;
+
+        public String h4;
+
+        // AWG 1.5 signature chain parameters
+        public String i1;
+
+        public String i2;
+
+        public String i3;
+
+        public String i4;
+
+        public String i5;
+
+        // AWG 2.0 additional packet padding parameters
+        public Integer s3;
+
+        public Integer s4;
+
+        // AWG 3.0 parameters
+        public String header_protection_key;
+
+        public String content_padding_addition;
+
+        public String rekey_after_time;
+
+        public String rekey_timeout;
+
+        public String reject_after_time;
+
+        public String keepalive_timeout;
+
+        public String max_handshake_attempts;
+
+        // AWG 3.1 parameters
+        public Boolean random_trailers;
+
+        public Boolean disable_cookies;
+
+        public List<AwgPeer> peers;
+
+    }
+
+    public static class AwgPeer {
+
+        // Generate note: nested type ServerOptions
+        public String address;
+
+        public Integer port;
+
+        // End of public ServerOptions ;
+
+        public String public_key;
+
+        public String preshared_key;
+
+        // Generate note: Listable
+        public List<String> allowed_ips;
+
+        public String persistent_keepalive_interval;
+
+        // Generate note: uint8 array
+        public List<Integer> reserved;
+
+    }
+
     public static class Outbound_HysteriaOptions extends Outbound {
 
         // Generate note: nested type DialerOptions

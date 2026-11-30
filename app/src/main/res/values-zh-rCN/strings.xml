@@ -1105,4 +1105,39 @@
     <string name="ip_test_servers_description">用于检测出口 IP 的自定义端点，每行一个 URL</string>
     <string name="auto_detect_ip">自动检测 IP</string>
     <string name="auto_detect_ip_summary">连接或测试后自动检测出口 IP 地址</string>
+
+    <string name="action_amneziawg" translatable="false">AmneziaWG 2/3</string>
+    <string name="wireguard_persistent_keepalive">持久保活</string>
+    <string name="wireguard_reserved">保留</string>
+    <string name="amneziawg_obfuscation_awg10">AmneziaWG 1.0 混淆</string>
+    <string name="amneziawg_obfuscation_awg15">AmneziaWG 1.5 混淆</string>
+    <string name="amneziawg_obfuscation_awg20">AmneziaWG 2.0 混淆</string>
+    <string name="amneziawg_obfuscation_awg30">AmneziaWG 3.0</string>
+    <string name="amneziawg_obfuscation_awg31">AmneziaWG 3.1</string>
+    <string name="amneziawg_random_trailers">随机化数据包尾部</string>
+    <string name="amneziawg_disable_cookies">禁用 Cookie 响应</string>
+    <string name="amneziawg_header_protection_key">标头保护密钥</string>
+    <string name="amneziawg_content_padding_addition">内容填充增量（值或范围）</string>
+    <string name="amneziawg_rekey_after_time">重新协商时间，秒（值或范围）</string>
+    <string name="amneziawg_rekey_timeout">重新协商超时，秒（值或范围）</string>
+    <string name="amneziawg_reject_after_time">拒绝时间，秒（值或范围）</string>
+    <string name="amneziawg_keepalive_timeout">保活超时，秒（值或范围）</string>
+    <string name="amneziawg_max_handshake_attempts">最大握手尝试次数（值或范围）</string>
+    <string name="amneziawg_jc">Jc（垃圾数据包计数）</string>
+    <string name="amneziawg_jmin">Jmin（垃圾最小大小，字节）</string>
+    <string name="amneziawg_jmax">Jmax（垃圾最大大小，字节）</string>
+    <string name="amneziawg_s1">S1（初始化数据包垃圾大小）</string>
+    <string name="amneziawg_s2">S2（响应垃圾大小）</string>
+    <string name="amneziawg_s3">S3（Cookie数据包垃圾大小）</string>
+    <string name="amneziawg_s4">S4（数据包垃圾大小）</string>
+    <string name="amneziawg_h1">H1（标头混淆范围）</string>
+    <string name="amneziawg_h2">H2（标头混淆范围）</string>
+    <string name="amneziawg_h3">H3（标头混淆范围）</string>
+    <string name="amneziawg_h4">H4（标头混淆范围）</string>
+    <string name="amneziawg_i1">I1（混淆链）</string>
+    <string name="amneziawg_i2">I2（混淆链）</string>
+    <string name="amneziawg_i3">I3（混淆链）</string>
+    <string name="amneziawg_i4">I4（混淆链）</string>
+    <string name="amneziawg_i5">I5（混淆链）</string>
+    <string name="amnezia_api_key_unsupported">不支持 Amnezia API VPN 密钥。请改为导入自托管协议配置。</string>
 </resources>

@@ -47,7 +47,9 @@ import io.nekohasekai.sagernet.fmt.tailscale.TailcatBean
 import io.nekohasekai.sagernet.fmt.tailscale.TailscaleBean
 import io.nekohasekai.sagernet.fmt.tailscale.buildSingBoxEndpointTailscaleBean
 import io.nekohasekai.sagernet.fmt.tailscale.buildSingBoxOutboundTailcatBean
+import io.nekohasekai.sagernet.fmt.wireguard.AmneziaWGBean
 import io.nekohasekai.sagernet.fmt.wireguard.WireGuardBean
+import io.nekohasekai.sagernet.fmt.wireguard.buildSingBoxEndpointAwgBean
 import io.nekohasekai.sagernet.fmt.wireguard.buildSingBoxOutboundWireguardBean
 import io.nekohasekai.sagernet.ktx.isIpAddress
 import io.nekohasekai.sagernet.ktx.mkPort
@@ -534,6 +536,9 @@ fun buildConfig(
                         is WireGuardBean ->
                             buildSingBoxOutboundWireguardBean(bean)
 
+                        is AmneziaWGBean ->
+                            buildSingBoxEndpointAwgBean(bean)
+
                         is SSHBean ->
                             buildSingBoxOutboundSSHBean(bean)
 
@@ -683,7 +688,7 @@ fun buildConfig(
                     }
                 }
 
-                val isEndpoint = bean is TailscaleBean || bean is MASQUEBean || bean is OpenVPNBean || bean is OpenConnectBean
+                val isEndpoint = bean is AmneziaWGBean || bean is TailscaleBean || bean is MASQUEBean || bean is OpenVPNBean || bean is OpenConnectBean
                 if (isEndpoint) {
                     endpointsList.add(currentOutbound)
                 } else {

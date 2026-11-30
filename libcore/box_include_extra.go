@@ -1,6 +1,7 @@
 package libcore
 
 import (
+	"libcore/plugin/awg"
 	"libcore/plugin/juicity"
 	"libcore/plugin/trusttunnel"
 
@@ -26,6 +27,7 @@ func registerPreviewOutbounds(registry *outbound.Registry) {
 }
 
 func registerPreviewEndpoints(registry *endpoint.Registry) {
+	awg.RegisterEndpoint(registry)
 	masque.RegisterEndpoint(registry)
 	tailscale.RegisterEndpoint(registry)
 	endpoint.Register[option.OpenVPNClientEndpointOptions](registry, C.TypeOpenVPNClient, openvpn.NewClientEndpoint)

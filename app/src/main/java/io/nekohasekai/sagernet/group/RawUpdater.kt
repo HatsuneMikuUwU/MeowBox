@@ -21,7 +21,13 @@ import io.nekohasekai.sagernet.fmt.v2ray.StandardV2RayBean
 import io.nekohasekai.sagernet.fmt.v2ray.VMessBean
 import io.nekohasekai.sagernet.fmt.v2ray.isTLS
 import io.nekohasekai.sagernet.fmt.v2ray.setTLS
+import io.nekohasekai.sagernet.fmt.wireguard.AmneziaWGBean
 import io.nekohasekai.sagernet.fmt.wireguard.WireGuardBean
+import io.nekohasekai.sagernet.fmt.wireguard.WireGuardConfDocument
+import io.nekohasekai.sagernet.fmt.wireguard.WireGuardConfParser
+import io.nekohasekai.sagernet.fmt.wireguard.applyAmneziaWG3Options
+import io.nekohasekai.sagernet.fmt.wireguard.parseAmneziaWGJsonContainer
+import io.nekohasekai.sagernet.fmt.wireguard.parseAmneziaWGToggle
 import io.nekohasekai.sagernet.ktx.*
 import libcore.Libcore
 import moe.matsuri.nb4a.Protocols
@@ -698,58 +704,134 @@ object RawUpdater : GroupUpdater() {
                         "wireguard" -> {
                             val peers = proxy["peers"] as? List<Map<String, Any?>>
                             val configToUse = peers?.firstOrNull() ?: proxy
+                            val merged = LinkedHashMap<String, Any?>().apply {
+                                putAll(proxy)
+                                putAll(configToUse)
+                            }
+                            @Suppress("UNCHECKED_CAST")
+                            val awgOptions = (proxy["amnezia-wg-option"] ?: configToUse["amnezia-wg-option"]
+                                ?: proxy["amnezia_wg_option"] ?: configToUse["amnezia_wg_option"]) as? Map<String, Any?>
+                            val keepaliveStr = (merged["persistent-keepalive"] ?: merged["persistent_keepalive"]
+                                ?: merged["persistent-keepalive-interval"] ?: merged["persistent_keepalive_interval"])
+                                ?.toString().orEmpty()
+                            val isAwg = awgOptions != null || keepaliveStr.contains('-')
 
-                            val bean = WireGuardBean().apply {
-                                name = proxy["name"].toString()
-
-                                for ((key, value) in configToUse) {
-                                    when (key.replace("_", "-")) {
-                                        "server" -> serverAddress = value.toString()
-                                        "port" -> serverPort = value.toString().toIntOrNull() ?: 0
-                                        "mtu" -> mtu = value.toString().toIntOrNull() ?: 0
-                                        "ip" -> {
-                                            val ipValue = value.toString()
-                                            localAddress = if (!ipValue.contains("/")) {
-                                                "$ipValue/32"
-                                            } else {
-                                                ipValue
+                            if (isAwg) {
+                                val bean = AmneziaWGBean().applyDefaultValues().apply {
+                                    name = proxy["name"].toString()
+                                    for ((key, value) in merged) {
+                                        if (value == null) continue
+                                        when (key.replace("_", "-")) {
+                                            "server" -> serverAddress = value.toString()
+                                            "port" -> serverPort = value.toString().toIntOrNull() ?: 0
+                                            "mtu" -> mtu = value.toString().toIntOrNull() ?: 1280
+                                            "ip" -> {
+                                                val ipValue = value.toString()
+                                                localAddress = if (!ipValue.contains("/")) "$ipValue/32" else ipValue
                                             }
-                                        }
-                                        "ipv6" -> {
-                                            val ipv6Value = value.toString()
-                                            val processedIPv6Value = if (!ipv6Value.contains("/")) {
-                                                "$ipv6Value/128"
-                                            } else {
-                                                ipv6Value
+                                            "ipv6" -> {
+                                                val ipv6Value = value.toString()
+                                                val processedIPv6Value = if (!ipv6Value.contains("/")) "$ipv6Value/128" else ipv6Value
+                                                localAddress = if (localAddress.isNullOrEmpty()) processedIPv6Value else "$localAddress\n$processedIPv6Value"
                                             }
-                                            if (localAddress.isNullOrEmpty()) {
-                                                localAddress = processedIPv6Value
-                                            } else {
-                                                localAddress += "\n$processedIPv6Value"
-                                            }
-                                        }
-                                        "private-key" -> privateKey = value.toString()
-                                        "public-key" -> peerPublicKey = value.toString()
-                                        "pre-shared-key", "preshared-key" -> peerPreSharedKey = value.toString()
-                                        "reserved" -> {
-                                            val reservedValue = value
-                                            when (reservedValue) {
-                                                is List<*> -> {
-                                                    if (reservedValue.size == 1) {
-                                                        reserved = reservedValue[0].toString().replace("[\\[\\] ]".toRegex(), "")
-                                                    } else {
-                                                        reserved = reservedValue.joinToString("\n") { it.toString() }
-                                                    }
+                                            "private-key" -> privateKey = value.toString()
+                                            "public-key" -> peerPublicKey = value.toString()
+                                            "pre-shared-key", "preshared-key" -> peerPreSharedKey = value.toString()
+                                            "persistent-keepalive", "persistent-keepalive-interval" -> peerPersistentKeepalive = value.toString()
+                                            "reserved" -> {
+                                                reserved = when (value) {
+                                                    is List<*> -> value.joinToString(",") { it.toString().trim() }
+                                                    else -> value.toString().replace("[\\[\\] ]".toRegex(), "")
                                                 }
-                                                else -> {
-                                                    reserved = reservedValue.toString().replace("[\\[\\] ]".toRegex(), "")
+                                            }
+                                        }
+                                    }
+                                    awgOptions?.forEach { (k, v) ->
+                                        if (v == null) return@forEach
+                                        val str = v.toString()
+                                        when (k.replace("_", "-").lowercase()) {
+                                            "jc" -> str.toIntOrNull()?.let { jc = it }
+                                            "jmin" -> str.toIntOrNull()?.let { jmin = it }
+                                            "jmax" -> str.toIntOrNull()?.let { jmax = it }
+                                            "s1" -> str.toIntOrNull()?.let { s1 = it }
+                                            "s2" -> str.toIntOrNull()?.let { s2 = it }
+                                            "s3" -> str.toIntOrNull()?.let { s3 = it }
+                                            "s4" -> str.toIntOrNull()?.let { s4 = it }
+                                            "h1" -> h1 = str
+                                            "h2" -> h2 = str
+                                            "h3" -> h3 = str
+                                            "h4" -> h4 = str
+                                            "i1" -> i1 = str
+                                            "i2" -> i2 = str
+                                            "i3" -> i3 = str
+                                            "i4" -> i4 = str
+                                            "i5" -> i5 = str
+                                            "header-protection-key" -> headerProtectionKey = str
+                                            "content-padding-addition" -> contentPaddingAddition = str
+                                            "rekey-after-time" -> rekeyAfterTime = str
+                                            "rekey-timeout" -> rekeyTimeout = str
+                                            "reject-after-time" -> rejectAfterTime = str
+                                            "keepalive-timeout" -> keepaliveTimeout = str
+                                            "max-handshake-attempts" -> maxHandshakeAttempts = str
+                                            "random-trailers" -> parseAmneziaWGToggle(str)?.let { randomTrailers = it }
+                                            "disable-cookies" -> parseAmneziaWGToggle(str)?.let { disableCookies = it }
+                                        }
+                                    }
+                                }
+                                proxies.add(bean)
+                            } else {
+                                val bean = WireGuardBean().apply {
+                                    name = proxy["name"].toString()
+
+                                    for ((key, value) in configToUse) {
+                                        when (key.replace("_", "-")) {
+                                            "server" -> serverAddress = value.toString()
+                                            "port" -> serverPort = value.toString().toIntOrNull() ?: 0
+                                            "mtu" -> mtu = value.toString().toIntOrNull() ?: 0
+                                            "ip" -> {
+                                                val ipValue = value.toString()
+                                                localAddress = if (!ipValue.contains("/")) {
+                                                    "$ipValue/32"
+                                                } else {
+                                                    ipValue
+                                                }
+                                            }
+                                            "ipv6" -> {
+                                                val ipv6Value = value.toString()
+                                                val processedIPv6Value = if (!ipv6Value.contains("/")) {
+                                                    "$ipv6Value/128"
+                                                } else {
+                                                    ipv6Value
+                                                }
+                                                if (localAddress.isNullOrEmpty()) {
+                                                    localAddress = processedIPv6Value
+                                                } else {
+                                                    localAddress += "\n$processedIPv6Value"
+                                                }
+                                            }
+                                            "private-key" -> privateKey = value.toString()
+                                            "public-key" -> peerPublicKey = value.toString()
+                                            "pre-shared-key", "preshared-key" -> peerPreSharedKey = value.toString()
+                                            "reserved" -> {
+                                                val reservedValue = value
+                                                when (reservedValue) {
+                                                    is List<*> -> {
+                                                        if (reservedValue.size == 1) {
+                                                            reserved = reservedValue[0].toString().replace("[\\[\\] ]".toRegex(), "")
+                                                        } else {
+                                                            reserved = reservedValue.joinToString("\n") { it.toString() }
+                                                        }
+                                                    }
+                                                    else -> {
+                                                        reserved = reservedValue.toString().replace("[\\[\\] ]".toRegex(), "")
+                                                    }
                                                 }
                                             }
                                         }
                                     }
                                 }
+                                proxies.add(bean)
                             }
-                            proxies.add(bean)
                         }
 
                         "hysteria" -> {
@@ -917,10 +999,12 @@ object RawUpdater : GroupUpdater() {
             } catch (e: YAMLException) {
                 Logs.w(e)
             }
-        } else if (text.contains("[Interface]")) {
-            // wireguard
+        } else if (WireGuardConfParser.looksLikeWireGuardConf(text)) {
+            // wireguard / amneziawg
             try {
-                proxies.addAll(parseWireGuard(text).map {
+                val document = WireGuardConfParser.parse(text)
+                val parsed = if (document.isAmneziaWG) parseAmneziaWG(document) else parseWireGuard(document)
+                proxies.addAll(parsed.map {
                     if (fileName.isNotBlank()) it.name = fileName.removeSuffix(".conf")
                     it
                 })
@@ -961,29 +1045,104 @@ object RawUpdater : GroupUpdater() {
         }
     }
 
-    fun parseWireGuard(conf: String): List<WireGuardBean> {
-        val ini = Ini(StringReader(conf))
-        val iface = ini["Interface"] ?: error("Missing 'Interface' selection")
+    private fun parseWireGuardAddresses(values: List<String>): String =
+        values.flatMap { it.split(",") }.map(String::trim).filter(String::isNotEmpty).joinToString("\n")
+
+    private fun parseWireGuardEndpoint(endpoint: String): Pair<String, Int>? {
+        val trimmed = endpoint.trim()
+        if (trimmed.isEmpty()) return null
+        val host: String
+        val portStr: String
+        if (trimmed.startsWith("[")) {
+            val closeIdx = trimmed.indexOf("]:")
+            if (closeIdx < 0) return null
+            host = trimmed.substring(1, closeIdx)
+            portStr = trimmed.substring(closeIdx + 2)
+        } else {
+            val colonIdx = trimmed.lastIndexOf(':')
+            if (colonIdx <= 0) return null
+            host = trimmed.substring(0, colonIdx)
+            portStr = trimmed.substring(colonIdx + 1)
+        }
+        val port = portStr.toIntOrNull() ?: return null
+        if (host.isBlank() || port !in 1..65535) return null
+        return host to port
+    }
+
+    fun parseWireGuard(conf: String): List<WireGuardBean> =
+        parseWireGuard(WireGuardConfParser.parse(conf))
+
+    private fun parseWireGuard(document: WireGuardConfDocument): List<WireGuardBean> {
+        val iface = document.interfaceOptions
         val bean = WireGuardBean().applyDefaultValues()
         val localAddresses = iface.getAll("Address")
-        if (localAddresses.isNullOrEmpty()) error("Empty address in 'Interface' selection")
-        bean.localAddress = localAddresses.flatMap { it.split(",") }.joinToString("\n")
+        if (localAddresses.isEmpty()) error("Empty address in 'Interface' selection")
+        bean.localAddress = parseWireGuardAddresses(localAddresses)
         bean.privateKey = iface["PrivateKey"]
-        bean.mtu = iface["MTU"]?.toIntOrNull()
-        val peers = ini.getAll("Peer")
-        if (peers.isNullOrEmpty()) error("Missing 'Peer' selections")
+        bean.mtu = iface["MTU"]?.toIntOrNull() ?: 1280
+        val peers = document.peers
+        if (peers.isEmpty()) error("Missing 'Peer' selections")
         val beans = mutableListOf<WireGuardBean>()
         for (peer in peers) {
-            val endpoint = peer["Endpoint"]
-            if (endpoint.isNullOrBlank() || !endpoint.contains(":")) {
-                continue
-            }
-
+            val (host, port) = peer["Endpoint"]?.let(::parseWireGuardEndpoint) ?: continue
             val peerBean = bean.clone()
-            peerBean.serverAddress = endpoint.substringBeforeLast(":")
-            peerBean.serverPort = endpoint.substringAfterLast(":").toIntOrNull() ?: continue
+            peerBean.serverAddress = host
+            peerBean.serverPort = port
             peerBean.peerPublicKey = peer["PublicKey"] ?: continue
-            peerBean.peerPreSharedKey = peer["PresharedKey"]
+            peerBean.peerPreSharedKey = peer["PreSharedKey"] ?: peer["PresharedKey"] ?: ""
+            peerBean.persistentKeepaliveInterval = (peer["PersistentKeepalive"] ?: peer["PersistentKeepAlive"])?.toIntOrNull() ?: 0
+            peerBean.reserved = peer["Reserved"] ?: ""
+            beans.add(peerBean.applyDefaultValues())
+        }
+        if (beans.isEmpty()) error("Empty available peer list")
+        return beans
+    }
+
+    fun parseAmneziaWG(conf: String): List<AmneziaWGBean> =
+        parseAmneziaWG(WireGuardConfParser.parse(conf))
+
+    private fun parseAmneziaWG(document: WireGuardConfDocument): List<AmneziaWGBean> {
+        val iface = document.interfaceOptions
+        val bean = AmneziaWGBean().applyDefaultValues()
+        val localAddresses = iface.getAll("Address")
+        if (localAddresses.isEmpty()) error("Empty address in 'Interface' selection")
+        bean.localAddress = parseWireGuardAddresses(localAddresses)
+        bean.privateKey = iface["PrivateKey"]
+        bean.mtu = iface["MTU"]?.toIntOrNull() ?: 1280
+        // AWG 1.0 parameters
+        iface["Jc"]?.toIntOrNull()?.let { bean.jc = it }
+        iface["Jmin"]?.toIntOrNull()?.let { bean.jmin = it }
+        iface["Jmax"]?.toIntOrNull()?.let { bean.jmax = it }
+        iface["S1"]?.toIntOrNull()?.let { bean.s1 = it }
+        iface["S2"]?.toIntOrNull()?.let { bean.s2 = it }
+        iface["H1"]?.let { bean.h1 = it }
+        iface["H2"]?.let { bean.h2 = it }
+        iface["H3"]?.let { bean.h3 = it }
+        iface["H4"]?.let { bean.h4 = it }
+        // AWG 1.5 parameters
+        iface["I1"]?.let { bean.i1 = it }
+        iface["I2"]?.let { bean.i2 = it }
+        iface["I3"]?.let { bean.i3 = it }
+        iface["I4"]?.let { bean.i4 = it }
+        iface["I5"]?.let { bean.i5 = it }
+        // AWG 2.0 parameters
+        iface["S3"]?.toIntOrNull()?.let { bean.s3 = it }
+        iface["S4"]?.toIntOrNull()?.let { bean.s4 = it }
+        // AWG 3.0 & 3.1 parameters
+        bean.applyAmneziaWG3Options { iface[it] }
+
+        val peers = document.peers
+        if (peers.isEmpty()) error("Missing 'Peer' selections")
+        val beans = mutableListOf<AmneziaWGBean>()
+        for (peer in peers) {
+            val (host, port) = peer["Endpoint"]?.let(::parseWireGuardEndpoint) ?: continue
+            val peerBean = bean.clone()
+            peerBean.serverAddress = host
+            peerBean.serverPort = port
+            peerBean.peerPublicKey = peer["PublicKey"] ?: continue
+            peerBean.peerPreSharedKey = peer["PreSharedKey"] ?: peer["PresharedKey"] ?: ""
+            peerBean.peerPersistentKeepalive = (peer["PersistentKeepalive"] ?: peer["PersistentKeepAlive"]) ?: "0"
+            peerBean.reserved = peer["Reserved"] ?: ""
             beans.add(peerBean.applyDefaultValues())
         }
         if (beans.isEmpty()) error("Empty available peer list")
@@ -995,6 +1154,9 @@ object RawUpdater : GroupUpdater() {
 
         if (json is JSONObject) {
             when {
+                json.optString("type") == "amneziawg" -> {
+                    return parseAmneziaWGJsonContainer(json)
+                }
                 json.has("server") && (json.has("up") || json.has("up_mbps")) -> {
                     return listOf(json.parseHysteria1Json())
                 }

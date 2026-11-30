@@ -48,7 +48,12 @@ import io.nekohasekai.sagernet.fmt.tuic.toUri
 import io.nekohasekai.sagernet.fmt.juicity.JuicityBean
 import io.nekohasekai.sagernet.fmt.juicity.toUri
 import io.nekohasekai.sagernet.fmt.v2ray.*
+import io.nekohasekai.sagernet.fmt.wireguard.AmneziaWGBean
 import io.nekohasekai.sagernet.fmt.wireguard.WireGuardBean
+import io.nekohasekai.sagernet.fmt.wireguard.buildAmneziaWGConfig
+import io.nekohasekai.sagernet.fmt.wireguard.hasAmneziaWG31Options
+import io.nekohasekai.sagernet.fmt.wireguard.hasAmneziaWG3Options
+import io.nekohasekai.sagernet.fmt.wireguard.toAmneziaWGUri
 import io.nekohasekai.sagernet.ktx.app
 import kotlinx.coroutines.flow.Flow
 import io.nekohasekai.sagernet.ui.profile.*
@@ -90,6 +95,7 @@ data class ProxyEntity(
     var juicityBean: JuicityBean? = null,
     var sshBean: SSHBean? = null,
     var wgBean: WireGuardBean? = null,
+    var awgBean: AmneziaWGBean? = null,
     var shadowTLSBean: ShadowTLSBean? = null,
     var anyTLSBean: AnyTLSBean? = null,
     var chainBean: ChainBean? = null,
@@ -138,6 +144,7 @@ data class ProxyEntity(
         const val TYPE_TRUST_TUNNEL = 32
         const val TYPE_SHADOWQUIC = 33
         const val TYPE_CUSTOM_PLUGIN = 34
+        const val TYPE_AWG = 35
 
         const val TYPE_CONFIG = 998
         const val TYPE_NEKO = 999
@@ -220,6 +227,7 @@ data class ProxyEntity(
             TYPE_HYSTERIA -> hysteriaBean = KryoConverters.hysteriaDeserialize(byteArray)
             TYPE_SSH -> sshBean = KryoConverters.sshDeserialize(byteArray)
             TYPE_WG -> wgBean = KryoConverters.wireguardDeserialize(byteArray)
+            TYPE_AWG -> awgBean = KryoConverters.amneziaWGDeserialize(byteArray)
             TYPE_TUIC -> tuicBean = KryoConverters.tuicDeserialize(byteArray)
             TYPE_JUICITY -> juicityBean = KryoConverters.juicityDeserialize(byteArray)
             TYPE_SHADOWTLS -> shadowTLSBean = KryoConverters.shadowTLSDeserialize(byteArray)
@@ -254,6 +262,11 @@ data class ProxyEntity(
         TYPE_HYSTERIA -> "Hysteria" + hysteriaBean!!.protocolVersion
         TYPE_SSH -> "SSH"
         TYPE_WG -> "WireGuard"
+        TYPE_AWG -> when {
+            awgBean?.hasAmneziaWG31Options() == true -> "AmneziaWG 3.1"
+            awgBean?.hasAmneziaWG3Options() == true -> "AmneziaWG 3.0"
+            else -> "AmneziaWG"
+        }
         TYPE_TUIC -> "TUIC"
         TYPE_JUICITY -> "Juicity"
         TYPE_SHADOWTLS -> "ShadowTLS"
@@ -292,6 +305,7 @@ data class ProxyEntity(
             TYPE_HYSTERIA -> hysteriaBean
             TYPE_SSH -> sshBean
             TYPE_WG -> wgBean
+            TYPE_AWG -> awgBean
             TYPE_TUIC -> tuicBean
             TYPE_JUICITY -> juicityBean
             TYPE_SHADOWTLS -> shadowTLSBean
@@ -355,6 +369,7 @@ data class ProxyEntity(
             is AnyTLSBean -> toUri()
             is SnellBean -> toUri()
             is TrustTunnelBean -> toUri()
+            is AmneziaWGBean -> toAmneziaWGUri()
             is ShadowQUICBean -> if (subProtocol == ShadowQUICBean.SUB_PROTOCOL_SHADOW_QUIC) toUri() else toUniversalLink()
             is NekoBean -> ""
             else -> toUniversalLink()
@@ -365,6 +380,9 @@ data class ProxyEntity(
         var name = "${requireBean().displayName()}.json"
 
         return with(requireBean()) {
+            if (this is AmneziaWGBean) {
+                return buildAmneziaWGConfig() to "${displayName()}.conf"
+            }
             StringBuilder().apply {
                 val config = buildConfig(this@ProxyEntity, forExport = true)
                 append(config.config)
@@ -517,6 +535,7 @@ data class ProxyEntity(
         hysteriaBean = null
         sshBean = null
         wgBean = null
+        awgBean = null
         tuicBean = null
         juicityBean = null
         shadowTLSBean = null
@@ -587,6 +606,11 @@ data class ProxyEntity(
             is WireGuardBean -> {
                 type = TYPE_WG
                 wgBean = bean
+            }
+
+            is AmneziaWGBean -> {
+                type = TYPE_AWG
+                awgBean = bean
             }
 
             is TuicBean -> {
@@ -699,6 +723,7 @@ data class ProxyEntity(
                 TYPE_HYSTERIA -> HysteriaSettingsActivity::class.java
                 TYPE_SSH -> SSHSettingsActivity::class.java
                 TYPE_WG -> WireGuardSettingsActivity::class.java
+                TYPE_AWG -> AmneziaWGSettingsActivity::class.java
                 TYPE_TUIC -> TuicSettingsActivity::class.java
                 TYPE_JUICITY -> JuicitySettingsActivity::class.java
                 TYPE_SHADOWTLS -> ShadowTLSSettingsActivity::class.java

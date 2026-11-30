@@ -990,6 +990,87 @@ object ProtocolPreferenceSchemas {
         ),
     )
 
+
+    val AmneziaWG: List<PrefSectionSpec> = listOf(
+        PrefSectionSpec(
+            key = null,
+            title = null,
+            items = listOf(
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "name", title = PrefText.Res(R.string.profile_name), icon = Icons.Rounded.Badge, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+            ),
+        ),
+        PrefSectionSpec(
+            key = null,
+            title = PrefText.Res(R.string.proxy_cat),
+            items = listOf(
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "serverAddress", title = PrefText.Res(R.string.server_address), icon = Icons.Rounded.Dns, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "serverPort", title = PrefText.Res(R.string.server_port), icon = Icons.Rounded.SettingsInputComponent, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "localAddress", title = PrefText.Res(R.string.wireguard_local_address), icon = Icons.Rounded.MyLocation, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "privateKey", title = PrefText.Res(R.string.ssh_private_key), icon = Icons.Rounded.Key, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "peerPublicKey", title = PrefText.Res(R.string.wireguard_public_key), icon = Icons.Rounded.Public, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "peerPreSharedKey", title = PrefText.Res(R.string.wireguard_psk), icon = Icons.Rounded.VpnKey, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "peerPersistentKeepalive", title = PrefText.Res(R.string.wireguard_persistent_keepalive), icon = Icons.Rounded.Timer, summary = null, defaultValue = "0", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "mtu", title = PrefText.Res(R.string.mtu), icon = Icons.Rounded.Straighten, summary = null, defaultValue = "1280", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "reserved", title = PrefText.Res(R.string.wireguard_reserved), icon = Icons.Rounded.BookmarkBorder, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+            ),
+        ),
+        PrefSectionSpec(
+            key = null,
+            title = PrefText.Res(R.string.amneziawg_obfuscation_awg10),
+            items = listOf(
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "jc", title = PrefText.Res(R.string.amneziawg_jc), icon = Icons.Rounded.Numbers, summary = null, defaultValue = "3", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "jmin", title = PrefText.Res(R.string.amneziawg_jmin), icon = Icons.Rounded.Tune, summary = null, defaultValue = "50", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "jmax", title = PrefText.Res(R.string.amneziawg_jmax), icon = Icons.Rounded.Speed, summary = null, defaultValue = "1000", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "s1", title = PrefText.Res(R.string.amneziawg_s1), icon = Icons.Rounded.Layers, summary = null, defaultValue = "0", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "s2", title = PrefText.Res(R.string.amneziawg_s2), icon = Icons.Rounded.SwapVert, summary = null, defaultValue = "0", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "h1", title = PrefText.Res(R.string.amneziawg_h1), icon = Icons.Rounded.Title, summary = null, defaultValue = "1", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "h2", title = PrefText.Res(R.string.amneziawg_h2), icon = Icons.Rounded.Code, summary = null, defaultValue = "2", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "h3", title = PrefText.Res(R.string.amneziawg_h3), icon = Icons.Rounded.Hub, summary = null, defaultValue = "3", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "h4", title = PrefText.Res(R.string.amneziawg_h4), icon = Icons.Rounded.CallSplit, summary = null, defaultValue = "4", entriesRes = null, entryValuesRes = null, dependency = null),
+            ),
+        ),
+        PrefSectionSpec(
+            key = null,
+            title = PrefText.Res(R.string.amneziawg_obfuscation_awg15),
+            items = listOf(
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "i1", title = PrefText.Res(R.string.amneziawg_i1), icon = Icons.Rounded.BlurOn, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "i2", title = PrefText.Res(R.string.amneziawg_i2), icon = Icons.Rounded.Extension, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "i3", title = PrefText.Res(R.string.amneziawg_i3), icon = Icons.Rounded.Build, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "i4", title = PrefText.Res(R.string.amneziawg_i4), icon = Icons.Rounded.Bolt, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "i5", title = PrefText.Res(R.string.amneziawg_i5), icon = Icons.Rounded.Traffic, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+            ),
+        ),
+        PrefSectionSpec(
+            key = null,
+            title = PrefText.Res(R.string.amneziawg_obfuscation_awg20),
+            items = listOf(
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "s3", title = PrefText.Res(R.string.amneziawg_s3), icon = Icons.Rounded.Security, summary = null, defaultValue = "0", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "s4", title = PrefText.Res(R.string.amneziawg_s4), icon = Icons.Rounded.VerifiedUser, summary = null, defaultValue = "0", entriesRes = null, entryValuesRes = null, dependency = null),
+            ),
+        ),
+        PrefSectionSpec(
+            key = null,
+            title = PrefText.Res(R.string.amneziawg_obfuscation_awg30),
+            items = listOf(
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "headerProtectionKey", title = PrefText.Res(R.string.amneziawg_header_protection_key), icon = Icons.Rounded.AdminPanelSettings, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "contentPaddingAddition", title = PrefText.Res(R.string.amneziawg_content_padding_addition), icon = Icons.Rounded.SyncAlt, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "rekeyAfterTime", title = PrefText.Res(R.string.amneziawg_rekey_after_time), icon = Icons.Rounded.AvTimer, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "rekeyTimeout", title = PrefText.Res(R.string.amneziawg_rekey_timeout), icon = Icons.Rounded.Timer, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "rejectAfterTime", title = PrefText.Res(R.string.amneziawg_reject_after_time), icon = Icons.Rounded.Lock, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "keepaliveTimeout", title = PrefText.Res(R.string.amneziawg_keepalive_timeout), icon = Icons.Rounded.LockOpen, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "maxHandshakeAttempts", title = PrefText.Res(R.string.amneziawg_max_handshake_attempts), icon = Icons.Rounded.Person, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+            ),
+        ),
+        PrefSectionSpec(
+            key = null,
+            title = PrefText.Res(R.string.amneziawg_obfuscation_awg31),
+            items = listOf(
+                PrefFieldSpec(type = PrefFieldType.SWITCH, key = "randomTrailers", title = PrefText.Res(R.string.amneziawg_random_trailers), icon = Icons.Rounded.BlurOn, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.SWITCH, key = "disableCookies", title = PrefText.Res(R.string.amneziawg_disable_cookies), icon = Icons.Rounded.Security, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+            ),
+        ),
+    )
+
     val Direct: List<PrefSectionSpec> = listOf(
         PrefSectionSpec(
             key = null,

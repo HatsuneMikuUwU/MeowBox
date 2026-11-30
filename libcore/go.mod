@@ -15,6 +15,7 @@ require (
 	github.com/sagernet/sing-box v1.0.0 // replaced
 	github.com/sagernet/sing-tun v0.9.7-0.20261126024559-1a13df1ac21f
 	github.com/ulikunitz/xz v0.5.15
+	github.com/amnezia-vpn/amneziawg-go/v3 v3.0.0
 	github.com/exclavenetwork/sing-juicity v0.3.1
 	github.com/xchacha20-poly1305/sing-trusttunnel v0.4.0-beta.1
 	github.com/sagernet/gomobile v0.1.13
@@ -100,3 +101,4 @@ require (
 
 
 replace github.com/sagernet/sing-box => ../../sing-box
+replace github.com/amnezia-vpn/amneziawg-go/v3 => ./third_party/amneziawg-go
