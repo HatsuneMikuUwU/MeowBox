@@ -1079,8 +1079,7 @@ fun buildConfig(
             var serverAddr = it.serverAddress
 
             if (it is ConfigBean) {
-                var config = mutableMapOf<String, Any>()
-                config = JsonUtil.parseToMap(it.config)
+                val config = JsonUtil.parseToMap(it.config)
                 config["server"]?.apply {
                     serverAddr = toString()
                 }
