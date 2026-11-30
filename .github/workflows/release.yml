@@ -124,16 +124,10 @@ jobs:
         with:
           name: APKs
           path: artifacts
-      - name: Prepare APKs & Generate Changelog
+      - name: Prepare APKs
         run: |
           mkdir -p apks
           find artifacts -name "*.apk" -exec cp {} apks/ \;
-          python3 .github/scripts/generate_changelog.py \
-            --tag "${{ github.event.inputs.tag }}" \
-            --repo "${{ github.repository }}" \
-            --apk-dir apks \
-            --output RELEASE_NOTES.md
-          cat RELEASE_NOTES.md >> "$GITHUB_STEP_SUMMARY"
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -144,4 +138,4 @@ jobs:
           fi
           gh release create "$RELEASE_TAG" apks/*.apk \
             --title "MeowBox $RELEASE_TAG" \
-            --notes-file RELEASE_NOTES.md
+            --generate-notes

@@ -111,13 +111,6 @@ jobs:
           APK=$(find app/build/outputs/apk -name '*arm64-v8a*.apk')
           APK=$(dirname $APK)
           echo "APK=$APK" >> $GITHUB_ENV
-      - name: Generate Changelog
-        run: |
-          python3 .github/scripts/generate_changelog.py \
-            --repo "${{ github.repository }}" \
-            --apk-dir "${{ env.APK }}" \
-            --output "${{ env.APK }}/CHANGELOG.md"
-          cat "${{ env.APK }}/CHANGELOG.md" >> "$GITHUB_STEP_SUMMARY"
       - name: Upload Artifacts
         uses: actions/upload-artifact@v7
         with:
