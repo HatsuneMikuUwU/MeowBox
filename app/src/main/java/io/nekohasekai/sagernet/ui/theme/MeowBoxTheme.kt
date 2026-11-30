@@ -32,6 +32,7 @@ import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.materialkolor.PaletteStyle as KolorPaletteStyle
 import com.materialkolor.dynamiccolor.ColorSpec as KolorColorSpec
+import com.materialkolor.dynamiccolor.DynamicScheme as KolorDynamicScheme
 import com.materialkolor.material3.DynamicMaterialExpressiveTheme
 import com.materialkolor.material3.dynamicColorScheme as kolorScheme
 import com.materialkolor.material3.rememberDynamicMaterialThemeState
@@ -150,6 +151,12 @@ fun PaletteStyle.toKolor(cmfTertiarySeed: Int = 0): KolorPaletteStyle =
         )
     }
 
+fun SchemePlatform.toKolor(): KolorDynamicScheme.Platform =
+    when (this) {
+        SchemePlatform.PHONE -> KolorDynamicScheme.Platform.PHONE
+        SchemePlatform.WATCH -> KolorDynamicScheme.Platform.WATCH
+    }
+
 fun resolveSpecVersion(
     style: PaletteStyle,
     spec: ColorSpec,
@@ -180,6 +187,7 @@ fun paletteColorScheme(
     overrides: RoleOverrides = RoleOverrides(),
     cmfTertiarySeed: Int = 0,
     amoled: Boolean = false,
+    platform: SchemePlatform = SchemePlatform.PHONE,
 ): ColorScheme =
     kolorScheme(
         seedColor = seed,
@@ -194,6 +202,7 @@ fun paletteColorScheme(
         style = style.toKolor(cmfTertiarySeed),
         contrastLevel = contrast.toDouble().coerceIn(-1.0, 1.0),
         specVersion = resolveSpecVersion(style, spec),
+        platform = platform.toKolor(),
     )
 
 private fun Int.toColorOrNull(): Color? = if (this == 0) null else Color(this)
@@ -232,6 +241,7 @@ fun MeowBoxTheme(
             style = active.paletteStyle.toKolor(active.cmfTertiarySeed),
             contrastLevel = active.contrast.toDouble().coerceIn(-1.0, 1.0),
             specVersion = resolveSpecVersion(active.paletteStyle, active.colorSpec),
+            platform = active.schemePlatform.toKolor(),
         )
 
     val colorSpec =
@@ -302,6 +312,7 @@ fun resolveThemeColorScheme(
         overrides = settings.roleOverrides,
         cmfTertiarySeed = settings.cmfTertiarySeed,
         amoled = settings.amoled,
+        platform = settings.schemePlatform,
     )
 }
 

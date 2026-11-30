@@ -7,7 +7,9 @@ import android.net.Uri
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import com.materialkolor.ktx.TemperatureCache
 import com.materialkolor.ktx.from
+import com.materialkolor.ktx.toColor
 import com.materialkolor.ktx.toHex
 import com.materialkolor.ktx.toneColor
 import com.materialkolor.palettes.TonalPalette
@@ -62,4 +64,13 @@ fun tonalRamp(
 ): List<Pair<Int, Color>> {
     val palette = TonalPalette.from(seed)
     return tones.map { it to palette.toneColor(it) }
+}
+
+fun harmonyColors(seed: Color): List<Color> {
+    val cache = TemperatureCache(seed)
+    val ordered = buildList {
+        add(cache.complement.toColor())
+        cache.getAnalogousColors(5, 12).forEach { add(it.toColor()) }
+    }
+    return ordered.distinct().filter { it != seed }
 }

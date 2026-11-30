@@ -26,6 +26,7 @@ import androidx.compose.material.icons.outlined.Colorize
 import androidx.compose.material.icons.outlined.Contrast
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.DesignServices
+import androidx.compose.material.icons.outlined.Devices
 import androidx.compose.material.icons.outlined.FormatColorFill
 import androidx.compose.material.icons.outlined.FormatSize
 import androidx.compose.material.icons.outlined.Layers
@@ -81,6 +82,7 @@ import io.nekohasekai.sagernet.ui.theme.FONT_SCALE_MAX
 import io.nekohasekai.sagernet.ui.theme.FONT_SCALE_MIN
 import io.nekohasekai.sagernet.ui.theme.FONT_SCALE_STEP
 import io.nekohasekai.sagernet.ui.theme.PaletteStyle
+import io.nekohasekai.sagernet.ui.theme.SchemePlatform
 import io.nekohasekai.sagernet.ui.theme.ThemeMode
 import io.nekohasekai.sagernet.ui.theme.UI_SCALE_MAX
 import io.nekohasekai.sagernet.ui.theme.UI_SCALE_MIN
@@ -196,6 +198,7 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
     var showAccentSheet by rememberSaveable { mutableStateOf(false) }
     var showStyleDialog by rememberSaveable { mutableStateOf(false) }
     var showSpecDialog by rememberSaveable { mutableStateOf(false) }
+    var showPlatformDialog by rememberSaveable { mutableStateOf(false) }
     var showBarEffectDialog by rememberSaveable { mutableStateOf(false) }
     var showNavBarStyleDialog by rememberSaveable { mutableStateOf(false) }
     var showCustomColorSheet by rememberSaveable { mutableStateOf(false) }
@@ -203,7 +206,7 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
     var showRoleSheet by rememberSaveable { mutableStateOf(false) }
     var showColorAnimDialog by rememberSaveable { mutableStateOf(false) }
     val animExtra = if (settings.animateColorChange) 1 else 0
-    val itemCount = 13 + animExtra
+    val itemCount = 14 + animExtra
     val barEffectEnabled = settings.blur && BlurSupported
 
     SettingGroup(
@@ -281,10 +284,21 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
             badgeTint = cs.onPrimary,
         )
         PrefItem(
+            icon = Icons.Outlined.Devices,
+            title = stringResource(R.string.ui_scheme_platform),
+            subtitle = stringResource(settings.schemePlatform.labelRes),
+            shape = itemShape(4, itemCount),
+            container = itemContainer(),
+            content = cs.onSurface,
+            badge = cs.primary,
+            badgeTint = cs.onPrimary,
+            onClick = { showPlatformDialog = true },
+        )
+        PrefItem(
             icon = Icons.Outlined.Contrast,
             title = stringResource(R.string.ui_contrast),
             subtitle = settings.contrast.contrastLabel(ctx),
-            shape = itemShape(4, itemCount),
+            shape = itemShape(5, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             badge = cs.primary,
@@ -300,7 +314,7 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
                 } else {
                     stringResource(R.string.ui_per_role_colors_count, settings.roleOverrides.count)
                 },
-            shape = itemShape(5, itemCount),
+            shape = itemShape(6, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             badge = cs.primary,
@@ -311,7 +325,7 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
             icon = Icons.Outlined.Animation,
             title = stringResource(R.string.ui_animate_color),
             subtitle = stringResource(R.string.ui_animate_color_desc),
-            shape = itemShape(6, itemCount),
+            shape = itemShape(7, itemCount),
             checked = settings.animateColorChange,
             enabled = true,
             onChange = Appearance::setAnimateColorChange,
@@ -321,7 +335,7 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
                 icon = Icons.Outlined.Timer,
                 title = stringResource(R.string.ui_animation_duration),
                 subtitle = stringResource(R.string.ui_animation_duration_ms, settings.colorAnimationMs),
-                shape = itemShape(7, itemCount),
+                shape = itemShape(8, itemCount),
                 container = itemContainer(),
                 content = cs.onSurface,
                 badge = cs.primary,
@@ -338,7 +352,7 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
                 } else {
                     stringResource(R.string.ui_requires_android_12)
                 },
-            shape = itemShape(7 + animExtra, itemCount),
+            shape = itemShape(8 + animExtra, itemCount),
             checked = dynamicActive,
             enabled = DynamicColorSupported,
             onChange = Appearance::setDynamicColor,
@@ -347,7 +361,7 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
             icon = Icons.Outlined.Contrast,
             title = stringResource(R.string.ui_amoled_mode),
             subtitle = stringResource(R.string.ui_amoled_mode_desc),
-            shape = itemShape(8 + animExtra, itemCount),
+            shape = itemShape(9 + animExtra, itemCount),
             checked = settings.amoled,
             enabled = true,
             onChange = Appearance::setAmoled,
@@ -361,7 +375,7 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
                 } else {
                     stringResource(R.string.ui_requires_android_13)
                 },
-            shape = itemShape(9 + animExtra, itemCount),
+            shape = itemShape(10 + animExtra, itemCount),
             checked = settings.blur && BlurSupported,
             enabled = BlurSupported,
             onChange = Appearance::setBlur,
@@ -370,7 +384,7 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
             icon = Icons.Outlined.CallToAction,
             title = stringResource(R.string.ui_nav_bar_style),
             subtitle = stringResource(settings.navigationBarStyle.labelRes),
-            shape = itemShape(10 + animExtra, itemCount),
+            shape = itemShape(11 + animExtra, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             onClick = { showNavBarStyleDialog = true },
@@ -386,7 +400,7 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
                 } else {
                     stringResource(R.string.ui_bar_effect_enable_blur)
                 },
-            shape = itemShape(11 + animExtra, itemCount),
+            shape = itemShape(12 + animExtra, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             enabled = barEffectEnabled,
@@ -401,7 +415,7 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
             icon = Icons.Outlined.TouchApp,
             title = stringResource(R.string.ui_haptics),
             subtitle = stringResource(R.string.ui_haptics_desc),
-            shape = itemShape(12 + animExtra, itemCount),
+            shape = itemShape(13 + animExtra, itemCount),
             checked = settings.hapticsEnabled,
             enabled = true,
             onChange = Appearance::setHapticsEnabled,
@@ -480,6 +494,18 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
             label = { ctx.getString(it.labelRes) },
             onSelect = Appearance::setColorSpec,
             onDismiss = { showSpecDialog = false },
+        )
+    }
+
+    if (showPlatformDialog) {
+        OptionDialog(
+            icon = Icons.Outlined.Devices,
+            title = stringResource(R.string.ui_scheme_platform),
+            options = SchemePlatform.entries,
+            selected = settings.schemePlatform,
+            label = { ctx.getString(it.labelRes) },
+            onSelect = Appearance::setSchemePlatform,
+            onDismiss = { showPlatformDialog = false },
         )
     }
 }

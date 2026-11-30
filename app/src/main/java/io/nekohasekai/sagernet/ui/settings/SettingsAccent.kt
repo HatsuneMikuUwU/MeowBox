@@ -145,14 +145,14 @@ internal fun AccentSheet(
 @Composable
 private fun rememberSwatchScheme(accent: AccentPalette): ColorScheme? {
     val settings by Appearance.settings.collectAsStateWithLifecycle()
-    val cacheKey = "${accent.name}_${settings.paletteStyle.name}_${settings.colorSpec.name}"
+    val cacheKey = "${accent.name}_${settings.paletteStyle.name}_${settings.colorSpec.name}_${settings.schemePlatform.name}"
     val scheme by produceState<ColorScheme?>(initialValue = SwatchSchemeCache[cacheKey], key1 = cacheKey) {
         val cached = SwatchSchemeCache[cacheKey]
         if (cached != null) {
             value = cached
         } else {
             withContext(Dispatchers.Default) {
-                val computed = paletteColorScheme(accent.seed, false, settings.paletteStyle, settings.colorSpec)
+                val computed = paletteColorScheme(accent.seed, false, settings.paletteStyle, settings.colorSpec, platform = settings.schemePlatform)
                 SwatchSchemeCache[cacheKey] = computed
                 value = computed
             }

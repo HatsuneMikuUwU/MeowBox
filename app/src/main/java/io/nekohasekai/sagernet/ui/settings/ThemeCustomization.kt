@@ -27,6 +27,7 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AutoFixHigh
 import androidx.compose.material.icons.outlined.Brush
 import androidx.compose.material.icons.outlined.ColorLens
 import androidx.compose.material.icons.outlined.Colorize
@@ -83,6 +84,8 @@ import androidx.compose.ui.unit.dp
 import io.nekohasekai.sagernet.R
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kmpalette.rememberPaletteState
+import com.materialkolor.ktx.fixIfDisliked
+import com.materialkolor.ktx.isDisliked
 import com.materialkolor.palette.themeColors
 import io.nekohasekai.sagernet.ui.components.AppDialog
 import io.nekohasekai.sagernet.ui.components.AppModalBottomSheet
@@ -107,6 +110,7 @@ import io.nekohasekai.sagernet.ui.theme.paletteColorScheme
 import io.nekohasekai.sagernet.ui.theme.parseHexColor
 import io.nekohasekai.sagernet.ui.theme.seedColor
 import io.nekohasekai.sagernet.ui.theme.toHexString
+import io.nekohasekai.sagernet.ui.theme.harmonyColors
 import io.nekohasekai.sagernet.ui.theme.tonalRamp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -388,6 +392,65 @@ internal fun CustomColorSheet(onDismiss: () -> Unit) {
             )
         }
 
+        if (color.isDisliked()) {
+            Spacer(Modifier.height(SheetGroupGap))
+            SheetItemSurface(
+                shape = groupedItemShape(0, 1),
+                onClick = { setColor(color.fixIfDisliked()) },
+            ) {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    ShapedIconBadge(Icons.Outlined.AutoFixHigh)
+                    Column(Modifier.weight(1f).padding(start = 16.dp)) {
+                        Text(
+                            stringResource(R.string.ui_fix_disliked_color),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            stringResource(R.string.ui_fix_disliked_color_desc),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+        }
+
+        val harmony = remember(color) { harmonyColors(color) }
+        if (harmony.isNotEmpty()) {
+            Spacer(Modifier.height(SheetGroupGap))
+            SheetItemSurface(shape = groupedItemShape(0, 1)) {
+                Column(
+                    Modifier.fillMaxWidth().padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Text(
+                        stringResource(R.string.ui_color_harmony),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Row(
+                        Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        harmony.forEach { c ->
+                            Box(
+                                Modifier
+                                    .clip(RoundedCornerShape(20.dp))
+                                    .clickable(onClick = hapticClick(block = { setColor(c) }), role = Role.Button)
+                                    .padding(4.dp),
+                            ) {
+                                SeedPreview(c, selected = c == color)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         Spacer(Modifier.height(SheetGroupGap))
         SheetItemSurface(shape = groupedItemShape(0, 1)) {
             Column(
@@ -592,10 +655,11 @@ internal fun rememberSeedScheme(seed: Color): ColorScheme? {
         seed,
         settings.paletteStyle,
         settings.colorSpec,
+        settings.schemePlatform,
     ) {
         value =
             withContext(Dispatchers.Default) {
-                paletteColorScheme(seed, false, settings.paletteStyle, settings.colorSpec)
+                paletteColorScheme(seed, false, settings.paletteStyle, settings.colorSpec, platform = settings.schemePlatform)
             }
     }
     return scheme

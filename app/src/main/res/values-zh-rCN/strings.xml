@@ -705,6 +705,12 @@
     <string name="ui_color_spec_cmf_auto">Expressive (2026)，CMF 风格自动启用</string>
     <string name="ui_color_spec_fallback">%1$s，在 %3$s 风格下以 %2$s 运行</string>
     <string name="ui_color_spec_cmf_toast">CMF 风格始终使用 Expressive (2026) 规范</string>
+    <string name="ui_scheme_platform">色彩平台</string>
+    <string name="ui_scheme_platform_phone">手机</string>
+    <string name="ui_scheme_platform_watch">手表（高对比度 OLED）</string>
+    <string name="ui_color_harmony">和谐配色（互补色与类似色）</string>
+    <string name="ui_fix_disliked_color">优化暗黄绿色调</string>
+    <string name="ui_fix_disliked_color_desc">Material Color Utilities 检测到观感欠佳的色调，点击一键优化。</string>
     <string name="ui_contrast">对比度</string>
     <string name="ui_per_role_colors">分角色配色</string>
     <string name="ui_per_role_colors_desc">单独锁定主色、次色、第三色等调色板角色</string>

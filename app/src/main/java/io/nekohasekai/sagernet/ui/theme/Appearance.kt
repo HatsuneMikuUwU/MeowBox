@@ -15,6 +15,13 @@ import kotlinx.coroutines.flow.asStateFlow
 import java.util.Locale
 import kotlin.math.abs
 
+enum class SchemePlatform(
+    @StringRes val labelRes: Int,
+) {
+    PHONE(R.string.ui_scheme_platform_phone),
+    WATCH(R.string.ui_scheme_platform_watch),
+}
+
 enum class ThemeMode(
     @StringRes val labelRes: Int,
 ) {
@@ -183,6 +190,7 @@ data class AppearanceSettings(
     val navigationBarStyle: NavigationBarStyle = NavigationBarStyle.FLOATING,
     val paletteStyle: PaletteStyle = PaletteStyle.TonalSpot,
     val colorSpec: ColorSpec = ColorSpec.SPEC_2025,
+    val schemePlatform: SchemePlatform = SchemePlatform.PHONE,
     val contrast: Float = 0f,
     val customSeed: Int = 0,
     val cmfTertiarySeed: Int = 0,
@@ -213,6 +221,7 @@ private object AppearancePrefKeys {
     const val NAV_BAR_STYLE = "navigation_bar_style"
     const val PALETTE_STYLE = "palette_style"
     const val COLOR_SPEC = "color_spec"
+    const val SCHEME_PLATFORM = "scheme_platform"
     const val CONTRAST = "contrast"
     const val CUSTOM_SEED = "custom_seed"
     const val CMF_TERTIARY = "cmf_tertiary_seed"
@@ -270,6 +279,10 @@ object Appearance {
                 colorSpec =
                     runCatching { ColorSpec.valueOf(p.getString(AppearancePrefKeys.COLOR_SPEC, null).orEmpty()) }
                         .getOrDefault(d.colorSpec),
+                schemePlatform =
+                    runCatching {
+                        SchemePlatform.valueOf(p.getString(AppearancePrefKeys.SCHEME_PLATFORM, null).orEmpty())
+                    }.getOrDefault(d.schemePlatform),
                 contrast = p.getFloat(AppearancePrefKeys.CONTRAST, d.contrast).coerceToContrast(),
                 customSeed = p.getInt(AppearancePrefKeys.CUSTOM_SEED, d.customSeed),
                 cmfTertiarySeed = p.getInt(AppearancePrefKeys.CMF_TERTIARY, d.cmfTertiarySeed),
@@ -320,6 +333,8 @@ object Appearance {
     fun setPaletteStyle(style: PaletteStyle) = update { it.copy(paletteStyle = style) }
 
     fun setColorSpec(spec: ColorSpec) = update { it.copy(colorSpec = spec) }
+
+    fun setSchemePlatform(platform: SchemePlatform) = update { it.copy(schemePlatform = platform) }
 
     fun setContrast(level: Float) = update { it.copy(contrast = level.coerceToContrast()) }
 
@@ -388,6 +403,7 @@ object Appearance {
             .putString(AppearancePrefKeys.NAV_BAR_STYLE, next.navigationBarStyle.name)
             .putString(AppearancePrefKeys.PALETTE_STYLE, next.paletteStyle.name)
             .putString(AppearancePrefKeys.COLOR_SPEC, next.colorSpec.name)
+            .putString(AppearancePrefKeys.SCHEME_PLATFORM, next.schemePlatform.name)
             .putFloat(AppearancePrefKeys.CONTRAST, next.contrast)
             .putInt(AppearancePrefKeys.CUSTOM_SEED, next.customSeed)
             .putInt(AppearancePrefKeys.CMF_TERTIARY, next.cmfTertiarySeed)

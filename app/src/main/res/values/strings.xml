@@ -783,6 +783,12 @@
     <string name="ui_color_spec_cmf_auto">Expressive (2026), automatic for CMF style</string>
     <string name="ui_color_spec_fallback">%1$s, running as %2$s in %3$s style</string>
     <string name="ui_color_spec_cmf_toast">CMF always uses Expressive (2026) spec</string>
+    <string name="ui_scheme_platform">Color platform</string>
+    <string name="ui_scheme_platform_phone">Phone</string>
+    <string name="ui_scheme_platform_watch">Watch (High-contrast OLED)</string>
+    <string name="ui_color_harmony">Color harmony (Complement &amp; Analogous)</string>
+    <string name="ui_fix_disliked_color">Refine dark yellow-green tone</string>
+    <string name="ui_fix_disliked_color_desc">Material Color Utilities detected a low-appeal hue. Tap to adjust.</string>
     <string name="ui_contrast">Contrast</string>
     <string name="ui_per_role_colors">Per-role colors</string>
     <string name="ui_per_role_colors_desc">Lock primary, secondary, tertiary, and other palette roles</string>
