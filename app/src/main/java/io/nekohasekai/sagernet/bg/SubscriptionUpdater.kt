@@ -14,6 +14,8 @@ import io.nekohasekai.sagernet.database.SagerDatabase
 import io.nekohasekai.sagernet.group.GroupUpdater
 import io.nekohasekai.sagernet.ktx.Logs
 import io.nekohasekai.sagernet.ktx.app
+import io.nekohasekai.sagernet.ui.theme.Appearance
+import io.nekohasekai.sagernet.ui.theme.resolveNotificationColors
 import java.util.concurrent.TimeUnit
 
 object SubscriptionUpdater {
@@ -60,6 +62,13 @@ object SubscriptionUpdater {
             .setContentTitle(applicationContext.getString(R.string.subscription_update))
             .setSmallIcon(R.drawable.ic_service_active)
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
+            .apply {
+                val accentColor = DataStore.notificationAccentColor.takeIf { it != 0 }
+                    ?: runCatching {
+                        resolveNotificationColors(applicationContext, Appearance.settings.value).second
+                    }.getOrNull()
+                if (accentColor != null) setColor(accentColor)
+            }
 
         override suspend fun doWork(): Result {
             var subscriptions =

@@ -1,6 +1,9 @@
 package io.nekohasekai.sagernet.ui.theme
 
 import android.app.Activity
+import android.content.Context
+import android.content.res.Configuration
+import androidx.core.content.ContextCompat
 import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import androidx.compose.animation.core.tween
@@ -268,4 +271,44 @@ fun MeowBoxTheme(
             content()
         }
     }
+}
+
+fun resolveThemeColorScheme(
+    context: Context,
+    settings: AppearanceSettings = Appearance.settings.value,
+): ColorScheme {
+    val darkTheme =
+        when (settings.mode) {
+            ThemeMode.SYSTEM ->
+                (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+                    Configuration.UI_MODE_NIGHT_YES
+            ThemeMode.LIGHT -> false
+            ThemeMode.DARK -> true
+        }
+    val seed =
+        if (settings.dynamicColor && DynamicColorSupported) {
+            runCatching {
+                Color(ContextCompat.getColor(context, android.R.color.system_accent1_500))
+            }.getOrElse { settings.seedColor }
+        } else {
+            settings.seedColor
+        }
+    return paletteColorScheme(
+        seed = seed,
+        dark = darkTheme,
+        style = settings.paletteStyle,
+        spec = settings.colorSpec,
+        contrast = settings.contrast,
+        overrides = settings.roleOverrides,
+        cmfTertiarySeed = settings.cmfTertiarySeed,
+        amoled = settings.amoled,
+    )
+}
+
+fun resolveNotificationColors(
+    context: Context,
+    settings: AppearanceSettings = Appearance.settings.value,
+): Pair<Int, Int> {
+    val scheme = resolveThemeColorScheme(context, settings)
+    return scheme.primaryContainer.toArgb() to scheme.primary.toArgb()
 }

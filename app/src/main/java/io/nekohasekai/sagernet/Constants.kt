@@ -232,6 +232,8 @@ object Key {
     const val ALLOW_APPS_BYPASS_VPN = "allowAppsBypassVpn"
     const val VPN_SESSION_NAME = "vpnSessionName"
     const val SHOW_GROUP_IN_NOTIFICATION = "showGroupInNotification"
+    const val NOTIFICATION_BG_COLOR = "notificationBgColor"
+    const val NOTIFICATION_ACCENT_COLOR = "notificationAccentColor"
     const val ALWAYS_SHOW_ADDRESS = "alwaysShowAddress"
     const val BLURRED_ADDRESS = "blurredAddress"
     const val PRIVACY_MODE = "privacyMode"
@@ -646,4 +648,6 @@ object Action {
 
     // const val SWITCH_WAKE_LOCK = "io.nekohasekai.sagernet.SWITCH_WAKELOCK"
     const val RESET_UPSTREAM_CONNECTIONS = "moe.nb4a.RESET_UPSTREAM_CONNECTIONS"
+    const val THEME_CHANGED = "moe.meowbox.android.THEME_CHANGED"
+    const val EXTRA_NOTIFICATION_COLOR = "notification_color"
 }

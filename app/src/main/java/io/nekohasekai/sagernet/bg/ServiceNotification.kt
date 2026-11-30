@@ -11,6 +11,7 @@ import android.os.Build
 import android.text.format.Formatter
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
 import io.nekohasekai.sagernet.Action
@@ -24,6 +25,8 @@ import io.nekohasekai.sagernet.ktx.app
 import io.nekohasekai.sagernet.ktx.getColorAttr
 import io.nekohasekai.sagernet.ktx.runOnMainDispatcher
 import io.nekohasekai.sagernet.ui.SwitchActivity
+import io.nekohasekai.sagernet.ui.theme.Appearance
+import io.nekohasekai.sagernet.ui.theme.resolveNotificationColors
 import io.nekohasekai.sagernet.utils.Theme
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -139,12 +142,22 @@ class ServiceNotification(
 
         Theme.apply(app)
         Theme.apply(service)
-        builder.color = service.getColorAttr(R.attr.colorPrimary)
+        val themeBgColor = DataStore.notificationBgColor.takeIf { it != 0 }
+            ?: runCatching { resolveNotificationColors(service, Appearance.settings.value).first }.getOrNull()
+            ?: service.getColorAttr(R.attr.colorPrimary)
+        builder.setColor(themeBgColor)
+        builder.setColorized(true)
 
-        service.registerReceiver(this, IntentFilter().apply {
-            addAction(Intent.ACTION_SCREEN_ON)
-            addAction(Intent.ACTION_SCREEN_OFF)
-        })
+        ContextCompat.registerReceiver(
+            service,
+            this,
+            IntentFilter().apply {
+                addAction(Intent.ACTION_SCREEN_ON)
+                addAction(Intent.ACTION_SCREEN_OFF)
+                addAction(Action.THEME_CHANGED)
+            },
+            ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
 
         runOnMainDispatcher {
             updateActions()
@@ -182,8 +195,26 @@ class ServiceNotification(
     }
 
     override fun onReceive(context: Context, intent: Intent) {
-        if (service.data.state == BaseService.State.Connected) {
-            listenPostSpeed = intent.action == Intent.ACTION_SCREEN_ON
+        when (intent.action) {
+            Action.THEME_CHANGED -> {
+                val newColor = intent.getIntExtra(Action.EXTRA_NOTIFICATION_COLOR, 0)
+                    .takeIf { it != 0 }
+                    ?: DataStore.notificationBgColor.takeIf { it != 0 }
+                    ?: return
+                runOnMainDispatcher {
+                    useBuilder {
+                        it.setColor(newColor)
+                        it.setColorized(true)
+                    }
+                    update()
+                }
+            }
+
+            else -> {
+                if (service.data.state == BaseService.State.Connected) {
+                    listenPostSpeed = intent.action == Intent.ACTION_SCREEN_ON
+                }
+            }
         }
     }
 

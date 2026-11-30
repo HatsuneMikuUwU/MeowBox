@@ -1,6 +1,9 @@
 package io.nekohasekai.sagernet.ui.theme
 
 import android.content.Context
+import android.content.Intent
+import io.nekohasekai.sagernet.Action
+import io.nekohasekai.sagernet.database.DataStore
 import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.Color
 import io.nekohasekai.sagernet.R
@@ -297,6 +300,7 @@ object Appearance {
                     }.getOrDefault(d.randomInterval),
                 seasonalThemes = p.getBoolean(AppearancePrefKeys.SEASONAL_THEMES, d.seasonalThemes),
             )
+        syncNotificationTheme(appContext, _settings.value, broadcast = false)
     }
 
     fun setMode(mode: ThemeMode) = update { it.copy(mode = mode) }
@@ -404,5 +408,25 @@ object Appearance {
             .putString(AppearancePrefKeys.RANDOM_INTERVAL, next.randomInterval.name)
             .putBoolean(AppearancePrefKeys.SEASONAL_THEMES, next.seasonalThemes)
             .apply()
+        syncNotificationTheme(appContext, next, broadcast = true)
+    }
+
+    private fun syncNotificationTheme(
+        context: Context,
+        settings: AppearanceSettings,
+        broadcast: Boolean,
+    ) {
+        runCatching {
+            val (bgColor, accentColor) = resolveNotificationColors(context, settings)
+            DataStore.notificationBgColor = bgColor
+            DataStore.notificationAccentColor = accentColor
+            if (broadcast) {
+                context.sendBroadcast(
+                    Intent(Action.THEME_CHANGED)
+                        .setPackage(context.packageName)
+                        .putExtra(Action.EXTRA_NOTIFICATION_COLOR, bgColor),
+                )
+            }
+        }
     }
 }

@@ -363,6 +363,8 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var allowAppsBypassVpn by configurationStore.boolean(Key.ALLOW_APPS_BYPASS_VPN) { false }
     var vpnSessionName by configurationStore.string(Key.VPN_SESSION_NAME) { "" }
     var showGroupInNotification by configurationStore.boolean(Key.SHOW_GROUP_IN_NOTIFICATION) { false }
+    var notificationBgColor by configurationStore.int(Key.NOTIFICATION_BG_COLOR) { 0 }
+    var notificationAccentColor by configurationStore.int(Key.NOTIFICATION_ACCENT_COLOR) { 0 }
     var alwaysShowAddress by configurationStore.boolean(Key.ALWAYS_SHOW_ADDRESS) { false }
     var blurredAddress by configurationStore.boolean(Key.BLURRED_ADDRESS) { false }
     var privacyMode by configurationStore.boolean(Key.PRIVACY_MODE) { false }
