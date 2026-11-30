@@ -26,20 +26,25 @@ object RootShell {
             setWritable(true, true)
         }
         val safePath = file.absolutePath.replace("'", "'\\''")
-        return exec("timeout -s TERM -k 2 25 sh '$safePath'")
+        val cmd = "if command -v timeout >/dev/null 2>&1; then timeout -s TERM -k 2 25 sh '$safePath'; else sh '$safePath'; fi"
+        return exec(cmd)
     }
 
-    private fun exec(command: String, timeoutSeconds: Long = 30): Result {
+    /** Run a short inline root command without rewriting script files on disk. */
+    fun runInline(command: String, timeoutSeconds: Long = 10, logFailure: Boolean = true): Result =
+        exec(command, timeoutSeconds, logFailure)
+
+    private fun exec(command: String, timeoutSeconds: Long = 30, logFailure: Boolean = true): Result {
         return try {
             val outcome = RootProcessRunner.run(listOf("su", "-c", command), timeoutSeconds * 1000)
             val result = Result(outcome.code, outcome.output)
-            if (!result.success) {
+            if (!result.success && logFailure) {
                 Logs.w("RootShell: root command exited ${result.code}: ${result.output.trim()}")
             }
             result
         } catch (e: Exception) {
             if (e is InterruptedException) Thread.currentThread().interrupt()
-            Logs.e("RootShell: root command failed", e)
+            if (logFailure) Logs.e("RootShell: root command failed", e)
             Result(-1, e.javaClass.simpleName)
         }
     }

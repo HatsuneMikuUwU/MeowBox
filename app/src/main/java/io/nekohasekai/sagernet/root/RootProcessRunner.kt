@@ -1,5 +1,6 @@
 package io.nekohasekai.sagernet.root
 
+import android.os.Build
 import java.io.ByteArrayOutputStream
 import java.util.concurrent.TimeUnit
 
@@ -29,10 +30,15 @@ internal object RootProcessRunner {
                 }
             }
         } finally {
-            if (code == -1) process.destroy()
-            process.inputStream.close()
-            process.outputStream.close()
-            process.errorStream.close()
+            if (code == -1) {
+                process.destroy()
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && process.isAlive) {
+                    process.destroyForcibly()
+                }
+            }
+            runCatching { process.inputStream.close() }
+            runCatching { process.outputStream.close() }
+            runCatching { process.errorStream.close() }
         }
         return Outcome(code, captured.toString("UTF-8"))
     }
