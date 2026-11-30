@@ -36,7 +36,7 @@ fun parseShadowsocks(url: String): ShadowsocksBean {
                 method = link.username
                 password = link.password
                 plugin = link.queryParameter("plugin") ?: ""
-                name = link.fragment.orEmpty()
+                name = link.fragment
                 fixPluginName()
             }
         }
@@ -49,7 +49,7 @@ fun parseShadowsocks(url: String): ShadowsocksBean {
             method = methodAndPswd.substringBefore(":")
             password = methodAndPswd.substringAfter(":")
             plugin = link.queryParameter("plugin") ?: ""
-            name = link.fragment.orEmpty()
+            name = link.fragment
             fixPluginName()
         }
     } else {
@@ -94,10 +94,10 @@ fun ShadowsocksBean.toUri(): String {
 
 fun JSONObject.parseShadowsocks(): ShadowsocksBean {
     return ShadowsocksBean().apply {
-        serverAddress = getStr("server").orEmpty()
-        serverPort = getIntNya("server_port") ?: 0
-        password = getStr("password").orEmpty()
-        method = getStr("method").orEmpty()
+        serverAddress = getStr("server")
+        serverPort = getIntNya("server_port")
+        password = getStr("password")
+        method = getStr("method")
         name = optString("remarks", "")
 
         val pId = getStr("plugin")

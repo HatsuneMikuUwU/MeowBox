@@ -5,7 +5,6 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
-    id("org.jetbrains.kotlin.plugin.serialization")
     id("com.google.devtools.ksp")
     id("kotlin-parcelize")
 }
@@ -98,7 +97,7 @@ dependencies {
     implementation("androidx.work:work-runtime-ktx:2.12.0")
     implementation("androidx.work:work-multiprocess:2.12.0")
 
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
+    implementation("com.google.code.gson:gson:2.9.0")
     implementation("com.squareup.okhttp3:okhttp:5.5.1")
     implementation("org.yaml:snakeyaml:1.30")
     implementation("com.jakewharton:process-phoenix:3.0.0")
@@ -111,10 +110,6 @@ dependencies {
     ksp("androidx.room:room-compiler:$roomVersion")
     implementation("androidx.room:room-ktx:$roomVersion")
 
-    val libsuVersion = "6.0.0"
-    implementation("com.github.topjohnwu.libsu:core:$libsuVersion")
-    implementation("com.github.topjohnwu.libsu:service:$libsuVersion")
-
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 }
 
@@ -123,7 +118,7 @@ val buildHevTun = tasks.register("buildHevTun") {
     val scriptPath = rootProject.file("buildScript/compile-hevtun.sh").absolutePath
     val workDir = rootProject.projectDir
     doLast {
-        val missing = hevAbis.any { !file("src/main/jniLibs/$it/libhev-socks5-tunnel.so").exists() }
+        val missing = hevAbis.any { !file("src/main/jniLibs/$it/libhev-socks5-tunnel.so").exists() || !file("src/main/jniLibs/$it/libhevsockstun.so").exists() }
         if (missing || System.getenv("FORCE_HEV") == "1") {
             val proc = ProcessBuilder("bash", scriptPath)
                 .directory(workDir)

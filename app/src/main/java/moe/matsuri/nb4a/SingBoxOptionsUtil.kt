@@ -38,17 +38,17 @@ fun SingBoxOptions.DNSRule_DefaultOptions.makeSingBoxRule(list: List<String>) {
     domain_keyword = mutableListOf<String>()
     list.forEach {
         if (it.startsWith("geosite:")) {
-            rule_set?.add(it)
+            rule_set.plusAssign(it)
         } else if (it.startsWith("full:")) {
-            domain?.add(it.removePrefix("full:").lowercase())
+            domain.plusAssign(it.removePrefix("full:").lowercase())
         } else if (it.startsWith("domain:")) {
-            domain_suffix?.add(it.removePrefix("domain:").lowercase())
+            domain_suffix.plusAssign(it.removePrefix("domain:").lowercase())
         } else if (it.startsWith("regexp:")) {
-            domain_regex?.add(it.removePrefix("regexp:").lowercase())
+            domain_regex.plusAssign(it.removePrefix("regexp:").lowercase())
         } else if (it.startsWith("keyword:")) {
-            domain_keyword?.add(it.removePrefix("keyword:").lowercase())
+            domain_keyword.plusAssign(it.removePrefix("keyword:").lowercase())
         } else {
-            domain_suffix?.add(it.lowercase())
+            domain_suffix.plusAssign(it.lowercase())
         }
     }
     rule_set?.removeIf { it.isNullOrBlank() }
@@ -114,25 +114,25 @@ fun SingBoxOptions.Rule_DefaultOptions.makeSingBoxRule(list: List<String>, isIP:
                 if (it == "geoip:private") {
                     ip_is_private = true
                 } else {
-                    rule_set?.add(it)
+                    rule_set.plusAssign(it)
                 }
             } else {
-                ip_cidr?.add(it)
+                ip_cidr.plusAssign(it)
             }
             return@forEach
         }
         if (it.startsWith("geosite:")) {
-            rule_set?.add(it)
+            rule_set.plusAssign(it)
         } else if (it.startsWith("full:")) {
-            domain?.add(it.removePrefix("full:").lowercase())
+            domain.plusAssign(it.removePrefix("full:").lowercase())
         } else if (it.startsWith("domain:")) {
-            domain_suffix?.add(it.removePrefix("domain:").lowercase())
+            domain_suffix.plusAssign(it.removePrefix("domain:").lowercase())
         } else if (it.startsWith("regexp:")) {
-            domain_regex?.add(it.removePrefix("regexp:").lowercase())
+            domain_regex.plusAssign(it.removePrefix("regexp:").lowercase())
         } else if (it.startsWith("keyword:")) {
-            domain_keyword?.add(it.removePrefix("keyword:").lowercase())
+            domain_keyword.plusAssign(it.removePrefix("keyword:").lowercase())
         } else {
-            domain_suffix?.add(it.lowercase())
+            domain_suffix.plusAssign(it.lowercase())
         }
     }
     ip_cidr?.removeIf { it.isNullOrBlank() }

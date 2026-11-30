@@ -20,7 +20,7 @@ fun buildSingBoxEndpointOpenVPNBean(bean: OpenVPNBean): SingBoxOptions.SingBoxOp
         bean.auth.blankAsNull()?.let { _hack_config_map["auth"] = it }
         bean.compression.blankAsNull()?.let { _hack_config_map["compression"] = it }
         if (bean.redirectGateway == true) _hack_config_map["redirect_gateway"] = true
-        if (bean.mtu > 0) _hack_config_map["mtu"] = bean.mtu
+        if ((bean.mtu ?: 0) > 0) _hack_config_map["mtu"] = bean.mtu
 
         val tlsMap = mutableMapOf<String, Any>()
         bean.serverName.blankAsNull()?.let { tlsMap["server_name"] = it }
@@ -47,7 +47,7 @@ fun buildSingBoxEndpointOpenVPNBean(bean: OpenVPNBean): SingBoxOptions.SingBoxOp
         }
         bean.udpMapping.blankAsNull()?.let { _hack_config_map["udp_mapping"] = it }
         bean.udpFiltering.blankAsNull()?.let { _hack_config_map["udp_filtering"] = it }
-        if (bean.udpNatMax > 0) _hack_config_map["udp_nat_max"] = bean.udpNatMax
+        if ((bean.udpNatMax ?: 0) > 0) _hack_config_map["udp_nat_max"] = bean.udpNatMax
         if (bean.onDemand == true) _hack_config_map["on_demand"] = true
     }
 }

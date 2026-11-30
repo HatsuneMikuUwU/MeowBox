@@ -23,10 +23,10 @@ fun buildSingBoxEndpointTailscaleBean(bean: TailscaleBean): SingBoxOptions.SingB
         bean.advertiseTags.blankAsNull()?.listByLineOrComma()?.takeIf { it.isNotEmpty() }?.let {
             _hack_config_map["advertise_tags"] = it
         }
-        if (bean.listenPort > 0) _hack_config_map["listen_port"] = bean.listenPort
+        if ((bean.listenPort ?: 0) > 0) _hack_config_map["listen_port"] = bean.listenPort
         bean.taildropDirectory.blankAsNull()?.let { _hack_config_map["taildrop_directory"] = it }
         if (bean.sshServer == true) _hack_config_map["ssh_server"] = mapOf("enabled" to true)
-        if (bean.relayServerPort > 0) _hack_config_map["relay_server_port"] = bean.relayServerPort
+        if ((bean.relayServerPort ?: 0) > 0) _hack_config_map["relay_server_port"] = bean.relayServerPort
         bean.relayServerStaticEndpoints.blankAsNull()?.listByLineOrComma()?.takeIf { it.isNotEmpty() }?.let {
             _hack_config_map["relay_server_static_endpoints"] = it
         }

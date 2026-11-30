@@ -125,7 +125,7 @@ fun WireGuardBean.buildWireGuardConfig(): String = buildString {
     }
     append("Endpoint = ").append(serverAddress.wrapIPV6Host()).append(':').append(serverPort).append('\n')
     append("AllowedIPs = 0.0.0.0/0, ::/0\n")
-    if (persistentKeepaliveInterval > 0) {
+    if ((persistentKeepaliveInterval ?: 0) > 0) {
         append("PersistentKeepalive = ").append(persistentKeepaliveInterval).append('\n')
     }
     if (reserved.isNotBlank()) {
@@ -144,12 +144,12 @@ fun buildSingBoxOutboundWireguardBean(bean: WireGuardBean): SingBoxOptions.Outbo
         pre_shared_key = bean.peerPreSharedKey
         mtu = bean.mtu
         if (bean.reserved.isNotBlank()) reserved = genReserved(bean.reserved)
-        if (bean.listenPort > 0) _hack_config_map["listen_port"] = bean.listenPort
-        if (bean.persistentKeepaliveInterval > 0) _hack_config_map["persistent_keepalive_interval"] = bean.persistentKeepaliveInterval
+        if ((bean.listenPort ?: 0) > 0) _hack_config_map["listen_port"] = bean.listenPort
+        if ((bean.persistentKeepaliveInterval ?: 0) > 0) _hack_config_map["persistent_keepalive_interval"] = bean.persistentKeepaliveInterval
         bean.udpTimeout.blankAsNull()?.let { _hack_config_map["udp_timeout"] = it }
         bean.udpMapping.blankAsNull()?.let { _hack_config_map["udp_mapping"] = it }
         bean.udpFiltering.blankAsNull()?.let { _hack_config_map["udp_filtering"] = it }
-        if (bean.udpNatMax > 0) _hack_config_map["udp_nat_max"] = bean.udpNatMax
+        if ((bean.udpNatMax ?: 0) > 0) _hack_config_map["udp_nat_max"] = bean.udpNatMax
         if (bean.onDemand == true) _hack_config_map["on_demand"] = true
     }
 }

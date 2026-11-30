@@ -136,14 +136,14 @@ internal fun buildSubscriptionRequestFingerprint(
     subscription: SubscriptionBean,
     fallbackUserAgent: String,
 ): SubscriptionRequestFingerprint {
-    val spoofApp = subscription.spoofApp
+    val spoofApp = subscription.spoofApp ?: SpoofApp.NONE
     val enabled = subscription.hwidEnabled == true
     return buildSubscriptionRequestFingerprint(
         spoofApp = spoofApp,
         hwidEnabled = enabled,
         customUserAgent = subscription.customUserAgent.orEmpty(),
         fallbackUserAgent = fallbackUserAgent,
-        hwid = if (enabled) subscription.hwid.ifBlank { HwidGenerator.generate(app, spoofApp) } else null,
+        hwid = if (enabled) subscription.hwid ?: HwidGenerator.generate(app, spoofApp) else null,
         deviceHeaders = decodeSubscriptionDeviceHeaders(subscription.deviceHeaders),
         spoofDevice = subscription.spoofDevice == true,
     )

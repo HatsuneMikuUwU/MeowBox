@@ -14,7 +14,7 @@ fun buildSingBoxOutboundSnellBean(bean: SnellBean): SingBoxOptions.Outbound_Snel
         }
         version = bean.version
 
-        if (bean.network.isNotBlank()) {
+        if (bean.network != null && bean.network.isNotBlank()) {
             network = bean.network
         }
 
@@ -23,14 +23,14 @@ fun buildSingBoxOutboundSnellBean(bean: SnellBean): SingBoxOptions.Outbound_Snel
                 mode = bean.mode
             }
             // quic_proxy_mode is not a field in upstream sing-box 1.15 SnellOutboundOptions
-        } else if (bean.obfsMode.isNotBlank()) {
-            obfs_mode = if (bean.version >= 4 && bean.obfsMode == "tls") "" else bean.obfsMode
-            if (!obfs_mode.isNullOrBlank() && bean.obfsHost.isNotBlank()) {
+        } else if (bean.obfsMode != null && bean.obfsMode.isNotBlank()) {
+            obfs_mode = if (bean.version != null && bean.version >= 4 && bean.obfsMode == "tls") "" else bean.obfsMode
+            if (obfs_mode.isNotBlank() && bean.obfsHost != null && bean.obfsHost.isNotBlank()) {
                 obfs_host = bean.obfsHost
             }
         }
 
-        if (bean.reuse) {
+        if (bean.reuse != null && bean.reuse) {
             this.reuse = true
         }
     }

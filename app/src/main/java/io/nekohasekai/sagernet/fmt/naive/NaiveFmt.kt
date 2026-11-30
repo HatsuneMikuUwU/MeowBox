@@ -17,11 +17,11 @@ fun parseNaive(link: String): NaiveBean {
         serverPort = url.port
         username = url.username
         password = url.password
-        sni = url.queryParameter("sni").orEmpty()
-        certificates = url.queryParameter("cert").orEmpty()
-        extraHeaders = url.queryParameter("extra-headers")?.unUrlSafe()?.replace("\r\n", "\n").orEmpty()
-        insecureConcurrency = url.queryParameter("insecure-concurrency")?.toIntOrNull() ?: 0
-        name = url.fragment.orEmpty()
+        sni = url.queryParameter("sni")
+        certificates = url.queryParameter("cert")
+        extraHeaders = url.queryParameter("extra-headers")?.unUrlSafe()?.replace("\r\n", "\n")
+        insecureConcurrency = url.queryParameter("insecure-concurrency")?.toIntOrNull()
+        name = url.fragment
         initializeDefaultValues()
     }
 }
@@ -89,10 +89,10 @@ fun NaiveBean.buildNaiveConfig(port: Int): String {
         if (noPostQuantum == true) {
             put("no-post-quantum", true)
         }
-        if (idleTimeout > 0) {
+        if ((idleTimeout ?: 0) > 0) {
             put("idle-timeout", idleTimeout)
         }
-        if (tunnelTimeout > 0) {
+        if ((tunnelTimeout ?: 0) > 0) {
             put("tunnel-timeout", tunnelTimeout)
         }
     }.toStringPretty()

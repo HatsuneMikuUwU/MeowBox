@@ -13,9 +13,9 @@ fun buildSingBoxEndpointMASQUEBean(bean: MASQUEBean): SingBoxOptions.SingBoxOpti
         bean.username.blankAsNull()?.let { _hack_config_map["username"] = it }
         bean.password.blankAsNull()?.let { _hack_config_map["password"] = it }
         bean.path.blankAsNull()?.let { _hack_config_map["path"] = it }
-        if (bean.httpVersion in 1..3) _hack_config_map["version"] = bean.httpVersion
+        if ((bean.httpVersion ?: 0) in 1..3) _hack_config_map["version"] = bean.httpVersion
         if (bean.disableVersionFallback == true) _hack_config_map["disable_version_fallback"] = true
-        if (bean.mtu > 0) _hack_config_map["mtu"] = bean.mtu
+        if ((bean.mtu ?: 0) > 0) _hack_config_map["mtu"] = bean.mtu
         bean.headers.blankAsNull()?.let { raw ->
             val headerMap = linkedMapOf<String, MutableList<String>>()
             for (line in raw.lines()) {
@@ -70,7 +70,7 @@ fun buildSingBoxEndpointMASQUEBean(bean: MASQUEBean): SingBoxOptions.SingBoxOpti
         }
         bean.udpMapping.blankAsNull()?.let { _hack_config_map["udp_mapping"] = it }
         bean.udpFiltering.blankAsNull()?.let { _hack_config_map["udp_filtering"] = it }
-        if (bean.udpNatMax > 0) _hack_config_map["udp_nat_max"] = bean.udpNatMax
+        if ((bean.udpNatMax ?: 0) > 0) _hack_config_map["udp_nat_max"] = bean.udpNatMax
         if (bean.onDemand == true) _hack_config_map["on_demand"] = true
     }
 }

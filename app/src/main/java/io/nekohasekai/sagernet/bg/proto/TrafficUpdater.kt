@@ -69,7 +69,7 @@ class TrafficUpdater(
                 item.hasTrafficDelta = diff.rx != 0L || diff.tx != 0L
             }
         }
-//        Logs.d(JsonUtil.toJson(items))
-//        Logs.d(JsonUtil.toJson(updated))
+//        Logs.d(JavaUtil.gson.toJson(items))
+//        Logs.d(JavaUtil.gson.toJson(updated))
     }
 }

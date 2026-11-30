@@ -45,16 +45,16 @@ fun buildSingBoxOutboundProxySetBean(
         if (bean.management == ProxySetBean.MANAGEMENT_URLTEST) {
             type = "urltest"
             _hack_config_map["outbounds"] = members
-            bean.testURL.trim()?.takeIf { it.isNotEmpty() }?.let {
+            bean.testURL?.trim()?.takeIf { it.isNotEmpty() }?.let {
                 _hack_config_map["url"] = it
             }
-            bean.interval.trim()?.takeIf { it.isNotEmpty() }?.let {
+            bean.interval?.trim()?.takeIf { it.isNotEmpty() }?.let {
                 _hack_config_map["interval"] = it
             }
-            if (bean.testTolerance > 0) {
+            if ((bean.testTolerance ?: 0) > 0) {
                 _hack_config_map["tolerance"] = bean.testTolerance
             }
-            bean.testIdleTimeout.trim()?.takeIf { it.isNotEmpty() }?.let {
+            bean.testIdleTimeout?.trim()?.takeIf { it.isNotEmpty() }?.let {
                 _hack_config_map["idle_timeout"] = it
             }
             if (bean.interruptExistConnections == true) {

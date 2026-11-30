@@ -33,7 +33,7 @@ class SocksSettingsActivity : ProfileSettingsActivity<SOCKSBean>() {
         username = DataStore.serverUsername
         password = DataStore.serverPassword
 
-        sUoT = DataStore.profileCacheStore.getBoolean("sUoT") ?: false
+        sUoT = DataStore.profileCacheStore.getBoolean("sUoT")
     }
 
     override val preferenceSchema: List<PrefSectionSpec> = ProtocolPreferenceSchemas.Socks

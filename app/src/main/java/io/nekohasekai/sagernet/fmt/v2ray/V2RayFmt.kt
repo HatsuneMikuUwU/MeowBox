@@ -2,7 +2,7 @@ package io.nekohasekai.sagernet.fmt.v2ray
 
 
 import android.text.TextUtils
-import moe.matsuri.nb4a.utils.JsonUtil
+import com.google.gson.Gson
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.fmt.http.HttpBean
 import io.nekohasekai.sagernet.fmt.trojan.TrojanBean
@@ -70,7 +70,7 @@ fun parseV2Ray(link: String): StandardV2RayBean {
         // https://github.com/v2fly/v2fly-github-io/issues/26 (rarely use)
         bean.serverAddress = url.host
         bean.serverPort = url.port
-        bean.name = url.fragment.orEmpty()
+        bean.name = url.fragment
 
         var protocol = url.username
         bean.type = protocol
@@ -159,7 +159,7 @@ fun parseV2Ray(link: String): StandardV2RayBean {
 fun StandardV2RayBean.parseDuckSoft(url: HttpUrl) {
     serverAddress = url.host
     serverPort = url.port
-    name = url.fragment.orEmpty()
+    name = url.fragment
 
     if (this is TrojanBean) {
         password = url.username
@@ -175,7 +175,7 @@ fun StandardV2RayBean.parseDuckSoft(url: HttpUrl) {
     type = url.queryParameter("type") ?: "tcp"
     if (type == "h2" || url.queryParameter("headerType") == "http") type = "http"
 
-    security = url.queryParameter("security").orEmpty()
+    security = url.queryParameter("security")
     if (security.isNullOrBlank()) {
         security = if (this is TrojanBean) "tls" else "none"
     }
@@ -228,13 +228,13 @@ fun StandardV2RayBean.parseDuckSoft(url: HttpUrl) {
                 }
             }
             url.queryParameter("mtu")?.let {
-                kcpMtu = it.toIntOrNull() ?: 0
+                kcpMtu = it.toIntOrNull()
             }
             url.queryParameter("tti")?.let {
-                kcpTti = it.toIntOrNull() ?: 0
+                kcpTti = it.toIntOrNull()
             }
             url.queryParameter("cwnd")?.let {
-                kcpCwndMultiplier = it.toIntOrNull() ?: 0
+                kcpCwndMultiplier = it.toIntOrNull()
             }
         }
 
@@ -358,7 +358,7 @@ private fun tryResolveVmess4Kitsunebi(server: String): VMessBean {
             if (type == "ws") {
                 url.queryParameter("obfsParam")?.apply {
                     if (this.startsWith("{")) {
-                        host = JSONObject(this).getStr("Host").orEmpty()
+                        host = JSONObject(this).getStr("Host")
                     } else if (security == "tls") {
                         sni = this
                     }
@@ -376,7 +376,7 @@ fun parseV2RayN(link: String): VMessBean {
         return parseCsvVMess(result)
     }
     val bean = VMessBean()
-    val vmessQRCode = JsonUtil.fromJsonToObject(result, VmessQRCode::class.java)
+    val vmessQRCode = Gson().fromJson(result, VmessQRCode::class.java)
 
     // Although VmessQRCode fields are non null, looks like Gson may still create null fields
     if (TextUtils.isEmpty(vmessQRCode.add)
@@ -389,10 +389,10 @@ fun parseV2RayN(link: String): VMessBean {
 
     bean.name = vmessQRCode.ps
     bean.serverAddress = vmessQRCode.add
-    bean.serverPort = vmessQRCode.port.toIntOrNull() ?: 0
+    bean.serverPort = vmessQRCode.port.toIntOrNull()
     bean.encryption = vmessQRCode.scy
     bean.uuid = vmessQRCode.id
-    bean.alterId = vmessQRCode.aid.toIntOrNull() ?: 0
+    bean.alterId = vmessQRCode.aid.toIntOrNull()
     bean.type = vmessQRCode.net
     bean.host = vmessQRCode.host
     bean.path = vmessQRCode.path
@@ -487,7 +487,7 @@ fun VMessBean.toV2rayN(): String {
         alpn = bean.alpn.replace("\n", ",")
         fp = bean.utlsFingerprint
     }.let {
-        NGUtil.encode(JsonUtil.toCompactJson(it))
+        NGUtil.encode(Gson().toJson(it))
     }
 }
 
@@ -634,7 +634,7 @@ fun buildSingBoxOutboundStreamSettings(bean: StandardV2RayBean): V2RayTransportO
                 headers = mutableMapOf()
 
                 if (bean.host.isNotBlank()) {
-                    headers!!["Host"] = bean.host
+                    headers["Host"] = bean.host
                 }
 
                 if (bean.path.contains("?ed=")) {
@@ -658,15 +658,15 @@ fun buildSingBoxOutboundStreamSettings(bean: StandardV2RayBean): V2RayTransportO
         "kcp" -> {
             return V2RayTransportOptions_KCPOptions().apply {
                 type = "kcp"
-                mtu = if (bean.kcpMtu > 0) bean.kcpMtu else 1350
-                tti = if (bean.kcpTti > 0) bean.kcpTti else 50
+                mtu = if (bean.kcpMtu != null && bean.kcpMtu!! > 0) bean.kcpMtu!! else 1350
+                tti = if (bean.kcpTti != null && bean.kcpTti!! > 0) bean.kcpTti!! else 50
                 uplink_capacity = 12
                 downlink_capacity = 100
                 congestion = false
                 read_buffer_size = 1
                 write_buffer_size = 1
-                if (bean.kcpCwndMultiplier > 0) {
-                    cwnd_multiplier = bean.kcpCwndMultiplier
+                if (bean.kcpCwndMultiplier != null && bean.kcpCwndMultiplier!! > 0) {
+                    cwnd_multiplier = bean.kcpCwndMultiplier!!
                 }
                 header_type = bean.headerType.takeIf { it.isNotBlank() } ?: "none"
                 if (bean.mKcpSeed.isNotBlank()) {
@@ -718,8 +718,9 @@ fun buildSingBoxOutboundStreamSettings(bean: StandardV2RayBean): V2RayTransportO
             // Merge xhttpExtra JSON config if present
             if (bean.xhttpExtra.isNotBlank()) {
                 try {
+                    val gson = Gson()
                     // Convert base config to JSON
-                    val baseJson = JSONObject(JsonUtil.toCompactJson(baseConfig))
+                    val baseJson = JSONObject(gson.toJson(baseConfig))
                     // Parse extra config
                     val extraJson = JSONObject(bean.xhttpExtra)
                     // Merge extra fields into base config
@@ -759,7 +760,7 @@ fun buildSingBoxOutboundStreamSettings(bean: StandardV2RayBean): V2RayTransportO
                         }
                     }
                     // Convert merged JSON back to object
-                    return JsonUtil.fromJsonToObject(baseJson.toString(), V2RayTransportOptions_XHTTPOptions::class.java)
+                    return gson.fromJson(baseJson.toString(), V2RayTransportOptions_XHTTPOptions::class.java)
                 } catch (e: Exception) {
                     // If parsing fails, return base config
                     e.printStackTrace()
@@ -806,20 +807,20 @@ fun buildSingBoxOutboundTLS(bean: StandardV2RayBean): OutboundTLSOptions? {
             }
         }
         if (bean.disableSNI == true) _hack_config_map["disable_sni"] = true
-        bean.clientCert.takeIf { it.isNotBlank() }?.let { _hack_config_map["client_certificate"] = it.lines() }
-        bean.clientKey.takeIf { it.isNotBlank() }?.let { _hack_config_map["client_key"] = it.lines() }
-        bean.certPublicKeySha256.takeIf { it.isNotBlank() }?.let { _hack_config_map["certificate_public_key_sha256"] = it.listByLineOrComma() }
-        bean.certificateSha256.takeIf { it.isNotBlank() }?.let { _hack_config_map["certificate_sha256"] = it.listByLineOrComma() }
+        bean.clientCert?.takeIf { it.isNotBlank() }?.let { _hack_config_map["client_certificate"] = it.lines() }
+        bean.clientKey?.takeIf { it.isNotBlank() }?.let { _hack_config_map["client_key"] = it.lines() }
+        bean.certPublicKeySha256?.takeIf { it.isNotBlank() }?.let { _hack_config_map["certificate_public_key_sha256"] = it.listByLineOrComma() }
+        bean.certificateSha256?.takeIf { it.isNotBlank() }?.let { _hack_config_map["certificate_sha256"] = it.listByLineOrComma() }
         if (bean.tlsFragment == true) {
             _hack_config_map["fragment"] = true
-            bean.tlsFragmentFallbackDelay.takeIf { it.isNotBlank() }?.let {
+            bean.tlsFragmentFallbackDelay?.takeIf { it.isNotBlank() }?.let {
                 _hack_config_map["fragment_fallback_delay"] = it
             }
         }
         if (bean.tlsRecordFragment == true) _hack_config_map["record_fragment"] = true
-        bean.tlsSpoof.takeIf { it.isNotBlank() }?.let {
+        bean.tlsSpoof?.takeIf { it.isNotBlank() }?.let {
             _hack_config_map["spoof"] = it
-            bean.tlsSpoofMethod.takeIf { m -> m.isNotBlank() }?.let { m ->
+            bean.tlsSpoofMethod?.takeIf { m -> m.isNotBlank() }?.let { m ->
                 _hack_config_map["spoof_method"] = m
             }
         }
@@ -833,7 +834,7 @@ fun buildSingBoxOutboundTLS(bean: StandardV2RayBean): OutboundTLSOptions? {
                         listOf("-----BEGIN ECH CONFIGS-----", bean.echConfig.trim(), "-----END ECH CONFIGS-----")
                     }
                 }
-                bean.echQueryServerName.takeIf { it.isNotBlank() }?.let {
+                bean.echQueryServerName?.takeIf { it.isNotBlank() }?.let {
                     _hack_config_map["query_server_name"] = it
                 }
             }
@@ -850,7 +851,7 @@ fun buildSingBoxOutboundStandardV2RayBean(bean: StandardV2RayBean): Outbound {
                 server_port = bean.serverPort
                 username = bean.username
                 password = bean.password
-                if (bean.httpVersion in 1..3) _hack_config_map["version"] = bean.httpVersion
+                if ((bean.httpVersion ?: 0) in 1..3) _hack_config_map["version"] = bean.httpVersion
                 if (bean.disableVersionFallback == true) _hack_config_map["disable_version_fallback"] = true
                 tls = buildSingBoxOutboundTLS(bean)
             }
