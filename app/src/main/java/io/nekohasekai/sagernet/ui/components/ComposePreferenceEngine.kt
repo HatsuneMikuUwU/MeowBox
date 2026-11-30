@@ -345,7 +345,7 @@ fun StoreEditTextPref(
     onChanged: ((String) -> Unit)? = null,
 ) {
     val title = stringResource(titleRes)
-    val dialogMessage = dialogMessageRes?.let { stringResource(it) }
+    val dialogMessage = dialogMessageRes?.let { stringResource(it) } ?: resolvePreferenceHelpText(key)
     val currentValue = store.getString(key, defaultValue)
     var showDialog by remember { mutableStateOf(false) }
 

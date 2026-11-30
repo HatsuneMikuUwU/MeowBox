@@ -344,9 +344,10 @@ private fun PureComposeEditTextRow(
             onDismiss = { showDialog = false },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    if (!dialogMessage.isNullOrBlank()) {
+                    val resolvedDialogMessage = dialogMessage?.takeIf { it.isNotBlank() } ?: resolvePreferenceHelpText(key)
+                    if (!resolvedDialogMessage.isNullOrBlank()) {
                         Text(
-                            text = dialogMessage,
+                            text = resolvedDialogMessage,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
