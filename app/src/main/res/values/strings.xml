@@ -1491,4 +1491,8 @@
     <string name="pref_help_local_proxy_settings">Configure the local mixed (HTTP/SOCKS5) inbound port and optional authentication credentials.</string>
     <string name="pref_help_connection_test_dialog">Configure the URL, concurrency, and timeout used when testing profile latency.</string>
     <string name="pref_help_log_buf_size">Ring buffer size in kilobytes reserved in memory for core log output.</string>
+
+    <string name="pref_help_assets_download_url">Download a custom GeoIP, GeoSite, or sing-box rule-set (.srs) file from a remote URL.</string>
+    <string name="pref_help_subscription_device_header">Custom device HTTP header value sent to the provider when updating this subscription.</string>
+    <string name="pref_help_panel_url">Dashboard URL for the Clash API web panel (default http://127.0.0.1:9090/ui).</string>
 </resources>

@@ -1404,4 +1404,8 @@
     <string name="pref_help_local_proxy_settings">配置本地混合（HTTP/SOCKS5）入站监听端口及可选的认证凭据。</string>
     <string name="pref_help_connection_test_dialog">配置测试节点延迟时使用的目标 URL、并发数与超时时间。</string>
     <string name="pref_help_log_buf_size">在内存中为核心日志输出保留的环形缓冲区大小（单位：KB）。</string>
+
+    <string name="pref_help_assets_download_url">从远程 URL 下载自定义 GeoIP、GeoSite 或 sing-box 规则集（.srs）文件。</string>
+    <string name="pref_help_subscription_device_header">更新此订阅时向服务商发送的自定义设备 HTTP 请求头值。</string>
+    <string name="pref_help_panel_url">Clash API 网页控制面板地址（默认 http://127.0.0.1:9090/ui）。</string>
 </resources>

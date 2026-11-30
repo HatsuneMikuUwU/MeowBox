@@ -667,11 +667,18 @@ class GroupSettingsActivity : ThemedActivity() {
                     title = stringResource(titleRes),
                     onDismiss = { editingHeader = null },
                     text = {
-                        OutlinedTextField(
-                            state = draftState,
-                            lineLimits = TextFieldLineLimits.SingleLine,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text(
+                                text = stringResource(R.string.pref_help_subscription_device_header),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            OutlinedTextField(
+                                state = draftState,
+                                lineLimits = TextFieldLineLimits.SingleLine,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
                     },
                     confirmButton = {
                         DialogConfirmButton(stringResource(android.R.string.ok)) {

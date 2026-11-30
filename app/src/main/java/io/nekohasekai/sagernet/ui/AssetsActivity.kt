@@ -381,6 +381,11 @@ class AssetsActivity : ThemedActivity() {
                     onDismiss = { showUrlDialog = false },
                     text = {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(
+                                text = stringResource(R.string.pref_help_assets_download_url),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                             OutlinedTextField(
                                 state = nameState,
                                 label = { Text(stringResource(R.string.assets_filename)) },
