@@ -303,7 +303,8 @@ private fun JSONObject.getStringOrDefault(name: String, defaultValue: String): S
 
 private fun JSONObject.optionalInt(name: String): Int? {
     if (!has(name) || isNull(name)) return null
-    return when (val value = opt(name)) {
+    val value: Any = opt(name) ?: return null
+    return when (value) {
         is Number -> value.toInt()
         is String -> value.trim().toIntOrNull()
         else -> null
@@ -316,7 +317,8 @@ private fun JSONObject.mustGetInt(name: String): Int {
 
 private fun JSONObject.optionalBoolean(name: String): Boolean? {
     if (!has(name) || isNull(name)) return null
-    return when (val value = opt(name)) {
+    val value: Any = opt(name) ?: return null
+    return when (value) {
         is Boolean -> value
         is String -> value.trim().toBooleanStrictOrNull()
         is Number -> value.toInt() != 0
@@ -326,7 +328,8 @@ private fun JSONObject.optionalBoolean(name: String): Boolean? {
 
 private fun JSONObject.optionalDouble(name: String): Double? {
     if (!has(name) || isNull(name)) return null
-    return when (val value = opt(name)) {
+    val value: Any = opt(name) ?: return null
+    return when (value) {
         is Number -> value.toDouble()
         is String -> value.trim().toDoubleOrNull()
         else -> null
