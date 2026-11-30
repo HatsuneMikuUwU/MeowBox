@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"libcore/device"
+	"libcore/internal/device"
 
 	"github.com/sagernet/sing-box/adapter"
 	box "github.com/sagernet/sing-box"

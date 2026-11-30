@@ -1,7 +1,7 @@
 package libcore
 
 import (
-	"libcore/device"
+	"libcore/internal/device"
 	"os"
 	"path/filepath"
 	"runtime/debug"

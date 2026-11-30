@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"libcore/stun"
+	"libcore/internal/stun"
 )
 
 type StunResult struct {
