@@ -5,9 +5,20 @@ import android.net.ConnectivityManager
 import android.net.wifi.WifiInfo
 import android.net.wifi.WifiManager
 import android.os.Build
+import android.os.DeadObjectException
+import android.os.IBinder
+import android.os.ParcelFileDescriptor
 import android.os.Process
 import androidx.annotation.RequiresApi
+import io.nekohasekai.sagernet.Key
 import io.nekohasekai.sagernet.SagerNet
+import io.nekohasekai.sagernet.root.AutoRedirectRootClient
+import io.nekohasekai.sagernet.root.IAutoRedirectHandler
+import io.nekohasekai.sagernet.root.IAutoRedirectSession
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
+import libcore.AutoRedirectHandler
+import libcore.AutoRedirectSession
 import io.nekohasekai.sagernet.bg.ServiceNotification
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.database.SagerDatabase
@@ -97,6 +108,87 @@ class NativeInterface : BoxPlatformInterface, NB4AInterface {
         }
         val bssid = connectionInfo.bssid.orEmpty()
         return "$ssid,$bssid"
+    }
+
+    override fun usePlatformAutoRedirect(): Boolean {
+        if (DataStore.serviceMode != Key.MODE_ROOT) return false
+        return AutoRedirectRootClient.rootAvailable ?: runBlocking(Dispatchers.IO) {
+            AutoRedirectRootClient.checkRootAvailable()
+        }
+    }
+
+    override fun createAutoRedirect(
+        options: ByteArray?,
+        handler: AutoRedirectHandler?,
+    ): AutoRedirectSession {
+        val opts = options ?: error("missing auto-redirect options")
+        val cb = handler ?: error("missing auto-redirect handler")
+        val binderHandler = object : IAutoRedirectHandler.Stub() {
+            override fun writeLog(level: Int, message: String?) {
+                cb.writeLog(level, message)
+            }
+
+            override fun judgeFlow(
+                ipProtocol: Int,
+                sourceAddress: String?,
+                sourcePort: Int,
+                destinationAddress: String?,
+                destinationPort: Int,
+                firstPacket: ByteArray?,
+            ): Int = try {
+                cb.judgeFlow(
+                    ipProtocol,
+                    sourceAddress.orEmpty(),
+                    sourcePort,
+                    destinationAddress.orEmpty(),
+                    destinationPort,
+                    firstPacket ?: ByteArray(0),
+                )
+            } catch (e: Exception) {
+                throw IllegalStateException(e.message ?: e.toString())
+            }
+
+            override fun getRedirectListener(): ParcelFileDescriptor = try {
+                ParcelFileDescriptor.adoptFd(cb.redirectListenerFileDescriptor())
+            } catch (e: Exception) {
+                throw IllegalStateException(e.message ?: e.toString())
+            }
+
+            override fun getRouteAddressSet(): ParcelFileDescriptor = try {
+                ParcelFileDescriptor.adoptFd(cb.routeAddressSetFileDescriptor())
+            } catch (e: Exception) {
+                throw IllegalStateException(e.message ?: e.toString())
+            }
+        }
+        val session = runBlocking(Dispatchers.IO) {
+            AutoRedirectRootClient.startAutoRedirect(opts, binderHandler)
+        }
+        return RootAutoRedirectSessionWrapper(session)
+    }
+
+    private class RootAutoRedirectSessionWrapper(
+        private val session: IAutoRedirectSession,
+    ) : AutoRedirectSession, IBinder.DeathRecipient {
+        init {
+            session.asBinder().linkToDeath(this, 0)
+        }
+
+        override fun binderDied() {
+            Logs.e("auto-redirect root service died, stopping service")
+            SagerNet.stopService()
+        }
+
+        override fun close() {
+            runCatching { session.asBinder().unlinkToDeath(this, 0) }
+            try {
+                session.close()
+            } catch (_: DeadObjectException) {
+            }
+        }
+
+        override fun updateRouteAddressSet() {
+            session.updateRouteAddressSet()
+        }
     }
 
     // nb4a interface

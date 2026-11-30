@@ -333,6 +333,9 @@
             android:foregroundServiceType="systemExempted"
             android:process=":bg"
             tools:ignore="ForegroundServicePermission" />
+        <service
+            android:name="io.nekohasekai.sagernet.root.AutoRedirectRootServer"
+            android:exported="false" />
 
         <service
             android:name="io.nekohasekai.sagernet.bg.VpnService"
