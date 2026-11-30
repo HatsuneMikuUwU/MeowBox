@@ -27,9 +27,16 @@ object LocalResolverImpl : LocalDNSTransport {
         return Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
     }
 
+    private fun resolveActiveNetwork() =
+        SagerNet.underlyingNetwork ?: if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            SagerNet.connectivity.activeNetwork
+        } else {
+            null
+        }
+
     override fun networkHandle(): Long {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            return SagerNet.underlyingNetwork?.networkHandle ?: 0
+            return resolveActiveNetwork()?.networkHandle ?: 0
         }
         return 0
     }
@@ -41,22 +48,36 @@ object LocalResolverImpl : LocalDNSTransport {
 
         val callback = object : DnsResolver.Callback<ByteArray> {
             override fun onAnswer(answer: ByteArray, rcode: Int) {
-                ctx.rawSuccess(answer)
+                try {
+                    if (rcode == 0) {
+                        ctx.rawSuccess(answer)
+                    } else {
+                        ctx.errorCode(rcode)
+                    }
+                } catch (e: Exception) {
+                    Logs.w(e)
+                    ctx.errnoCode(114514)
+                }
             }
 
             override fun onError(error: DnsResolver.DnsException) {
-                val cause = error.cause
-                if (cause is ErrnoException) {
-                    ctx.errnoCode(cause.errno)
-                } else {
-                    Logs.w(error)
+                try {
+                    val cause = error.cause
+                    if (cause is ErrnoException) {
+                        ctx.errnoCode(cause.errno)
+                    } else {
+                        Logs.w(error)
+                        ctx.errnoCode(114514)
+                    }
+                } catch (e: Exception) {
+                    Logs.w(e)
                     ctx.errnoCode(114514)
                 }
             }
         }
 
         DnsResolver.getInstance().rawQuery(
-            SagerNet.underlyingNetwork,
+            resolveActiveNetwork(),
             message,
             DnsResolver.FLAG_NO_RETRY,
             Dispatchers.IO.asExecutor(),
@@ -107,7 +128,7 @@ object LocalResolverImpl : LocalDNSTransport {
             }
             if (type != null) {
                 DnsResolver.getInstance().query(
-                    SagerNet.underlyingNetwork,
+                    resolveActiveNetwork(),
                     domain,
                     type,
                     DnsResolver.FLAG_NO_RETRY,
@@ -117,7 +138,7 @@ object LocalResolverImpl : LocalDNSTransport {
                 )
             } else {
                 DnsResolver.getInstance().query(
-                    SagerNet.underlyingNetwork,
+                    resolveActiveNetwork(),
                     domain,
                     DnsResolver.FLAG_NO_RETRY,
                     Dispatchers.IO.asExecutor(),
@@ -129,7 +150,7 @@ object LocalResolverImpl : LocalDNSTransport {
             runOnIoDispatcher {
                 // 老版本系统，继续用阻塞的 InetAddress
                 try {
-                    val u = SagerNet.underlyingNetwork
+                    val u = resolveActiveNetwork()
                     val answer = try {
                         u?.getAllByName(domain)
                     } catch (e: UnknownHostException) {

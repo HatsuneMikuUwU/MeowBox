@@ -7,7 +7,7 @@ import android.net.NetworkCapabilities
 import android.net.NetworkRequest
 import android.os.Build
 import android.os.Handler
-import android.os.Looper
+import android.os.HandlerThread
 import io.nekohasekai.sagernet.SagerNet
 import io.nekohasekai.sagernet.ktx.Logs
 import kotlinx.coroutines.CompletableDeferred
@@ -109,7 +109,9 @@ object DefaultNetworkListener {
             removeCapability(NetworkCapabilities.NET_CAPABILITY_CAPTIVE_PORTAL)
         }
     }.build()
-    private val mainHandler = Handler(Looper.getMainLooper())
+    private val callbackHandler by lazy {
+        Handler(HandlerThread("network-callback").apply { start() }.looper)
+    }
 
     /**
      * Unfortunately registerDefaultNetworkCallback is going to return VPN interface since Android P DP1:
@@ -127,14 +129,14 @@ object DefaultNetworkListener {
             when (Build.VERSION.SDK_INT) {
                 in 31..Int.MAX_VALUE -> @TargetApi(31) {
                     SagerNet.connectivity.registerBestMatchingNetworkCallback(
-                        request, Callback, mainHandler
+                        request, Callback, callbackHandler
                     )
                 }
                 in 28 until 31 -> @TargetApi(28) {  // we want REQUEST here instead of LISTEN
-                    SagerNet.connectivity.requestNetwork(request, Callback, mainHandler)
+                    SagerNet.connectivity.requestNetwork(request, Callback, callbackHandler)
                 }
                 in 26 until 28 -> @TargetApi(26) {
-                    SagerNet.connectivity.registerDefaultNetworkCallback(Callback, mainHandler)
+                    SagerNet.connectivity.registerDefaultNetworkCallback(Callback, callbackHandler)
                 }
                 in 24 until 26 -> @TargetApi(24) {
                     SagerNet.connectivity.registerDefaultNetworkCallback(Callback)
@@ -150,5 +152,9 @@ object DefaultNetworkListener {
         }
     }
 
-    private fun unregister() = SagerNet.connectivity.unregisterNetworkCallback(Callback)
+    private fun unregister() {
+        runCatching {
+            SagerNet.connectivity.unregisterNetworkCallback(Callback)
+        }
+    }
 }

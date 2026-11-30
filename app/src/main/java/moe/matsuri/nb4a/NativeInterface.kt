@@ -2,9 +2,10 @@ package moe.matsuri.nb4a
 
 import android.content.Context
 import android.net.ConnectivityManager
+import android.net.wifi.WifiInfo
 import android.net.wifi.WifiManager
 import android.os.Build
-import android.os.Build.VERSION_CODES
+import android.os.Process
 import androidx.annotation.RequiresApi
 import io.nekohasekai.sagernet.SagerNet
 import io.nekohasekai.sagernet.bg.ServiceNotification
@@ -42,9 +43,13 @@ class NativeInterface : BoxPlatformInterface, NB4AInterface {
     override fun findConnectionOwner(
         ipProto: Int, srcIp: String, srcPort: Int, destIp: String, destPort: Int
     ): Int {
-        return SagerNet.connectivity.getConnectionOwnerUid(
+        val uid = SagerNet.connectivity.getConnectionOwnerUid(
             ipProto, InetSocketAddress(srcIp, srcPort), InetSocketAddress(destIp, destPort)
         )
+        if (uid == Process.INVALID_UID) {
+            error("android: connection owner not found")
+        }
+        return uid
     }
 
     override fun packageNameByUid(uid: Int): String {
@@ -67,13 +72,31 @@ class NativeInterface : BoxPlatformInterface, NB4AInterface {
         return PackageCache[packageName] ?: 0
     }
 
-    // TODO: 'getter for connectionInfo: WifiInfo!' is deprecated
     @Suppress("DEPRECATION")
     override fun wifiState(): String {
-        val wifiManager =
-            app.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
-        val connectionInfo = wifiManager.connectionInfo
-        return "${connectionInfo.ssid},${connectionInfo.bssid}"
+        val connectionInfo: WifiInfo? = run {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                val activeNet = SagerNet.underlyingNetwork ?: SagerNet.connectivity.activeNetwork
+                val caps = activeNet?.let { SagerNet.connectivity.getNetworkCapabilities(it) }
+                (caps?.transportInfo as? WifiInfo)
+            } else {
+                null
+            }
+        } ?: run {
+            val wifiManager =
+                app.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
+            wifiManager?.connectionInfo
+        }
+        if (connectionInfo == null) return ","
+        var ssid = connectionInfo.ssid.orEmpty()
+        if (ssid == "<unknown ssid>") {
+            return ","
+        }
+        if (ssid.startsWith("\"") && ssid.endsWith("\"") && ssid.length >= 2) {
+            ssid = ssid.substring(1, ssid.length - 1)
+        }
+        val bssid = connectionInfo.bssid.orEmpty()
+        return "$ssid,$bssid"
     }
 
     // nb4a interface
