@@ -767,6 +767,9 @@ fun ConfigurationScreen(
                                         Triple(stringResource(R.string.action_amneziawg), Icons.Rounded.Shield) {
                                             context.startActivity(Intent(context, AmneziaWGSettingsActivity::class.java))
                                         },
+                                        Triple(stringResource(R.string.masterdnsvpn), Icons.Rounded.Public) {
+                                            context.startActivity(Intent(context, MasterDnsVPNSettingsActivity::class.java))
+                                        },
                                         Triple(stringResource(R.string.action_direct), Icons.Rounded.Public) {
                                             context.startActivity(Intent(context, DirectSettingsActivity::class.java))
                                         },

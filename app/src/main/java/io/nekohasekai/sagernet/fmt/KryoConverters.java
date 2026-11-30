@@ -37,6 +37,7 @@ import io.nekohasekai.sagernet.fmt.trojan_go.TrojanGoBean;
 import io.nekohasekai.sagernet.fmt.tuic.TuicBean;
 import io.nekohasekai.sagernet.fmt.juicity.JuicityBean;
 import io.nekohasekai.sagernet.fmt.v2ray.VMessBean;
+import io.nekohasekai.sagernet.fmt.masterdns.MasterDnsVPNBean;
 import io.nekohasekai.sagernet.fmt.wireguard.AmneziaWGBean;
 import io.nekohasekai.sagernet.fmt.wireguard.WireGuardBean;
 import io.nekohasekai.sagernet.ktx.KryosKt;
@@ -155,6 +156,12 @@ public class KryoConverters {
     public static AmneziaWGBean amneziaWGDeserialize(byte[] bytes) {
         if (JavaUtil.isEmpty(bytes)) return null;
         return deserialize(new AmneziaWGBean(), bytes);
+    }
+
+    @TypeConverter
+    public static MasterDnsVPNBean masterDnsVPNDeserialize(byte[] bytes) {
+        if (JavaUtil.isEmpty(bytes)) return null;
+        return deserialize(new MasterDnsVPNBean(), bytes);
     }
 
     @TypeConverter

@@ -48,6 +48,8 @@ import io.nekohasekai.sagernet.fmt.tuic.toUri
 import io.nekohasekai.sagernet.fmt.juicity.JuicityBean
 import io.nekohasekai.sagernet.fmt.juicity.toUri
 import io.nekohasekai.sagernet.fmt.v2ray.*
+import io.nekohasekai.sagernet.fmt.masterdns.MasterDnsVPNBean
+import io.nekohasekai.sagernet.fmt.masterdns.toUri
 import io.nekohasekai.sagernet.fmt.wireguard.AmneziaWGBean
 import io.nekohasekai.sagernet.fmt.wireguard.WireGuardBean
 import io.nekohasekai.sagernet.fmt.wireguard.buildAmneziaWGConfig
@@ -96,6 +98,7 @@ data class ProxyEntity(
     var sshBean: SSHBean? = null,
     var wgBean: WireGuardBean? = null,
     var awgBean: AmneziaWGBean? = null,
+    var masterDnsVPNBean: MasterDnsVPNBean? = null,
     var shadowTLSBean: ShadowTLSBean? = null,
     var anyTLSBean: AnyTLSBean? = null,
     var chainBean: ChainBean? = null,
@@ -145,6 +148,7 @@ data class ProxyEntity(
         const val TYPE_SHADOWQUIC = 33
         const val TYPE_CUSTOM_PLUGIN = 34
         const val TYPE_AWG = 35
+        const val TYPE_MASTERDNSVPN = 36
 
         const val TYPE_CONFIG = 998
         const val TYPE_NEKO = 999
@@ -228,6 +232,7 @@ data class ProxyEntity(
             TYPE_SSH -> sshBean = KryoConverters.sshDeserialize(byteArray)
             TYPE_WG -> wgBean = KryoConverters.wireguardDeserialize(byteArray)
             TYPE_AWG -> awgBean = KryoConverters.amneziaWGDeserialize(byteArray)
+            TYPE_MASTERDNSVPN -> masterDnsVPNBean = KryoConverters.masterDnsVPNDeserialize(byteArray)
             TYPE_TUIC -> tuicBean = KryoConverters.tuicDeserialize(byteArray)
             TYPE_JUICITY -> juicityBean = KryoConverters.juicityDeserialize(byteArray)
             TYPE_SHADOWTLS -> shadowTLSBean = KryoConverters.shadowTLSDeserialize(byteArray)
@@ -267,6 +272,7 @@ data class ProxyEntity(
             awgBean?.hasAmneziaWG3Options() == true -> "AmneziaWG 3.0"
             else -> "AmneziaWG"
         }
+        TYPE_MASTERDNSVPN -> "MasterDnsVPN"
         TYPE_TUIC -> "TUIC"
         TYPE_JUICITY -> "Juicity"
         TYPE_SHADOWTLS -> "ShadowTLS"
@@ -306,6 +312,7 @@ data class ProxyEntity(
             TYPE_SSH -> sshBean
             TYPE_WG -> wgBean
             TYPE_AWG -> awgBean
+            TYPE_MASTERDNSVPN -> masterDnsVPNBean
             TYPE_TUIC -> tuicBean
             TYPE_JUICITY -> juicityBean
             TYPE_SHADOWTLS -> shadowTLSBean
@@ -370,6 +377,7 @@ data class ProxyEntity(
             is SnellBean -> toUri()
             is TrustTunnelBean -> toUri()
             is AmneziaWGBean -> toAmneziaWGUri()
+            is MasterDnsVPNBean -> toUri()
             is ShadowQUICBean -> if (subProtocol == ShadowQUICBean.SUB_PROTOCOL_SHADOW_QUIC) toUri() else toUniversalLink()
             is NekoBean -> ""
             else -> toUniversalLink()
@@ -536,6 +544,7 @@ data class ProxyEntity(
         sshBean = null
         wgBean = null
         awgBean = null
+        masterDnsVPNBean = null
         tuicBean = null
         juicityBean = null
         shadowTLSBean = null
@@ -611,6 +620,11 @@ data class ProxyEntity(
             is AmneziaWGBean -> {
                 type = TYPE_AWG
                 awgBean = bean
+            }
+
+            is MasterDnsVPNBean -> {
+                type = TYPE_MASTERDNSVPN
+                masterDnsVPNBean = bean
             }
 
             is TuicBean -> {
@@ -724,6 +738,7 @@ data class ProxyEntity(
                 TYPE_SSH -> SSHSettingsActivity::class.java
                 TYPE_WG -> WireGuardSettingsActivity::class.java
                 TYPE_AWG -> AmneziaWGSettingsActivity::class.java
+                TYPE_MASTERDNSVPN -> MasterDnsVPNSettingsActivity::class.java
                 TYPE_TUIC -> TuicSettingsActivity::class.java
                 TYPE_JUICITY -> JuicitySettingsActivity::class.java
                 TYPE_SHADOWTLS -> ShadowTLSSettingsActivity::class.java

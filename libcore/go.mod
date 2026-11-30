@@ -17,6 +17,7 @@ require (
 	github.com/ulikunitz/xz v0.5.15
 	github.com/amnezia-vpn/amneziawg-go/v3 v3.0.0
 	github.com/exclavenetwork/sing-juicity v0.3.1
+	masterdnsvpn-go v0.0.0
 	github.com/xchacha20-poly1305/sing-trusttunnel v0.4.0-beta.1
 	github.com/sagernet/gomobile v0.1.13
 	golang.org/x/sys v0.50.0
@@ -102,3 +103,4 @@ require (
 
 replace github.com/sagernet/sing-box => ../../sing-box
 replace github.com/amnezia-vpn/amneziawg-go/v3 => ./third_party/amneziawg-go
+replace masterdnsvpn-go => ./third_party/MasterDnsVPN-plus

@@ -123,7 +123,7 @@ sealed interface PrefText {
 }
 
 enum class PrefFieldType {
-    SWITCH, EDIT_TEXT, LIST, CONFIG
+    SWITCH, EDIT_TEXT, LIST, CONFIG, ACTION
 }
 
 data class PrefFieldSpec(
@@ -155,6 +155,7 @@ fun ProtocolPreferenceComposeScreen(
     isKeyEnabled: (String, ComposePreferenceStore) -> Boolean = { _, _ -> true },
     resolveTitleRes: (String, ComposePreferenceStore) -> Int? = { _, _ -> null },
     resolveListOptions: (String, ComposePreferenceStore) -> Pair<List<String>, List<String>>? = { _, _ -> null },
+    onAction: (String) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -209,6 +210,16 @@ fun ProtocolPreferenceComposeScreen(
                                         position = pos,
                                     )
                                 }
+                                PrefFieldType.ACTION -> {
+                                    PrefActionRow(
+                                        title = titleStr,
+                                        summary = summaryStr,
+                                        icon = item.icon,
+                                        enabled = enabled,
+                                        position = pos,
+                                        onClick = { onAction(item.key) },
+                                    )
+                                }
                                 PrefFieldType.CONFIG -> {
                                     val value = store.getString(item.key, item.defaultValue)
                                     PrefActionRow(
@@ -261,7 +272,9 @@ fun ProtocolPreferenceComposeScreen(
                                         item.key.contains("Config", ignoreCase = true) ||
                                         item.key.equals("commandArgs", ignoreCase = true) ||
                                         item.key.equals("environment", ignoreCase = true) ||
-                                        item.key.equals("extraPaths", ignoreCase = true)
+                                        item.key.equals("extraPaths", ignoreCase = true) ||
+                                        item.key.equals("resolvers", ignoreCase = true) ||
+                                        item.key.equals("domains", ignoreCase = true)
                                     val dialogMsgStr = item.dialogMessage?.resolve()
 
                                     PureComposeEditTextRow(
@@ -1067,6 +1080,134 @@ object ProtocolPreferenceSchemas {
             items = listOf(
                 PrefFieldSpec(type = PrefFieldType.SWITCH, key = "randomTrailers", title = PrefText.Res(R.string.amneziawg_random_trailers), icon = Icons.Rounded.BlurOn, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
                 PrefFieldSpec(type = PrefFieldType.SWITCH, key = "disableCookies", title = PrefText.Res(R.string.amneziawg_disable_cookies), icon = Icons.Rounded.Security, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+            ),
+        ),
+    )
+
+
+    val MasterDnsVPN: List<PrefSectionSpec> = listOf(
+        PrefSectionSpec(
+            key = null,
+            title = null,
+            items = listOf(
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "name", title = PrefText.Res(R.string.profile_name), icon = Icons.Rounded.Badge),
+            ),
+        ),
+        PrefSectionSpec(
+            key = null,
+            title = PrefText.Res(R.string.masterdnsvpn),
+            items = listOf(
+                PrefFieldSpec(type = PrefFieldType.ACTION, key = "preset", title = PrefText.Res(R.string.masterdnsvpn_preset), icon = Icons.Rounded.Tune),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "domains", title = PrefText.Res(R.string.masterdnsvpn_domains), icon = Icons.Rounded.Public),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "encryptionKey", title = PrefText.Res(R.string.masterdnsvpn_encryption_key), icon = Icons.Rounded.Key),
+                PrefFieldSpec(type = PrefFieldType.LIST, key = "dataEncryptionMethod", title = PrefText.Res(R.string.masterdnsvpn_encryption_method), icon = Icons.Rounded.Security, defaultValue = "1", entriesRes = R.array.masterdnsvpn_encryption_method_entry, entryValuesRes = R.array.masterdnsvpn_encryption_method_value),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "resolvers", title = PrefText.Res(R.string.masterdnsvpn_dns_resolvers), icon = Icons.Rounded.Dns, summary = PrefText.Res(R.string.masterdnsvpn_dns_resolvers_summary)),
+                PrefFieldSpec(type = PrefFieldType.ACTION, key = "importResolvers", title = PrefText.Res(R.string.masterdnsvpn_import_dns_resolvers), icon = Icons.Rounded.SyncAlt),
+            ),
+        ),
+        PrefSectionSpec(
+            key = null,
+            title = PrefText.Res(R.string.masterdnsvpn_dns_cache),
+            items = listOf(
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "localDNSCacheMaxRecords", title = PrefText.Res(R.string.masterdnsvpn_local_dns_cache_max_records), icon = Icons.Rounded.Numbers, defaultValue = "10000"),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "localDNSCacheTTLSeconds", title = PrefText.Res(R.string.masterdnsvpn_local_dns_cache_ttl_seconds), icon = Icons.Rounded.Timer, defaultValue = "14400.0"),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "localDNSPendingTimeoutSeconds", title = PrefText.Res(R.string.masterdnsvpn_local_dns_pending_timeout_seconds), icon = Icons.Rounded.AvTimer, defaultValue = "300.0"),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "dnsResponseFragmentTimeoutSeconds", title = PrefText.Res(R.string.masterdnsvpn_dns_response_fragment_timeout_seconds), icon = Icons.Rounded.CallSplit, defaultValue = "60.0"),
+                PrefFieldSpec(type = PrefFieldType.SWITCH, key = "localDNSCachePersistToFile", title = PrefText.Res(R.string.masterdnsvpn_local_dns_cache_persist_to_file), icon = Icons.Rounded.Layers, defaultValue = "true"),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "localDNSCacheFlushIntervalSeconds", title = PrefText.Res(R.string.masterdnsvpn_local_dns_cache_flush_interval_seconds), icon = Icons.Rounded.Bolt, defaultValue = "60.0"),
+            ),
+        ),
+        PrefSectionSpec(
+            key = null,
+            title = PrefText.Res(R.string.masterdnsvpn_resolver_health),
+            items = listOf(
+                PrefFieldSpec(type = PrefFieldType.LIST, key = "resolverBalancingStrategy", title = PrefText.Res(R.string.masterdnsvpn_resolver_balancing_strategy), icon = Icons.Rounded.Hub, defaultValue = "2", entriesRes = R.array.masterdnsvpn_resolver_balancing_entry, entryValuesRes = R.array.masterdnsvpn_resolver_balancing_value),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "packetDuplicationCount", title = PrefText.Res(R.string.masterdnsvpn_packet_duplication_count), icon = Icons.Rounded.Numbers, defaultValue = "2"),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "setupPacketDuplicationCount", title = PrefText.Res(R.string.masterdnsvpn_setup_packet_duplication_count), icon = Icons.Rounded.SettingsInputComponent, defaultValue = "2"),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "streamResolverFailoverResendThreshold", title = PrefText.Res(R.string.masterdnsvpn_stream_resolver_failover_resend_threshold), icon = Icons.Rounded.SwapVert, defaultValue = "2"),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "streamResolverFailoverCooldown", title = PrefText.Res(R.string.masterdnsvpn_stream_resolver_failover_cooldown), icon = Icons.Rounded.Timer, defaultValue = "2.5"),
+                PrefFieldSpec(type = PrefFieldType.SWITCH, key = "recheckInactiveServersEnabled", title = PrefText.Res(R.string.masterdnsvpn_recheck_inactive_servers_enabled), icon = Icons.Rounded.VerifiedUser, defaultValue = "true"),
+                PrefFieldSpec(type = PrefFieldType.SWITCH, key = "autoDisableTimeoutServers", title = PrefText.Res(R.string.masterdnsvpn_auto_disable_timeout_servers), icon = Icons.Rounded.Lock, defaultValue = "true"),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "autoDisableTimeoutWindowSeconds", title = PrefText.Res(R.string.masterdnsvpn_auto_disable_timeout_window_seconds), icon = Icons.Rounded.AvTimer, defaultValue = "30.0"),
+                PrefFieldSpec(type = PrefFieldType.SWITCH, key = "baseEncodeData", title = PrefText.Res(R.string.masterdnsvpn_base_encode_data), icon = Icons.Rounded.Code, defaultValue = "false"),
+            ),
+        ),
+        PrefSectionSpec(
+            key = null,
+            title = PrefText.Res(R.string.masterdnsvpn_compression),
+            items = listOf(
+                PrefFieldSpec(type = PrefFieldType.LIST, key = "uploadCompressionType", title = PrefText.Res(R.string.masterdnsvpn_upload_compression_type), icon = Icons.Rounded.SwapVert, defaultValue = "0", entriesRes = R.array.masterdnsvpn_compression_entry, entryValuesRes = R.array.masterdnsvpn_compression_value),
+                PrefFieldSpec(type = PrefFieldType.LIST, key = "downloadCompressionType", title = PrefText.Res(R.string.masterdnsvpn_download_compression_type), icon = Icons.Rounded.Layers, defaultValue = "0", entriesRes = R.array.masterdnsvpn_compression_entry, entryValuesRes = R.array.masterdnsvpn_compression_value),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "compressionMinSize", title = PrefText.Res(R.string.masterdnsvpn_compression_min_size), icon = Icons.Rounded.Straighten, defaultValue = "120"),
+            ),
+        ),
+        PrefSectionSpec(
+            key = null,
+            title = PrefText.Res(R.string.masterdnsvpn_mtu_discovery),
+            items = listOf(
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "minUploadMTU", title = PrefText.Res(R.string.masterdnsvpn_min_upload_mtu), icon = Icons.Rounded.Straighten, defaultValue = "38"),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "minDownloadMTU", title = PrefText.Res(R.string.masterdnsvpn_min_download_mtu), icon = Icons.Rounded.Speed, defaultValue = "100"),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "maxUploadMTU", title = PrefText.Res(R.string.masterdnsvpn_max_upload_mtu), icon = Icons.Rounded.Traffic, defaultValue = "150"),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "maxDownloadMTU", title = PrefText.Res(R.string.masterdnsvpn_max_download_mtu), icon = Icons.Rounded.Bolt, defaultValue = "500"),
+                PrefFieldSpec(type = PrefFieldType.SWITCH, key = "autoRemoveLowMTUServers", title = PrefText.Res(R.string.masterdnsvpn_auto_remove_low_mtu_servers), icon = Icons.Rounded.AdminPanelSettings, defaultValue = "true"),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "mtuTestRetries", title = PrefText.Res(R.string.masterdnsvpn_mtu_test_retries), icon = Icons.Rounded.Numbers, defaultValue = "2"),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "mtuTestTimeout", title = PrefText.Res(R.string.masterdnsvpn_mtu_test_timeout), icon = Icons.Rounded.Timer, defaultValue = "2.0"),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "mtuTestParallelism", title = PrefText.Res(R.string.masterdnsvpn_mtu_test_parallelism), icon = Icons.Rounded.Hub, defaultValue = "16"),
+            ),
+        ),
+        PrefSectionSpec(
+            key = null,
+            title = PrefText.Res(R.string.masterdnsvpn_runtime),
+            items = listOf(
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "rxTxWorkers", title = PrefText.Res(R.string.masterdnsvpn_rx_tx_workers), icon = Icons.Rounded.Build, defaultValue = "4"),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "tunnelProcessWorkers", title = PrefText.Res(R.string.masterdnsvpn_tunnel_process_workers), icon = Icons.Rounded.Extension, defaultValue = "0"),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "tunnelPacketTimeoutSeconds", title = PrefText.Res(R.string.masterdnsvpn_tunnel_packet_timeout_seconds), icon = Icons.Rounded.Timer, defaultValue = "10.0"),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "dispatcherIdlePollIntervalSeconds", title = PrefText.Res(R.string.masterdnsvpn_dispatcher_idle_poll_interval_seconds), icon = Icons.Rounded.AvTimer, defaultValue = "0.02"),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "rxChannelSize", title = PrefText.Res(R.string.masterdnsvpn_rx_channel_size), icon = Icons.Rounded.Numbers, defaultValue = "4096"),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "socksUDPAssociateReadTimeoutSeconds", title = PrefText.Res(R.string.masterdnsvpn_socks_udp_associate_read_timeout_seconds), icon = Icons.Rounded.LockOpen, defaultValue = "30.0"),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "clientTerminalStreamRetentionSeconds", title = PrefText.Res(R.string.masterdnsvpn_client_terminal_stream_retention_seconds), icon = Icons.Rounded.BookmarkBorder, defaultValue = "45.0"),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "clientCancelledSetupRetentionSeconds", title = PrefText.Res(R.string.masterdnsvpn_client_cancelled_setup_retention_seconds), icon = Icons.Rounded.Title, defaultValue = "120.0"),
+            ),
+        ),
+        PrefSectionSpec(
+            key = null,
+            title = PrefText.Res(R.string.masterdnsvpn_session_ping),
+            items = listOf(
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "sessionInitRetryBaseSeconds", title = PrefText.Res(R.string.masterdnsvpn_session_init_retry_base_seconds), icon = Icons.Rounded.Timer, defaultValue = "1.0"),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "sessionInitRetryStepSeconds", title = PrefText.Res(R.string.masterdnsvpn_session_init_retry_step_seconds), icon = Icons.Rounded.AvTimer, defaultValue = "1.0"),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "sessionInitRetryLinearAfter", title = PrefText.Res(R.string.masterdnsvpn_session_init_retry_linear_after), icon = Icons.Rounded.Numbers, defaultValue = "5"),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "sessionInitRetryMaxSeconds", title = PrefText.Res(R.string.masterdnsvpn_session_init_retry_max_seconds), icon = Icons.Rounded.Speed, defaultValue = "60.0"),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "sessionInitBusyRetryIntervalSeconds", title = PrefText.Res(R.string.masterdnsvpn_session_init_busy_retry_interval_seconds), icon = Icons.Rounded.Tune, defaultValue = "60.0"),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "sessionInitRacingCount", title = PrefText.Res(R.string.masterdnsvpn_session_init_racing_count), icon = Icons.Rounded.Bolt, defaultValue = "3"),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "pingAggressiveIntervalSeconds", title = PrefText.Res(R.string.masterdnsvpn_ping_aggressive_interval_seconds), icon = Icons.Rounded.Traffic, defaultValue = "0.1"),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "pingLazyIntervalSeconds", title = PrefText.Res(R.string.masterdnsvpn_ping_lazy_interval_seconds), icon = Icons.Rounded.BlurOn, defaultValue = "0.75"),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "pingCooldownIntervalSeconds", title = PrefText.Res(R.string.masterdnsvpn_ping_cooldown_interval_seconds), icon = Icons.Rounded.SwapVert, defaultValue = "2.0"),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "pingColdIntervalSeconds", title = PrefText.Res(R.string.masterdnsvpn_ping_cold_interval_seconds), icon = Icons.Rounded.SyncAlt, defaultValue = "15.0"),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "pingWarmThresholdSeconds", title = PrefText.Res(R.string.masterdnsvpn_ping_warm_threshold_seconds), icon = Icons.Rounded.CallSplit, defaultValue = "8.0"),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "pingCoolThresholdSeconds", title = PrefText.Res(R.string.masterdnsvpn_ping_cool_threshold_seconds), icon = Icons.Rounded.Hub, defaultValue = "20.0"),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "pingColdThresholdSeconds", title = PrefText.Res(R.string.masterdnsvpn_ping_cold_threshold_seconds), icon = Icons.Rounded.MyLocation, defaultValue = "30.0"),
+            ),
+        ),
+        PrefSectionSpec(
+            key = null,
+            title = PrefText.Res(R.string.masterdnsvpn_arq),
+            items = listOf(
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "maxPacketsPerBatch", title = PrefText.Res(R.string.masterdnsvpn_max_packets_per_batch), icon = Icons.Rounded.Layers, defaultValue = "8"),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "arqWindowSize", title = PrefText.Res(R.string.masterdnsvpn_arq_window_size), icon = Icons.Rounded.Straighten, defaultValue = "600"),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "arqInitialRTOSeconds", title = PrefText.Res(R.string.masterdnsvpn_arq_initial_rto_seconds), icon = Icons.Rounded.Timer, defaultValue = "1.0"),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "arqMaxRTOSeconds", title = PrefText.Res(R.string.masterdnsvpn_arq_max_rto_seconds), icon = Icons.Rounded.AvTimer, defaultValue = "5.0"),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "arqControlInitialRTOSeconds", title = PrefText.Res(R.string.masterdnsvpn_arq_control_initial_rto_seconds), icon = Icons.Rounded.Tune, defaultValue = "0.5"),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "arqControlMaxRTOSeconds", title = PrefText.Res(R.string.masterdnsvpn_arq_control_max_rto_seconds), icon = Icons.Rounded.Speed, defaultValue = "3.0"),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "arqMaxControlRetries", title = PrefText.Res(R.string.masterdnsvpn_arq_max_control_retries), icon = Icons.Rounded.Numbers, defaultValue = "400"),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "arqInactivityTimeoutSeconds", title = PrefText.Res(R.string.masterdnsvpn_arq_inactivity_timeout_seconds), icon = Icons.Rounded.Lock, defaultValue = "1800.0"),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "arqDataPacketTTLSeconds", title = PrefText.Res(R.string.masterdnsvpn_arq_data_packet_ttl_seconds), icon = Icons.Rounded.Bolt, defaultValue = "2400.0"),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "arqControlPacketTTLSeconds", title = PrefText.Res(R.string.masterdnsvpn_arq_control_packet_ttl_seconds), icon = Icons.Rounded.Security, defaultValue = "1200.0"),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "arqMaxDataRetries", title = PrefText.Res(R.string.masterdnsvpn_arq_max_data_retries), icon = Icons.Rounded.VerifiedUser, defaultValue = "1200"),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "arqDataNackMaxGap", title = PrefText.Res(R.string.masterdnsvpn_arq_data_nack_max_gap), icon = Icons.Rounded.CallSplit, defaultValue = "16"),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "arqDataNackInitialDelaySeconds", title = PrefText.Res(R.string.masterdnsvpn_arq_data_nack_initial_delay_seconds), icon = Icons.Rounded.BlurOn, defaultValue = "0.1"),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "arqDataNackRepeatSeconds", title = PrefText.Res(R.string.masterdnsvpn_arq_data_nack_repeat_seconds), icon = Icons.Rounded.SyncAlt, defaultValue = "1.0"),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "arqTerminalDrainTimeoutSeconds", title = PrefText.Res(R.string.masterdnsvpn_arq_terminal_drain_timeout_seconds), icon = Icons.Rounded.LockOpen, defaultValue = "120.0"),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = "arqTerminalAckWaitTimeoutSeconds", title = PrefText.Res(R.string.masterdnsvpn_arq_terminal_ack_wait_timeout_seconds), icon = Icons.Rounded.Person, defaultValue = "90.0"),
             ),
         ),
     )

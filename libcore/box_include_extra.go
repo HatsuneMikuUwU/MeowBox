@@ -3,6 +3,7 @@ package libcore
 import (
 	"libcore/plugin/awg"
 	"libcore/plugin/juicity"
+	"libcore/plugin/masterdnsvpn"
 	"libcore/plugin/trusttunnel"
 
 	"github.com/sagernet/sing-box/adapter/endpoint"
@@ -22,6 +23,7 @@ func registerPreviewOutbounds(registry *outbound.Registry) {
 	snell.RegisterOutbound(registry)
 	tailscale.RegisterTailcatOutbound(registry)
 	juicity.RegisterOutbound(registry)
+	masterdnsvpn.RegisterOutbound(registry)
 	trusttunnel.RegisterOutbound(registry)
 	registerNaiveOutbound(registry)
 }

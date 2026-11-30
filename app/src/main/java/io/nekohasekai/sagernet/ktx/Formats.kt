@@ -19,6 +19,7 @@ import io.nekohasekai.sagernet.fmt.trojan_go.parseTrojanGo
 import io.nekohasekai.sagernet.fmt.v2ray.parseV2Ray
 import io.nekohasekai.sagernet.fmt.shadowquic.parseShadowQUIC
 import io.nekohasekai.sagernet.fmt.trusttunnel.parseTrustTunnel
+import io.nekohasekai.sagernet.fmt.masterdns.parseStormDns
 import io.nekohasekai.sagernet.fmt.wireguard.AmneziaWGBean
 import io.nekohasekai.sagernet.fmt.wireguard.WireGuardBean
 import io.nekohasekai.sagernet.fmt.wireguard.applyAmneziaWG3Options
@@ -272,6 +273,13 @@ suspend fun parseProxies(text: String): List<AbstractBean> {
                 Logs.w(it)
             }
         
+        } else if (startsWith("stormdns://", ignoreCase = true)) {
+            Logs.d("Try parse stormdns link: $this")
+            runCatching {
+                entities.add(parseStormDns(this))
+            }.onFailure {
+                Logs.w(it)
+            }
         } else if (startsWith("wg://", ignoreCase = true) ||
             startsWith("wireguard://", ignoreCase = true)
         ) {

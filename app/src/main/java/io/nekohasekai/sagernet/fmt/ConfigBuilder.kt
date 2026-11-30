@@ -47,6 +47,8 @@ import io.nekohasekai.sagernet.fmt.tailscale.TailcatBean
 import io.nekohasekai.sagernet.fmt.tailscale.TailscaleBean
 import io.nekohasekai.sagernet.fmt.tailscale.buildSingBoxEndpointTailscaleBean
 import io.nekohasekai.sagernet.fmt.tailscale.buildSingBoxOutboundTailcatBean
+import io.nekohasekai.sagernet.fmt.masterdns.MasterDnsVPNBean
+import io.nekohasekai.sagernet.fmt.masterdns.buildSingBoxOutboundMasterDnsVPNBean
 import io.nekohasekai.sagernet.fmt.wireguard.AmneziaWGBean
 import io.nekohasekai.sagernet.fmt.wireguard.WireGuardBean
 import io.nekohasekai.sagernet.fmt.wireguard.buildSingBoxEndpointAwgBean
@@ -538,6 +540,9 @@ fun buildConfig(
 
                         is AmneziaWGBean ->
                             buildSingBoxEndpointAwgBean(bean)
+
+                        is MasterDnsVPNBean ->
+                            buildSingBoxOutboundMasterDnsVPNBean(bean, proxyEntity.id)
 
                         is SSHBean ->
                             buildSingBoxOutboundSSHBean(bean)

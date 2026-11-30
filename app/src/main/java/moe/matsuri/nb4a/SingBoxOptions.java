@@ -4180,6 +4180,17 @@ public class SingBoxOptions {
 
     }
 
+
+    public static class Outbound_MasterDnsVPNOptions extends Outbound {
+
+        public String config;
+
+        public List<String> resolvers;
+
+        public String profile_dir;
+
+    }
+
     public static class Outbound_HysteriaOptions extends Outbound {
 
         // Generate note: nested type DialerOptions

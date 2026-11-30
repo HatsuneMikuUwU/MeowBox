@@ -9,6 +9,7 @@ object Type {
     const val TextToInt = 1
     const val Int = 2
     const val Bool = 3
+    const val TextToDouble = 4
 }
 
 class PreferenceBinding(
@@ -33,9 +34,11 @@ class PreferenceBinding(
     }
 
     fun readStringToIntFromCache(): Int {
-        val value = DataStore.profileCacheStore.getString(cacheName)?.toIntOrNull() ?: 0
-//        Logs.d("readStringToIntFromCache $value $cacheName -> $fieldName")
-        return value
+        return DataStore.profileCacheStore.getString(cacheName)?.toIntOrNull() ?: 0
+    }
+
+    fun readStringToDoubleFromCache(): Double {
+        return DataStore.profileCacheStore.getString(cacheName)?.trim()?.replace(',', '.')?.toDoubleOrNull() ?: 0.0
     }
 
     fun fromCache() {
@@ -51,6 +54,7 @@ class PreferenceBinding(
             Type.TextToInt -> f.set(bean, readStringToIntFromCache())
             Type.Int -> f.set(bean, readIntFromCache())
             Type.Bool -> f.set(bean, readBoolFromCache())
+            Type.TextToDouble -> f.set(bean, readStringToDoubleFromCache())
         }
     }
 
@@ -66,13 +70,11 @@ class PreferenceBinding(
         when (type) {
             Type.Text -> {
                 if (value is String) {
-//                    Logs.d("writeToCache TEXT $value $cacheName -> $fieldName")
                     DataStore.profileCacheStore.putString(cacheName, value)
                 }
             }
             Type.TextToInt -> {
                 if (value is Int) {
-//                    Logs.d("writeToCache TEXT2INT $value $cacheName -> $fieldName")
                     DataStore.profileCacheStore.putString(cacheName, value.toString())
                 }
             }
@@ -84,6 +86,11 @@ class PreferenceBinding(
             Type.Bool -> {
                 if (value is Boolean) {
                     DataStore.profileCacheStore.putBoolean(cacheName, value)
+                }
+            }
+            Type.TextToDouble -> {
+                if (value is Double) {
+                    DataStore.profileCacheStore.putString(cacheName, value.toString())
                 }
             }
         }
