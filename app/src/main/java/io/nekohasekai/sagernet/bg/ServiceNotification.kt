@@ -138,18 +138,18 @@ class ServiceNotification(
     }
 
     init {
-        service as Context
+        val context = service as Context
 
         Theme.apply(app)
-        Theme.apply(service)
+        Theme.apply(context)
         val themeBgColor = DataStore.notificationBgColor.takeIf { it != 0 }
-            ?: runCatching { resolveNotificationColors(service, Appearance.settings.value).first }.getOrNull()
-            ?: service.getColorAttr(R.attr.colorPrimary)
+            ?: runCatching { resolveNotificationColors(context, Appearance.settings.value).first }.getOrNull()
+            ?: context.getColorAttr(R.attr.colorPrimary)
         builder.setColor(themeBgColor)
         builder.setColorized(true)
 
         ContextCompat.registerReceiver(
-            service,
+            context,
             this,
             IntentFilter().apply {
                 addAction(Intent.ACTION_SCREEN_ON)
