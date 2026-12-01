@@ -1,6 +1,0 @@
-# Enforce LF line endings for shell scripts so Linux/CI never fails with CRLF
-*.sh text eol=lf
-*.env text eol=lf
-run text eol=lf
-gradlew text eol=lf
-Makefile text eol=lf

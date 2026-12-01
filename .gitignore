@@ -19,9 +19,3 @@ jniLibs/
 # submodules
 /external
 .hev-build/
-
-# build/ci outputs
-upload_apks/
-golang_status
-libcore_status
-hev_status

@@ -115,7 +115,7 @@ dependencies {
 
 val buildHevTun = tasks.register("buildHevTun") {
     val hevAbis = listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
-    val scriptPath = rootProject.file("buildScript/hevtun.sh").absolutePath
+    val scriptPath = rootProject.file("buildScript/compile-hevtun.sh").absolutePath
     val workDir = rootProject.projectDir
     doLast {
         val missing = hevAbis.any { !file("src/main/jniLibs/$it/libhev-socks5-tunnel.so").exists() || !file("src/main/jniLibs/$it/libroottun.so").exists() }
@@ -126,7 +126,7 @@ val buildHevTun = tasks.register("buildHevTun") {
                 .start()
             val exitCode = proc.waitFor()
             if (exitCode != 0) {
-                throw GradleException("hevtun.sh failed with exit code $exitCode")
+                throw GradleException("compile-hevtun.sh failed with exit code $exitCode")
             }
         }
     }

@@ -1,36 +1,134 @@
 name: Release Build
-
 on:
   workflow_dispatch:
     inputs:
       tag:
         description: "Release Tag"
         required: true
-        type: string
       publish:
-        description: "Skip publish if set to 'y'"
+        description: "Publish: If want ignore"
         required: false
-        type: string
-        default: ""
-
 jobs:
   libcore:
-    uses: ./.github/workflows/_libcore.yml
-    with:
-      run_tests: true
-
+    name: Native Build (LibCore)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - name: Golang Status
+        run: find buildScript/lib/core buildScript/init/env_ndk.sh libcore/*.sh | sort | xargs cat | sha1sum > golang_status
+      - name: Libcore Status
+        run: git ls-files libcore | sort | xargs cat | sha1sum > libcore_status
+      - name: LibCore Cache
+        id: cache
+        uses: actions/cache@v6
+        with:
+          path: app/libs/libcore.aar
+          key: libcore-go1274-ndk30-${{ hashFiles('golang_status', 'libcore_status') }}
+      - name: Install Golang
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/setup-go@v7
+        with:
+          go-version: '1.27.4'
+          cache: false
+      - name: Setup Android NDK
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          source buildScript/lib/core/config.sh
+          ndk_dir="${ANDROID_HOME}/ndk/${ANDROID_NDK_VERSION}"
+          if [ ! -f "${ndk_dir}/source.properties" ]; then
+            sdkmanager="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+            yes | "${sdkmanager}" --licenses >/dev/null || true
+            "${sdkmanager}" --install "ndk;${ANDROID_NDK_VERSION}" >/dev/null
+          fi
+          test -f "${ndk_dir}/source.properties"
+      - name: Native Build
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: ./run lib build_libcore
+      - name: Upload LibCore Artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: libcore-aar
+          path: app/libs/libcore.aar
+          retention-days: 1
   build:
-    needs: libcore
-    uses: ./.github/workflows/_apk.yml
-    with:
-      gradle_task: app:assembleOssRelease
-      artifact_version: ${{ inputs.tag }}
-      sign: true
-    secrets: inherit
-
+    name: Build OSS APK
+    runs-on: ubuntu-latest
+    needs:
+      - libcore
+    outputs:
+      artifact_name: ${{ steps.gradle_build.outputs.artifact_name }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - name: Download LibCore Artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: libcore-aar
+          path: app/libs
+      - name: HevTun Status
+        run: |
+          git submodule status hev-socks5-tunnel > hev_status
+          cat buildScript/build_hevtun.sh | sha1sum >> hev_status
+      - name: HevTun Cache
+        uses: actions/cache@v6
+        with:
+          path: |
+            app/src/main/jniLibs/arm64-v8a/libhev-socks5-tunnel.so
+            app/src/main/jniLibs/armeabi-v7a/libhev-socks5-tunnel.so
+            app/src/main/jniLibs/x86/libhev-socks5-tunnel.so
+            app/src/main/jniLibs/x86_64/libhev-socks5-tunnel.so
+            app/src/main/jniLibs/arm64-v8a/libroottun.so
+            app/src/main/jniLibs/armeabi-v7a/libroottun.so
+            app/src/main/jniLibs/x86/libroottun.so
+            app/src/main/jniLibs/x86_64/libroottun.so
+          key: hevtun-${{ hashFiles('hev_status') }}
+      - name: Gradle Dependencies Cache
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches/modules-2/files-2.1
+            ~/.gradle/wrapper
+          key: gradle-deps-${{ hashFiles('**/*.gradle.kts', 'gradle/wrapper/gradle-wrapper.properties') }}
+      - name: Gradle Build
+        id: gradle_build
+        env:
+          BUILD_PLUGIN: none
+          RELEASE_TAG: ${{ github.event.inputs.tag }}
+        run: |
+          echo "sdk.dir=${ANDROID_HOME}" > local.properties
+          export LOCAL_PROPERTIES="${{ secrets.LOCAL_PROPERTIES }}"
+          ./run init action gradle
+          KEYSTORE_PASS="${{ secrets.KEYSTORE_PASS }}" ALIAS_NAME="${{ secrets.ALIAS_NAME }}" ALIAS_PASS="${{ secrets.ALIAS_PASS }}" ./gradlew app:assembleOssRelease
+          VERSION_NAME=$(grep -E '^VERSION_NAME=' nb4a.properties | cut -d'=' -f2- | tr -d '\r')
+          VER="${RELEASE_TAG:-v${VERSION_NAME#v}}"
+          ARTIFACT_NAME="MeowBox-${VER}"
+          mkdir -p upload_apks
+          while IFS= read -r -d '' apk; do
+            base=$(basename "$apk")
+            case "$base" in
+              *arm64-v8a*) abi="arm64-v8a" ;;
+              *armeabi-v7a*) abi="armeabi-v7a" ;;
+              *x86_64*) abi="x86_64" ;;
+              *x86*) abi="x86" ;;
+              *) abi="universal" ;;
+            esac
+            cp "$apk" "upload_apks/MeowBox-${VER}-${abi}.apk"
+          done < <(find app/build/outputs/apk -name '*.apk' -print0)
+          ls -la upload_apks/*.apk
+          echo "artifact_name=${ARTIFACT_NAME}" >> "$GITHUB_OUTPUT"
+      - name: Upload Artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.gradle_build.outputs.artifact_name }}
+          path: upload_apks/*.apk
   publish:
     name: Publish Release
-    if: inputs.publish != 'y'
+    if: github.event.inputs.publish != 'y'
     runs-on: ubuntu-latest
     needs: build
     permissions:
@@ -40,20 +138,20 @@ jobs:
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
-
       - name: Download Artifacts
         uses: actions/download-artifact@v8
         with:
           name: ${{ needs.build.outputs.artifact_name }}
-          path: apks
-
+          path: artifacts
+      - name: Prepare APKs
+        run: |
+          mkdir -p apks
+          find artifacts -name "*.apk" -exec cp {} apks/ \;
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ inputs.tag }}
+          RELEASE_TAG: ${{ github.event.inputs.tag }}
         run: |
-          set -euo pipefail
-          ls -la apks/*.apk
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release delete "$RELEASE_TAG" --yes --cleanup-tag || true
           fi

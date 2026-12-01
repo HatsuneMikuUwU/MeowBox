@@ -11,7 +11,6 @@ private val Project.android get() = extensions.getByName<ApplicationExtension>("
 
 private lateinit var metadata: Properties
 private lateinit var localProperties: Properties
-private lateinit var toolchainVersions: Map<String, String>
 
 fun Project.requireMetadata(): Properties {
     if (!::metadata.isInitialized) {
@@ -20,21 +19,6 @@ fun Project.requireMetadata(): Properties {
         }
     }
     return metadata
-}
-
-fun Project.requireToolchainVersions(): Map<String, String> {
-    if (!::toolchainVersions.isInitialized) {
-        val envFile = rootProject.file("buildScript/versions.env")
-        val regex = Regex("""^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)="([^"]*)"\s*$""")
-        toolchainVersions = if (envFile.exists()) {
-            envFile.readLines().mapNotNull { line ->
-                regex.matchEntire(line)?.let { m -> m.groupValues[1] to m.groupValues[2] }
-            }.toMap()
-        } else {
-            emptyMap()
-        }
-    }
-    return toolchainVersions
 }
 
 fun Project.requireLocalProperties(): Properties {
@@ -51,19 +35,15 @@ fun Project.requireLocalProperties(): Properties {
 }
 
 fun Project.setupCommon() {
-    val versions = requireToolchainVersions()
-    val resolvedNdk = versions["ANDROID_NDK_VERSION"] ?: "30.0.16248370"
-    val resolvedMinSdk = versions["ANDROID_MIN_API"]?.toIntOrNull() ?: 24
-
     android.apply {
         compileSdk {
             version = release(37) {
                 minorApiLevel = 2
             }
         }
-        ndkVersion = resolvedNdk
+        ndkVersion = "30.0.16248370"
         defaultConfig {
-            minSdk = resolvedMinSdk
+            minSdk = 24
             targetSdk = 37
         }
         buildTypes {
