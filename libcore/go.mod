@@ -106,3 +106,5 @@ require (
 replace github.com/sagernet/sing-box => ../../sing-box
 replace github.com/amnezia-vpn/amneziawg-go/v3 => ./third_party/amneziawg-go
 replace masterdnsvpn-go => ./third_party/MasterDnsVPN-plus
+replace github.com/exclavenetwork/sing-juicity => ../../sing-juicity
+replace github.com/xchacha20-poly1305/sing-trusttunnel => ../../sing-trusttunnel
