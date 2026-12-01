@@ -15,6 +15,7 @@ import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -114,6 +115,7 @@ import androidx.compose.material.icons.rounded.WifiTethering
 import io.nekohasekai.sagernet.ktx.triggerFullRestart
 import io.nekohasekai.sagernet.ui.AppManagerActivity
 import io.nekohasekai.sagernet.ui.components.ExpressiveGroupPosition
+import io.nekohasekai.sagernet.ui.components.AppMotion
 import io.nekohasekai.sagernet.ui.components.BlurContentBox
 import io.nekohasekai.sagernet.ui.components.FloatingTopBar
 import io.nekohasekai.sagernet.ui.components.LocalTopInset
@@ -369,6 +371,7 @@ fun SettingsScreen(
             // Route Settings
             item {
                 PrefCategory(titleRes = R.string.cag_route) {
+                    val proxyAppsEnabled = store.getBoolean(Key.PROXY_APPS, false)
                     StoreSwitchPref(
                         store = store,
                         key = Key.PROXY_APPS,
@@ -376,12 +379,26 @@ fun SettingsScreen(
                         summaryRes = R.string.proxied_apps_summary,
                         icon = Icons.Rounded.Apps,
                         position = ExpressiveGroupPosition.TOP,
-                        onChanged = { newVal ->
-                            context.startActivity(Intent(context, AppManagerActivity::class.java))
-                            if (newVal) DataStore.dirty = true
+                        onChanged = { _ ->
+                            DataStore.dirty = true
+                            notifyNeedReload()
                             true
                         },
                     )
+                    AnimatedVisibility(
+                        visible = proxyAppsEnabled,
+                        enter = AppMotion.expandEnter(),
+                        exit = AppMotion.expandExit(),
+                    ) {
+                        PrefActionRow(
+                            title = stringResource(R.string.apps),
+                            summary = stringResource(R.string.proxied_apps_summary),
+                            icon = Icons.Rounded.Apps,
+                            onClick = {
+                                context.startActivity(Intent(context, AppManagerActivity::class.java))
+                            },
+                        )
+                    }
                     StoreSwitchPref(
                         store = store,
                         key = Key.BYPASS_LAN,
