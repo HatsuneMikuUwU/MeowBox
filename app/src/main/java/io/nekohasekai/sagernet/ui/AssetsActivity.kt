@@ -78,25 +78,83 @@ import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.zip.ZipInputStream
 
 class AssetsActivity : ThemedActivity() {
 
-    private val builtInAssets = setOf("geoip.db", "geosite.db")
+    private val builtInAssets = setOf("geoip", "geosite")
 
     private fun resolveProviderUrls(): Pair<String, String> = when (DataStore.rulesProvider) {
-        1 -> "https://github.com/soffchen/sing-geoip/releases/latest/download/geoip.db" to
-            "https://github.com/soffchen/sing-geosite/releases/latest/download/geosite.db"
-        2 -> "https://github.com/Chocolate4U/Iran-sing-box-rules/releases/latest/download/geoip.db" to
-            "https://github.com/Chocolate4U/Iran-sing-box-rules/releases/latest/download/geosite.db"
-        3 -> "https://github.com/L11R/Antizapret-sing-box-geo/releases/latest/download/geoip.db" to
-            "https://github.com/L11R/Antizapret-sing-box-geo/releases/latest/download/geosite.db"
+        1 -> "https://codeload.github.com/1715173329/sing-geoip/tar.gz/refs/heads/rule-set" to
+            "https://codeload.github.com/1715173329/sing-geosite/tar.gz/refs/heads/rule-set"
+        2 -> "https://codeload.github.com/Chocolate4U/Iran-sing-box-rules/tar.gz/refs/heads/rule-set" to
+            "https://codeload.github.com/Chocolate4U/Iran-sing-box-rules/tar.gz/refs/heads/rule-set"
+        3 -> "https://github.com/runetfreedom/russia-v2ray-rules-dat/releases/latest/download/sing-box.zip" to
+            "https://github.com/runetfreedom/russia-v2ray-rules-dat/releases/latest/download/sing-box.zip"
         4 -> DataStore.rulesGeoipUrl.trim().ifEmpty {
-            "https://github.com/SagerNet/sing-geoip/releases/latest/download/geoip.db"
+            "https://codeload.github.com/SagerNet/sing-geoip/tar.gz/refs/heads/rule-set"
         } to DataStore.rulesGeositeUrl.trim().ifEmpty {
-            "https://github.com/SagerNet/sing-geosite/releases/latest/download/geosite.db"
+            "https://codeload.github.com/SagerNet/sing-geosite/tar.gz/refs/heads/rule-set"
         }
-        else -> "https://github.com/SagerNet/sing-geoip/releases/latest/download/geoip.db" to
-            "https://github.com/SagerNet/sing-geosite/releases/latest/download/geosite.db"
+        else -> "https://codeload.github.com/SagerNet/sing-geoip/tar.gz/refs/heads/rule-set" to
+            "https://codeload.github.com/SagerNet/sing-geosite/tar.gz/refs/heads/rule-set"
+    }
+
+    private fun unpackSrsZip(zipFile: File, geoDir: File) {
+        geoDir.mkdirs()
+        ZipInputStream(zipFile.inputStream().buffered()).use { zis ->
+            var entry = zis.nextEntry
+            while (entry != null) {
+                if (!entry.isDirectory) {
+                    val base = File(entry.name).name
+                    if (base.endsWith(".srs", ignoreCase = true)) {
+                        File(geoDir, base).outputStream().use { out -> zis.copyTo(out) }
+                    }
+                }
+                zis.closeEntry()
+                entry = zis.nextEntry
+            }
+        }
+    }
+
+    private fun downloadSrsPack(url: String, assetsDir: File, prefixesToClean: List<String>) {
+        val geoDir = File(assetsDir, "geo").apply { mkdirs() }
+        val tmp = File(assetsDir, "ruleset_download_${System.currentTimeMillis()}.tmp")
+        val client = Libcore.newHttpClient().apply {
+            if (DataStore.serviceState.started) {
+                trySocks5(DataStore.mixedPort)
+            }
+        }
+        try {
+            val req = client.newRequest().apply {
+                setURL(url)
+                setUserAgent("MeowBox")
+            }
+            val resp = req.execute()
+            resp.writeTo(tmp.absolutePath)
+            if (!tmp.exists() || tmp.length() == 0L) {
+                error("Empty download response")
+            }
+            for (prefix in prefixesToClean) {
+                geoDir.listFiles { f -> f.isFile && f.name.startsWith("$prefix-") && f.name.endsWith(".srs") }
+                    ?.forEach { it.delete() }
+            }
+            val isZip = url.substringBefore('?').endsWith(".zip", ignoreCase = true) ||
+                tmp.inputStream().use { ins -> ins.read() == 0x50 && ins.read() == 0x4B }
+            if (isZip) {
+                unpackSrsZip(tmp, geoDir)
+            } else {
+                Libcore.unpackSrsTarGz(tmp.absolutePath, geoDir.absolutePath)
+            }
+            val stamp = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+            for (prefix in prefixesToClean) {
+                File(assetsDir, "$prefix.version.txt").writeText(stamp)
+                File(assetsDir, "$prefix.db").delete()
+            }
+        } finally {
+            tmp.delete()
+            client.close()
+        }
     }
 
     private fun downloadToFile(url: String, dest: File) {
@@ -117,7 +175,8 @@ class AssetsActivity : ThemedActivity() {
                 if (dest.exists()) dest.delete()
                 tmp.renameTo(dest)
                 val stamp = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
-                File(dest.parentFile, "${dest.nameWithoutExtension}.version.txt").writeText(stamp)
+                val versionDir = if (dest.parentFile?.name == "geo-custom") dest.parentFile?.parentFile else dest.parentFile
+                File(versionDir, "${dest.nameWithoutExtension}.version.txt").writeText(stamp)
             } else {
                 tmp.delete()
                 error("Empty download response")
@@ -133,17 +192,35 @@ class AssetsActivity : ThemedActivity() {
         setComposeContent {
             val context = LocalContext.current
             val assetsDir = remember { getExternalFilesDir(null) ?: filesDir }
+            val customGeoDir = remember { File(assetsDir, "geo-custom").apply { mkdirs() } }
+
+            fun migrateLegacyCustomAssets() {
+                assetsDir.listFiles()?.forEach { legacy ->
+                    if (legacy.isFile &&
+                        legacy.name !in builtInAssets &&
+                        (legacy.name.endsWith(".srs", ignoreCase = true) || legacy.name.endsWith(".json", ignoreCase = true))
+                    ) {
+                        val target = File(customGeoDir, legacy.name)
+                        if (!target.exists()) {
+                            if (!legacy.renameTo(target)) {
+                                legacy.copyTo(target, overwrite = false)
+                                legacy.delete()
+                            }
+                        }
+                    }
+                }
+            }
 
             fun loadAssets(): List<File> {
-                val custom = assetsDir.listFiles()
+                migrateLegacyCustomAssets()
+                val custom = customGeoDir.listFiles()
                     ?.filter {
                         it.isFile &&
-                            it.name !in builtInAssets &&
-                            (it.name.endsWith(".db") || it.name.endsWith(".srs") || it.name.endsWith(".dat") || it.name.endsWith(".json"))
+                            (it.name.endsWith(".srs", ignoreCase = true) || it.name.endsWith(".json", ignoreCase = true))
                     }
                     ?.sortedBy { it.name }
                     ?: emptyList()
-                return listOf(File(assetsDir, "geoip.db"), File(assetsDir, "geosite.db")) + custom
+                return listOf(File(assetsDir, "geoip"), File(assetsDir, "geosite")) + custom
             }
 
             var files by remember { mutableStateOf(loadAssets()) }
@@ -161,11 +238,15 @@ class AssetsActivity : ThemedActivity() {
                 runOnDefaultDispatcher {
                     try {
                         val (geoipUrl, geositeUrl) = resolveProviderUrls()
-                        if (targetName == null || targetName == "geoip.db") {
-                            downloadToFile(geoipUrl, File(assetsDir, "geoip.db"))
-                        }
-                        if (targetName == null || targetName == "geosite.db") {
-                            downloadToFile(geositeUrl, File(assetsDir, "geosite.db"))
+                        if (geoipUrl == geositeUrl) {
+                            downloadSrsPack(geoipUrl, assetsDir, listOf("geoip", "geosite"))
+                        } else {
+                            if (targetName == null || targetName == "geoip") {
+                                downloadSrsPack(geoipUrl, assetsDir, listOf("geoip"))
+                            }
+                            if (targetName == null || targetName == "geosite") {
+                                downloadSrsPack(geositeUrl, assetsDir, listOf("geosite"))
+                            }
                         }
                         onMainDispatcher {
                             updating = false
@@ -193,7 +274,7 @@ class AssetsActivity : ThemedActivity() {
                             }?.takeIf { it.isNotBlank() }
                                 ?: uri.lastPathSegment?.substringAfterLast('/')?.substringAfter(':')
                                 ?: "custom_rule.srs"
-                            val outFile = File(assetsDir, displayName)
+                            val outFile = File(customGeoDir, displayName)
                             contentResolver.openInputStream(uri)?.use { input ->
                                 outFile.outputStream().use { output -> input.copyTo(output) }
                             }
@@ -249,14 +330,34 @@ class AssetsActivity : ThemedActivity() {
                                     else -> ExpressiveGroupPosition.MIDDLE
                                 }
                                 val isBuiltIn = file.name in builtInAssets
+                                val geoDir = File(assetsDir, "geo")
+                                val srsStats = remember(file.name, files, updating) {
+                                    if (isBuiltIn) {
+                                        val matched = geoDir.listFiles { f ->
+                                            f.isFile && f.name.startsWith("${file.name}-") && f.name.endsWith(".srs")
+                                        }.orEmpty()
+                                        matched.size to matched.sumOf { it.length() }
+                                    } else {
+                                        0 to 0L
+                                    }
+                                }
                                 val versionFile = File(assetsDir, "${file.nameWithoutExtension}.version.txt")
-                                val versionText = remember(file.lastModified(), versionFile.lastModified()) {
+                                val versionText = remember(file.lastModified(), versionFile.lastModified(), updating) {
                                     if (versionFile.isFile) versionFile.readText().trim().takeIf { it.isNotBlank() } else null
                                 }
-                                val subtitle = when {
-                                    !file.exists() -> stringResource(R.string.not_set)
-                                    versionText != null -> "$versionText • ${Formatter.formatFileSize(context, file.length())}"
-                                    else -> Formatter.formatFileSize(context, file.length())
+                                val subtitle = if (isBuiltIn) {
+                                    val (count, totalBytes) = srsStats
+                                    when {
+                                        count == 0 -> stringResource(R.string.not_set)
+                                        versionText != null -> "$versionText • $count .srs • ${Formatter.formatFileSize(context, totalBytes)}"
+                                        else -> "$count .srs • ${Formatter.formatFileSize(context, totalBytes)}"
+                                    }
+                                } else {
+                                    when {
+                                        !file.exists() -> stringResource(R.string.not_set)
+                                        versionText != null -> "$versionText • ${Formatter.formatFileSize(context, file.length())}"
+                                        else -> Formatter.formatFileSize(context, file.length())
+                                    }
                                 }
                                 ExpressiveSurfaceItem(position = pos, modifier = animateItemExpressive()) {
                                     Row(
@@ -421,7 +522,7 @@ class AssetsActivity : ThemedActivity() {
                                 updating = true
                                 runOnDefaultDispatcher {
                                     try {
-                                        downloadToFile(rawUrl, File(assetsDir, rawName))
+                                        downloadToFile(rawUrl, File(customGeoDir, rawName))
                                         val stamp = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
                                         SagerDatabase.assetDao.create(
                                             AssetEntity(

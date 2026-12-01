@@ -162,7 +162,7 @@
     <string name="route_asset_status">Versi lokal: %s</string>
     <string name="route_asset_no_update">Sudah versi terbaru</string>
     <string name="route_asset_updated">Diperbarui</string>
-    <string name="route_not_asset">Bukan file aset: harusnya .db, tapi malah %s</string>
+    <string name="route_not_asset">Bukan file aset: seharusnya .srs atau .json, tapi malah %s</string>
     <string name="route_opt_bypass_lan">Bypass LAN</string>
     <string name="route_opt_block_ads">Blokir Iklan</string>
     <string name="route_opt_block_analysis">Blokir pelacak &amp; analitik</string>
@@ -1248,8 +1248,8 @@
     <string name="pref_help_ntp_address">Hostname server NTP yang dipakai sing-box untuk sinkronisasi waktu TLS/VMess.</string>
     <string name="pref_help_ntp_port">Port UDP server NTP (bawaan 123).</string>
     <string name="pref_help_ntp_interval">Jeda antar sinkronisasi waktu NTP berkala (mis. 30m).</string>
-    <string name="pref_help_rules_geoip_url">URL unduhan kustom untuk sumber database/Rule-set GeoIP.</string>
-    <string name="pref_help_rules_geosite_url">URL unduhan kustom untuk sumber database/Rule-set GeoSite.</string>
+    <string name="pref_help_rules_geoip_url">URL unduhan kustom untuk arsip rule-set .srs GeoIP (.tar.gz atau .zip).</string>
+    <string name="pref_help_rules_geosite_url">URL unduhan kustom untuk arsip rule-set .srs GeoSite (.tar.gz atau .zip).</string>
     <string name="pref_help_rules_update_interval">Jeda dalam hari antar pembaruan otomatis aturan GeoIP/GeoSite.</string>
     <string name="pref_help_tcp_keep_alive_idle">Durasi idle sebelum mengirim probe keep-alive TCP (mis. 5m).</string>
     <string name="pref_help_tcp_keep_alive_interval">Jeda antar probe keep-alive TCP berturut-turut (mis. 75s).</string>

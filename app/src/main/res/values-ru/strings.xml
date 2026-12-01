@@ -162,7 +162,7 @@
     <string name="route_asset_status">Локальная версия: %s</string>
     <string name="route_asset_no_update">Обновлений нет</string>
     <string name="route_asset_updated">Обновлено</string>
-    <string name="route_not_asset">Неверный файл правил: ожидался .db, получено %s</string>
+    <string name="route_not_asset">Неверный файл правил: ожидался .srs или .json, получено %s</string>
     <string name="route_opt_bypass_lan">Обход LAN</string>
     <string name="route_opt_block_ads">Блокировка рекламы</string>
     <string name="route_opt_block_analysis">Блокировка аналитики</string>
@@ -1248,8 +1248,8 @@
     <string name="pref_help_ntp_address">Имя хоста NTP-сервера, используемого sing-box для синхронизации времени для TLS/VMess.</string>
     <string name="pref_help_ntp_port">UDP-порт NTP-сервера (по умолчанию 123).</string>
     <string name="pref_help_ntp_interval">Интервал между периодическими синхронизациями времени по NTP (например, 30m).</string>
-    <string name="pref_help_rules_geoip_url">Пользовательский URL для загрузки базы данных / источника Rule-set GeoIP.</string>
-    <string name="pref_help_rules_geosite_url">Пользовательский URL для загрузки базы данных / источника Rule-set GeoSite.</string>
+    <string name="pref_help_rules_geoip_url">Пользовательский URL для загрузки архива rule-set .srs GeoIP (.tar.gz или .zip).</string>
+    <string name="pref_help_rules_geosite_url">Пользовательский URL для загрузки архива rule-set .srs GeoSite (.tar.gz или .zip).</string>
     <string name="pref_help_rules_update_interval">Интервал в днях между автоматическими обновлениями правил GeoIP/GeoSite.</string>
     <string name="pref_help_tcp_keep_alive_idle">Время простоя перед отправкой проверочных пакетов TCP keep-alive (например, 5m).</string>
     <string name="pref_help_tcp_keep_alive_interval">Интервал между последовательными проверочными пакетами TCP keep-alive (например, 75s).</string>

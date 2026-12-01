@@ -1,10 +1,12 @@
 package libcore
 
 const (
-	geoipDat       = "geoip.db"
-	geositeDat     = "geosite.db"
-	geoipVersion   = "geoip.version.txt"
-	geositeVersion = "geosite.version.txt"
+	geoDirName       = "geo"
+	customGeoDirName = "geo-custom"
+	geoipAsset       = "geoip"
+	geositeAsset     = "geosite"
+	geoipVersion     = "geoip.version.txt"
+	geositeVersion   = "geosite.version.txt"
 
 	metacubexdDstFolder = "metacubexd"
 	metacubexdVersion   = "metacubexd.version.txt"

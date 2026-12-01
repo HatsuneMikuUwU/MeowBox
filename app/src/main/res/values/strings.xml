@@ -176,7 +176,7 @@
     <string name="route_asset_status">Local version: %s</string>
     <string name="route_asset_no_update">No update</string>
     <string name="route_asset_updated">Updated</string>
-    <string name="route_not_asset">Not an asset file: excepted .db, but %s</string>
+    <string name="route_not_asset">Not an asset file: expected .srs or .json, but got %s</string>
     <string name="route_opt_bypass_lan">Bypass LAN</string>
     <string name="route_opt_block_ads">Block ADs</string>
     <string name="route_opt_block_analysis">Block analysis</string>
@@ -1391,8 +1391,8 @@
     <string name="pref_help_ntp_address">NTP server hostname used by sing-box to synchronize time for TLS/VMess.</string>
     <string name="pref_help_ntp_port">UDP port of the NTP server (default 123).</string>
     <string name="pref_help_ntp_interval">Interval between periodic NTP time synchronizations (e.g. 30m).</string>
-    <string name="pref_help_rules_geoip_url">Custom download URL for the GeoIP database/rule-set source.</string>
-    <string name="pref_help_rules_geosite_url">Custom download URL for the GeoSite database/rule-set source.</string>
+    <string name="pref_help_rules_geoip_url">Custom download URL for the GeoIP .srs rule-set archive (.tar.gz or .zip).</string>
+    <string name="pref_help_rules_geosite_url">Custom download URL for the GeoSite .srs rule-set archive (.tar.gz or .zip).</string>
     <string name="pref_help_rules_update_interval">Interval in days between automatic GeoIP/GeoSite rule updates.</string>
     <string name="pref_help_tcp_keep_alive_idle">Idle duration before sending TCP keep-alive probes (e.g. 5m).</string>
     <string name="pref_help_tcp_keep_alive_interval">Interval between consecutive TCP keep-alive probes (e.g. 75s).</string>

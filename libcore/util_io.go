@@ -159,3 +159,60 @@ func UntarGz(archive string, path string) (err error) {
 
 	return nil
 }
+
+// UnpackSrsTarGz extracts all *.srs regular files from a .tgz/.tar.gz archive
+// flat into destDir (stripping any leading archive directory and ignoring PAX headers).
+func UnpackSrsTarGz(archive string, destDir string) (err error) {
+	file, err := os.Open(archive)
+	if err != nil {
+		return err
+	}
+	defer func() {
+		err = E.Errors(err, common.Close(file))
+	}()
+
+	gzr, err := gzip.NewReader(file)
+	if err != nil {
+		return err
+	}
+	defer func() {
+		err = E.Errors(err, common.Close(gzr))
+	}()
+
+	tr := tar.NewReader(gzr)
+
+	if err = os.MkdirAll(destDir, 0o755); err != nil {
+		return err
+	}
+
+	for {
+		header, err := tr.Next()
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			return err
+		}
+		if header.Typeflag != tar.TypeReg {
+			continue
+		}
+		base := filepath.Base(header.Name)
+		if base == "." || base == "/" || !strings.HasSuffix(strings.ToLower(base), ".srs") {
+			continue
+		}
+		target := filepath.Join(destDir, base)
+		outFile, err := os.OpenFile(target, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o644)
+		if err != nil {
+			return err
+		}
+		var errs error
+		_, err = io.Copy(outFile, tr)
+		errs = E.Errors(errs, err)
+		errs = E.Errors(errs, outFile.Close())
+		if errs != nil {
+			return errs
+		}
+	}
+
+	return nil
+}

@@ -7,7 +7,9 @@ import (
 	"io"
 	"log"
 	"os"
+	"path/filepath"
 	"strconv"
+	"strings"
 
 	"github.com/sagernet/gomobile/asset"
 )
@@ -22,23 +24,51 @@ func extractAssets() {
 		}
 	}
 
-	extract(geoipDat)
-	extract(geositeDat)
+	extract(geoipAsset)
+	extract(geositeAsset)
 	extract(metacubexdDstFolder)
+}
+
+func hasSrsWithPrefix(geoDir string, prefix string) bool {
+	entries, err := os.ReadDir(geoDir)
+	if err != nil {
+		return false
+	}
+	for _, entry := range entries {
+		if !entry.IsDir() && strings.HasPrefix(entry.Name(), prefix) && strings.HasSuffix(entry.Name(), ".srs") {
+			return true
+		}
+	}
+	return false
+}
+
+func removeSrsWithPrefix(geoDir string, prefix string) {
+	entries, err := os.ReadDir(geoDir)
+	if err != nil {
+		return
+	}
+	for _, entry := range entries {
+		if !entry.IsDir() && strings.HasPrefix(entry.Name(), prefix) && strings.HasSuffix(entry.Name(), ".srs") {
+			_ = os.Remove(filepath.Join(geoDir, entry.Name()))
+		}
+	}
 }
 
 func extractAssetName(name string, useOfficialAssets bool) error {
 	replaceable := true
+	isSrsPack := false
 
 	var version string
 	var apkPrefix string
 	switch name {
-	case geoipDat:
+	case geoipAsset:
 		version = geoipVersion
 		apkPrefix = apkAssetPrefixSingBox
-	case geositeDat:
+		isSrsPack = true
+	case geositeAsset:
 		version = geositeVersion
 		apkPrefix = apkAssetPrefixSingBox
+		isSrsPack = true
 	case metacubexdDstFolder:
 		version = metacubexdVersion
 		replaceable = false
@@ -52,6 +82,7 @@ func extractAssetName(name string, useOfficialAssets bool) error {
 	}
 	dstName := dir + name
 	tmpDstName := dstName + ".tmp"
+	geoDir := filepath.Join(externalAssetsPath, geoDirName)
 
 	var localVersion string
 	var assetVersion string
@@ -66,7 +97,7 @@ func extractAssetName(name string, useOfficialAssets bool) error {
 		if err != nil {
 			return fmt.Errorf("read internal version: %v", err)
 		}
-		assetVersion = string(b)
+		assetVersion = strings.TrimSpace(string(b))
 		return nil
 	}
 	if err := loadAssetVersion(); err != nil {
@@ -74,8 +105,15 @@ func extractAssetName(name string, useOfficialAssets bool) error {
 	}
 
 	var doExtract bool
+	var exists bool
+	if isSrsPack {
+		exists = hasSrsWithPrefix(geoDir, name+"-")
+	} else {
+		_, err := os.Stat(dstName)
+		exists = err == nil
+	}
 
-	if _, err := os.Stat(dstName); err != nil {
+	if !exists {
 		doExtract = true
 	} else if useOfficialAssets || !replaceable {
 		b, err := os.ReadFile(dir + version)
@@ -83,7 +121,7 @@ func extractAssetName(name string, useOfficialAssets bool) error {
 			doExtract = true
 			_ = os.RemoveAll(dir + version)
 		} else {
-			localVersion = string(b)
+			localVersion = strings.TrimSpace(string(b))
 			av, err := strconv.ParseUint(assetVersion, 10, 64)
 			if err != nil {
 				doExtract = assetVersion != localVersion
@@ -95,19 +133,6 @@ func extractAssetName(name string, useOfficialAssets bool) error {
 	}
 
 	if !doExtract {
-		return nil
-	}
-
-	extractXz := func(f asset.File) error {
-		tmpXzName := dstName + ".xz"
-		err := extractAsset(f, tmpXzName)
-		if err == nil {
-			err = Unxz(tmpXzName, dstName)
-			os.Remove(tmpXzName)
-		}
-		if err != nil {
-			return fmt.Errorf("extract xz: %v", err)
-		}
 		return nil
 	}
 
@@ -124,10 +149,23 @@ func extractAssetName(name string, useOfficialAssets bool) error {
 		return nil
 	}
 
-	if f, err := asset.Open(apkPrefix + name + ".xz"); err == nil {
-		if err := extractXz(f); err != nil {
-			return err
+	if isSrsPack {
+		f, err := asset.Open(apkPrefix + name + ".tgz")
+		if err != nil {
+			return fmt.Errorf("open srs archive %s: %v", name, err)
 		}
+		tmpTarGzName := filepath.Join(externalAssetsPath, name+".tmp.tgz")
+		if err := extractAsset(f, tmpTarGzName); err != nil {
+			return fmt.Errorf("stage srs archive %s: %v", name, err)
+		}
+		removeSrsWithPrefix(geoDir, name+"-")
+		err = UnpackSrsTarGz(tmpTarGzName, geoDir)
+		_ = os.Remove(tmpTarGzName)
+		if err != nil {
+			return fmt.Errorf("unpack srs archive %s: %v", name, err)
+		}
+		// Clean up obsolete .db file if present
+		_ = os.Remove(filepath.Join(externalAssetsPath, name+".db"))
 	} else if f, err := asset.Open("metacubexd.tgz"); err == nil {
 		_ = os.RemoveAll(tmpDstName)
 		if err := os.MkdirAll(tmpDstName, 0o755); err != nil {

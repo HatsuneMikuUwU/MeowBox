@@ -379,9 +379,9 @@
 
     <string-array name="rules_dat_provider">
         <item>@string/route_rules_official</item>
-        <item>Loyalsoldier (soffchen/sing-geosite)</item>
+        <item>Loyalsoldier (1715173329/sing-geosite)</item>
         <item>Chocolate4U/Iran-sing-box-rules</item>
-        <item>L11R/Antizapret-sing-box-geo</item>
+        <item>runetfreedom/russia-v2ray-rules-dat</item>
         <item>@string/custom_rules_provider</item>
     </string-array>
 

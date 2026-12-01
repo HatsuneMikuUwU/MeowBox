@@ -272,7 +272,7 @@
     <string name="lines">%d 行</string>
     <string name="only">仅</string>
     <string name="prefer">优先</string>
-    <string name="route_not_asset">不是资源文件: 预期 .db 为扩展名, 但 %s</string>
+    <string name="route_not_asset">不是资源文件：预期 .srs 或 .json 扩展名，但收到 %s</string>
     <string name="route_asset_no_update">已为最新</string>
     <string name="route_asset_updated">已更新</string>
     <string name="route_asset_status">本地版本: %s</string>
@@ -1304,8 +1304,8 @@
     <string name="pref_help_ntp_address">sing-box 用于校准 TLS/VMess 时间的 NTP 服务器地址。</string>
     <string name="pref_help_ntp_port">NTP 服务器的 UDP 端口（默认 123）。</string>
     <string name="pref_help_ntp_interval">定期执行 NTP 时间同步的间隔（如 30m）。</string>
-    <string name="pref_help_rules_geoip_url">GeoIP 数据库或规则集的自定义下载地址。</string>
-    <string name="pref_help_rules_geosite_url">GeoSite 数据库或规则集的自定义下载地址。</string>
+    <string name="pref_help_rules_geoip_url">GeoIP .srs 规则集压缩包（.tar.gz 或 .zip）的自定义下载地址。</string>
+    <string name="pref_help_rules_geosite_url">GeoSite .srs 规则集压缩包（.tar.gz 或 .zip）的自定义下载地址。</string>
     <string name="pref_help_rules_update_interval">自动更新 GeoIP/GeoSite 规则的天数间隔。</string>
     <string name="pref_help_tcp_keep_alive_idle">发送 TCP 保活探测前的连接空闲时长（如 5m）。</string>
     <string name="pref_help_tcp_keep_alive_interval">连续 TCP 保活探测之间的时间间隔（如 75s）。</string>

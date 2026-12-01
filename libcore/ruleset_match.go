@@ -3,16 +3,18 @@ package libcore
 import (
 	"context"
 	"errors"
-	"fmt"
-	"net"
 	"net/netip"
+	"os"
 	"path/filepath"
 	"slices"
 	"strings"
 	"sync"
 
 	"github.com/sagernet/sing-box/adapter"
+	"github.com/sagernet/sing-box/common/srs"
+	"github.com/sagernet/sing-box/option"
 	R "github.com/sagernet/sing-box/route/rule"
+	M "github.com/sagernet/sing/common/metadata"
 )
 
 var errRuleSetMatchCancelled = errors.New("rule set match cancelled")
@@ -52,11 +54,13 @@ func NewRuleSetMatchSession() *RuleSetMatchSession {
 		cancel: cancel,
 	}
 	session.run = func(ctx context.Context, keyword string) ([]string, error) {
-		return matchGeoFiles(
+		return matchRuleSetDirs(
 			ctx,
+			[]string{
+				filepath.Join(externalAssetsPath, customGeoDirName),
+				filepath.Join(externalAssetsPath, geoDirName),
+			},
 			keyword,
-			filepath.Join(externalAssetsPath, geositeDat),
-			filepath.Join(externalAssetsPath, geoipDat),
 		)
 	}
 	return session
@@ -86,80 +90,99 @@ func (s *RuleSetMatchSession) Close() {
 	})
 }
 
-func matchGeoFiles(
-	ctx context.Context,
-	keyword string,
-	geositePath string,
-	geoIPPath string,
-) ([]string, error) {
+func matchRuleSetDirs(ctx context.Context, dirs []string, keyword string) ([]string, error) {
 	keyword = strings.TrimSpace(keyword)
 	if keyword == "" {
 		return nil, errors.New("destination address is empty")
 	}
+
+	var metadata adapter.InboundContext
+	var wantPrefix string
 	if address, err := netip.ParseAddr(keyword); err == nil {
-		return matchGeoIP(ctx, address.Unmap(), geoIPPath)
+		metadata.Destination = M.SocksaddrFrom(address.Unmap(), 0)
+		wantPrefix = "geoip-"
+	} else {
+		metadata.Domain = strings.TrimSuffix(strings.ToLower(keyword), ".")
+		wantPrefix = "geosite-"
 	}
-	return matchGeosite(ctx, strings.TrimSuffix(strings.ToLower(keyword), "."), geositePath)
-}
 
-func matchGeosite(ctx context.Context, domain string, path string) (result []string, err error) {
-	reader := new(geosite)
-	if err = reader.Open(path); err != nil {
-		return nil, err
-	}
-	defer func() {
-		err = errors.Join(err, reader.Close())
-	}()
+	seen := make(map[string]struct{})
+	var result []string
 
-	codes := slices.Sorted(slices.Values(reader.codes))
-	metadata := adapter.InboundContext{Domain: domain}
-	for _, code := range codes {
-		if err := context.Cause(ctx); err != nil {
+	for idx, dir := range dirs {
+		isCustomDir := idx == 0
+		entries, err := os.ReadDir(dir)
+		if os.IsNotExist(err) {
+			continue
+		}
+		if err != nil {
 			return nil, err
 		}
-		options, err := reader.Rules(code)
-		if err != nil {
-			return nil, fmt.Errorf("read geosite:%s: %w", code, err)
-		}
-		for _, ruleOptions := range options {
+
+		for _, entry := range entries {
 			if err := context.Cause(ctx); err != nil {
 				return nil, err
 			}
-			rule, err := R.NewHeadlessRule(ctx, ruleOptions)
-			if err != nil {
-				return nil, fmt.Errorf("compile geosite:%s: %w", code, err)
+			if entry.IsDir() {
+				continue
 			}
-			if rule.Match(&metadata) {
-				result = append(result, "geosite:"+strings.ToLower(strings.TrimSpace(code)))
-				break
+			name := entry.Name()
+			if !strings.HasSuffix(name, ".srs") {
+				continue
+			}
+
+			var label string
+			switch {
+			case strings.HasPrefix(name, "geoip-"):
+				if wantPrefix != "geoip-" {
+					continue
+				}
+				label = "geoip:" + strings.TrimSuffix(strings.TrimPrefix(name, "geoip-"), ".srs")
+			case strings.HasPrefix(name, "geosite-"):
+				if wantPrefix != "geosite-" {
+					continue
+				}
+				label = "geosite:" + strings.TrimSuffix(strings.TrimPrefix(name, "geosite-"), ".srs")
+			case isCustomDir:
+				label = "rule-set:" + strings.TrimSuffix(name, ".srs")
+			default:
+				continue
+			}
+
+			if _, exists := seen[label]; exists {
+				continue
+			}
+			if srsFileMatches(ctx, filepath.Join(dir, name), &metadata) {
+				seen[label] = struct{}{}
+				result = append(result, label)
 			}
 		}
 	}
+	slices.Sort(result)
 	return result, nil
 }
 
-func matchGeoIP(ctx context.Context, address netip.Addr, path string) (result []string, err error) {
-	reader := new(geoip)
-	if err = reader.Open(path); err != nil {
-		return nil, err
+func srsFileMatches(ctx context.Context, path string, metadata *adapter.InboundContext) bool {
+	file, err := os.Open(path)
+	if err != nil {
+		return false
 	}
-	defer func() {
-		err = errors.Join(err, reader.Close())
-	}()
+	defer file.Close()
 
-	if err := context.Cause(ctx); err != nil {
-		return nil, err
+	ruleSet, err := srs.Read(file, false)
+	if err != nil {
+		return false
 	}
-	if reader.geoipReader != nil {
-		var countryCode string
-		if err := reader.geoipReader.Lookup(net.IP(address.AsSlice()), &countryCode); err != nil {
-			return nil, fmt.Errorf("lookup GeoIP address: %w", err)
-		}
-		countryCode = strings.ToLower(strings.TrimSpace(countryCode))
-		if countryCode == "" {
-			return nil, nil
-		}
-		return []string{"geoip:" + countryCode}, nil
+	plainRuleSet, err := ruleSet.Upgrade()
+	if err != nil {
+		return false
 	}
-	return nil, nil
+	return slices.ContainsFunc(plainRuleSet.Rules, func(ruleOptions option.HeadlessRule) bool {
+		rule, err := R.NewHeadlessRule(ctx, ruleOptions)
+		if err != nil {
+			return false
+		}
+		metadata.ResetRuleMatchCache()
+		return rule.Match(metadata)
+	})
 }

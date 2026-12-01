@@ -4,6 +4,7 @@ import io.nekohasekai.sagernet.database.DataStore
 import moe.matsuri.nb4a.SingBoxOptions.RuleSet
 import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.SagerNet
+import java.io.File
 import kotlin.Exception
 
 object SingBoxOptionsUtil {
@@ -37,7 +38,7 @@ fun SingBoxOptions.DNSRule_DefaultOptions.makeSingBoxRule(list: List<String>) {
     domain_regex = mutableListOf<String>()
     domain_keyword = mutableListOf<String>()
     list.forEach {
-        if (it.startsWith("geosite:")) {
+        if (it.startsWith("geosite:") || it.startsWith("rule-set:")) {
             rule_set.plusAssign(it)
         } else if (it.startsWith("full:")) {
             domain.plusAssign(it.removePrefix("full:").lowercase())
@@ -73,25 +74,75 @@ fun SingBoxOptions.DNSRule_DefaultOptions.checkEmpty(): Boolean {
     return true
 }
 
+fun routeGeoDir(): File {
+    val base = SagerNet.application.getExternalFilesDir(null) ?: SagerNet.application.filesDir
+    return File(base, "geo")
+}
+
+fun routeCustomGeoDir(): File {
+    val base = SagerNet.application.getExternalFilesDir(null) ?: SagerNet.application.filesDir
+    return File(base, "geo-custom")
+}
+
+private fun resolveRuleSetFile(fileName: String, customGeoDir: File, geoDir: File): File {
+    val customFile = File(customGeoDir, fileName)
+    if (customFile.isFile) return customFile
+    return File(geoDir, fileName)
+}
+
+private fun resolveCustomRuleSetFile(rawName: String, customGeoDir: File, geoDir: File): File {
+    val candidates = if (rawName.endsWith(".srs", ignoreCase = true) || rawName.endsWith(".json", ignoreCase = true)) {
+        listOf(rawName)
+    } else {
+        listOf("$rawName.srs", "$rawName.json", rawName)
+    }
+    for (dir in listOf(customGeoDir, geoDir)) {
+        for (candidate in candidates) {
+            val f = File(dir, candidate)
+            if (f.isFile) return f
+        }
+    }
+    return File(customGeoDir, candidates.first())
+}
+
 fun generateRuleSet(ruleSetString: List<String>, ruleSet: MutableList<RuleSet>) {
+    val geoDir = routeGeoDir()
+    val customGeoDir = routeCustomGeoDir()
     ruleSetString.forEach {
         when {
             it.startsWith("geoip:") -> {
+                val code = it.removePrefix("geoip:").trim().lowercase()
+                val file = resolveRuleSetFile("geoip-$code.srs", customGeoDir, geoDir)
                 ruleSet.add(RuleSet().apply {
                     type = "local"
                     tag = it
                     format = "binary"
-                    path = it
+                    path = file.absolutePath
                 })
             }
 
             it.startsWith("geosite:") -> {
+                val code = it.removePrefix("geosite:").trim().lowercase()
+                val file = resolveRuleSetFile("geosite-$code.srs", customGeoDir, geoDir)
                 ruleSet.add(RuleSet().apply {
                     type = "local"
                     tag = it
                     format = "binary"
-                    path = it
+                    path = file.absolutePath
                 })
+            }
+
+            it.startsWith("rule-set:") -> {
+                val rawName = it.removePrefix("rule-set:").trim()
+                if (rawName.isNotEmpty()) {
+                    val file = resolveCustomRuleSetFile(rawName, customGeoDir, geoDir)
+                    ruleSet.add(RuleSet().apply {
+                        type = "local"
+                        tag = it
+                        format = if (file.name.endsWith(".json", ignoreCase = true)) "source" else "binary"
+                        path = file.absolutePath
+                    })
+                }
             }
         }
     }
@@ -116,12 +167,14 @@ fun SingBoxOptions.Rule_DefaultOptions.makeSingBoxRule(list: List<String>, isIP:
                 } else {
                     rule_set.plusAssign(it)
                 }
+            } else if (it.startsWith("rule-set:")) {
+                rule_set.plusAssign(it)
             } else {
                 ip_cidr.plusAssign(it)
             }
             return@forEach
         }
-        if (it.startsWith("geosite:")) {
+        if (it.startsWith("geosite:") || it.startsWith("rule-set:")) {
             rule_set.plusAssign(it)
         } else if (it.startsWith("full:")) {
             domain.plusAssign(it.removePrefix("full:").lowercase())
