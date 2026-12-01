@@ -89,6 +89,7 @@ class ConfigBuildResult(
     var trafficMap: Map<String, List<ProxyEntity>>,
     var profileTagMap: Map<Long, String>,
     val selectorGroupId: Long,
+    var proxySetMembers: Map<Long, List<Long>> = emptyMap(),
 ) {
     data class IndexEntity(var chain: LinkedHashMap<Int, ProxyEntity>)
 }
@@ -145,6 +146,7 @@ fun buildConfig(
     }
 
     val trafficMap = HashMap<String, List<ProxyEntity>>()
+    val proxySetMembers = LinkedHashMap<Long, List<Long>>()
     val tagMap = HashMap<Long, String>()
     val globalOutbounds = HashMap<Long, String>()
     val readableNames = mutableSetOf(TAG_DIRECT, TAG_BYPASS, TAG_BLOCK, TAG_FRAGMENT, TAG_MIXED, TAG_PROXY)
@@ -394,6 +396,7 @@ fun buildConfig(
                 globalOutbounds[entity.id] = setTag
                 tagMap[chainId] = setTag
                 trafficMap[setTag] = listOf(entity)
+                proxySetMembers[entity.id] = members.map { it.id }.distinct()
                 return setTag
             }
             val profileList = entity.resolveChain()
@@ -1326,7 +1329,8 @@ fun buildConfig(
             proxy.id,
             trafficMap,
             tagMap,
-            if (buildSelector) group.id else -1L
+            if (buildSelector) group.id else -1L,
+            proxySetMembers,
         )
     }
 

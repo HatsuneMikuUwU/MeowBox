@@ -16,6 +16,8 @@ class TrafficUpdater(
         var rxRate: Long = 0,
         var lastUpdate: Long = 0,
         var ignore: Boolean = false,
+        var rxDelta: Long = 0,
+        var txDelta: Long = 0,
         var hasTrafficDelta: Boolean = false,
     )
 
@@ -53,6 +55,8 @@ class TrafficUpdater(
     fun updateAll() {
         val updated = mutableMapOf<String, TrafficLooperData>() // diffs
         items.forEach { item ->
+            item.rxDelta = 0L
+            item.txDelta = 0L
             item.hasTrafficDelta = false
             if (item.ignore) return@forEach
             val diff = updated[item.tag]
@@ -60,12 +64,16 @@ class TrafficUpdater(
             if (diff == null) {
                 val newDiff = updateOne(item)
                 updated[item.tag] = newDiff
+                item.rxDelta = newDiff.rx
+                item.txDelta = newDiff.tx
                 item.hasTrafficDelta = newDiff.rx != 0L || newDiff.tx != 0L
             } else {
                 item.rx += diff.rx
                 item.tx += diff.tx
                 item.rxRate = diff.rxRate
                 item.txRate = diff.txRate
+                item.rxDelta = diff.rx
+                item.txDelta = diff.tx
                 item.hasTrafficDelta = diff.rx != 0L || diff.tx != 0L
             }
         }

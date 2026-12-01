@@ -16,7 +16,7 @@ fun ProxySetBean.resolveMembers(selfId: Long): List<ProxyEntity> {
                     runCatching { Regex(it) }.getOrNull()
                 }
                 if (regex != null) {
-                    all.filter { regex.containsMatchIn(it.displayName()) }
+                    all.filterNot { regex.containsMatchIn(it.displayName()) }
                 } else {
                     all
                 }

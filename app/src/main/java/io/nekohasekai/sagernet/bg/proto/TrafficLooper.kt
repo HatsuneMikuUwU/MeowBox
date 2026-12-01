@@ -89,9 +89,11 @@ class TrafficLooper
         Logs.d("select traffic count $TAG_PROXY to $id, old id is $selectorNowId")
         val oldData = idMap[selectorNowId]
         val newData = idMap[id] ?: return
+        val setMembers = data.proxy?.config?.proxySetMembers.orEmpty()
         oldData?.apply {
             tag = selectorNowFakeTag
             ignore = true
+            setMembers[selectorNowId]?.forEach { mId -> idMap[mId]?.ignore = true }
             // post traffic when switch
             if (DataStore.profileTrafficStatistics) {
                 data.proxy?.config?.trafficMap?.get(tag)?.firstOrNull()?.let {
@@ -107,6 +109,7 @@ class TrafficLooper
             tag = TAG_PROXY
             ignore = false
         }
+        setMembers[id]?.forEach { mId -> idMap[mId]?.ignore = false }
     }
 
     suspend fun resetTraffic(profileIds: LongArray) {
@@ -194,7 +197,9 @@ class TrafficLooper
                                 ignore = proxy.config.selectorGroupId >= 0L,
                             )
                             idMap[ent.id] = item
-                            tagMap[tag] = item
+                            if (ent.id !in proxy.config.proxySetMembers) {
+                                tagMap[tag] = item
+                            }
                             Logs.d("traffic count $tag to ${ent.id}")
                         }
                     }
@@ -210,6 +215,28 @@ class TrafficLooper
 
                 trafficUpdater!!.updateAll()
                 currentCoroutineContext().ensureActive()
+
+                if (proxy.config.proxySetMembers.isNotEmpty()) {
+                    proxy.config.proxySetMembers.forEach { (setId, memberIds) ->
+                        val setItem = idMap[setId] ?: return@forEach
+                        var addRx = 0L
+                        var addTx = 0L
+                        memberIds.forEach { memberId ->
+                            val memberItem = idMap[memberId] ?: return@forEach
+                            if (memberItem.hasTrafficDelta) {
+                                addRx += memberItem.rxDelta
+                                addTx += memberItem.txDelta
+                            }
+                        }
+                        if (addRx > 0L || addTx > 0L) {
+                            setItem.rx += addRx
+                            setItem.tx += addTx
+                            setItem.rxDelta += addRx
+                            setItem.txDelta += addTx
+                            setItem.hasTrafficDelta = true
+                        }
+                    }
+                }
 
                 // add all non-bypass to "main"
                 var mainTxRate = 0L
