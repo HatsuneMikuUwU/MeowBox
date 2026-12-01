@@ -181,6 +181,7 @@ object BackupManager {
                 decodeFlexibleBase64(rawSettings.getString(i))
                     .unmarshall(KeyValuePair.CREATOR::createFromParcel)
             }
+            null -> null
             else -> null
         }
 
@@ -323,7 +324,7 @@ object BackupManager {
         val xml = client.newCall(req).execute().use { resp ->
             if (resp.code == 404) return emptyList()
             if (!resp.isSuccessful && resp.code != 207) error("HTTP ${resp.code} ${resp.message}")
-            resp.body?.string().orEmpty()
+            resp.body.string()
         }
         return parsePropfindBackups(xml)
     }
@@ -344,7 +345,7 @@ object BackupManager {
             .build()
         return client.newCall(req).execute().use { resp ->
             if (!resp.isSuccessful) error("HTTP ${resp.code} ${resp.message}")
-            resp.body?.string().orEmpty()
+            resp.body.string()
         }
     }
 
@@ -597,6 +598,7 @@ object BackupManager {
                         for (i in 0 until raw.length()) set.add(raw.getString(i))
                         kv.put(set)
                     }
+                    null -> continue
                     else -> continue
                 }
             }
