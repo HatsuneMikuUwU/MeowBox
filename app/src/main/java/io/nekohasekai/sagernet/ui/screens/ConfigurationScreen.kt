@@ -577,9 +577,6 @@ fun ConfigurationScreen(
                                         Triple(stringResource(R.string.action_shadowsocks), Icons.Rounded.Shield) {
                                             context.startActivity(Intent(context, ShadowsocksSettingsActivity::class.java))
                                         },
-                                        Triple(stringResource(R.string.action_shadowsocksr), Icons.Rounded.Security) {
-                                            context.startActivity(Intent(context, ShadowsocksRSettingsActivity::class.java))
-                                        },
                                         Triple(stringResource(R.string.action_vmess), Icons.Rounded.Hub) {
                                             context.startActivity(Intent(context, VMessSettingsActivity::class.java))
                                         },

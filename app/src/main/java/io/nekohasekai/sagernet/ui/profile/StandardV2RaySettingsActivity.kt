@@ -71,16 +71,6 @@ abstract class StandardV2RaySettingsActivity : ProfileSettingsActivity<StandardV
     private val muxBrutalUpMbps = pbm.add(PreferenceBinding(Type.TextToInt, Key.MUX_BRUTAL_UP_MBPS))
     private val muxBrutalDownMbps = pbm.add(PreferenceBinding(Type.TextToInt, Key.MUX_BRUTAL_DOWN_MBPS))
 
-    private val xhttpMode = pbm.add(PreferenceBinding(Type.Text, Key.XHTTP_MODE))
-    private val xhttpExtra = pbm.add(PreferenceBinding(Type.Text, Key.XHTTP_EXTRA))
-    private val vlessEncryption = pbm.add(PreferenceBinding(Type.Text, Key.VLESS_ENCRYPTION))
-
-    // KCP
-    private val mKcpSeed = pbm.add(PreferenceBinding(Type.Text, Key.M_KCP_SEED))
-    private val headerType = pbm.add(PreferenceBinding(Type.Text, Key.HEADER_TYPE))
-    private val kcpMtu = pbm.add(PreferenceBinding(Type.TextToInt, Key.KCP_MTU))
-    private val kcpTti = pbm.add(PreferenceBinding(Type.TextToInt, Key.KCP_TTI))
-    private val kcpCwndMultiplier = pbm.add(PreferenceBinding(Type.TextToInt, Key.KCP_CWND_MULTIPLIER))
 
     override fun StandardV2RayBean.init() {
         if (this is TrojanBean) {
@@ -122,13 +112,10 @@ abstract class StandardV2RaySettingsActivity : ProfileSettingsActivity<StandardV
             "packetEncoding" -> isVmess || isVless
             "alterId", "authenticatedLength" -> isVmess
             "encryption" -> isVmess || isVless
-            "vlessEncryption" -> isVless
             "username", "password", "httpVersion", "disableVersionFallback" -> isHttp
-            "host" -> !isHttp && network in setOf("http", "ws", "httpupgrade", "xhttp")
-            "path" -> !isHttp && network in setOf("http", "ws", "grpc", "httpupgrade", "xhttp")
-            "mKcpSeed", "headerType", "kcpMtu", "kcpTti", "kcpCwndMultiplier" -> !isHttp && network == "kcp"
+            "host" -> !isHttp && network in setOf("http", "ws", "httpupgrade")
+            "path" -> !isHttp && network in setOf("http", "ws", "grpc", "httpupgrade")
             "serverWsCategory" -> !isHttp && network == "ws"
-            "serverXhttpCategory" -> !isHttp && network == "xhttp"
             "serverSecurityCategory", "serverTlsCamouflageCategory", "serverECHCategory" -> isTls
             "sni" -> isTls && !disableSni
             "realityShortId" -> isTls && store.getString("realityPubKey", "").isNotBlank()
@@ -154,14 +141,12 @@ abstract class StandardV2RaySettingsActivity : ProfileSettingsActivity<StandardV
             "host" -> when (network) {
                 "ws" -> R.string.ws_host
                 "httpupgrade" -> R.string.http_upgrade_host
-                "xhttp" -> R.string.xhttp_host
                 else -> R.string.http_host
             }
             "path" -> when (network) {
                 "ws" -> R.string.ws_path
                 "grpc" -> R.string.grpc_service_name
                 "httpupgrade" -> R.string.http_upgrade_path
-                "xhttp" -> R.string.xhttp_path
                 else -> R.string.http_path
             }
             else -> null

@@ -87,7 +87,6 @@ fun resolvePreferenceHelpRes(key: String): Int? = when (key) {
     Key.PASSWORD, Key.SERVER_PASSWORD, Key.SERVER_PASSWORD1, Key.AUTH -> R.string.pref_help_password
     Key.UUID, Key.SERVER_USER_ID -> R.string.pref_help_uuid
     Key.ALTER_ID -> R.string.pref_help_alter_id
-    Key.VLESS_ENCRYPTION -> R.string.pref_help_vless_encryption
     Key.SNI, Key.SERVER_SNI, Key.TLS_SERVER_NAME, Key.SERVER_NAME -> R.string.pref_help_sni
     Key.ALPN, Key.SERVER_ALPN -> R.string.pref_help_alpn
     Key.HOST, Key.SERVER_HOST, Key.OBFS_HOST -> R.string.pref_help_host
@@ -104,10 +103,6 @@ fun resolvePreferenceHelpRes(key: String): Int? = when (key) {
     Key.REALITY_SHORT_ID -> R.string.pref_help_reality_short_id
     Key.WS_MAX_EARLY_DATA -> R.string.pref_help_ws_max_early_data
     Key.EARLY_DATA_HEADER_NAME -> R.string.pref_help_early_data_header_name
-    Key.XHTTP_EXTRA -> R.string.pref_help_xhttp_extra
-    Key.M_KCP_SEED -> R.string.pref_help_mkcp_seed
-    Key.KCP_MTU -> R.string.pref_help_kcp_mtu
-    Key.KCP_TTI -> R.string.pref_help_kcp_tti
     Key.SERVER_OBFS, Key.SERVER_OBFS_PARAM, Key.SERVER_PROTOCOL_PARAM, Key.PLUGIN_CONFIG -> R.string.pref_help_obfs
     Key.MTU, Key.SERVER_MTU, Key.INITIAL_MTU, Key.MINIMUM_MTU -> R.string.pref_help_mtu
     Key.MUX_CONCURRENCY, Key.MAX_CONCURRENT_STREAMS, Key.SERVER_INSECURE_CONCURRENCY -> R.string.pref_help_mux_concurrency

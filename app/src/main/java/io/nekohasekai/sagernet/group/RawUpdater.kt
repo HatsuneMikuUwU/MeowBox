@@ -11,8 +11,6 @@ import io.nekohasekai.sagernet.fmt.hysteria.HysteriaBean
 import io.nekohasekai.sagernet.fmt.hysteria.parseHysteria1Json
 import io.nekohasekai.sagernet.fmt.shadowsocks.ShadowsocksBean
 import io.nekohasekai.sagernet.fmt.shadowsocks.parseShadowsocks
-import io.nekohasekai.sagernet.fmt.shadowsocksr.ShadowsocksRBean
-import io.nekohasekai.sagernet.fmt.shadowsocksr.parseShadowsocksR
 import io.nekohasekai.sagernet.fmt.snell.parseClashSnell
 import io.nekohasekai.sagernet.fmt.socks.SOCKSBean
 import io.nekohasekai.sagernet.fmt.trojan.TrojanBean
@@ -361,25 +359,6 @@ object RawUpdater : GroupUpdater() {
                             })
                         }
 
-                        "ssr" -> {
-                            proxies.add(ShadowsocksRBean().apply {
-                                for (opt in proxy) {
-                                    if (opt.value == null) continue
-                                    when (opt.key) {
-                                        "name" -> name = opt.value.toString()
-                                        "server" -> serverAddress = opt.value as String
-                                        "port" -> serverPort = opt.value.toString().toInt()
-                                        "cipher" -> method = clashCipher(opt.value as String)
-                                        "password" -> password = opt.value.toString()
-                                        "obfs" -> obfs = opt.value as String
-                                        "protocol" -> protocol = opt.value as String
-                                        "obfs-param" -> obfsParam = opt.value.toString()
-                                        "protocol-param" -> protocolParam = opt.value.toString()
-                                    }
-                                }
-                            })
-                        }
-
                         "vmess", "vless", "trojan" -> {
                             val bean = when (proxy["type"] as String) {
                                 "vmess" -> VMessBean()
@@ -419,10 +398,6 @@ object RawUpdater : GroupUpdater() {
                                                 bean.encryption = "xtls-rprx-vision"
                                             }
                                         }
-                                    }
-
-                                    "encryption" -> if (bean is VMessBean && bean.isVLESS) {
-                                        bean.vlessEncryption = opt.value?.toString() ?: ""
                                     }
 
                                     "packet-encoding" -> if (bean is VMessBean) {
@@ -544,103 +519,7 @@ object RawUpdater : GroupUpdater() {
                                         }
                                     }
 
-                                    "xhttp-opts" -> if (bean.isVLESS && bean.type == "xhttp") {
-                                        (opt.value as? Map<String, Any?>)?.also { xhttpOpts ->
-                                            xhttpOpts["host"]?.toString()?.let {
-                                                bean.host = it
-                                            }
-                                            xhttpOpts["path"]?.toString()?.let {
-                                                bean.path = it
-                                            }
-                                            xhttpOpts["mode"]?.toString()?.let {
-                                                bean.xhttpMode = when (it) {
-                                                    "auto", "packet-up", "stream-up", "stream-one" -> it
-                                                    "" -> "auto"
-                                                    else -> bean.xhttpMode
-                                                }
-                                            }
 
-                                            val extra = JSONObject()
-                                            xhttpOpts["no-grpc-header"]?.let {
-                                                extra.put("no_grpc_header", it)
-                                            }
-                                            xhttpOpts["x-padding-bytes"]?.toString()?.let {
-                                                extra.put("x_padding_bytes", it)
-                                            }
-                                            xhttpOpts["sc-max-each-post-bytes"]?.toString()?.let {
-                                                extra.put("sc_max_each_post_bytes", it)
-                                            }
-                                            xhttpOpts["sc-min-posts-interval-ms"]?.toString()?.let {
-                                                extra.put("sc_min_posts_interval_ms", it)
-                                            }
-                                            xhttpOpts["x-padding-obfs-mode"]?.let {
-                                                extra.put("x_padding_obfs_mode", it)
-                                            }
-                                            xhttpOpts["x-padding-key"]?.toString()?.let {
-                                                extra.put("x_padding_key", it)
-                                            }
-                                            xhttpOpts["x-padding-header"]?.toString()?.let {
-                                                extra.put("x_padding_header", it)
-                                            }
-                                            xhttpOpts["x-padding-placement"]?.toString()?.let {
-                                                extra.put("x_padding_placement", it)
-                                            }
-                                            xhttpOpts["x-padding-method"]?.toString()?.let {
-                                                extra.put("x_padding_method", it)
-                                            }
-                                            xhttpOpts["uplink-http-method"]?.toString()?.let {
-                                                extra.put("uplink_http_method", it)
-                                            }
-                                            xhttpOpts["session-placement"]?.toString()?.let {
-                                                extra.put("session_placement", it)
-                                            }
-                                            xhttpOpts["session-key"]?.toString()?.let {
-                                                extra.put("session_key", it)
-                                            }
-                                            xhttpOpts["seq-placement"]?.toString()?.let {
-                                                extra.put("seq_placement", it)
-                                            }
-                                            xhttpOpts["seq-key"]?.toString()?.let {
-                                                extra.put("seq_key", it)
-                                            }
-                                            xhttpOpts["uplink-data-placement"]?.toString()?.let {
-                                                extra.put("uplink_data_placement", it)
-                                            }
-                                            xhttpOpts["uplink-data-key"]?.toString()?.let {
-                                                extra.put("uplink_data_key", it)
-                                            }
-                                            xhttpOpts["uplink-chunk-size"]?.toString()?.let {
-                                                extra.put("uplink_chunk_size", it)
-                                            }
-                                            (xhttpOpts["reuse-settings"] as? Map<*, *>)?.let { reuseSettings ->
-                                                val xmux = JSONObject()
-                                                reuseSettings["max-connections"]?.toString()?.let {
-                                                    xmux.put("max_connections", it)
-                                                }
-                                                reuseSettings["max-concurrency"]?.toString()?.let {
-                                                    xmux.put("max_concurrency", it)
-                                                }
-                                                reuseSettings["c-max-reuse-times"]?.toString()?.let {
-                                                    xmux.put("c_max_reuse_times", it)
-                                                }
-                                                reuseSettings["h-max-request-times"]?.toString()?.let {
-                                                    xmux.put("h_max_request_times", it)
-                                                }
-                                                reuseSettings["h-max-reusable-secs"]?.toString()?.let {
-                                                    xmux.put("h_max_reusable_secs", it)
-                                                }
-                                                reuseSettings["h-keep-alive-period"]?.toString()?.let {
-                                                    xmux.put("h_keep_alive_period", it)
-                                                }
-                                                if (xmux.length() > 0) {
-                                                    extra.put("xmux", xmux)
-                                                }
-                                            }
-                                            if (extra.length() > 0) {
-                                                bean.xhttpExtra = extra.toString(2)
-                                            }
-                                        }
-                                    }
 
                                     "smux" -> (opt.value as? Map<String, Any?>)?.also {
                                         for (smuxOpt in it) {
@@ -1160,10 +1039,6 @@ object RawUpdater : GroupUpdater() {
                 }
                 json.has("server") && (json.has("up") || json.has("up_mbps")) -> {
                     return listOf(json.parseHysteria1Json())
-                }
-
-                json.has("method") && json.has("obfs") && json.has("protocol") -> {
-                    return listOf(json.parseShadowsocksR())
                 }
 
                 json.has("method") -> {

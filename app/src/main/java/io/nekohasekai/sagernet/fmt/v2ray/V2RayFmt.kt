@@ -132,20 +132,6 @@ fun parseV2Ray(link: String): StandardV2RayBean {
                 }
             }
 
-            "xhttp" -> {
-                url.queryParameter("host")?.let {
-                    bean.host = it
-                }
-                url.queryParameter("path")?.let {
-                    bean.path = it
-                }
-                url.queryParameter("mode")?.let {
-                    bean.xhttpMode = it
-                }
-                url.queryParameter("extra")?.let {
-                    bean.xhttpExtra = XhttpExtraConverter.xrayToSingBox(it)
-                }
-            }
         }
     } else {
         // also vless format
@@ -217,26 +203,6 @@ fun StandardV2RayBean.parseDuckSoft(url: HttpUrl) {
             }
         }
 
-        "kcp" -> {
-            url.queryParameter("seed")?.let {
-                mKcpSeed = it
-            }
-            url.queryParameter("headerType")?.let {
-                if (it.isNotBlank()) {
-                    if (it !in supportedKcpHeaderType) error("unsupported headerType")
-                    headerType = it
-                }
-            }
-            url.queryParameter("mtu")?.let {
-                kcpMtu = it.toIntOrNull()
-            }
-            url.queryParameter("tti")?.let {
-                kcpTti = it.toIntOrNull()
-            }
-            url.queryParameter("cwnd")?.let {
-                kcpCwndMultiplier = it.toIntOrNull()
-            }
-        }
 
         "ws" -> {
             url.queryParameter("host")?.let {
@@ -269,20 +235,6 @@ fun StandardV2RayBean.parseDuckSoft(url: HttpUrl) {
             }
         }
 
-        "xhttp" -> {
-            url.queryParameter("host")?.let {
-                host = it
-            }
-            url.queryParameter("path")?.let {
-                path = it
-            }
-            url.queryParameter("mode")?.let {
-                xhttpMode = it
-            }
-            url.queryParameter("extra")?.let {
-                xhttpExtra = XhttpExtraConverter.xrayToSingBox(it)
-            }
-        }
     }
 
     // maybe from matsuri vmess exoprt
@@ -308,7 +260,6 @@ fun StandardV2RayBean.parseDuckSoft(url: HttpUrl) {
     // VLESS encryption (ML-KEM-768)
     url.queryParameter("encryption")?.let {
         if (isVLESS && it != "none") {
-            vlessEncryption = it
         }
     }
 
@@ -506,9 +457,7 @@ fun StandardV2RayBean.toUriVMessVLESSTrojan(isTrojan: Boolean): String {
 
     if (isVLESS) {
         // Add encryption if configured
-        if (vlessEncryption.isNotBlank() && vlessEncryption != "none") {
-            builder.addQueryParameter("encryption", vlessEncryption)
-        } else {
+ else {
             builder.addQueryParameter("encryption", "none")
         }
 
@@ -537,38 +486,7 @@ fun StandardV2RayBean.toUriVMessVLESSTrojan(isTrojan: Boolean): String {
             }
         }
 
-        "kcp" -> {
-            if (headerType.isNotBlank() && headerType != "none") {
-                builder.addQueryParameter("headerType", headerType)
-            }
-            if (mKcpSeed.isNotBlank()) {
-                builder.addQueryParameter("seed", mKcpSeed)
-            }
-            if (kcpMtu != null && kcpMtu!! > 0) {
-                builder.addQueryParameter("mtu", kcpMtu.toString())
-            }
-            if (kcpTti != null && kcpTti!! > 0) {
-                builder.addQueryParameter("tti", kcpTti.toString())
-            }
-            if (kcpCwndMultiplier != null && kcpCwndMultiplier!! > 0) {
-                builder.addQueryParameter("cwnd", kcpCwndMultiplier.toString())
-            }
-        }
 
-        "xhttp" -> {
-            if (host.isNotBlank()) {
-                builder.addQueryParameter("host", host)
-            }
-            if (path.isNotBlank()) {
-                builder.addQueryParameter("path", path)
-            }
-            if (xhttpMode.isNotBlank()) {
-                builder.addQueryParameter("mode", xhttpMode)
-            }
-            if (xhttpExtra.isNotBlank()) {
-                builder.addQueryParameter("extra", XhttpExtraConverter.singBoxToXray(xhttpExtra))
-            }
-        }
 
         "grpc" -> {
             if (path.isNotBlank()) {
@@ -655,25 +573,6 @@ fun buildSingBoxOutboundStreamSettings(bean: StandardV2RayBean): V2RayTransportO
             }
         }
 
-        "kcp" -> {
-            return V2RayTransportOptions_KCPOptions().apply {
-                type = "kcp"
-                mtu = if (bean.kcpMtu != null && bean.kcpMtu!! > 0) bean.kcpMtu!! else 1350
-                tti = if (bean.kcpTti != null && bean.kcpTti!! > 0) bean.kcpTti!! else 50
-                uplink_capacity = 12
-                downlink_capacity = 100
-                congestion = false
-                read_buffer_size = 1
-                write_buffer_size = 1
-                if (bean.kcpCwndMultiplier != null && bean.kcpCwndMultiplier!! > 0) {
-                    cwnd_multiplier = bean.kcpCwndMultiplier!!
-                }
-                header_type = bean.headerType.takeIf { it.isNotBlank() } ?: "none"
-                if (bean.mKcpSeed.isNotBlank()) {
-                    seed = bean.mKcpSeed
-                }
-            }
-        }
 
         "http" -> {
             return V2RayTransportOptions_HTTPOptions().apply {
@@ -707,68 +606,6 @@ fun buildSingBoxOutboundStreamSettings(bean: StandardV2RayBean): V2RayTransportO
             }
         }
 
-        "xhttp" -> {
-            val baseConfig = V2RayTransportOptions_XHTTPOptions().apply {
-                type = "xhttp"
-                mode = bean.xhttpMode.takeIf { it.isNotBlank() } ?: "auto"
-                host = bean.host.takeIf { it.isNotBlank() }
-                path = bean.path.takeIf { it.isNotBlank() } ?: "/"
-            }
-            
-            // Merge xhttpExtra JSON config if present
-            if (bean.xhttpExtra.isNotBlank()) {
-                try {
-                    val gson = Gson()
-                    // Convert base config to JSON
-                    val baseJson = JSONObject(gson.toJson(baseConfig))
-                    // Parse extra config
-                    val extraJson = JSONObject(bean.xhttpExtra)
-                    // Merge extra fields into base config
-                    val allowedKeys = arrayOf(
-                        "download",
-                        "xmux",
-                        "headers",
-                        "x_padding_bytes",
-                        "no_grpc_header",
-                        "no_sse_header",
-                        "sc_max_each_post_bytes",
-                        "sc_min_posts_interval_ms",
-                        "sc_max_buffered_posts",
-                        "sc_stream_up_server_secs",
-                        "server_max_header_bytes",
-                        "x_padding_obfs_mode",
-                        "x_padding_key",
-                        "x_padding_header",
-                        "x_padding_placement",
-                        "x_padding_method",
-                        "uplink_http_method",
-                        "session_placement",
-                        "session_key",
-                        "session_id_table",
-                        "session_id_length",
-                        "congestion_controller",
-                        "cwnd",
-                        "seq_placement",
-                        "seq_key",
-                        "uplink_data_placement",
-                        "uplink_data_key",
-                        "uplink_chunk_size"
-                    )
-                    allowedKeys.forEach { key ->
-                        if (extraJson.has(key)) {
-                            baseJson.put(key, extraJson.get(key))
-                        }
-                    }
-                    // Convert merged JSON back to object
-                    return gson.fromJson(baseJson.toString(), V2RayTransportOptions_XHTTPOptions::class.java)
-                } catch (e: Exception) {
-                    // If parsing fails, return base config
-                    e.printStackTrace()
-                    return baseConfig
-                }
-            }
-            return baseConfig
-        }
     }
 
     return null
