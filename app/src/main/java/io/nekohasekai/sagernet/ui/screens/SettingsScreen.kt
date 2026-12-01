@@ -949,6 +949,7 @@ fun SettingsScreen(
 
             item {
                 val ntpEnabled = store.getBoolean(Key.NTP_ENABLE, false)
+                val coreCacheEnabled = store.getBoolean(Key.CORE_CACHE_FILE, false)
                 val disableKeepAlive = store.getBoolean(Key.DISABLE_TCP_KEEP_ALIVE, false)
                 PrefCategory(titleRes = R.string.cag_misc) {
                     val testUrlSummary = store.getString(Key.CONNECTION_TEST_URL, DataStore.connectionTestURL).ifBlank { DataStore.connectionTestURL }
@@ -1063,6 +1064,26 @@ fun SettingsScreen(
                         summaryRes = R.string.advanced_core_cache_help,
                         onChanged = { notifyNeedReload(); true },
                     )
+                    if (coreCacheEnabled) {
+                        StoreEditTextPref(
+                            store = store,
+                            key = Key.CORE_CACHE_BUFFER_SIZE,
+                            icon = Icons.Rounded.Memory,
+                            titleRes = R.string.advanced_core_cache_buffer_size,
+                            dialogMessageRes = R.string.advanced_core_cache_buffer_size_help,
+                            defaultValue = "",
+                            onChanged = { notifyNeedReload() },
+                        )
+                        StoreEditTextPref(
+                            store = store,
+                            key = Key.CORE_CACHE_FLUSH_INTERVAL,
+                            icon = Icons.Rounded.Timer,
+                            titleRes = R.string.advanced_core_cache_flush_interval,
+                            dialogMessageRes = R.string.advanced_core_cache_flush_interval_help,
+                            defaultValue = "",
+                            onChanged = { notifyNeedReload() },
+                        )
+                    }
                     StoreSwitchPref(
                         store = store,
                         key = Key.NTP_ENABLE,

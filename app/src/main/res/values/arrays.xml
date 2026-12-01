@@ -914,4 +914,30 @@
         <item>4</item>
         <item>6</item>
     </string-array>
+
+    <string-array name="hysteria_obfs_type_entries" translatable="false">
+        <item>Salamander</item>
+        <item>Gecko</item>
+    </string-array>
+
+    <string-array name="hysteria_obfs_type_values" translatable="false">
+        <item>salamander</item>
+        <item>gecko</item>
+    </string-array>
+
+    <string-array name="naive_quic_cc_entries" translatable="false">
+        <item>Default</item>
+        <item>BBR</item>
+        <item>BBR2</item>
+        <item>Cubic</item>
+        <item>Reno</item>
+    </string-array>
+
+    <string-array name="naive_quic_cc_values" translatable="false">
+        <item></item>
+        <item>bbr</item>
+        <item>bbr2</item>
+        <item>cubic</item>
+        <item>reno</item>
+    </string-array>
 </resources>

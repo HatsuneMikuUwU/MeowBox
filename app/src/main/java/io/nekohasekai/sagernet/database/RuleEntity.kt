@@ -47,6 +47,10 @@ data class RuleEntity(
     var networkIsExpensive: Boolean = false,
     @ColumnInfo(defaultValue = "")
     var networkInterfaceAddress: String = "",
+    @ColumnInfo(defaultValue = "")
+    var dnsServerAddress: String = "",
+    @ColumnInfo(defaultValue = "")
+    var dnsSearchDomain: String = "",
     @ColumnInfo(defaultValue = "0")
     var dnsOnly: Boolean = false,
     @ColumnInfo(defaultValue = "")

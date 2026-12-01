@@ -1514,4 +1514,13 @@
     <plurals name="stun_testing_servers">
         <item quantity="other">Menguji %1$d server secara paralel…</item>
     </plurals>
+
+    <string name="advanced_core_cache_buffer_size">Ukuran Buffer Cache</string>
+    <string name="advanced_core_cache_buffer_size_help">Ukuran buffer tulis file cache (mis. 1M, 4M; kosongkan untuk bawaan)</string>
+    <string name="advanced_core_cache_flush_interval">Interval Flush Cache</string>
+    <string name="advanced_core_cache_flush_interval_help">Interval penyimpanan berkala file cache (mis. 10s, 1m; kosongkan untuk bawaan)</string>
+    <string name="route_dns_server_address">Alamat Server DNS</string>
+    <string name="route_dns_search_domain">Domain Pencarian DNS</string>
+    <string name="pref_help_route_dns_server_address">Cocokkan alamat server DNS dari sistem, DHCP, atau VPN. Satu per baris: tag=cidr1,cidr2</string>
+    <string name="pref_help_route_dns_search_domain">Cocokkan domain pencarian DNS dari sistem, DHCP, atau VPN. Satu per baris: tag=domain1,domain2</string>
 </resources>

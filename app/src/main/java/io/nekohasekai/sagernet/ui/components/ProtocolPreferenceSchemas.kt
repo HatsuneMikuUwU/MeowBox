@@ -498,7 +498,10 @@ object ProtocolPreferenceSchemas {
             items = listOf(
             PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.SERVER_ADDRESS, title = PrefText.Res(R.string.server_address), icon = Icons.Rounded.Dns, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
             PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.SERVER_PORTS, title = PrefText.Res(R.string.server_port), icon = Icons.Rounded.Dialpad, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+            PrefFieldSpec(type = PrefFieldType.LIST, key = Key.OBFS_TYPE, title = PrefText.Literal("Obfs Type (Hysteria2)"), icon = Icons.Rounded.BlurOn, summary = null, defaultValue = "salamander", entriesRes = R.array.hysteria_obfs_type_entries, entryValuesRes = R.array.hysteria_obfs_type_values, dependency = null),
             PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.SERVER_OBFS, title = PrefText.Res(R.string.hysteria_obfs), icon = Icons.Rounded.BlurOn, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+            PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.OBFS_MIN_PACKET_SIZE, title = PrefText.Literal("Gecko Min Packet Size"), icon = Icons.Rounded.Straighten, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+            PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.OBFS_MAX_PACKET_SIZE, title = PrefText.Literal("Gecko Max Packet Size"), icon = Icons.Rounded.Straighten, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
             PrefFieldSpec(type = PrefFieldType.LIST, key = Key.SERVER_AUTH_TYPE, title = PrefText.Res(R.string.hysteria_auth_type), icon = Icons.Rounded.AdminPanelSettings, summary = null, defaultValue = "", entriesRes = R.array.hysteria_auth_type, entryValuesRes = R.array.int_array_3, dependency = null),
             PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.SERVER_PASSWORD, title = PrefText.Res(R.string.hysteria_auth_payload), icon = Icons.Rounded.Password, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
             PrefFieldSpec(type = PrefFieldType.LIST, key = Key.SERVER_PROTOCOL, title = PrefText.Res(R.string.protocol), icon = Icons.Rounded.Http, summary = null, defaultValue = "https", entriesRes = R.array.hysteria_protocol, entryValuesRes = R.array.int_array_3, dependency = null),
@@ -619,6 +622,9 @@ object ProtocolPreferenceSchemas {
             title = PrefText.Literal("sing-box server"),
             items = listOf(
             PrefFieldSpec(type = PrefFieldType.SWITCH, key = Key.S_UO_T, title = PrefText.Literal("UDP over TCP"), icon = Icons.Rounded.SwapVert, summary = PrefText.Res(R.string.pref_sum_uot), defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+            PrefFieldSpec(type = PrefFieldType.LIST, key = Key.NAIVE_QUIC_CONGESTION_CONTROL, title = PrefText.Literal("QUIC Congestion Control"), icon = Icons.Rounded.Speed, summary = null, defaultValue = "", entriesRes = R.array.naive_quic_cc_entries, entryValuesRes = R.array.naive_quic_cc_values, dependency = null),
+            PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.NAIVE_STREAM_RECEIVE_WINDOW, title = PrefText.Literal("Stream Receive Window"), icon = Icons.Rounded.ViewStream, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+            PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.NAIVE_QUIC_SESSION_RECEIVE_WINDOW, title = PrefText.Literal("QUIC Session Receive Window"), icon = Icons.Rounded.SettingsEthernet, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
             ),
         ),
     )

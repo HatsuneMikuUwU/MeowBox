@@ -163,6 +163,13 @@ fun SingBoxOptions.Rule_DefaultOptions.checkEmpty(): Boolean {
     if (port_range?.isNotEmpty() == true) return false
     if (source_ip_cidr?.isNotEmpty() == true) return false
     //
+    if (_hack_config_map.keys.any {
+            it in setOf(
+                "wifi_ssid", "wifi_bssid", "clash_mode", "client", "package_name_regex",
+                "network_type", "network_is_expensive", "network_interface_address",
+                "dns_server_address", "dns_search_domain"
+            )
+        }) return false
     if (!_hack_custom_config.isNullOrBlank()) return false
     return true
 }

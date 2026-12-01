@@ -37,6 +37,9 @@ public class HysteriaBean extends AbstractBean {
     public String realmId;
     public String realmStunServers;
     public Integer realmIpVersion;
+    public String obfsType;
+    public Integer obfsMinPacketSize;
+    public Integer obfsMaxPacketSize;
 
     // HY1 & 2
 
@@ -118,11 +121,14 @@ public class HysteriaBean extends AbstractBean {
         if (realmId == null) realmId = "";
         if (realmStunServers == null) realmStunServers = "";
         if (realmIpVersion == null) realmIpVersion = 0;
+        if (obfsType == null) obfsType = "";
+        if (obfsMinPacketSize == null) obfsMinPacketSize = 0;
+        if (obfsMaxPacketSize == null) obfsMaxPacketSize = 0;
     }
 
     @Override
     public void serialize(ByteBufferOutput output) {
-        output.writeInt(10);
+        output.writeInt(11);
         super.serialize(output);
 
         output.writeInt(protocolVersion);
@@ -166,6 +172,9 @@ public class HysteriaBean extends AbstractBean {
         output.writeString(realmId);
         output.writeString(realmStunServers);
         output.writeInt(realmIpVersion);
+        output.writeString(obfsType);
+        output.writeInt(obfsMinPacketSize);
+        output.writeInt(obfsMaxPacketSize);
     }
 
     @Override
@@ -235,6 +244,11 @@ public class HysteriaBean extends AbstractBean {
             realmId = input.readString();
             realmStunServers = input.readString();
             realmIpVersion = input.readInt();
+        }
+        if (version >= 11) {
+            obfsType = input.readString();
+            obfsMinPacketSize = input.readInt();
+            obfsMaxPacketSize = input.readInt();
         }
     }
 

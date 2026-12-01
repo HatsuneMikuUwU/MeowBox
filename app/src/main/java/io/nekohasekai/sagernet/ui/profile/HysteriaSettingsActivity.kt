@@ -38,6 +38,9 @@ class HysteriaSettingsActivity : ProfileSettingsActivity<HysteriaBean>() {
         add(PreferenceBinding(Type.Text, Key.REALM_ID))
         add(PreferenceBinding(Type.Text, Key.REALM_STUN_SERVERS))
         add(PreferenceBinding(Type.TextToInt, Key.REALM_IP_VERSION))
+        add(PreferenceBinding(Type.Text, Key.OBFS_TYPE))
+        add(PreferenceBinding(Type.TextToInt, Key.OBFS_MIN_PACKET_SIZE))
+        add(PreferenceBinding(Type.TextToInt, Key.OBFS_MAX_PACKET_SIZE))
     }
 
     override fun HysteriaBean.init() {

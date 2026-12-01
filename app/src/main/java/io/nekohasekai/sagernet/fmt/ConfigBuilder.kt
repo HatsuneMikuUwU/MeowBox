@@ -977,6 +977,28 @@ fun buildConfig(
                         }
                         if (map.isNotEmpty()) _hack_config_map["network_interface_address"] = map
                     }
+                    fun parseKeyedListMap(raw: String): Map<String, List<String>> {
+                        val map = linkedMapOf<String, MutableList<String>>()
+                        raw.lineSequence().map { l -> l.trim() }.filter { l -> l.isNotEmpty() }.forEach { line ->
+                            val idx = line.indexOf('=').takeIf { i -> i > 0 } ?: line.indexOf(':')
+                            if (idx > 0) {
+                                val key = line.substring(0, idx).trim()
+                                val vals = line.substring(idx + 1).split(',').map { v -> v.trim() }.filter { v -> v.isNotEmpty() }
+                                if (key.isNotEmpty() && vals.isNotEmpty()) {
+                                    map.getOrPut(key) { mutableListOf() }.addAll(vals)
+                                }
+                            }
+                        }
+                        return map
+                    }
+                    rule.dnsServerAddress.trim().takeIf { it.isNotEmpty() }?.let { raw ->
+                        val map = parseKeyedListMap(raw)
+                        if (map.isNotEmpty()) _hack_config_map["dns_server_address"] = map
+                    }
+                    rule.dnsSearchDomain.trim().takeIf { it.isNotEmpty() }?.let { raw ->
+                        val map = parseKeyedListMap(raw)
+                        if (map.isNotEmpty()) _hack_config_map["dns_search_domain"] = map
+                    }
 
                     val effectiveAction = rule.action.trim().ifEmpty { "route" }
                     if (effectiveAction == "route") {
@@ -1050,6 +1072,16 @@ fun buildConfig(
         // 对 rule_set tag 去重
         if (route.rule_set != null) {
             route.rule_set = route.rule_set.distinctBy { it.tag }
+            if (!forTest && route.rule_set.any { it.type == "remote" }) {
+                val defaultHttpClientTag = "default-http-client"
+                _hack_config_map["http_clients"] = listOf(
+                    mapOf(
+                        "tag" to defaultHttpClientTag,
+                        "detour" to mainProxyTag,
+                    )
+                )
+                route._hack_config_map["default_http_client"] = defaultHttpClientTag
+            }
         }
 
         for (freedom in arrayOf(TAG_DIRECT, TAG_BYPASS)) outbounds.add(Outbound().apply {
@@ -1308,6 +1340,8 @@ fun buildConfig(
                     cacheFile = DataStore.coreCacheFile && !forExport
                     cachePath = java.io.File(SagerNet.application.filesDir, "sing-box-cache.db").absolutePath
                     cacheId = "profile-${proxy.id}"
+                    cacheBufferSize = DataStore.coreCacheBufferSize.trim()
+                    cacheFlushInterval = DataStore.coreCacheFlushInterval.trim()
                     tlsCertSha256 = ""
                 },
             )

@@ -141,6 +141,8 @@ class RouteSettingsActivity : ThemedActivity() {
         cache.putString("routeNetworkType", initialEntity.networkType)
         cache.putBoolean("routeNetworkIsExpensive", initialEntity.networkIsExpensive)
         cache.putString("routeNetworkInterfaceAddress", initialEntity.networkInterfaceAddress)
+        cache.putString(Key.ROUTE_DNS_SERVER_ADDRESS, initialEntity.dnsServerAddress)
+        cache.putString(Key.ROUTE_DNS_SEARCH_DOMAIN, initialEntity.dnsSearchDomain)
         cache.putBoolean("routeDnsOnly", initialEntity.dnsOnly)
         cache.putString("routeOverrideAddress", initialEntity.overrideAddress)
         cache.putString("routeOverridePort", if (initialEntity.overridePort > 0) initialEntity.overridePort.toString() else "")
@@ -232,6 +234,8 @@ class RouteSettingsActivity : ThemedActivity() {
                     entity.networkType = c.getString("routeNetworkType").orEmpty()
                     entity.networkIsExpensive = c.getBoolean("routeNetworkIsExpensive", false)
                     entity.networkInterfaceAddress = c.getString("routeNetworkInterfaceAddress").orEmpty()
+                    entity.dnsServerAddress = c.getString(Key.ROUTE_DNS_SERVER_ADDRESS).orEmpty()
+                    entity.dnsSearchDomain = c.getString(Key.ROUTE_DNS_SEARCH_DOMAIN).orEmpty()
                     entity.dnsOnly = c.getBoolean("routeDnsOnly", false)
                     entity.overrideAddress = c.getString("routeOverrideAddress").orEmpty()
                     entity.overridePort = c.getString("routeOverridePort").orEmpty().toIntOrNull() ?: 0
@@ -432,6 +436,20 @@ class RouteSettingsActivity : ThemedActivity() {
                                     key = Key.ROUTE_NETWORK_INTERFACE_ADDRESS,
                                     icon = Icons.Rounded.Lan,
                                     titleRes = R.string.route_network_interface_address,
+                                    multiline = true,
+                                )
+                                StoreEditTextPref(
+                                    store = store,
+                                    key = Key.ROUTE_DNS_SERVER_ADDRESS,
+                                    icon = Icons.Rounded.Dns,
+                                    titleRes = R.string.route_dns_server_address,
+                                    multiline = true,
+                                )
+                                StoreEditTextPref(
+                                    store = store,
+                                    key = Key.ROUTE_DNS_SEARCH_DOMAIN,
+                                    icon = Icons.Rounded.Dns,
+                                    titleRes = R.string.route_dns_search_domain,
                                     multiline = true,
                                 )
                                 StoreSwitchPref(

@@ -27,6 +27,9 @@ class NaiveSettingsActivity : ProfileSettingsActivity<NaiveBean>() {
         DataStore.profileCacheStore.putBoolean("noPostQuantum", noPostQuantum)
         DataStore.profileCacheStore.putString("idleTimeout", if ((idleTimeout ?: 0) > 0) idleTimeout.toString() else "")
         DataStore.profileCacheStore.putString("tunnelTimeout", if ((tunnelTimeout ?: 0) > 0) tunnelTimeout.toString() else "")
+        DataStore.profileCacheStore.putString(Key.NAIVE_QUIC_CONGESTION_CONTROL, quicCongestionControl)
+        DataStore.profileCacheStore.putString(Key.NAIVE_STREAM_RECEIVE_WINDOW, streamReceiveWindow)
+        DataStore.profileCacheStore.putString(Key.NAIVE_QUIC_SESSION_RECEIVE_WINDOW, quicSessionReceiveWindow)
     }
 
     override fun NaiveBean.serialize() {
@@ -44,6 +47,9 @@ class NaiveSettingsActivity : ProfileSettingsActivity<NaiveBean>() {
         noPostQuantum = DataStore.profileCacheStore.getBoolean("noPostQuantum")
         idleTimeout = DataStore.profileCacheStore.getString("idleTimeout")?.toIntOrNull() ?: 0
         tunnelTimeout = DataStore.profileCacheStore.getString("tunnelTimeout")?.toIntOrNull() ?: 0
+        quicCongestionControl = DataStore.profileCacheStore.getString(Key.NAIVE_QUIC_CONGESTION_CONTROL).orEmpty()
+        streamReceiveWindow = DataStore.profileCacheStore.getString(Key.NAIVE_STREAM_RECEIVE_WINDOW).orEmpty()
+        quicSessionReceiveWindow = DataStore.profileCacheStore.getString(Key.NAIVE_QUIC_SESSION_RECEIVE_WINDOW).orEmpty()
     }
 
     override val preferenceSchema: List<PrefSectionSpec> = ProtocolPreferenceSchemas.Naive

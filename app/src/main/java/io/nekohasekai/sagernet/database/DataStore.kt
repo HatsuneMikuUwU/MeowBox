@@ -209,6 +209,8 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var coreTlsFragmentDelay by configurationStore.stringToInt(Key.CORE_TLS_FRAGMENT_DELAY) { 500 }
     var defaultFingerprint by configurationStore.string(Key.DEFAULT_FINGERPRINT) { "" }
     var coreCacheFile by configurationStore.boolean(Key.CORE_CACHE_FILE) { false }
+    var coreCacheBufferSize by configurationStore.string(Key.CORE_CACHE_BUFFER_SIZE) { "" }
+    var coreCacheFlushInterval by configurationStore.string(Key.CORE_CACHE_FLUSH_INTERVAL) { "" }
     var tunDnsMode by configurationStore.string(Key.TUN_DNS_MODE) { "" }
     var previewTlsCertSha256 by configurationStore.string(Key.PREVIEW_TLS_CERT_SHA256) { "" }
     var strictRoute by configurationStore.boolean(Key.STRICT_ROUTE) { true }

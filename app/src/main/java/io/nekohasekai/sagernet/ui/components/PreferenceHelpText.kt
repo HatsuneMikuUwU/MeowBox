@@ -36,6 +36,8 @@ fun resolvePreferenceHelpRes(key: String): Int? = when (key) {
     Key.ROUTE_CLIENT_TYPE -> R.string.pref_help_route_client_type
     Key.ROUTE_NETWORK_TYPE -> R.string.pref_help_route_network_type
     Key.ROUTE_NETWORK_INTERFACE_ADDRESS -> R.string.pref_help_route_network_interface_address
+    Key.ROUTE_DNS_SERVER_ADDRESS -> R.string.pref_help_route_dns_server_address
+    Key.ROUTE_DNS_SEARCH_DOMAIN -> R.string.pref_help_route_dns_search_domain
     Key.ROUTE_PACKAGE_NAME_REGEX -> R.string.pref_help_route_package_regex
     Key.ROUTE_OVERRIDE_ADDRESS -> R.string.pref_help_route_override_address
     Key.ROUTE_OVERRIDE_PORT -> R.string.pref_help_route_override_port

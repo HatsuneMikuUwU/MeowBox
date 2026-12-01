@@ -329,10 +329,21 @@ fun buildSingBoxOutboundHysteriaBean(bean: HysteriaBean): SingBoxOptions.SingBox
             hop_interval = "${bean.hopInterval}s"
             up_mbps = if (bean.uploadMbps > 0) bean.uploadMbps else DataStore.defaultUploadSpeed
             down_mbps = if (bean.downloadMbps > 0) bean.downloadMbps else DataStore.defaultDownloadSpeed
-            if (bean.obfuscation.isNotBlank()) {
+            val resolvedObfsType = bean.obfsType?.trim()?.takeIf { it.isNotEmpty() } ?: "salamander"
+            if (bean.obfuscation.isNotBlank() || resolvedObfsType == "gecko") {
                 obfs = SingBoxOptions.Hysteria2Obfs().apply {
-                    type = "salamander"
-                    password = bean.obfuscation
+                    type = resolvedObfsType
+                    if (bean.obfuscation.isNotBlank()) {
+                        password = bean.obfuscation
+                    }
+                    if (resolvedObfsType == "gecko") {
+                        if ((bean.obfsMinPacketSize ?: 0) > 0) {
+                            _hack_config_map["min_packet_size"] = bean.obfsMinPacketSize
+                        }
+                        if ((bean.obfsMaxPacketSize ?: 0) > 0) {
+                            _hack_config_map["max_packet_size"] = bean.obfsMaxPacketSize
+                        }
+                    }
                 }
             }
 //            disable_mtu_discovery = bean.disableMtuDiscovery

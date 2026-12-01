@@ -1572,4 +1572,13 @@
     <plurals name="stun_testing_servers">
         <item quantity="other">正在并行测试 %1$d 个服务器…</item>
     </plurals>
+
+    <string name="advanced_core_cache_buffer_size">缓存写入缓冲区大小</string>
+    <string name="advanced_core_cache_buffer_size_help">缓存文件写入缓冲区大小（如 1M、4M；留空使用默认值）</string>
+    <string name="advanced_core_cache_flush_interval">缓存刷新间隔</string>
+    <string name="advanced_core_cache_flush_interval_help">缓存文件定期刷盘间隔（如 10s、1m；留空使用默认值）</string>
+    <string name="route_dns_server_address">DNS 服务器地址</string>
+    <string name="route_dns_search_domain">DNS 搜索域</string>
+    <string name="pref_help_route_dns_server_address">匹配来自系统、DHCP 或 VPN 的 DNS 服务器地址。每行一条：tag=cidr1,cidr2</string>
+    <string name="pref_help_route_dns_search_domain">匹配来自系统、DHCP 或 VPN 的 DNS 搜索域。每行一条：tag=domain1,domain2</string>
 </resources>

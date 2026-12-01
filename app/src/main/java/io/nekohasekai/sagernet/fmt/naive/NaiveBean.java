@@ -28,6 +28,9 @@ public class NaiveBean extends AbstractBean {
     public Boolean noPostQuantum;
     public Integer idleTimeout;
     public Integer tunnelTimeout;
+    public String quicCongestionControl;
+    public String streamReceiveWindow;
+    public String quicSessionReceiveWindow;
 
     @Override
     public void initializeDefaultValues() {
@@ -44,11 +47,14 @@ public class NaiveBean extends AbstractBean {
         if (noPostQuantum == null) noPostQuantum = false;
         if (idleTimeout == null) idleTimeout = 0;
         if (tunnelTimeout == null) tunnelTimeout = 0;
+        if (quicCongestionControl == null) quicCongestionControl = "";
+        if (streamReceiveWindow == null) streamReceiveWindow = "";
+        if (quicSessionReceiveWindow == null) quicSessionReceiveWindow = "";
     }
 
     @Override
     public void serialize(ByteBufferOutput output) {
-        output.writeInt(4);
+        output.writeInt(5);
         super.serialize(output);
         output.writeString(proto);
         output.writeString(username);
@@ -62,6 +68,9 @@ public class NaiveBean extends AbstractBean {
         output.writeBoolean(noPostQuantum);
         output.writeInt(idleTimeout);
         output.writeInt(tunnelTimeout);
+        output.writeString(quicCongestionControl);
+        output.writeString(streamReceiveWindow);
+        output.writeString(quicSessionReceiveWindow);
     }
 
     @Override
@@ -86,6 +95,11 @@ public class NaiveBean extends AbstractBean {
             noPostQuantum = input.readBoolean();
             idleTimeout = input.readInt();
             tunnelTimeout = input.readInt();
+        }
+        if (version >= 5) {
+            quicCongestionControl = input.readString();
+            streamReceiveWindow = input.readString();
+            quicSessionReceiveWindow = input.readString();
         }
     }
 

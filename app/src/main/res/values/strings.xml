@@ -1666,4 +1666,13 @@
         <item quantity="one">Testing %1$d server…</item>
         <item quantity="other">Testing %1$d servers in parallel…</item>
     </plurals>
+
+    <string name="advanced_core_cache_buffer_size">Cache Buffer Size</string>
+    <string name="advanced_core_cache_buffer_size_help">Write buffer size for cache file (e.g. 1M, 4M; leave blank for default)</string>
+    <string name="advanced_core_cache_flush_interval">Cache Flush Interval</string>
+    <string name="advanced_core_cache_flush_interval_help">Periodic flush interval for cache file writes (e.g. 10s, 1m; leave blank for default)</string>
+    <string name="route_dns_server_address">DNS Server Address</string>
+    <string name="route_dns_search_domain">DNS Search Domain</string>
+    <string name="pref_help_route_dns_server_address">Match DNS server addresses obtained from system, DHCP, or VPN. One per line: tag=cidr1,cidr2</string>
+    <string name="pref_help_route_dns_search_domain">Match DNS search domains obtained from system, DHCP, or VPN. One per line: tag=domain1,domain2</string>
 </resources>

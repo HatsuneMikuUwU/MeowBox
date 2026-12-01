@@ -105,7 +105,12 @@ fun buildSingBoxOutboundNaiveBean(bean: NaiveBean): moe.matsuri.nb4a.SingBoxOpti
         _hack_config_map["server_port"] = bean.serverPort
         bean.username.blankAsNull()?.let { _hack_config_map["username"] = it }
         bean.password.blankAsNull()?.let { _hack_config_map["password"] = it }
-        if (bean.proto == "quic") _hack_config_map["quic"] = true
+        if (bean.proto == "quic") {
+            _hack_config_map["quic"] = true
+            bean.quicCongestionControl.blankAsNull()?.let { _hack_config_map["quic_congestion_control"] = it }
+            bean.quicSessionReceiveWindow.blankAsNull()?.let { _hack_config_map["quic_session_receive_window"] = it }
+        }
+        bean.streamReceiveWindow.blankAsNull()?.let { _hack_config_map["stream_receive_window"] = it }
         if (bean.insecureConcurrency > 0) _hack_config_map["insecure_concurrency"] = bean.insecureConcurrency
         if (bean.sUoT == true) _hack_config_map["udp_over_tcp"] = true
         bean.extraHeaders.blankAsNull()?.let { raw ->

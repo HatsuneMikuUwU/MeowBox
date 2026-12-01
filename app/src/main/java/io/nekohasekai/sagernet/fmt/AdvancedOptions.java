@@ -25,6 +25,8 @@ public final class AdvancedOptions {
         public String bootstrap = "";
         public String cachePath = "";
         public String cacheId = "";
+        public String cacheBufferSize = "";
+        public String cacheFlushInterval = "";
         public String fingerprint = "";
         public String tunDnsMode = "";
         public String tlsCertSha256 = "";
@@ -184,6 +186,12 @@ public final class AdvancedOptions {
             }
             cache.addProperty("store_fakeip", true);
             cache.addProperty("store_dns", true);
+            if (options.cacheBufferSize != null && !options.cacheBufferSize.isBlank()) {
+                cache.addProperty("buffer_size", options.cacheBufferSize.trim());
+            }
+            if (options.cacheFlushInterval != null && !options.cacheFlushInterval.isBlank()) {
+                cache.addProperty("flush_interval", options.cacheFlushInterval.trim());
+            }
             experimental.add("cache_file", cache);
             root.add("experimental", experimental);
         }
