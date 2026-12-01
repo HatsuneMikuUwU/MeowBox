@@ -274,10 +274,12 @@ fun DialogCancelButton(
 @Composable
 fun DialogConfirmButton(
     label: String,
+    enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
     FilledTonalButton(
         onClick = hapticClick(block = onClick),
+        enabled = enabled,
         shapes = ButtonDefaults.shapes(),
         colors = ButtonDefaults.filledTonalButtonColors(
             containerColor = MaterialTheme.colorScheme.primaryContainer,

@@ -12,6 +12,7 @@ import io.nekohasekai.sagernet.ui.background.RandomInterval
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import org.json.JSONObject
 import java.util.Locale
 import kotlin.math.abs
 
@@ -368,6 +369,92 @@ object Appearance {
     fun setRandomInterval(interval: RandomInterval) = update { it.copy(randomInterval = interval) }
 
     fun setSeasonalThemes(enabled: Boolean) = update { it.copy(seasonalThemes = enabled) }
+
+    fun exportToJson(): JSONObject {
+        val s = _settings.value
+        return JSONObject().apply {
+            put("mode", s.mode.name)
+            put("dynamicColor", s.dynamicColor)
+            put("accent", s.accent.name)
+            put("amoled", s.amoled)
+            put("blur", s.blur)
+            put("barEffect", s.barEffect.name)
+            put("navigationBarStyle", s.navigationBarStyle.name)
+            put("paletteStyle", s.paletteStyle.name)
+            put("colorSpec", s.colorSpec.name)
+            put("schemePlatform", s.schemePlatform.name)
+            put("contrast", s.contrast.toDouble())
+            put("customSeed", s.customSeed)
+            put("cmfTertiarySeed", s.cmfTertiarySeed)
+            put("rolePrimary", s.roleOverrides.primary)
+            put("roleSecondary", s.roleOverrides.secondary)
+            put("roleTertiary", s.roleOverrides.tertiary)
+            put("roleNeutral", s.roleOverrides.neutral)
+            put("roleNeutralVariant", s.roleOverrides.neutralVariant)
+            put("roleError", s.roleOverrides.error)
+            put("animateColorChange", s.animateColorChange)
+            put("colorAnimationMs", s.colorAnimationMs)
+            put("uiScale", s.uiScale.toDouble())
+            put("fontScale", s.fontScale.toDouble())
+            put("autoScaleUi", s.autoScaleUi)
+            put("hapticsEnabled", s.hapticsEnabled)
+            put("backgroundType", s.backgroundType.name)
+            put("backgroundParallax", s.backgroundParallax)
+            put("randomInterval", s.randomInterval.name)
+            put("seasonalThemes", s.seasonalThemes)
+        }
+    }
+
+    fun importFromJson(json: JSONObject) {
+        val d = AppearanceSettings()
+        update {
+            AppearanceSettings(
+                mode = runCatching { ThemeMode.valueOf(json.optString("mode")) }.getOrDefault(d.mode),
+                dynamicColor = json.optBoolean("dynamicColor", d.dynamicColor),
+                accent = runCatching { AccentPalette.valueOf(json.optString("accent")) }.getOrDefault(d.accent),
+                amoled = json.optBoolean("amoled", d.amoled),
+                blur = json.optBoolean("blur", d.blur),
+                barEffect = runCatching { BarEffect.valueOf(json.optString("barEffect")) }.getOrDefault(d.barEffect),
+                navigationBarStyle = runCatching {
+                    NavigationBarStyle.valueOf(json.optString("navigationBarStyle"))
+                }.getOrDefault(d.navigationBarStyle),
+                paletteStyle = runCatching {
+                    PaletteStyle.valueOf(json.optString("paletteStyle"))
+                }.getOrDefault(d.paletteStyle),
+                colorSpec = runCatching {
+                    ColorSpec.valueOf(json.optString("colorSpec"))
+                }.getOrDefault(d.colorSpec),
+                schemePlatform = runCatching {
+                    SchemePlatform.valueOf(json.optString("schemePlatform"))
+                }.getOrDefault(d.schemePlatform),
+                contrast = json.optDouble("contrast", d.contrast.toDouble()).toFloat().coerceToContrast(),
+                customSeed = json.optInt("customSeed", d.customSeed),
+                cmfTertiarySeed = json.optInt("cmfTertiarySeed", d.cmfTertiarySeed),
+                roleOverrides = RoleOverrides(
+                    primary = json.optInt("rolePrimary", 0),
+                    secondary = json.optInt("roleSecondary", 0),
+                    tertiary = json.optInt("roleTertiary", 0),
+                    neutral = json.optInt("roleNeutral", 0),
+                    neutralVariant = json.optInt("roleNeutralVariant", 0),
+                    error = json.optInt("roleError", 0),
+                ),
+                animateColorChange = json.optBoolean("animateColorChange", d.animateColorChange),
+                colorAnimationMs = json.optInt("colorAnimationMs", d.colorAnimationMs).coerceToColorAnimMs(),
+                uiScale = json.optDouble("uiScale", d.uiScale.toDouble()).toFloat().coerceToUiScale(),
+                fontScale = json.optDouble("fontScale", d.fontScale.toDouble()).toFloat().coerceToFontScale(),
+                autoScaleUi = json.optBoolean("autoScaleUi", d.autoScaleUi),
+                hapticsEnabled = json.optBoolean("hapticsEnabled", d.hapticsEnabled),
+                backgroundType = runCatching {
+                    BackgroundType.valueOf(json.optString("backgroundType"))
+                }.getOrDefault(d.backgroundType),
+                backgroundParallax = json.optBoolean("backgroundParallax", d.backgroundParallax),
+                randomInterval = runCatching {
+                    RandomInterval.valueOf(json.optString("randomInterval"))
+                }.getOrDefault(d.randomInterval),
+                seasonalThemes = json.optBoolean("seasonalThemes", d.seasonalThemes),
+            )
+        }
+    }
 
     fun lastRandomBackground(): String? =
         if (::appContext.isInitialized) {
