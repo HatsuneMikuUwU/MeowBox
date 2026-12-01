@@ -203,8 +203,8 @@ abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
                     CompositionLocalProvider(
                         LocalEditorListState provides listState,
                         LocalEditorContentPadding provides PaddingValues(
-                            top = topInset + 16.dp,
-                            bottom = navBarInset + 88.dp,
+                            top = topInset + 6.dp,
+                            bottom = navBarInset + 80.dp,
                         ),
                     ) {
                         ProfileSettingsContent(store)

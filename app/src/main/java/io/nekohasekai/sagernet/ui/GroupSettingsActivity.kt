@@ -352,8 +352,8 @@ class GroupSettingsActivity : ThemedActivity() {
                         state = listState,
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(
-                            top = topInset + 16.dp,
-                            bottom = navBarInset + 88.dp,
+                            top = topInset + 6.dp,
+                            bottom = navBarInset + 80.dp,
                         ),
                     ) {
                         item {

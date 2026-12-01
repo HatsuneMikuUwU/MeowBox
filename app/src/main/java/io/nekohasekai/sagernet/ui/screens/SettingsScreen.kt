@@ -116,7 +116,7 @@ import io.nekohasekai.sagernet.ui.AppManagerActivity
 import io.nekohasekai.sagernet.ui.components.ExpressiveGroupPosition
 import io.nekohasekai.sagernet.ui.components.BlurContentBox
 import io.nekohasekai.sagernet.ui.components.FloatingTopBar
-import io.nekohasekai.sagernet.ui.components.contentTopPadding
+import io.nekohasekai.sagernet.ui.components.LocalTopInset
 import io.nekohasekai.sagernet.ui.components.LocalBottomInset
 import io.nekohasekai.sagernet.ui.components.floatingTopBarSpace
 import io.nekohasekai.sagernet.ui.components.rememberBlurBackdrop
@@ -218,10 +218,11 @@ fun SettingsScreen(
             backdrop = topBackdrop,
             overrideBottomInset = parentBottomInset,
         ) {
+        val topInset = LocalTopInset.current
         val bottomInset = LocalBottomInset.current
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(top = contentTopPadding(), bottom = bottomInset + 16.dp),
+            contentPadding = PaddingValues(top = topInset + 6.dp, bottom = bottomInset + 8.dp),
         ) {
             // General Settings (App, Display, Privacy & Logs)
             item {

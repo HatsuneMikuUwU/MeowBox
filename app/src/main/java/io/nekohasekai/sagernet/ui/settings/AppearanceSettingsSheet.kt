@@ -48,6 +48,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.ui.components.AppMotion
+import io.nekohasekai.sagernet.ui.components.stableStatusBarTopPadding
 
 private const val TELEGRAM_CHANNEL_URL = "https://t.me/uwuowoumuchannel"
 private const val TELEGRAM_GROUP_URL = "https://t.me/+MEVNxO_1OjM0Mjll"
@@ -101,8 +102,8 @@ fun AppearanceSettingsSheet(
                             .padding(
                                 start = 10.dp,
                                 end = 10.dp,
-                                bottom = 10.dp,
-                                top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 4.dp,
+                                bottom = 16.dp,
+                                top = stableStatusBarTopPadding() + 16.dp,
                             ),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
@@ -111,7 +112,6 @@ fun AppearanceSettingsSheet(
                         BackgroundGroup()
                         UiScaleGroup()
                         NightModeGroup()
-                        Spacer(Modifier.height(8.dp))
                         Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
                     }
                 }

@@ -380,7 +380,7 @@ fun ToolsScreen(
                 ) { currentTab ->
                     if (currentTab == 0) {
                         LazyColumn(
-                            contentPadding = PaddingValues(top = 8.dp, bottom = bottomInset + 16.dp),
+                            contentPadding = PaddingValues(top = 6.dp, bottom = bottomInset + 8.dp),
                         ) {
                             item {
                                 PrefCategory(titleRes = R.string.tools_network) {
@@ -398,7 +398,7 @@ fun ToolsScreen(
                         }
                     } else {
                         LazyColumn(
-                            contentPadding = PaddingValues(top = 8.dp, bottom = bottomInset + 16.dp),
+                            contentPadding = PaddingValues(top = 6.dp, bottom = bottomInset + 8.dp),
                         ) {
                             item {
                                 PrefCategory(titleRes = R.string.backup_local) {
