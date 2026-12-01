@@ -1,6 +1,8 @@
 package io.nekohasekai.sagernet.ui.screens
 
+import android.app.Activity
 import android.content.Intent
+import android.widget.Toast
 import android.text.format.Formatter
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -66,6 +68,7 @@ import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.ktx.onMainDispatcher
 import io.nekohasekai.sagernet.ktx.readableMessage
 import io.nekohasekai.sagernet.ktx.runOnDefaultDispatcher
+import io.nekohasekai.sagernet.utils.AppLocale
 import io.nekohasekai.sagernet.ui.StunActivity
 import io.nekohasekai.sagernet.ui.WebDAVSettingsActivity
 import io.nekohasekai.sagernet.ui.components.AppDialog
@@ -637,7 +640,13 @@ fun ToolsScreen(
                                 )
                                 onMainDispatcher {
                                     busy = false
-                                    onShowMessage(context.getString(R.string.action_import_msg))
+                                    if (doSettings) {
+                                        AppLocale.apply(
+                                            DataStore.configurationStore.getString(Key.APP_LANGUAGE, "").orEmpty(),
+                                        )
+                                    }
+                                    Toast.makeText(context, R.string.action_import_msg, Toast.LENGTH_SHORT).show()
+                                    (context as? Activity)?.recreate()
                                 }
                             } catch (e: Exception) {
                                 onMainDispatcher {
