@@ -173,7 +173,7 @@ class AppManagerActivity : ThemedActivity() {
                     SingleChoiceSegmentedButtonRow(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 6.dp),
+                            .padding(start = 16.dp, end = 16.dp, bottom = 6.dp),
                     ) {
                         SegmentedButton(
                             selected = !bypassMode,

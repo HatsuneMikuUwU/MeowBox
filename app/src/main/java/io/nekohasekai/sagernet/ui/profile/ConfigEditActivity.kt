@@ -82,7 +82,7 @@ class ConfigEditActivity : ThemedActivity() {
                         modifier = Modifier
                             .fillMaxSize()
                             .blurBackdropSource(backdrop)
-                            .padding(top = topSpace + 4.dp, bottom = padding.calculateBottomPadding())
+                            .padding(top = topSpace + 16.dp, bottom = padding.calculateBottomPadding() + 16.dp)
                             .imePadding(),
                     ) {
                     OutlinedTextField(
@@ -91,7 +91,7 @@ class ConfigEditActivity : ThemedActivity() {
                         modifier = Modifier
                             .fillMaxWidth()
                             .weight(1f)
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                            .padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
                         textStyle = TextStyle(
                             fontFamily = FontFamily.Monospace,
                             fontSize = 13.sp,
@@ -101,7 +101,7 @@ class ConfigEditActivity : ThemedActivity() {
                         placeholder = { Text("{ }") },
                     )
                     LazyRow(
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                        contentPadding = PaddingValues(horizontal = 16.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         items(quickSymbols) { sym ->
