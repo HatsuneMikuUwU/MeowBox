@@ -62,8 +62,8 @@ class WebDAVSettingsActivity : ThemedActivity() {
                             .fillMaxSize()
                             .blurBackdropSource(backdrop),
                         contentPadding = PaddingValues(
-                            top = topSpace + 4.dp,
-                            bottom = padding.calculateBottomPadding() + 24.dp,
+                            top = topSpace + 16.dp,
+                            bottom = padding.calculateBottomPadding() + 16.dp,
                         ),
                     ) {
                     item {

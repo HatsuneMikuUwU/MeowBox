@@ -144,8 +144,8 @@ class PluginManagerActivity : ThemedActivity() {
                         .fillMaxSize()
                         .blurBackdropSource(backdrop),
                     contentPadding = PaddingValues(
-                        top = topSpace + 4.dp,
-                        bottom = navBottom + 24.dp,
+                        top = topSpace + 16.dp,
+                        bottom = navBottom + 16.dp,
                     ),
                 ) {
                     item(key = "sec_installed") {

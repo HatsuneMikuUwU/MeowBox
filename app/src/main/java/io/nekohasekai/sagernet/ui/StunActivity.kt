@@ -70,7 +70,7 @@ class StunActivity : ThemedActivity() {
                             .fillMaxSize()
                             .blurBackdropSource(backdrop)
                             .padding(bottom = padding.calculateBottomPadding())
-                            .padding(top = topSpace + 8.dp, start = 20.dp, end = 20.dp, bottom = 20.dp),
+                            .padding(top = topSpace + 16.dp, start = 20.dp, end = 20.dp, bottom = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     OutlinedTextField(

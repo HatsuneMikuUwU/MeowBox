@@ -916,7 +916,7 @@ fun ConfigurationScreen(
                             subtitle = stringResource(R.string.add_profile),
                             actionLabel = if (!selectMode) stringResource(R.string.add_profile) else null,
                             onAction = if (!selectMode) { { showAddMenu = true } } else null,
-                            modifier = Modifier.fillParentMaxHeight(0.7f),
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
                         )
                     }
                 } else {

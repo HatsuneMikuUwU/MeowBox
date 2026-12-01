@@ -145,13 +145,13 @@ fun LogcatScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(top = contentTopPadding(), bottom = bottomInset + 12.dp),
+                .padding(top = contentTopPadding(), bottom = bottomInset + 16.dp),
         ) {
             ExpressiveSearchField(
                 query = filterQuery,
                 onQueryChange = { filterQuery = it },
                 placeholder = stringResource(R.string.search),
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
             )
             AnimatedContent(
                 targetState = visibleLines.isEmpty(),
@@ -169,7 +169,7 @@ fun LogcatScreen(
             Surface(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                    .padding(horizontal = 16.dp),
                 shape = RoundedCornerShape(24.dp),
                 color = MaterialTheme.colorScheme.surfaceContainer,
                 tonalElevation = 1.dp,

@@ -176,8 +176,11 @@ fun BlurContentBox(
 @Composable
 fun contentTopPadding(): Dp {
     val inset = LocalTopInset.current
-    return if (inset > 0.dp) inset + 12.dp else 8.dp
+    return if (inset > 0.dp) inset + 16.dp else 8.dp
 }
+
+@Composable
+fun contentBottomPadding(): Dp = LocalBottomInset.current + 16.dp
 val LocalBlurBackdrop = compositionLocalOf<LayerBackdrop?> { null }
 val LocalEditorListState = compositionLocalOf<LazyListState?> { null }
 val LocalEditorContentPadding = compositionLocalOf<PaddingValues?> { null }

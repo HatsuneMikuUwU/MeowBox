@@ -146,7 +146,7 @@ fun WebviewScreen(
             AndroidView(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(top = topInset + 4.dp, bottom = bottomInset),
+                    .padding(top = topInset + 16.dp, bottom = bottomInset + 16.dp),
                 factory = { ctx ->
                     runCatching { WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG) }
                     WebView(ctx).apply {
@@ -196,7 +196,7 @@ fun WebviewScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(top = topInset + 8.dp, bottom = bottomInset)
+                        .padding(top = topInset + 16.dp, bottom = bottomInset + 16.dp)
                         .background(MaterialTheme.colorScheme.background),
                 ) {
                     ExpressiveEmptyState(

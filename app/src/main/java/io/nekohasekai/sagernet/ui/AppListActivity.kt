@@ -128,12 +128,12 @@ class AppListActivity : ThemedActivity() {
                         modifier = Modifier
                             .fillMaxSize()
                             .blurBackdropSource(backdrop)
-                            .padding(top = topSpace + 4.dp, bottom = padding.calculateBottomPadding()),
+                            .padding(top = topSpace + 16.dp),
                     ) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 6.dp),
+                            .padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
@@ -175,7 +175,12 @@ class AppListActivity : ThemedActivity() {
                                 modifier = Modifier.fillMaxSize(),
                             )
                             else -> LazyColumn(
-                                contentPadding = PaddingValues(16.dp),
+                                contentPadding = PaddingValues(
+                                    start = 16.dp,
+                                    end = 16.dp,
+                                    top = 8.dp,
+                                    bottom = padding.calculateBottomPadding() + 16.dp,
+                                ),
                                 verticalArrangement = Arrangement.spacedBy(4.dp),
                             ) {
                                 itemsIndexed(filtered, key = { _, item -> item.packageName }) { idx, item ->

@@ -689,9 +689,11 @@ fun ExpressiveEmptyState(
             Spacer(modifier = Modifier.height(20.dp))
             Button(
                 onClick = hapticClick(block = onAction),
+                modifier = Modifier.heightIn(min = ButtonDefaults.MinHeight),
                 shapes = ButtonDefaults.shapes(),
+                contentPadding = ButtonDefaults.ContentPadding,
             ) {
-                Text(actionLabel)
+                Text(actionLabel, maxLines = 1)
             }
         }
     }
