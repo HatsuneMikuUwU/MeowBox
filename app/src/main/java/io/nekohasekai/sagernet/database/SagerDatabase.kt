@@ -4,6 +4,8 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import io.nekohasekai.sagernet.Key
 import io.nekohasekai.sagernet.SagerNet
 import io.nekohasekai.sagernet.fmt.KryoConverters
@@ -19,12 +21,84 @@ import kotlinx.coroutines.launch
         RuleEntity::class,
         AssetEntity::class,
     ],
-    version = 1,
+    version = 2,
 )
 @TypeConverters(value = [KryoConverters::class, GsonConverters::class])
 abstract class SagerDatabase : RoomDatabase() {
 
     companion object {
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `rules` ADD COLUMN `dnsServerAddress` TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE `rules` ADD COLUMN `dnsSearchDomain` TEXT NOT NULL DEFAULT ''")
+
+                val proxyColumns = listOf(
+                    "id", "groupId", "type", "userOrder", "tx", "rx", "status", "ping", "uuid", "error",
+                    "socksBean", "httpBean", "ssBean", "vmessBean", "trojanBean", "trojanGoBean",
+                    "mieruBean", "naiveBean", "hysteriaBean", "tuicBean", "juicityBean", "sshBean",
+                    "wgBean", "awgBean", "masterDnsVPNBean", "byeDPIBean", "shadowTLSBean", "anyTLSBean",
+                    "chainBean", "nekoBean", "configBean", "snellBean", "directBean", "tailscaleBean",
+                    "tailcatBean", "masqueBean", "openVPNBean", "openConnectBean", "proxySetBean",
+                    "trustTunnelBean", "shadowQUICBean", "customPluginBean"
+                ).joinToString(", ") { "`$it`" }
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `proxy_entities_new` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `groupId` INTEGER NOT NULL,
+                        `type` INTEGER NOT NULL,
+                        `userOrder` INTEGER NOT NULL,
+                        `tx` INTEGER NOT NULL,
+                        `rx` INTEGER NOT NULL,
+                        `status` INTEGER NOT NULL,
+                        `ping` INTEGER NOT NULL,
+                        `uuid` TEXT NOT NULL,
+                        `error` TEXT,
+                        `socksBean` BLOB,
+                        `httpBean` BLOB,
+                        `ssBean` BLOB,
+                        `vmessBean` BLOB,
+                        `trojanBean` BLOB,
+                        `trojanGoBean` BLOB,
+                        `mieruBean` BLOB,
+                        `naiveBean` BLOB,
+                        `hysteriaBean` BLOB,
+                        `tuicBean` BLOB,
+                        `juicityBean` BLOB,
+                        `sshBean` BLOB,
+                        `wgBean` BLOB,
+                        `awgBean` BLOB,
+                        `masterDnsVPNBean` BLOB,
+                        `byeDPIBean` BLOB,
+                        `shadowTLSBean` BLOB,
+                        `anyTLSBean` BLOB,
+                        `chainBean` BLOB,
+                        `nekoBean` BLOB,
+                        `configBean` BLOB,
+                        `snellBean` BLOB,
+                        `directBean` BLOB,
+                        `tailscaleBean` BLOB,
+                        `tailcatBean` BLOB,
+                        `masqueBean` BLOB,
+                        `openVPNBean` BLOB,
+                        `openConnectBean` BLOB,
+                        `proxySetBean` BLOB,
+                        `trustTunnelBean` BLOB,
+                        `shadowQUICBean` BLOB,
+                        `customPluginBean` BLOB
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    "INSERT INTO `proxy_entities_new` ($proxyColumns) SELECT $proxyColumns FROM `proxy_entities` WHERE `type` != 3"
+                )
+                db.execSQL("DROP TABLE `proxy_entities`")
+                db.execSQL("ALTER TABLE `proxy_entities_new` RENAME TO `proxy_entities`")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `groupId` ON `proxy_entities` (`groupId`)")
+            }
+        }
+
         @OptIn(DelicateCoroutinesApi::class)
         @Suppress("EXPERIMENTAL_API_USAGE")
         val instance by lazy {
@@ -33,6 +107,7 @@ abstract class SagerDatabase : RoomDatabase() {
                 .setJournalMode(JournalMode.TRUNCATE)
                 .allowMainThreadQueries()
                 .enableMultiInstanceInvalidation()
+                .addMigrations(MIGRATION_1_2)
                 .fallbackToDestructiveMigration(true)
                 .fallbackToDestructiveMigrationOnDowngrade(true)
                 .setQueryExecutor { GlobalScope.launch { it.run() } }
