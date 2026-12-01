@@ -18,6 +18,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowDownward
@@ -44,7 +47,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -389,17 +391,25 @@ private fun SpeedTestSettingsDialog(
     onDismiss: () -> Unit,
     onSave: (SpeedTestSettings) -> Unit,
 ) {
-    var durationText by remember(initial) { mutableStateOf((initial.durationMillis / 1000).toString()) }
-    var connectionsText by remember(initial) { mutableStateOf(initial.connections.toString()) }
+    val durationState = rememberTextFieldState(initialText = (initial.durationMillis / 1000).toString())
+    val connectionsState = rememberTextFieldState(initialText = initial.connections.toString())
     var serverMode by remember(initial) { mutableIntStateOf(initial.serverMode) }
-    var serverValue by remember(initial) { mutableStateOf(initial.serverValue) }
+    val serverValueState = rememberTextFieldState(initialText = initial.serverValue)
     var finalResult by remember(initial) { mutableIntStateOf(initial.finalResult) }
 
+    val digitsOnly = remember {
+        InputTransformation {
+            if (asCharSequence().any { !it.isDigit() }) {
+                revertAllChanges()
+            }
+        }
+    }
+
     val candidate = SpeedTestSettings(
-        durationMillis = (durationText.toIntOrNull() ?: -1) * 1000,
-        connections = connectionsText.toIntOrNull() ?: -1,
+        durationMillis = (durationState.text.toString().toIntOrNull() ?: -1) * 1000,
+        connections = connectionsState.text.toString().toIntOrNull() ?: -1,
         serverMode = serverMode,
-        serverValue = serverValue.trim(),
+        serverValue = serverValueState.text.toString().trim(),
         finalResult = finalResult,
     )
     val isValid = validateSpeedTestSettings(candidate)
@@ -414,19 +424,19 @@ private fun SpeedTestSettingsDialog(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 OutlinedTextField(
-                    value = durationText,
-                    onValueChange = { durationText = it.filter(Char::isDigit) },
+                    state = durationState,
+                    inputTransformation = digitsOnly,
                     label = { Text(stringResource(R.string.speed_test_duration_seconds)) },
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedTextField(
-                    value = connectionsText,
-                    onValueChange = { connectionsText = it.filter(Char::isDigit) },
+                    state = connectionsState,
+                    inputTransformation = digitsOnly,
                     label = { Text(stringResource(R.string.speed_test_connections)) },
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth(),
@@ -470,8 +480,7 @@ private fun SpeedTestSettingsDialog(
                 }
                 if (serverMode != SPEED_TEST_SERVER_AUTO) {
                     OutlinedTextField(
-                        value = serverValue,
-                        onValueChange = { serverValue = it },
+                        state = serverValueState,
                         label = {
                             Text(
                                 stringResource(
@@ -483,7 +492,7 @@ private fun SpeedTestSettingsDialog(
                                 ),
                             )
                         },
-                        singleLine = true,
+                        lineLimits = TextFieldLineLimits.SingleLine,
                         shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.fillMaxWidth(),
                     )

@@ -34,7 +34,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -155,9 +160,21 @@ internal fun StunScreen(
 
                 if (selectedPreset == StunPreset.CUSTOM) {
                     item(key = "custom_servers") {
+                        val customServersState = rememberTextFieldState(initialText = customServers)
+                        LaunchedEffect(customServers) {
+                            if (customServersState.text.toString() != customServers) {
+                                customServersState.setTextAndPlaceCursorAtEnd(customServers)
+                            }
+                        }
+                        LaunchedEffect(customServersState) {
+                            snapshotFlow { customServersState.text.toString() }.collect { current ->
+                                if (current != customServers) {
+                                    onCustomServersChanged(current)
+                                }
+                            }
+                        }
                         OutlinedTextField(
-                            value = customServers,
-                            onValueChange = onCustomServersChanged,
+                            state = customServersState,
                             enabled = !isRunning,
                             label = { Text(stringResource(R.string.stun_custom_servers_label)) },
                             placeholder = { Text("stun.cloudflare.com:3478\nstun.l.google.com:19302") },
@@ -167,8 +184,7 @@ internal fun StunScreen(
                                 )
                             },
                             isError = customServersError != null,
-                            minLines = 3,
-                            maxLines = 8,
+                            lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 3, maxHeightInLines = 8),
                             shape = RoundedCornerShape(18.dp),
                             modifier = Modifier.fillMaxWidth(),
                         )

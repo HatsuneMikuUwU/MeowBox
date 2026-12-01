@@ -31,7 +31,7 @@ import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Lan
 import androidx.compose.material.icons.rounded.NetworkPing
-import androidx.compose.material.icons.rounded.Rule
+import androidx.compose.material.icons.automirrored.rounded.Rule
 import androidx.compose.material.icons.rounded.SignalCellularAlt
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Restore
@@ -421,7 +421,7 @@ fun ToolsScreen(
                                     PrefActionRow(
                                         title = stringResource(R.string.ruleset_match_title),
                                         summary = stringResource(R.string.ruleset_match_summary),
-                                        icon = Icons.Rounded.Rule,
+                                        icon = Icons.AutoMirrored.Rounded.Rule,
                                         onClick = {
                                             context.startActivity(Intent(context, RuleSetMatchActivity::class.java))
                                         },

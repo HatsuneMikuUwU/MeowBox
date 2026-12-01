@@ -16,11 +16,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Rule
 import androidx.compose.material.icons.rounded.ContentCopy
-import androidx.compose.material.icons.rounded.Rule
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -31,10 +32,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -67,13 +64,13 @@ internal fun RuleSetMatchScreen(
     errorMessage: String?,
     onDismissError: () -> Unit,
 ) {
-    var keyword by rememberSaveable { mutableStateOf("") }
+    val keywordState = rememberTextFieldState()
     val keyboard = LocalSoftwareKeyboardController.current
     val backdrop = rememberBlurBackdrop()
     val topSpace = floatingTopBarSpace()
 
     fun submit() {
-        val trimmed = keyword.trim()
+        val trimmed = keywordState.text.toString().trim()
         if (trimmed.isNotEmpty() && !state.isRunning) {
             keyboard?.hide()
             onSearch(trimmed)
@@ -99,19 +96,18 @@ internal fun RuleSetMatchScreen(
                 item(key = "input") {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         OutlinedTextField(
-                            value = keyword,
-                            onValueChange = { keyword = it },
+                            state = keywordState,
                             enabled = !state.isRunning,
                             label = { Text(stringResource(R.string.ruleset_match_hint)) },
-                            singleLine = true,
+                            lineLimits = TextFieldLineLimits.SingleLine,
                             shape = RoundedCornerShape(18.dp),
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                            keyboardActions = KeyboardActions(onSearch = { submit() }),
+                            onKeyboardAction = { submit() },
                             modifier = Modifier.fillMaxWidth(),
                         )
                         Button(
                             onClick = hapticClick { submit() },
-                            enabled = !state.isRunning && keyword.isNotBlank(),
+                            enabled = !state.isRunning && keywordState.text.isNotBlank(),
                             shape = CircleShape,
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -201,7 +197,7 @@ internal fun RuleSetMatchScreen(
 
     if (errorMessage != null) {
         AppDialog(
-            icon = Icons.Rounded.Rule,
+            icon = Icons.AutoMirrored.Rounded.Rule,
             title = stringResource(R.string.ruleset_match_title),
             onDismiss = onDismissError,
             text = {
