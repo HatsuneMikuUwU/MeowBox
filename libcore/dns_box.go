@@ -12,7 +12,6 @@ import (
 	"github.com/sagernet/sing-box/constant"
 	"github.com/sagernet/sing-box/dns"
 	"github.com/sagernet/sing-box/option"
-	"github.com/sagernet/sing/common"
 	E "github.com/sagernet/sing/common/exceptions"
 	M "github.com/sagernet/sing/common/metadata"
 	"github.com/sagernet/sing/common/task"
@@ -76,6 +75,9 @@ func (p *platformLocalDNSTransport) Exchange(ctx context.Context, message *mDNS.
 	} else {
 		// Lookup - Android 10 以下
 
+		if len(message.Question) == 0 {
+			return nil, E.New("empty DNS question")
+		}
 		question := message.Question[0]
 		var network string
 		switch question.Qtype {
@@ -142,11 +144,18 @@ func (c *ExchangeContext) OnCancel(callback Func) {
 
 func (c *ExchangeContext) Success(result string) {
 	defer c.done()
-	c.addresses = common.Map(common.Filter(strings.Split(result, "\n"), func(it string) bool {
-		return !common.IsEmpty(it)
-	}), func(it string) netip.Addr {
-		return M.ParseSocksaddrHostPort(it, 0).Unwrap().Addr
-	})
+	addresses := make([]netip.Addr, 0)
+	for _, raw := range strings.Split(result, "\n") {
+		raw = strings.TrimSpace(raw)
+		if raw == "" {
+			continue
+		}
+		addr := M.ParseSocksaddrHostPort(raw, 0).Unwrap().Addr
+		if addr.IsValid() {
+			addresses = append(addresses, addr)
+		}
+	}
+	c.addresses = addresses
 }
 
 func (c *ExchangeContext) RawSuccess(result []byte) {

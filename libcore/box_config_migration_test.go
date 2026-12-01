@@ -16,7 +16,6 @@ import (
 	"github.com/miekg/dns"
 	box "github.com/sagernet/sing-box"
 	"github.com/sagernet/sing-box/adapter"
-	"github.com/sagernet/sing-box/adapter/certificate"
 	"github.com/sagernet/sing-box/boxapi"
 	"github.com/sagernet/sing-box/option"
 	"github.com/sagernet/sing/service"
@@ -42,7 +41,7 @@ func parseMigrated(t *testing.T, input string) (context.Context, option.Options,
 	if err != nil {
 		t.Fatal(err)
 	}
-	ctx := box.Context(context.Background(), arcaenboxAndroidInboundRegistry(), arcaenboxAndroidOutboundRegistry(), arcaenboxAndroidEndpointRegistry(), arcaenboxAndroidDNSTransportRegistry(nil), arcaenboxAndroidServiceRegistry(), certificate.NewRegistry())
+	ctx := box.Context(context.Background(), arcaenboxAndroidInboundRegistry(), arcaenboxAndroidOutboundRegistry(), arcaenboxAndroidEndpointRegistry(), arcaenboxAndroidDNSTransportRegistry(nil), arcaenboxAndroidServiceRegistry(), arcaenboxAndroidCertificateRegistry())
 	var options option.Options
 	if err = options.UnmarshalJSONContext(ctx, content); err != nil {
 		t.Fatalf("%v\n%s", err, content)
@@ -236,5 +235,29 @@ func TestModernFakeDNSPreservesIPv4Only(t *testing.T) {
 		if qtype == dns.TypeA && len(response.Answer) == 0 {
 			t.Fatal("FakeIP stopped answering IPv4")
 		}
+	}
+}
+
+func TestWireguardPreservesModernEndpointAndDialerOptions(t *testing.T) {
+	_, _, m := parseMigrated(t, `{"dns":{"servers":[{"type":"udp","tag":"dns-direct","server":"1.1.1.1"}],"final":"dns-direct"},"outbounds":[{"type":"wireguard","tag":"wg","server":"vpn.example","server_port":51820,"local_address":["10.0.0.2/32"],"private_key":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=","peer_public_key":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=","mtu":1408,"udp_timeout":"5m","udp_mapping":"endpoint_independent","udp_filtering":"address_and_port_dependent","udp_nat_max":1024,"on_demand":true,"domain_strategy":"prefer_ipv4"}],"route":{"final":"wg"}}`)
+	e := object(array(m["endpoints"])[0])
+	if e["udp_timeout"] != "5m" || e["udp_mapping"] != "endpoint_independent" || e["udp_filtering"] != "address_and_port_dependent" || e["udp_nat_max"] != float64(1024) || e["on_demand"] != true {
+		t.Fatalf("lost modern wireguard endpoint options: %v", e)
+	}
+	dr := object(e["domain_resolver"])
+	if dr["server"] != "dns-direct" || dr["strategy"] != "prefer_ipv4" {
+		t.Fatalf("lost wireguard domain_strategy migration: %v", e["domain_resolver"])
+	}
+}
+
+func TestDomainStrategyMergesWithExistingDomainResolverAndStripsVLESSEncryption(t *testing.T) {
+	_, _, m := parseMigrated(t, `{"dns":{"servers":[{"type":"udp","tag":"dns-group-1","server":"1.1.1.1"}],"final":"dns-group-1"},"outbounds":[{"type":"vless","tag":"v","server":"example.com","server_port":443,"uuid":"bf000d23-0752-40b4-affe-68f7707a9661","encryption":"none","domain_resolver":"dns-group-1","domain_strategy":"prefer_ipv6"}],"route":{"final":"v"}}`)
+	out := object(array(m["outbounds"])[0])
+	if out["encryption"] != nil {
+		t.Fatalf("unsupported vless encryption field was not stripped: %v", out)
+	}
+	dr := object(out["domain_resolver"])
+	if dr["server"] != "dns-group-1" || dr["strategy"] != "prefer_ipv6" {
+		t.Fatalf("domain_strategy was not merged into existing domain_resolver: %v", out["domain_resolver"])
 	}
 }

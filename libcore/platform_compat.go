@@ -11,7 +11,11 @@ import (
 )
 
 func connectionOwner(uid int32, name string) *adapter.ConnectionOwner {
-	return &adapter.ConnectionOwner{UserId: uid, PackageNames: []string{name}}
+	owner := &adapter.ConnectionOwner{UserId: uid}
+	if name != "" {
+		owner.PackageNames = []string{name}
+	}
+	return owner
 }
 
 func (s *platformStub) UsePlatformAutoRedirect() bool { return false }

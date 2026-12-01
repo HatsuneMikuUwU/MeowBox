@@ -14,7 +14,6 @@ import (
 	"sync"
 
 	"github.com/sagernet/sing-box/adapter"
-	"github.com/sagernet/sing-box/adapter/certificate"
 	"github.com/sagernet/sing-box/boxapi"
 	"github.com/sagernet/sing-box/protocol/group"
 
@@ -30,7 +29,16 @@ func init() {
 	dialer.DoNotSelectInterface = true
 }
 
-var mainInstance *BoxInstance
+var (
+	mainInstanceMu sync.RWMutex
+	mainInstance   *BoxInstance
+)
+
+func getMainInstance() *BoxInstance {
+	mainInstanceMu.RLock()
+	defer mainInstanceMu.RUnlock()
+	return mainInstance
+}
 
 func VersionBox() string {
 	version := []string{
@@ -58,8 +66,8 @@ func VersionBox() string {
 
 func ResetAllConnections(system bool) {
 	if system {
-		if mainInstance != nil {
-			mainInstance.instance.Network().ResetNetwork(context.Background())
+		if inst := getMainInstance(); inst != nil && inst.instance != nil {
+			inst.instance.Network().ResetNetwork(context.Background())
 		}
 		log.Println("Reset system connections done")
 	} else {
@@ -86,7 +94,7 @@ func NewSingBoxInstance(config string, localTransport LocalDNSTransport) (b *Box
 	ctx, cancel := context.WithCancel(context.Background())
 	ctx = box.Context(ctx,
 		arcaenboxAndroidInboundRegistry(), arcaenboxAndroidOutboundRegistry(), arcaenboxAndroidEndpointRegistry(),
-		arcaenboxAndroidDNSTransportRegistry(localTransport), arcaenboxAndroidServiceRegistry(), certificate.NewRegistry(),
+		arcaenboxAndroidDNSTransportRegistry(localTransport), arcaenboxAndroidServiceRegistry(), arcaenboxAndroidCertificateRegistry(),
 	)
 	ctx = service.ContextWithDefaultRegistry(ctx)
 	service.MustRegister[adapter.PlatformInterface](ctx, boxPlatformInterfaceInstance)
@@ -155,8 +163,13 @@ func (b *BoxInstance) Close() (err error) {
 	b.state = 2
 
 	// clear main instance
-	if mainInstance == b {
+	mainInstanceMu.Lock()
+	clearedMain := mainInstance == b
+	if clearedMain {
 		mainInstance = nil
+	}
+	mainInstanceMu.Unlock()
+	if clearedMain {
 		goServeProtect(false)
 	}
 
@@ -185,7 +198,9 @@ func (b *BoxInstance) Wake() {
 }
 
 func (b *BoxInstance) SetAsMain() error {
+	mainInstanceMu.Lock()
 	mainInstance = b
+	mainInstanceMu.Unlock()
 	return goServeProtect(true)
 }
 
@@ -230,11 +245,11 @@ func UrlTestWithMode(i *BoxInstance, link string, timeout int32, unified bool) (
 			connectionTracker = i.v2api.StatsService()
 		}
 		inst = i.instance
-	} else if mainInstance != nil {
-		if mainInstance.v2api != nil {
-			connectionTracker = mainInstance.v2api.StatsService()
+	} else if cur := getMainInstance(); cur != nil {
+		if cur.v2api != nil {
+			connectionTracker = cur.v2api.StatsService()
 		}
-		inst = mainInstance.instance
+		inst = cur.instance
 	}
 	client := boxapi.CreateProxyHttpClient(inst, connectionTracker)
 	if unified {

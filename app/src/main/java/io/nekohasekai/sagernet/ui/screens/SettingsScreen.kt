@@ -747,8 +747,8 @@ fun SettingsScreen(
                             key = Key.TUN_IMPLEMENTATION,
                             titleRes = R.string.tun_implementation,
                             entriesRes = R.array.tun_implementation,
-                            entryValuesRes = R.array.int_array_3,
-                            defaultValue = "0",
+                            entryValuesRes = R.array.int_array_4,
+                            defaultValue = "3",
                             icon = Icons.Rounded.SettingsEthernet,
                             onChanged = { notifyNeedReload() },
                         )

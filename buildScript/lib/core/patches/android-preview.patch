@@ -326,10 +326,10 @@ index 0000000..a86df58
 +
 +var GetGeoSiteHeadlessRules func(name string) ([]option.HeadlessRule, error)
 diff --git a/protocol/group/selector.go b/protocol/group/selector.go
-index 0542d07..b501525 100644
+index 6bfd106..b6139af 100644
 --- a/protocol/group/selector.go
 +++ b/protocol/group/selector.go
-@@ -10,6 +10,7 @@ import (
+@@ -11,6 +11,7 @@ import (
  	"github.com/sagernet/sing-box/common/urltest"
  	C "github.com/sagernet/sing-box/constant"
  	"github.com/sagernet/sing-box/log"
@@ -337,15 +337,7 @@ index 0542d07..b501525 100644
  	"github.com/sagernet/sing-box/option"
  	"github.com/sagernet/sing/common"
  	E "github.com/sagernet/sing/common/exceptions"
-@@ -54,7 +55,6 @@ func NewSelector(ctx context.Context, router adapter.Router, logger log.ContextL
- 		tags:                         options.Outbounds,
- 		defaultTag:                   options.Default,
- 		outbounds:                    make(map[string]adapter.Outbound),
--		history:                      service.PtrFromContext[urltest.HistoryStorage](ctx),
- 		interruptGroup:               interrupt.NewGroup(),
- 		interruptExternalConnections: options.InterruptExistConnections,
- 	}
-@@ -141,6 +141,9 @@ func (s *Selector) SelectOutbound(tag string) bool {
+@@ -158,6 +159,9 @@ func (s *Selector) SelectOutbound(tag string) bool {
  	if s.history != nil {
  		s.history.NotifyUpdated()
  	}
@@ -355,12 +347,6 @@ index 0542d07..b501525 100644
  	return true
  }
  
-@@ -194,4 +197,5 @@ func RealTag(outboundManager adapter.OutboundManager, detour adapter.Outbound) s
- 			return tag
- 		}
- 	}
-+	return detour.Tag()
- }
 diff --git a/protocol/vless/outbound.go b/protocol/vless/outbound.go
 index 1356a58..1709812 100644
 --- a/protocol/vless/outbound.go

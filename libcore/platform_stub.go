@@ -5,7 +5,6 @@ package libcore
 import (
 	"context"
 	"github.com/sagernet/sing-box/adapter"
-	"github.com/sagernet/sing-box/dns"
 	"github.com/sagernet/sing-box/option"
 	tun "github.com/sagernet/sing-tun"
 	"github.com/sagernet/sing/common/logger"
@@ -148,12 +147,4 @@ func (s *platformStub) CreateBridge(options adapter.BridgeOptions) (adapter.Brid
 
 func (s *platformStub) LookupUser(username string) (*adapter.PlatformUser, error) {
 	return nil, os.ErrInvalid
-}
-
-func (s *platformStub) UsePlatformLocalDNSTransport() bool {
-	return false
-}
-
-func (s *platformStub) LocalDNSTransport() dns.TransportConstructorFunc[option.LocalDNSServerOptions] {
-	return nil
 }

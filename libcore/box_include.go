@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/sagernet/sing-box/adapter"
+	"github.com/sagernet/sing-box/adapter/certificate"
 	"github.com/sagernet/sing-box/adapter/endpoint"
 	"github.com/sagernet/sing-box/adapter/inbound"
 	"github.com/sagernet/sing-box/adapter/outbound"
@@ -122,6 +123,14 @@ func arcaenboxAndroidDNSTransportRegistry(localTransport LocalDNSTransport) *dns
 
 func arcaenboxAndroidServiceRegistry() *service.Registry {
 	registry := service.NewRegistry()
+
+	return registry
+}
+
+func arcaenboxAndroidCertificateRegistry() *certificate.Registry {
+	registry := certificate.NewRegistry()
+
+	registerPreviewCertificateProviders(registry)
 
 	return registry
 }

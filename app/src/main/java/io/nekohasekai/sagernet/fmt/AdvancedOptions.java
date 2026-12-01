@@ -155,26 +155,36 @@ public final class AdvancedOptions {
                     tls.add("utls", utls);
                 }
                 if (hasCertPin && !tls.has("certificate_sha256")) {
-                    tls.addProperty("certificate_sha256", options.tlsCertSha256.trim());
+                    JsonArray pins = new JsonArray();
+                    for (String part : options.tlsCertSha256.split("[,\r\n]+")) {
+                        String trimmed = part.trim();
+                        if (!trimmed.isEmpty()) {
+                            pins.add(trimmed);
+                        }
+                    }
+                    if (pins.size() > 0) {
+                        tls.add("certificate_sha256", pins);
+                    }
                 }
             }
         }
 
-        // Persistent core cache file for remote rule-sets & FakeIP
+        // Persistent core cache file for remote rule-sets, FakeIP, and DNS (sing-box 1.15)
         if (options.cacheFile && options.cachePath != null && !options.cachePath.isBlank()) {
             JsonObject experimental = root.has("experimental")
                     ? root.getAsJsonObject("experimental")
                     : new JsonObject();
-            if (!experimental.has("cache_file")) {
-                JsonObject cache = new JsonObject();
-                cache.addProperty("enabled", true);
-                cache.addProperty("path", options.cachePath);
-                if (options.cacheId != null && !options.cacheId.isBlank()) {
-                    cache.addProperty("cache_id", options.cacheId);
-                }
-                cache.addProperty("store_fakeip", true);
-                experimental.add("cache_file", cache);
+            JsonObject cache = experimental.has("cache_file") && experimental.get("cache_file").isJsonObject()
+                    ? experimental.getAsJsonObject("cache_file")
+                    : new JsonObject();
+            cache.addProperty("enabled", true);
+            cache.addProperty("path", options.cachePath);
+            if (options.cacheId != null && !options.cacheId.isBlank()) {
+                cache.addProperty("cache_id", options.cacheId);
             }
+            cache.addProperty("store_fakeip", true);
+            cache.addProperty("store_dns", true);
+            experimental.add("cache_file", cache);
             root.add("experimental", experimental);
         }
 

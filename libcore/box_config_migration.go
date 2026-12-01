@@ -267,18 +267,10 @@ func migrateConfig(input string) ([]byte, error) {
 			root["endpoints"] = append(array(root["endpoints"]), endpoint)
 			continue
 		}
-		if strategy := str(take(out, "domain_strategy")); strategy != "" && strategy != "as_is" && out["domain_resolver"] == nil {
-			resolver := str(route["default_domain_resolver"])
-			if resolver == "" {
-				resolver = str(object(route["default_domain_resolver"])["server"])
-			}
-			if resolver == "" && dns != nil {
-				resolver = str(dns["final"])
-			}
-			if resolver != "" {
-				out["domain_resolver"] = configObject{"server": resolver, "strategy": strategy}
-			}
+		if out["type"] == "vless" {
+			delete(out, "encryption") // Not supported in sing-box 1.15 VLESSOutboundOptions.
 		}
+		applyLegacyDomainStrategy(out, route, dns)
 		outbounds = append(outbounds, out)
 	}
 	if root["outbounds"] != nil {
@@ -289,18 +281,7 @@ func migrateConfig(input string) ([]byte, error) {
 		if ep == nil {
 			continue
 		}
-		if strategy := str(take(ep, "domain_strategy")); strategy != "" && strategy != "as_is" && ep["domain_resolver"] == nil {
-			resolver := str(route["default_domain_resolver"])
-			if resolver == "" {
-				resolver = str(object(route["default_domain_resolver"])["server"])
-			}
-			if resolver == "" && dns != nil {
-				resolver = str(dns["final"])
-			}
-			if resolver != "" {
-				ep["domain_resolver"] = configObject{"server": resolver, "strategy": strategy}
-			}
-		}
+		applyLegacyDomainStrategy(ep, route, dns)
 	}
 	rules := array(route["rules"])
 	for _, r := range rules {
@@ -312,6 +293,14 @@ func migrateConfig(input string) ([]byte, error) {
 	}
 	if len(before) > 0 || len(rules) > 0 {
 		route["rules"] = append(before, rules...)
+	}
+	if exp := object(root["experimental"]); exp != nil {
+		if cf := object(exp["cache_file"]); cf != nil {
+			if take(cf, "store_rdrc") == true && cf["store_dns"] == nil {
+				cf["store_dns"] = true
+			}
+			delete(cf, "rdrc_timeout")
+		}
 	}
 	return json.Marshal(root)
 }
@@ -385,7 +374,15 @@ func migrateRouteRule(rule configObject, special map[string]string) {
 }
 func migrateWireguard(out configObject) configObject {
 	e := configObject{"type": "wireguard", "tag": out["tag"], "address": out["local_address"], "private_key": out["private_key"]}
-	for _, k := range []string{"mtu", "workers", "listen_port", "detour", "domain_resolver", "bind_interface", "routing_mark", "connect_timeout", "disable_tcp_keep_alive", "tcp_keep_alive", "tcp_keep_alive_interval", "network_strategy", "network_type"} {
+	for _, k := range []string{
+		"system", "name", "mtu", "workers", "listen_port",
+		"udp_timeout", "udp_mapping", "udp_filtering", "udp_nat_max", "on_demand",
+		"detour", "domain_resolver", "domain_strategy",
+		"bind_interface", "inet4_bind_address", "inet6_bind_address", "bind_address_no_port",
+		"routing_mark", "reuse_addr", "connect_timeout",
+		"tcp_fast_open", "tcp_multi_path", "disable_tcp_keep_alive", "tcp_keep_alive", "tcp_keep_alive_interval",
+		"udp_fragment", "network_strategy", "network_type", "fallback_network_type", "fallback_delay",
+	} {
 		if out[k] != nil {
 			e[k] = out[k]
 		}
@@ -418,4 +415,29 @@ func migrateWireguard(out configObject) configObject {
 		}
 	}
 	return e
+}
+
+func applyLegacyDomainStrategy(target configObject, route configObject, dns configObject) {
+	strategy := str(take(target, "domain_strategy"))
+	if strategy == "" || strategy == "as_is" {
+		return
+	}
+	if existing := target["domain_resolver"]; existing != nil {
+		if s := str(existing); s != "" {
+			target["domain_resolver"] = configObject{"server": s, "strategy": strategy}
+		} else if obj := object(existing); obj != nil && str(obj["strategy"]) == "" {
+			obj["strategy"] = strategy
+		}
+		return
+	}
+	resolver := str(route["default_domain_resolver"])
+	if resolver == "" {
+		resolver = str(object(route["default_domain_resolver"])["server"])
+	}
+	if resolver == "" && dns != nil {
+		resolver = str(dns["final"])
+	}
+	if resolver != "" {
+		target["domain_resolver"] = configObject{"server": resolver, "strategy": strategy}
+	}
 }

@@ -34,8 +34,8 @@ func (g *geoip) Close() error {
 
 func (g *geoip) Rules(countryCode string) ([]option.HeadlessRule, error) {
 	networks := g.geoipReader.Networks(maxminddb.SkipAliasedNetworks)
-	countryMap := make(map[string][]*net.IPNet)
 	var (
+		ipNets          []*net.IPNet
 		ipNet           *net.IPNet
 		nextCountryCode string
 		err             error
@@ -45,10 +45,10 @@ func (g *geoip) Rules(countryCode string) ([]option.HeadlessRule, error) {
 		if err != nil {
 			return nil, fmt.Errorf("failed to get network: %w", err)
 		}
-		countryMap[nextCountryCode] = append(countryMap[nextCountryCode], ipNet)
+		if strings.EqualFold(nextCountryCode, countryCode) {
+			ipNets = append(ipNets, ipNet)
+		}
 	}
-
-	ipNets := countryMap[strings.ToLower(countryCode)]
 
 	if len(ipNets) == 0 {
 		return nil, fmt.Errorf("no networks found for country code: %s", countryCode)

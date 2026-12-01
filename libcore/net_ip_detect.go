@@ -31,11 +31,11 @@ func DetectIP(i *BoxInstance, rawEndpoints string, timeout int32) (result string
 			connectionTracker = i.v2api.StatsService()
 		}
 		inst = i.instance
-	} else if mainInstance != nil {
-		if mainInstance.v2api != nil {
-			connectionTracker = mainInstance.v2api.StatsService()
+	} else if cur := getMainInstance(); cur != nil {
+		if cur.v2api != nil {
+			connectionTracker = cur.v2api.StatsService()
 		}
-		inst = mainInstance.instance
+		inst = cur.instance
 	}
 	if inst == nil {
 		return "", nil

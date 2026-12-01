@@ -56,7 +56,6 @@ fetch_and_patch_sing_box() {
   python3 "$CORE_PY_SCRIPTS_DIR/patch_sing_box.py" "$repo_dir"
 
   git -C "$repo_dir" apply -C1 --ignore-whitespace \
-    --exclude=route/rule/rule_action.go \
     "$CORE_PATCHES_DIR/core-compat.patch"
 }
 
