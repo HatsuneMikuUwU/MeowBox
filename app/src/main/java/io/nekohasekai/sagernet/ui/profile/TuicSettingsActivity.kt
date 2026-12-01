@@ -32,6 +32,8 @@ class TuicSettingsActivity : ProfileSettingsActivity<TuicBean>() {
         add(PreferenceBinding(Type.TextToInt, Key.MAX_CONCURRENT_STREAMS))
         add(PreferenceBinding(Type.TextToInt, Key.STREAM_RECEIVE_WINDOW))
         add(PreferenceBinding(Type.TextToInt, Key.CONNECTION_RECEIVE_WINDOW))
+        add(PreferenceBinding(Type.Bool, Key.TUIC_UDP_OVER_STREAM))
+        add(PreferenceBinding(Type.Text, Key.TUIC_HEARTBEAT))
     }
 
     override fun TuicBean.init() {

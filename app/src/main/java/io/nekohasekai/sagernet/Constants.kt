@@ -573,6 +573,8 @@ object Key {
     const val NAIVE_QUIC_CONGESTION_CONTROL = "naiveQuicCongestionControl"
     const val NAIVE_STREAM_RECEIVE_WINDOW = "naiveStreamReceiveWindow"
     const val NAIVE_QUIC_SESSION_RECEIVE_WINDOW = "naiveQuicSessionReceiveWindow"
+    const val TUIC_UDP_OVER_STREAM = "udpOverStream"
+    const val TUIC_HEARTBEAT = "heartbeat"
     const val SSH_CIPHER = "sshCipher"
     const val SSH_MAC = "sshMac"
     const val SSH_KEX_ALGORITHM = "sshKexAlgorithm"

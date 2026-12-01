@@ -46,6 +46,8 @@ public class TuicBean extends AbstractBean {
     public Integer maxConcurrentStreams;
     public Integer streamReceiveWindow;
     public Integer connectionReceiveWindow;
+    public Boolean udpOverStream;
+    public String heartbeat;
 
     @Override
     public void initializeDefaultValues() {
@@ -78,11 +80,13 @@ public class TuicBean extends AbstractBean {
         if (maxConcurrentStreams == null) maxConcurrentStreams = 0;
         if (streamReceiveWindow == null) streamReceiveWindow = 0;
         if (connectionReceiveWindow == null) connectionReceiveWindow = 0;
+        if (udpOverStream == null) udpOverStream = false;
+        if (heartbeat == null) heartbeat = "";
     }
 
     @Override
     public void serialize(ByteBufferOutput output) {
-        output.writeInt(3);
+        output.writeInt(4);
         super.serialize(output);
         output.writeString(token);
         output.writeString(caText);
@@ -113,6 +117,8 @@ public class TuicBean extends AbstractBean {
         output.writeInt(maxConcurrentStreams);
         output.writeInt(streamReceiveWindow);
         output.writeInt(connectionReceiveWindow);
+        output.writeBoolean(udpOverStream);
+        output.writeString(heartbeat);
     }
 
     @Override
@@ -154,6 +160,10 @@ public class TuicBean extends AbstractBean {
             maxConcurrentStreams = input.readInt();
             streamReceiveWindow = input.readInt();
             connectionReceiveWindow = input.readInt();
+        }
+        if (version >= 4) {
+            udpOverStream = input.readBoolean();
+            heartbeat = input.readString();
         }
     }
 

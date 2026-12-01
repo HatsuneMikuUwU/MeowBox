@@ -80,6 +80,8 @@ fun buildSingBoxOutboundTuicBean(bean: TuicBean): SingBoxOptions.Outbound_TUICOp
         when (bean.udpRelayMode) {
             "quic" -> udp_relay_mode = "quic"
         }
+        if (bean.udpOverStream == true) _hack_config_map["udp_over_stream"] = true
+        bean.heartbeat?.trim()?.takeIf { it.isNotEmpty() }?.let { _hack_config_map["heartbeat"] = it }
         zero_rtt_handshake = bean.reduceRTT
         if (bean.disablePathMtuDiscovery == true) disable_path_mtu_discovery = true
         bean.idleTimeout?.takeIf { it.isNotBlank() }?.let { idle_timeout = it }
