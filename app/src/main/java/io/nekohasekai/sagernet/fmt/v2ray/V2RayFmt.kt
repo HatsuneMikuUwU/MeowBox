@@ -456,10 +456,7 @@ fun StandardV2RayBean.toUriVMessVLESSTrojan(isTrojan: Boolean): String {
         .addQueryParameter("type", type)
 
     if (isVLESS) {
-        // Add encryption if configured
- else {
-            builder.addQueryParameter("encryption", "none")
-        }
+        builder.addQueryParameter("encryption", "none")
 
         if (encryption != "auto") builder.addQueryParameter("flow", encryption)
     }
