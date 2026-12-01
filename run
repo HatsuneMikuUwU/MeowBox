@@ -81,11 +81,11 @@ cmd_core() {
   local sub="${1:-all}"
   shift || true
   case "$sub" in
-    all)   exec "$REPO_ROOT/buildScript/core/build.sh" --init "$@" ;;
-    sync)  exec "$REPO_ROOT/buildScript/core/sync.sh" "$@" ;;
-    init)  exec "$REPO_ROOT/buildScript/core/build.sh" --init-only "$@" ;;
-    test)  exec "$REPO_ROOT/buildScript/core/test.sh" "$@" ;;
-    build) exec "$REPO_ROOT/buildScript/core/build.sh" "$@" ;;
+    all)   exec bash bash "$REPO_ROOT/buildScript/core/build.sh" --init "$@" ;;
+    sync)  exec bash "$REPO_ROOT/buildScript/core/sync.sh" "$@" ;;
+    init)  exec bash bash "$REPO_ROOT/buildScript/core/build.sh" --init-only "$@" ;;
+    test)  exec bash "$REPO_ROOT/buildScript/core/test.sh" "$@" ;;
+    build) exec bash "$REPO_ROOT/buildScript/core/build.sh" "$@" ;;
     *)     die "Unknown core subcommand: $sub (use: sync | init | test | build)" ;;
   esac
 }
@@ -102,14 +102,14 @@ cmd_apk() {
     *)       die "Unknown APK variant: $variant (use: debug | release | preview | fdroid)" ;;
   esac
   log_info "Running ./gradlew ${task} $*"
-  exec "$REPO_ROOT/gradlew" "$task" "$@"
+  exec bash "$REPO_ROOT/gradlew" "$task" "$@"
 }
 
 cmd_clean() {
   log_info "Cleaning build artifacts..."
   rm -rf "$REPO_ROOT/.hev-build" "$REPO_ROOT/upload_apks" "$REPO_ROOT/libcore/libcore.aar"
-  if [ -x "$REPO_ROOT/gradlew" ]; then
-    "$REPO_ROOT/gradlew" clean || true
+  if [ -f "$REPO_ROOT/gradlew" ]; then
+    bash "$REPO_ROOT/gradlew" clean || true
   fi
   log_ok "Clean complete."
 }
@@ -120,15 +120,15 @@ shift || true
 case "$cmd" in
   doctor)  cmd_doctor "$@" ;;
   core)    cmd_core "$@" ;;
-  hevtun)  exec "$REPO_ROOT/buildScript/hevtun.sh" "$@" ;;
-  assets)  exec "$REPO_ROOT/buildScript/assets.sh" "$@" ;;
+  hevtun)  exec bash bash "$REPO_ROOT/buildScript/hevtun.sh" "$@" ;;
+  assets)  exec bash bash "$REPO_ROOT/buildScript/assets.sh" "$@" ;;
   apk)     cmd_apk "$@" ;;
-  package) exec "$REPO_ROOT/buildScript/package-apks.sh" "$@" ;;
+  package) exec bash "$REPO_ROOT/buildScript/package-apks.sh" "$@" ;;
   all)
-    "$REPO_ROOT/buildScript/core/build.sh" --init
-    "$REPO_ROOT/buildScript/hevtun.sh"
-    "$REPO_ROOT/buildScript/assets.sh"
-    "$REPO_ROOT/gradlew" app:assembleOssDebug
+    bash "$REPO_ROOT/buildScript/core/build.sh" --init
+    bash "$REPO_ROOT/buildScript/hevtun.sh"
+    bash "$REPO_ROOT/buildScript/assets.sh"
+    bash "$REPO_ROOT/gradlew" app:assembleOssDebug
     ;;
   clean)   cmd_clean "$@" ;;
   help|-h|--help) usage ;;

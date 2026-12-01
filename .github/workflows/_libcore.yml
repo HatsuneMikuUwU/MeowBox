@@ -59,11 +59,11 @@ jobs:
       - name: Build LibCore
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
-          ./run core init
+          bash ./run core init
           if [ "${{ inputs.run_tests }}" = "true" ]; then
-            ./run core test
+            bash ./run core test
           fi
-          ./run core build
+          bash ./run core build
 
       - name: Upload LibCore Artifact
         uses: actions/upload-artifact@v7

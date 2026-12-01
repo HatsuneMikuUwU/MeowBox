@@ -3,5 +3,5 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-"$SCRIPT_DIR/assets.sh"
-"$SCRIPT_DIR/core/build.sh" --init
+bash "$SCRIPT_DIR/assets.sh"
+bash "$SCRIPT_DIR/core/build.sh" --init

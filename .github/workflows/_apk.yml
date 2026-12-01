@@ -112,8 +112,8 @@ jobs:
         run: |
           set -euo pipefail
           echo "sdk.dir=${ANDROID_HOME}" > local.properties
-          ./run assets
-          ./gradlew "${{ inputs.gradle_task }}"
+          bash ./run assets
+          bash ./gradlew "${{ inputs.gradle_task }}"
 
           VER="$INPUT_VERSION"
           if [ -z "$VER" ] && [ "$IS_PREVIEW" = "true" ]; then
@@ -128,7 +128,7 @@ jobs:
             VER="v${BASE_VER#v}"
           fi
 
-          ./run package "$VER" "$APK_SUFFIX" upload_apks
+          bash ./run package "$VER" "$APK_SUFFIX" upload_apks
           ARTIFACT_NAME="MeowBox-${VER}${APK_SUFFIX}"
           echo "artifact_name=${ARTIFACT_NAME}" >> "$GITHUB_OUTPUT"
           echo "resolved_version=${VER}" >> "$GITHUB_OUTPUT"

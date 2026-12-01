@@ -1,43 +1,43 @@
 .PHONY: help doctor core core-sync core-init core-test core-build hevtun assets debug release preview all clean
 
 help:
-	@./run help
+	@bash ./run help
 
 doctor:
-	@./run doctor
+	@bash ./run doctor
 
 core:
-	@./run core
+	@bash ./run core
 
 core-sync:
-	@./run core sync
+	@bash ./run core sync
 
 core-init:
-	@./run core init
+	@bash ./run core init
 
 core-test:
-	@./run core test
+	@bash ./run core test
 
 core-build:
-	@./run core build
+	@bash ./run core build
 
 hevtun:
-	@./run hevtun
+	@bash ./run hevtun
 
 assets:
-	@./run assets
+	@bash ./run assets
 
 debug:
-	@./run apk debug
+	@bash ./run apk debug
 
 release:
-	@./run apk release
+	@bash ./run apk release
 
 preview:
-	@./run apk preview
+	@bash ./run apk preview
 
 all:
-	@./run all
+	@bash ./run all
 
 clean:
-	@./run clean
+	@bash ./run clean

@@ -30,7 +30,7 @@ done
 setup_go_env
 
 if [ "$DO_INIT" -eq 1 ]; then
-  "$CORE_DIR/sync.sh"
+  bash "$CORE_DIR/sync.sh"
 
   log_info "Installing gomobile & gobind (${GOMOBILE_VERSION})..."
   mkdir -p "$GOPATH/bin"
@@ -51,7 +51,7 @@ if [ "$DO_INIT" -eq 1 ]; then
 fi
 
 if [ "$DO_TEST" -eq 1 ]; then
-  "$CORE_DIR/test.sh"
+  bash "$CORE_DIR/test.sh"
 fi
 
 setup_android_ndk
