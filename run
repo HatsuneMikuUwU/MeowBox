@@ -1,36 +1,26 @@
 #!/usr/bin/env bash
-# =============================================================================
-# Lightweight command dispatcher
-# =============================================================================
-# Examples:
-#   ./run lib build_libcore          →  buildScript/lib/build_libcore.sh
-#   ./run lib core                   →  buildScript/lib/core.sh  (compatibility)
-#   ./run init action prepare_gradle →  buildScript/init/action/prepare_gradle.sh
-# =============================================================================
 set -euo pipefail
 
-executable_script=""
-current_path="buildScript"
-declare -a remaining_arguments=()
-argument_index=0
+SCRIPT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+EXEC=""
+TARGET="$SCRIPT_ROOT/buildScript"
+PARAMS=()
 
-for argument in "$@"; do
-  current_path="${current_path}/${argument}"
-  remaining_arguments[${argument_index}]="${argument}"
-  argument_index=$((argument_index + 1))
-
-  if [ -x "${current_path}.sh" ]; then
-    executable_script="${current_path}.sh"
-    remaining_arguments=()
-    argument_index=0
+for arg in "$@"; do
+  if [ -z "$EXEC" ]; then
+    TARGET="$TARGET/$arg"
+    if [ -x "${TARGET}.sh" ]; then
+      EXEC="${TARGET}.sh"
+    fi
+  else
+    PARAMS+=("$arg")
   fi
 done
 
-if [ -z "${executable_script}" ]; then
-  echo "No executable script found for: $*" >&2
-  echo "Tried path prefix: buildScript/..." >&2
+if [ -z "$EXEC" ]; then
+  echo "Error: no executable build script matched arguments: $*" >&2
   exit 1
 fi
 
-echo ">> ${executable_script}"
-exec "${executable_script}" "${remaining_arguments[@]}"
+echo ">> ${EXEC#"$SCRIPT_ROOT/"}" "${PARAMS[@]}"
+exec "$EXEC" "${PARAMS[@]}"

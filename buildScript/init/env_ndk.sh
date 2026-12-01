@@ -1,47 +1,34 @@
 #!/usr/bin/env bash
-# =============================================================================
-# Locate a usable Android NDK and export ANDROID_NDK_HOME / NDK
-# =============================================================================
-# Safe to source multiple times.
-# =============================================================================
 
-ENV_NDK_SCRIPT_DIRECTORY="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-
-# Pull default NDK version from the central config when available
-if [ -f "${ENV_NDK_SCRIPT_DIRECTORY}/../lib/core/config.sh" ]; then
-  # shellcheck source=/dev/null
-  source "${ENV_NDK_SCRIPT_DIRECTORY}/../lib/core/config.sh"
+_ENV_NDK_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [ -f "$_ENV_NDK_DIR/../lib/core/get_source_env.sh" ]; then
+  # shellcheck source=../lib/core/get_source_env.sh
+  source "$_ENV_NDK_DIR/../lib/core/get_source_env.sh"
 fi
 ANDROID_NDK_VERSION="${ANDROID_NDK_VERSION:-30.0.16248370}"
 
-# Discover ANDROID_HOME if it is not already set
 if [ -z "${ANDROID_HOME:-}" ]; then
-  for candidate_path in \
-    "${HOME}/Android/Sdk" \
-    "${HOME}/.local/lib/android/sdk" \
-    "${HOME}/Library/Android/sdk" \
-    "/usr/lib/android-sdk" \
-    "/opt/android-sdk"
-  do
-    if [ -d "${candidate_path}" ]; then
-      export ANDROID_HOME="${candidate_path}"
-      break
-    fi
-  done
+  if [ -n "${ANDROID_SDK_ROOT:-}" ] && [ -d "$ANDROID_SDK_ROOT" ]; then
+    export ANDROID_HOME="$ANDROID_SDK_ROOT"
+  elif [ -d "$HOME/Android/Sdk" ]; then
+    export ANDROID_HOME="$HOME/Android/Sdk"
+  elif [ -d "$HOME/.local/lib/android/sdk" ]; then
+    export ANDROID_HOME="$HOME/.local/lib/android/sdk"
+  elif [ -d "$HOME/Library/Android/sdk" ]; then
+    export ANDROID_HOME="$HOME/Library/Android/sdk"
+  fi
 fi
 
-# Resolve the concrete NDK path
-resolved_ndk_path="${ANDROID_HOME:-}/ndk/${ANDROID_NDK_VERSION}"
-[ -f "${resolved_ndk_path}/source.properties" ] || resolved_ndk_path="${ANDROID_NDK_HOME:-}"
-[ -f "${resolved_ndk_path}/source.properties" ] || resolved_ndk_path="${NDK:-}"
-[ -f "${resolved_ndk_path}/source.properties" ] || resolved_ndk_path="${ANDROID_HOME:-}/ndk-bundle"
+_NDK="${ANDROID_HOME:-}/ndk/$ANDROID_NDK_VERSION"
+[ -f "$_NDK/source.properties" ] || _NDK="${ANDROID_NDK_HOME:-}"
+[ -f "$_NDK/source.properties" ] || _NDK="${NDK:-}"
+[ -f "$_NDK/source.properties" ] || _NDK="${ANDROID_HOME:-}/ndk-bundle"
 
-if [ ! -f "${resolved_ndk_path}/source.properties" ]; then
-  echo "Error: Android NDK ${ANDROID_NDK_VERSION} not found." >&2
-  echo "  Looked under: \$ANDROID_HOME/ndk/, \$ANDROID_NDK_HOME, \$NDK" >&2
-  echo "  Install with: sdkmanager --install \"ndk;${ANDROID_NDK_VERSION}\"" >&2
+if [ ! -f "$_NDK/source.properties" ]; then
+  echo "Error: Android NDK ($ANDROID_NDK_VERSION) not found." >&2
+  echo "Install it via: sdkmanager \"ndk;${ANDROID_NDK_VERSION}\" or set ANDROID_NDK_HOME." >&2
   exit 1
 fi
 
-export ANDROID_NDK_HOME="${resolved_ndk_path}"
-export NDK="${resolved_ndk_path}"
+export ANDROID_NDK_HOME="$_NDK"
+export NDK="$_NDK"

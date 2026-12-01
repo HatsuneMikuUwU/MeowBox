@@ -56,19 +56,18 @@ Get the latest builds from **[GitHub Releases](https://github.com/HatsuneMikuUwU
 git clone --recursive https://github.com/HatsuneMikuUwU/MeowBox.git
 cd MeowBox
 
-# Recommended (Makefile)
-make check-env   # verify Go + NDK
-make core        # fetch sources, apply patches, build libcore.aar
-make assets      # geoip + geosite
-make apk         # debug APK
+# Build native libcore (all ABIs)
+./buildScript/lib/core.sh
 
-# Or the classic way
-./run lib build_libcore
-bash buildScript/lib/download_geo_assets.sh
+# Fast local dev build (arm64 only) / unit tests / environment check
+./buildScript/lib/core.sh dev
+./buildScript/lib/core.sh test
+./buildScript/lib/core.sh doctor
+
+# Download assets and build APK
+bash buildScript/lib/assets.sh
 ./gradlew app:assembleOssRelease
 ```
-
-Lihat [DEVELOPMENT.md](DEVELOPMENT.md) untuk detail lengkap (struktur script, cache CI, troubleshooting).
 
 ## Disclaimer
 

@@ -18,7 +18,7 @@ jobs:
         with:
           submodules: recursive
       - name: Golang Status
-        run: find buildScript/lib/core buildScript/init/env_ndk.sh libcore/*.sh | sort | xargs cat | sha1sum > golang_status
+        run: find buildScript/lib/core buildScript/lib/core.sh buildScript/init/env_ndk.sh libcore/*.sh -type f | sort | xargs cat | sha1sum > golang_status
       - name: Libcore Status
         run: git ls-files libcore | sort | xargs cat | sha1sum > libcore_status
       - name: LibCore Cache
@@ -36,7 +36,7 @@ jobs:
       - name: Setup Android NDK
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
-          source buildScript/lib/core/config.sh
+          source buildScript/lib/core/get_source_env.sh
           ndk_dir="${ANDROID_HOME}/ndk/${ANDROID_NDK_VERSION}"
           if [ ! -f "${ndk_dir}/source.properties" ]; then
             sdkmanager="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
@@ -46,7 +46,7 @@ jobs:
           test -f "${ndk_dir}/source.properties"
       - name: Native Build
         if: steps.cache.outputs.cache-hit != 'true'
-        run: ./run lib build_libcore
+        run: ./run lib core
       - name: Upload LibCore Artifact
         uses: actions/upload-artifact@v7
         with:
@@ -73,7 +73,7 @@ jobs:
       - name: HevTun Status
         run: |
           git submodule status hev-socks5-tunnel > hev_status
-          cat buildScript/build_hevtun.sh | sha1sum >> hev_status
+          cat buildScript/compile-hevtun.sh | sha1sum >> hev_status
       - name: HevTun Cache
         uses: actions/cache@v6
         with:

@@ -52,7 +52,7 @@ updates:
     commit-message:
       prefix: "chore(libcore)"
     ignore:
-      # Managed via local replace & buildScript/lib/core/config.sh
+      # Managed via local replace & buildScript/lib/core/get_source_env.sh
       - dependency-name: "github.com/sagernet/sing-box"
       - dependency-name: "github.com/matsuridayo/libneko"
       - dependency-name: "golang.org/x/mobile"

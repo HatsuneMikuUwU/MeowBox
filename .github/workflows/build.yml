@@ -1,5 +1,4 @@
 name: Build
-
 on:
   workflow_dispatch:
   push:
@@ -10,43 +9,35 @@ concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  GO_VERSION: "1.27.4"
-  JAVA_VERSION: "17"
-
 jobs:
   libcore:
-    name: Native Build (libcore)
+    name: Native Build (sing-box)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v7
         with:
           submodules: recursive
-
-      - name: Compute cache keys
-        run: |
-          find buildScript/lib/core buildScript/init/env_ndk.sh libcore/*.sh 2>/dev/null | sort | xargs cat | sha1sum > golang_status
-          git ls-files libcore | sort | xargs cat | sha1sum > libcore_status
-
+      - name: Golang Status
+        run: find buildScript/lib/core buildScript/lib/core.sh buildScript/init/env_ndk.sh libcore/*.sh -type f | sort | xargs cat | sha1sum > golang_status
+      - name: Libcore Status
+        run: git ls-files libcore | sort | xargs cat | sha1sum > libcore_status
       - name: LibCore Cache
         id: cache
         uses: actions/cache@v6
         with:
           path: app/libs/libcore.aar
-          key: libcore-go${{ env.GO_VERSION }}-ndk30-${{ hashFiles('golang_status', 'libcore_status') }}
-
-      - name: Setup Go
+          key: libcore-go1274-ndk30-${{ hashFiles('golang_status', 'libcore_status') }}
+      - name: Install Golang
         if: steps.cache.outputs.cache-hit != 'true'
         uses: actions/setup-go@v7
         with:
-          go-version: ${{ env.GO_VERSION }}
+          go-version: '1.27.4'
           cache: false
-
       - name: Setup Android NDK
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
-          source buildScript/lib/core/config.sh
+          source buildScript/lib/core/get_source_env.sh
           ndk_dir="${ANDROID_HOME}/ndk/${ANDROID_NDK_VERSION}"
           if [ ! -f "${ndk_dir}/source.properties" ]; then
             sdkmanager="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
@@ -54,15 +45,12 @@ jobs:
             "${sdkmanager}" --install "ndk;${ANDROID_NDK_VERSION}" >/dev/null
           fi
           test -f "${ndk_dir}/source.properties"
-
       - name: Native Build
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
-          ./run lib build_libcore
-          source buildScript/lib/core/config.sh
-          TEST_TAGS="${CORE_TAGS//,with_naive_outbound/}"
-          (cd libcore && go test -v -ldflags="-checklinkname=0" -tags "$TEST_TAGS" ./... || true)
-
+          ./buildScript/lib/core.sh init
+          ./buildScript/lib/core.sh test
+          ./buildScript/lib/core.sh build
       - name: Upload LibCore Artifact
         uses: actions/upload-artifact@v7
         with:
@@ -73,31 +61,23 @@ jobs:
   build:
     name: Build OSS APK
     runs-on: ubuntu-latest
-    needs: [libcore]
+    needs:
+      - libcore
     steps:
       - name: Checkout
         uses: actions/checkout@v7
         with:
           submodules: recursive
           fetch-depth: 0
-
-      - name: Setup Java
-        uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: ${{ env.JAVA_VERSION }}
-
       - name: Download LibCore
         uses: actions/download-artifact@v8
         with:
           name: libcore
           path: app/libs
-
       - name: HevTun Status
         run: |
-          git submodule status hev-socks5-tunnel > hev_status || true
-          cat buildScript/build_hevtun.sh | sha1sum >> hev_status
-
+          git submodule status hev-socks5-tunnel > hev_status
+          cat buildScript/compile-hevtun.sh | sha1sum >> hev_status
       - name: HevTun Cache
         uses: actions/cache@v6
         with:
@@ -111,7 +91,6 @@ jobs:
             app/src/main/jniLibs/x86/libroottun.so
             app/src/main/jniLibs/x86_64/libroottun.so
           key: hevtun-${{ hashFiles('hev_status') }}
-
       - name: Gradle Dependencies Cache
         uses: actions/cache@v6
         with:
@@ -119,7 +98,6 @@ jobs:
             ~/.gradle/caches/modules-2/files-2.1
             ~/.gradle/wrapper
           key: gradle-deps-${{ hashFiles('**/*.gradle.kts', 'gradle/wrapper/gradle-wrapper.properties') }}
-
       - name: Gradle Build
         env:
           BUILD_PLUGIN: none
@@ -127,11 +105,7 @@ jobs:
           echo "sdk.dir=${ANDROID_HOME}" > local.properties
           export LOCAL_PROPERTIES="${{ secrets.LOCAL_PROPERTIES }}"
           ./run init action gradle
-          KEYSTORE_PASS="${{ secrets.KEYSTORE_PASS }}" \
-          ALIAS_NAME="${{ secrets.ALIAS_NAME }}" \
-          ALIAS_PASS="${{ secrets.ALIAS_PASS }}" \
-          ./gradlew app:assembleOssRelease
-
+          KEYSTORE_PASS="${{ secrets.KEYSTORE_PASS }}" ALIAS_NAME="${{ secrets.ALIAS_NAME }}" ALIAS_PASS="${{ secrets.ALIAS_PASS }}" ./gradlew app:assembleOssRelease
           VERSION_NAME=$(grep -E '^VERSION_NAME=' nb4a.properties | cut -d'=' -f2- | tr -d '\r')
           ARTIFACT_VERSION="v${VERSION_NAME#v}"
           mkdir -p upload_apks
@@ -148,7 +122,6 @@ jobs:
           done < <(find app/build/outputs/apk -name '*.apk' -print0)
           ls -la upload_apks/*.apk
           echo "ARTIFACT_VERSION=${ARTIFACT_VERSION}" >> "$GITHUB_ENV"
-
       - name: Upload Artifacts
         uses: actions/upload-artifact@v7
         with:
