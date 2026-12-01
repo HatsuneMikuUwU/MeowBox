@@ -393,6 +393,7 @@ fun buildConfig(
                 outbounds.add(setOutbound)
                 globalOutbounds[entity.id] = setTag
                 tagMap[chainId] = setTag
+                trafficMap[setTag] = listOf(entity)
                 return setTag
             }
             val profileList = entity.resolveChain()
