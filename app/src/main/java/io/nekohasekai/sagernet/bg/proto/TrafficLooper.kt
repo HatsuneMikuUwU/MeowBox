@@ -164,6 +164,9 @@ class TrafficLooper
 
         // for display
         val itemBypass = TrafficUpdater.TrafficLooperData(tag = TAG_BYPASS)
+        val dirtyTrafficIds = hashSetOf<Long>()
+        var lastPersistTime = System.currentTimeMillis()
+        val persistIntervalMs = 10_000L
 
         while (currentCoroutineContext().isActive) {
             val proxy = data.proxy
@@ -227,6 +230,17 @@ class TrafficLooper
                     idMap.forEach { (id, item) ->
                         if (id > 0L && item.hasTrafficDelta) {
                             trafficUpdates.add(TrafficData(id = id, rx = item.rx, tx = item.tx))
+                            dirtyTrafficIds.add(id)
+                        }
+                    }
+                    val now = System.currentTimeMillis()
+                    if (dirtyTrafficIds.isNotEmpty() && now - lastPersistTime >= persistIntervalMs) {
+                        lastPersistTime = now
+                        val toPersist = dirtyTrafficIds.toList()
+                        dirtyTrafficIds.clear()
+                        toPersist.forEach { id ->
+                            val item = idMap[id] ?: return@forEach
+                            ProfileManager.updateTraffic(id, item.rx, item.tx)
                         }
                     }
                 }

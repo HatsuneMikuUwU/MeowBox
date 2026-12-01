@@ -234,6 +234,23 @@ fun ConfigurationScreen(
     var qrDialogData by remember { mutableStateOf<Pair<String, String>?>(null) }
     var deleteConfirmEntity by remember { mutableStateOf<ProxyEntity?>(null) }
 
+    val liveTrafficById = remember { mutableMapOf<Long, Pair<Long, Long>>() }
+
+    fun mergeLiveTraffic(list: List<ProxyEntity>): List<ProxyEntity> {
+        if (liveTrafficById.isEmpty()) return list
+        return list.map { entity ->
+            val live = liveTrafficById[entity.id]
+            if (live != null && (live.first > entity.tx || live.second > entity.rx)) {
+                entity.copy(
+                    tx = maxOf(entity.tx, live.first),
+                    rx = maxOf(entity.rx, live.second),
+                )
+            } else {
+                entity
+            }
+        }
+    }
+
     fun reloadData() {
         scope.launch {
             val (loadedGroups, loadedCounts) = withContext(Dispatchers.IO) {
@@ -260,7 +277,7 @@ fun ConfigurationScreen(
                         else -> list.sortedBy { it.userOrder }
                     }
                 }
-                profiles = loadedProfiles
+                profiles = mergeLiveTraffic(loadedProfiles)
             }
             selectedProxyId = DataStore.selectedProxy
         }
@@ -291,9 +308,16 @@ fun ConfigurationScreen(
                             } else {
                                 entity.copy(status = 2, ping = 0, error = "timeout")
                             }
-                            SagerDatabase.proxyDao.updateProxy(updated)
+                            val currentLive = liveTrafficById[updated.id]
+                            val toSave = if (currentLive != null && (currentLive.first > updated.tx || currentLive.second > updated.rx)) {
+                                updated.copy(
+                                    tx = maxOf(updated.tx, currentLive.first),
+                                    rx = maxOf(updated.rx, currentLive.second),
+                                )
+                            } else updated
+                            SagerDatabase.proxyDao.updateProxy(toSave)
                             onMainDispatcher {
-                                profiles = profiles.map { if (it.id == updated.id) updated else it }
+                                profiles = profiles.map { if (it.id == toSave.id) toSave else it }
                             }
                         }
                     }
@@ -317,7 +341,7 @@ fun ConfigurationScreen(
                 GroupOrder.BY_DELAY -> rawList.sortedBy { if (it.status == 1) it.ping else Int.MAX_VALUE }
                 else -> rawList.sortedBy { it.userOrder }
             }
-            profiles = sorted.toList()
+            profiles = mergeLiveTraffic(sorted.toList())
         }
     }
 
@@ -328,6 +352,13 @@ fun ConfigurationScreen(
                 if (data.isEmpty()) return
                 val byId = data.associateBy { it.id }
                 onMainDispatcher {
+                    data.forEach { td ->
+                        if (td.tx == 0L && td.rx == 0L) {
+                            liveTrafficById.remove(td.id)
+                        } else {
+                            liveTrafficById[td.id] = td.tx to td.rx
+                        }
+                    }
                     profiles = profiles.map { entity ->
                         val td = byId[entity.id]
                         if (td != null) entity.copy(tx = td.tx, rx = td.rx) else entity
@@ -339,8 +370,17 @@ fun ConfigurationScreen(
                     reloadData()
                 } else {
                     onMainDispatcher {
-                        val updated = profile.copy()
-                        profiles = profiles.map { if (it.id == updated.id) updated else it }
+                        profiles = profiles.map { existing ->
+                            if (existing.id == profile.id) {
+                                val live = liveTrafficById[profile.id]
+                                profile.copy(
+                                    tx = maxOf(existing.tx, live?.first ?: 0L),
+                                    rx = maxOf(existing.rx, live?.second ?: 0L),
+                                )
+                            } else {
+                                existing
+                            }
+                        }
                     }
                 }
             }
@@ -721,6 +761,7 @@ fun ConfigurationScreen(
                                         onClick = hapticClick {
                                             showMoreMenu = false
                                             val ids = profiles.map { it.id }.toLongArray()
+                                            ids.forEach { liveTrafficById.remove(it) }
                                             profiles = profiles.map { it.copy(tx = 0L, rx = 0L) }
                                             runOnDefaultDispatcher {
                                                 ProfileManager.resetTraffic(ids)
