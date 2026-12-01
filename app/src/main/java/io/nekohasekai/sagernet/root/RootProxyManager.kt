@@ -1,20 +1,20 @@
 package io.nekohasekai.sagernet.root
 
 import android.content.Context
-import android.net.LocalServerSocket
-import android.os.ParcelFileDescriptor
 import android.os.Process
-import android.os.SystemClock
+import android.util.AtomicFile
 import io.nekohasekai.sagernet.IPv6Mode
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.ktx.Logs
 import io.nekohasekai.sagernet.ktx.isIpAddress
 import java.io.File
+import java.net.InetSocketAddress
+import java.net.Socket
 
 /**
  * Installs and removes iptables / ip-rule routing that steers system-wide traffic
- * into sing-box's native `tun` inbound (`utun7788`), opened as root via `libroottun.so`
- * and passed into `:bg` over an abstract Unix socket (`SCM_RIGHTS`).
+ * into a root-owned `hev-socks5-tunnel` (`libroottun.so`) forwarding to the
+ * in-process sing-box mixed (SOCKS5) inbound. Full TCP + UDP + optional LAN/hotspot sharing.
  */
 object RootProxyManager {
 
@@ -29,7 +29,7 @@ object RootProxyManager {
     private val systemNetworkBypassUids = listOf(1001, 1010, 1029, 1073)
     private const val TUN_ADDR_V4 = "198.18.0.1/15"
     private const val TUN_ADDR_V6 = "fdfe:dcba:9876::1/64"
-    private const val ROOTTUN_BIN = "libroottun.so"
+    private const val TUN2SOCKS_BIN = "libroottun.so"
     private const val FWD_CHAIN = "RNB_FWD"
     private const val DNS_CHAIN = "RNB_DNS"
     private const val DNS_OUT_CHAIN = "RNB_DNS_OUT"
@@ -38,6 +38,7 @@ object RootProxyManager {
     private const val V6_PRE_CHAIN = "RNB6_PRE"
     private const val FALLBACK_LAN_DNS = "1.1.1.1"
     private const val OOM_SCORE = "-1000"
+    private const val MIXED_READY_TIMEOUT_MS = 4000L
 
     private val lock = Any()
 
@@ -56,67 +57,72 @@ object RootProxyManager {
 
     private val lanInterfaces = listOf("ap+", "wlan+", "rndis+", "swlan+", "ncm+", "eth+")
 
-    /** Opens `utun7788` via root (`libroottun.so`) and returns the detached TUN file descriptor for sing-box. */
-    fun openRootTun(context: Context): Int {
-        val bin = File(context.applicationInfo.nativeLibraryDir, ROOTTUN_BIN)
-        check(bin.exists()) { "Root TUN helper binary missing at ${bin.absolutePath}" }
-        val sockName = "meowbox_roottun_${Process.myPid()}_${SystemClock.elapsedRealtimeNanos()}"
-        val safeBin = bin.absolutePath.replace("'", "'\\''")
-        val cmd = "'$safeBin' $TUN '$sockName'"
-
-        LocalServerSocket(sockName).use { server ->
-            @Volatile var helperError: String? = null
-            val helperThread = Thread({
-                val res = RootShell.runInline(cmd, timeoutSeconds = 10)
-                if (!res.success) {
-                    helperError = res.output.ifBlank { "exit ${res.code}" }
-                    runCatching { server.close() }
-                }
-            }, "roottun-helper").apply { start() }
-
-            val client = try {
-                server.accept()
-            } catch (e: Exception) {
-                helperThread.join(1000)
-                throw IllegalStateException("Failed to open root TUN ($TUN): ${helperError ?: e.message}", e)
-            }
-
-            client.use { sock ->
-                sock.soTimeout = 5000
-                sock.inputStream.read()
-                val fds = sock.ancillaryFileDescriptors
-                if (fds.isNullOrEmpty()) {
-                    throw IllegalStateException("Root TUN helper did not transfer file descriptor")
-                }
-                return ParcelFileDescriptor.dup(fds[0]).detachFd()
-            }
-        }
-    }
-
     fun start(context: Context): Boolean = synchronized(lock) {
-        teardownRulesOnly(context)
-        val script = buildRoutingSetup(context) ?: return false
+        val port = DataStore.mixedPort
+        if (!waitForLocalPort(port, MIXED_READY_TIMEOUT_MS)) {
+            Logs.w("RootProxyManager: sing-box mixed inbound 127.0.0.1:$port did not respond within ${MIXED_READY_TIMEOUT_MS}ms, continuing setup")
+        }
+        teardownLocked(context)
+        val script = buildTun2socksSetup(context) ?: return false
         val result = RootShell.runScript(context, "setup_rules.sh", script)
         if (!result.success) {
             Logs.e("RootProxyManager: setup failed, rolling back:\n${result.output}")
-            teardownRulesOnly(context)
+            teardownLocked(context)
             return false
         }
         true
     }
 
+    fun startClientSharing(context: Context): Boolean = synchronized(lock) {
+        val port = DataStore.mixedPort
+        waitForLocalPort(port, MIXED_READY_TIMEOUT_MS)
+        teardownLocked(context)
+        val script = buildTun2socksSetup(context, captureDeviceTraffic = false, forceLanShare = true)
+            ?: return false
+        val result = RootShell.runScript(context, "setup_rules.sh", script)
+        if (!result.success) {
+            Logs.e("RootProxyManager: client sharing setup failed:\n${result.output}")
+            teardownLocked(context)
+            return false
+        }
+        Logs.i("RootProxyManager: LAN client sharing installed")
+        true
+    }
+
     fun stop(context: Context) = synchronized(lock) {
-        teardownRulesOnly(context)
+        teardownLocked(context)
         Logs.i("RootProxyManager: rules removed")
     }
 
-    /** Fast health probe checking that `utun7788` is up and policy rule for table 2024 is active. */
+    /** Fast health probe checking that `utun7788` is up and `libroottun.so` is still running. */
     fun isHealthy(context: Context): Boolean = synchronized(lock) {
-        val cmd = "ip link show $TUN >/dev/null 2>&1 && ip rule show | grep -q 'lookup $TABLE'"
+        val runDir = File(context.filesDir, RootShell.ROOT_RUNTIME_DIR)
+        val pidFile = File(runDir, "tun2socks.pid").absolutePath.replace("'", "'\\''")
+        val cmd = "ip link show $TUN >/dev/null 2>&1 && [ -f '$pidFile' ] && kill -0 \$(cat '$pidFile') 2>/dev/null"
         RootShell.runInline(cmd, timeoutSeconds = 5, logFailure = false).success
     }
 
-    private fun teardownRulesOnly(context: Context) {
+    private fun waitForLocalPort(port: Int, timeoutMs: Long): Boolean {
+        val deadline = System.currentTimeMillis() + timeoutMs
+        while (System.currentTimeMillis() < deadline) {
+            try {
+                Socket().use { socket ->
+                    socket.connect(InetSocketAddress("127.0.0.1", port), 200)
+                }
+                return true
+            } catch (_: Exception) {
+                try {
+                    Thread.sleep(100)
+                } catch (_: InterruptedException) {
+                    Thread.currentThread().interrupt()
+                    return false
+                }
+            }
+        }
+        return false
+    }
+
+    private fun teardownLocked(context: Context) {
         RootShell.runScript(context, "teardown_rules.sh", buildTeardown(context))
     }
 
@@ -149,19 +155,41 @@ object RootProxyManager {
         appendLine("ip6tables -w 1 -L -n >/dev/null 2>&1 || IP6T='ip6tables'")
     }
 
-    private fun buildRoutingSetup(context: Context): String? {
+    private fun buildTun2socksSetup(
+        context: Context,
+        captureDeviceTraffic: Boolean = true,
+        forceLanShare: Boolean = false,
+    ): String? {
+        val bin = File(context.applicationInfo.nativeLibraryDir, TUN2SOCKS_BIN)
+        if (!bin.exists()) {
+            Logs.e("RootProxyManager: hev-socks5-tunnel binary missing at ${bin.absolutePath}")
+            return null
+        }
         val appUid = context.applicationInfo.uid
+        val hasAuth = DataStore.mixedInboundHasAuth
+        val socksUsername = if (hasAuth) DataStore.mixedUsername else null
+        val socksPassword = if (hasAuth) DataStore.mixedSecret else null
+        val port = DataStore.mixedPort
         val mtu = DataStore.mtu.coerceIn(1280, 9000)
         val runDir = File(context.filesDir, RootShell.ROOT_RUNTIME_DIR)
         if (!runDir.isDirectory && !runDir.mkdirs()) {
             Logs.e("RootProxyManager: failed to create runtime directory at ${runDir.absolutePath}")
             return null
         }
+        val pidFile = File(runDir, "tun2socks.pid").absolutePath
+        val logFile = File(runDir, "tun2socks.log").absolutePath
+        val cfgFile = File(runDir, "tun2socks.yml")
         val oomGuardPid = File(runDir, "oomguard.pid").absolutePath
         val teardownScriptPath = File(runDir, "teardown_rules.sh").absolutePath
         val ipv6 = DataStore.ipv6Mode != IPv6Mode.DISABLE
-        val lanShare = DataStore.rootLanSharing
+        val lanShare = forceLanShare || DataStore.rootLanSharing
         val corePid = Process.myPid()
+
+        val config = buildHevConfig(socksUsername, socksPassword, port, ipv6, mtu, lanShare)
+        if (!writeHevConfig(cfgFile, config)) {
+            return null
+        }
+        val cfgPath = cfgFile.absolutePath
 
         val perAppEnabled = DataStore.proxyApps
         val bypassApps = DataStore.bypass
@@ -175,10 +203,16 @@ object RootProxyManager {
         return buildString {
             appendLine("set -e")
             append(iptInitPreamble())
+            appendLine("BIN='${bin.absolutePath}'")
             appendLine("nohup sh -c 'while [ -d /proc/$corePid ]; do echo $OOM_SCORE > /proc/$corePid/oom_score_adj 2>/dev/null; sleep 5; done; [ -f \"$teardownScriptPath\" ] && sh \"$teardownScriptPath\" >/dev/null 2>&1' >/dev/null 2>&1 &")
             appendLine("echo \$! > '$oomGuardPid'")
+            appendLine("if [ ! -e /dev/net/tun ]; then mkdir -p /dev/net; mknod /dev/net/tun c 10 200; chmod 666 /dev/net/tun; fi")
+            appendLine("nohup \"\$BIN\" '$cfgPath' >'$logFile' 2>&1 &")
+            appendLine("T2S_PID=\$!")
+            appendLine("echo \$T2S_PID > '$pidFile'")
+            appendLine("echo $OOM_SCORE > /proc/\$T2S_PID/oom_score_adj 2>/dev/null || true")
             appendLine("i=0; while [ \$i -lt 30 ]; do ip link show $TUN >/dev/null 2>&1 && break; sleep 0.2; i=\$((i+1)); done")
-            appendLine("ip link show $TUN >/dev/null 2>&1 || { echo 'sing-box tun device $TUN not present'; exit 1; }")
+            appendLine("ip link show $TUN >/dev/null 2>&1 || { echo 'tun device did not come up'; cat '$logFile' 2>/dev/null; exit 1; }")
             appendLine("echo 0 > /proc/sys/net/ipv4/conf/$TUN/rp_filter 2>/dev/null || true")
             appendLine("echo 0 > /proc/sys/net/ipv4/conf/all/rp_filter 2>/dev/null || true")
             appendLine("echo 0 > /proc/sys/net/ipv4/conf/default/rp_filter 2>/dev/null || true")
@@ -186,25 +220,87 @@ object RootProxyManager {
             appendLine("ip link set dev $TUN mtu $mtu up")
             appendLine("ip route replace default dev $TUN table $TABLE mtu $mtu")
             appendLine("ip rule add fwmark $MARK_SPEC table $TABLE priority $PRIORITY")
-            append(buildMangleMarking("\$IPT", false, appUid, perAppEnabled, bypassApps, selectedUids, lanShare))
-            appendLine("\$IPT -t mangle -D POSTROUTING -o $TUN -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu 2>/dev/null || true")
-            appendLine("\$IPT -t mangle -A POSTROUTING -o $TUN -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu 2>/dev/null || true")
-            append(buildDnsDnat("\$IPT", false))
+            if (captureDeviceTraffic) {
+                append(buildMangleMarking("\$IPT", false, appUid, perAppEnabled, bypassApps, selectedUids, lanShare))
+                appendLine("\$IPT -t mangle -D POSTROUTING -o $TUN -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu 2>/dev/null || true")
+                appendLine("\$IPT -t mangle -A POSTROUTING -o $TUN -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu 2>/dev/null || true")
+                append(buildDnsDnat("\$IPT", false))
+            }
             if (lanShare) {
-                append(buildLanShareSetup(ipv6, mtu))
+                append(buildLanShareSetup(captureDeviceTraffic, ipv6, mtu))
             }
-            appendLine("set +e")
-            if (ipv6) {
-                appendLine("ip -6 addr replace $TUN_ADDR_V6 dev $TUN 2>/dev/null || ip -6 addr add $TUN_ADDR_V6 dev $TUN 2>/dev/null || true")
-                appendLine("ip -6 route replace default dev $TUN table $TABLE mtu $mtu 2>/dev/null || true")
-                appendLine("ip -6 rule add fwmark $MARK_SPEC table $TABLE priority $PRIORITY 2>/dev/null || true")
-                append(buildMangleMarking("\$IP6T", true, appUid, perAppEnabled, bypassApps, selectedUids, lanShare))
-                appendLine("\$IP6T -t mangle -D POSTROUTING -o $TUN -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu 2>/dev/null || true")
-                appendLine("\$IP6T -t mangle -A POSTROUTING -o $TUN -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu 2>/dev/null || true")
-                append(buildDnsDnat("\$IP6T", true))
-            } else {
-                append(buildV6Blackhole(appUid, perAppEnabled, bypassApps, selectedUids))
+            if (captureDeviceTraffic) {
+                appendLine("set +e")
+                if (ipv6) {
+                    appendLine("ip -6 addr replace $TUN_ADDR_V6 dev $TUN 2>/dev/null || ip -6 addr add $TUN_ADDR_V6 dev $TUN 2>/dev/null || true")
+                    appendLine("ip -6 route replace default dev $TUN table $TABLE mtu $mtu 2>/dev/null || true")
+                    appendLine("ip -6 rule add fwmark $MARK_SPEC table $TABLE priority $PRIORITY 2>/dev/null || true")
+                    append(buildMangleMarking("\$IP6T", true, appUid, perAppEnabled, bypassApps, selectedUids, lanShare))
+                    appendLine("\$IP6T -t mangle -D POSTROUTING -o $TUN -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu 2>/dev/null || true")
+                    appendLine("\$IP6T -t mangle -A POSTROUTING -o $TUN -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu 2>/dev/null || true")
+                    append(buildDnsDnat("\$IP6T", true))
+                } else {
+                    append(buildV6Blackhole(appUid, perAppEnabled, bypassApps, selectedUids))
+                }
             }
+        }
+    }
+
+    internal fun buildHevConfig(
+        socksUsername: String?,
+        socksPassword: String?,
+        socksPort: Int,
+        ipv6: Boolean,
+        mtu: Int,
+        lanSharing: Boolean,
+    ): String {
+        val v4 = TUN_ADDR_V4.substringBefore("/")
+        val v6 = TUN_ADDR_V6.substringBefore("/")
+        return buildString {
+            appendLine("tunnel:")
+            appendLine("  name: '$TUN'")
+            appendLine("  mtu: $mtu")
+            appendLine("  multi-queue: true")
+            if (lanSharing) {
+                appendLine("  offload:")
+                appendLine("    jumbo: false")
+                if (ipv6) appendLine("    tso: false")
+            }
+            appendLine("  ipv4: '$v4'")
+            if (ipv6) appendLine("  ipv6: '$v6'")
+            appendLine("socks5:")
+            appendLine("  port: $socksPort")
+            appendLine("  address: '127.0.0.1'")
+            appendLine("  udp: 'udp'")
+            if (!socksUsername.isNullOrEmpty() && !socksPassword.isNullOrEmpty()) {
+                appendLine("  username: ${socksUsername.toSingleQuotedYamlScalar()}")
+                appendLine("  password: ${socksPassword.toSingleQuotedYamlScalar()}")
+            }
+            appendLine("  tcp-fastopen: false")
+            appendLine("misc:")
+            appendLine("  task-stack-size: 81920")
+            appendLine("  connect-timeout: 5000")
+            appendLine("  read-write-timeout: 60000")
+            appendLine("  limit-nofile: 65535")
+        }
+    }
+
+    private fun writeHevConfig(file: File, config: String): Boolean {
+        val atomicFile = AtomicFile(file)
+        val output = try {
+            atomicFile.startWrite()
+        } catch (e: Exception) {
+            Logs.e("RootProxyManager: failed to open HEV config at ${file.absolutePath}", e)
+            return false
+        }
+        return try {
+            output.write(config.toByteArray(Charsets.UTF_8))
+            atomicFile.finishWrite(output)
+            true
+        } catch (e: Exception) {
+            atomicFile.failWrite(output)
+            Logs.e("RootProxyManager: failed to write HEV config at ${file.absolutePath}", e)
+            false
         }
     }
 
@@ -305,7 +401,7 @@ object RootProxyManager {
         }
     }
 
-    private fun buildLanShareSetup(ipv6: Boolean, mtu: Int): String {
+    private fun buildLanShareSetup(captureDeviceTraffic: Boolean, ipv6: Boolean, mtu: Int): String {
         val dns = remoteDnsIps().firstOrNull { !it.contains(":") } ?: FALLBACK_LAN_DNS
         val lanCidrs = listOf("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")
         return buildString {
@@ -344,6 +440,11 @@ object RootProxyManager {
             appendLine("while \$IP6T -D FORWARD -j $V6_FWD_CHAIN 2>/dev/null; do :; done")
             appendLine("\$IP6T -I FORWARD -j $V6_FWD_CHAIN")
             if (ipv6) {
+                if (!captureDeviceTraffic) {
+                    appendLine("ip -6 addr replace $TUN_ADDR_V6 dev $TUN 2>/dev/null || ip -6 addr add $TUN_ADDR_V6 dev $TUN 2>/dev/null || true")
+                    appendLine("ip -6 route replace default dev $TUN table $TABLE mtu $mtu 2>/dev/null || true")
+                    appendLine("ip -6 rule add fwmark $MARK_SPEC table $TABLE priority $PRIORITY 2>/dev/null || true")
+                }
                 appendLine("\$IP6T -A $V6_FWD_CHAIN -i $TUN -j ACCEPT")
                 appendLine("\$IP6T -A $V6_FWD_CHAIN -o $TUN -j ACCEPT")
                 appendLine("\$IP6T -t mangle -N $V6_PRE_CHAIN 2>/dev/null || true")
@@ -367,6 +468,8 @@ object RootProxyManager {
 
     private fun buildTeardown(context: Context): String {
         val runDir = File(context.filesDir, RootShell.ROOT_RUNTIME_DIR)
+        val pidFile = File(runDir, "tun2socks.pid").absolutePath
+        val cfgPath = File(runDir, "tun2socks.yml").absolutePath
         val oomGuardPid = File(runDir, "oomguard.pid").absolutePath
         val corePid = Process.myPid()
         return buildString {
@@ -411,7 +514,12 @@ object RootProxyManager {
                 appendLine("while ip rule del pref $pref 2>/dev/null; do :; done")
             }
             appendLine("ip link set dev $TUN down 2>/dev/null || true")
+            appendLine("if [ -f '$pidFile' ]; then P=\$(cat '$pidFile'); kill \"\$P\" 2>/dev/null || true; sleep 0.2; kill -9 \"\$P\" 2>/dev/null || true; fi")
+            appendLine("pkill -9 -f '$cfgPath' 2>/dev/null || true")
+            appendLine("rm -f '$pidFile'")
             appendLine("echo 0 > /proc/$corePid/oom_score_adj 2>/dev/null || true")
         }
     }
 }
+
+internal fun String.toSingleQuotedYamlScalar(): String = "'${replace("'", "''")}'"

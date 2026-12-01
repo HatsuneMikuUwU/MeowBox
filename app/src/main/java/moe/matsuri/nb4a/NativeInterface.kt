@@ -7,9 +7,7 @@ import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.Process
 import androidx.annotation.RequiresApi
-import io.nekohasekai.sagernet.Key
 import io.nekohasekai.sagernet.SagerNet
-import io.nekohasekai.sagernet.root.RootProxyManager
 import io.nekohasekai.sagernet.bg.ServiceNotification
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.database.SagerDatabase
@@ -31,9 +29,6 @@ class NativeInterface : BoxPlatformInterface, NB4AInterface {
     }
 
     override fun openTun(singTunOptionsJson: String, tunPlatformOptionsJson: String): Long {
-        if (DataStore.serviceMode == Key.MODE_ROOT) {
-            return RootProxyManager.openRootTun(app).toLong()
-        }
         if (DataStore.vpnService == null) {
             throw Exception("no VpnService")
         }

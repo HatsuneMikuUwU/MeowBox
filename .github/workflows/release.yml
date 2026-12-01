@@ -73,7 +73,7 @@ jobs:
       - name: HevTun Status
         run: |
           git submodule status hev-socks5-tunnel > hev_status
-          cat buildScript/compile-hevtun.sh buildScript/roottun.c | sha1sum >> hev_status
+          cat buildScript/compile-hevtun.sh | sha1sum >> hev_status
       - name: HevTun Cache
         uses: actions/cache@v6
         with:
