@@ -1,0 +1,140 @@
+name: Reusable APK Build
+
+on:
+  workflow_call:
+    inputs:
+      gradle_task:
+        description: "Gradle assemble task (e.g. app:assembleOssRelease)"
+        required: true
+        type: string
+      artifact_version:
+        description: "Version string for artifact & APK names (auto-detected from nb4a.properties if empty)"
+        required: false
+        type: string
+        default: ""
+      is_preview:
+        description: "Resolve version from PRE_VERSION_NAME when artifact_version is empty"
+        required: false
+        type: boolean
+        default: false
+      apk_suffix:
+        description: "Optional suffix appended to APK filenames and artifact name (e.g. -debug)"
+        required: false
+        type: string
+        default: ""
+      sign:
+        description: "Pass release signing credentials to Gradle"
+        required: false
+        type: boolean
+        default: true
+    secrets:
+      LOCAL_PROPERTIES:
+        required: false
+      KEYSTORE_PASS:
+        required: false
+      ALIAS_NAME:
+        required: false
+      ALIAS_PASS:
+        required: false
+    outputs:
+      artifact_name:
+        description: "Uploaded APK artifact name"
+        value: ${{ jobs.build.outputs.artifact_name }}
+      resolved_version:
+        description: "Resolved version/tag string"
+        value: ${{ jobs.build.outputs.resolved_version }}
+
+jobs:
+  build:
+    name: Build APK (${{ inputs.gradle_task }})
+    runs-on: ubuntu-latest
+    outputs:
+      artifact_name: ${{ steps.gradle_build.outputs.artifact_name }}
+      resolved_version: ${{ steps.gradle_build.outputs.resolved_version }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Setup Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Download LibCore Artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: libcore-aar
+          path: app/libs
+
+      - name: HevTun Cache Key
+        run: |
+          git submodule status hev-socks5-tunnel > hev_status
+          cat buildScript/hevtun.sh buildScript/versions.env | sha1sum >> hev_status
+
+      - name: HevTun Cache
+        uses: actions/cache@v6
+        with:
+          path: |
+            app/src/main/jniLibs/arm64-v8a/libhev-socks5-tunnel.so
+            app/src/main/jniLibs/armeabi-v7a/libhev-socks5-tunnel.so
+            app/src/main/jniLibs/x86/libhev-socks5-tunnel.so
+            app/src/main/jniLibs/x86_64/libhev-socks5-tunnel.so
+            app/src/main/jniLibs/arm64-v8a/libroottun.so
+            app/src/main/jniLibs/armeabi-v7a/libroottun.so
+            app/src/main/jniLibs/x86/libroottun.so
+            app/src/main/jniLibs/x86_64/libroottun.so
+          key: hevtun-${{ hashFiles('hev_status') }}
+
+      - name: Gradle Dependencies Cache
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches/modules-2/files-2.1
+            ~/.gradle/wrapper
+          key: gradle-deps-${{ hashFiles('**/*.gradle.kts', 'gradle/wrapper/gradle-wrapper.properties') }}
+
+      - name: Gradle Build & Package
+        id: gradle_build
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          BUILD_PLUGIN: none
+          LOCAL_PROPERTIES: ${{ secrets.LOCAL_PROPERTIES }}
+          KEYSTORE_PASS: ${{ inputs.sign && secrets.KEYSTORE_PASS || '' }}
+          ALIAS_NAME: ${{ inputs.sign && secrets.ALIAS_NAME || '' }}
+          ALIAS_PASS: ${{ inputs.sign && secrets.ALIAS_PASS || '' }}
+          INPUT_VERSION: ${{ inputs.artifact_version }}
+          IS_PREVIEW: ${{ inputs.is_preview }}
+          APK_SUFFIX: ${{ inputs.apk_suffix }}
+        run: |
+          set -euo pipefail
+          echo "sdk.dir=${ANDROID_HOME}" > local.properties
+          ./run assets
+          ./gradlew "${{ inputs.gradle_task }}"
+
+          VER="$INPUT_VERSION"
+          if [ -z "$VER" ] && [ "$IS_PREVIEW" = "true" ]; then
+            VER="$(grep -E '^PRE_VERSION_NAME=' nb4a.properties | cut -d'=' -f2- | tr -d '\r' || true)"
+            if [ -z "$VER" ]; then
+              BASE_VER="$(grep -E '^VERSION_NAME=' nb4a.properties | cut -d'=' -f2- | tr -d '\r')"
+              VER="pre-${BASE_VER}-$(date -u +%Y%m%d)-${GITHUB_RUN_NUMBER}"
+            fi
+          fi
+          if [ -z "$VER" ]; then
+            BASE_VER="$(grep -E '^VERSION_NAME=' nb4a.properties | cut -d'=' -f2- | tr -d '\r')"
+            VER="v${BASE_VER#v}"
+          fi
+
+          ./run package "$VER" "$APK_SUFFIX" upload_apks
+          ARTIFACT_NAME="MeowBox-${VER}${APK_SUFFIX}"
+          echo "artifact_name=${ARTIFACT_NAME}" >> "$GITHUB_OUTPUT"
+          echo "resolved_version=${VER}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload Artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.gradle_build.outputs.artifact_name }}
+          path: upload_apks/*.apk

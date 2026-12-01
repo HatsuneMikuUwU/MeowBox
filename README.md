@@ -56,14 +56,16 @@ Get the latest builds from **[GitHub Releases](https://github.com/HatsuneMikuUwU
 git clone --recursive https://github.com/HatsuneMikuUwU/MeowBox.git
 cd MeowBox
 
-# Build native libcore
-buildScript/lib/core/init.sh
-buildScript/lib/core/build.sh
+# Check local toolchain & environment
+./run doctor
 
-# Download assets and build APK
-bash buildScript/lib/assets.sh
-./gradlew app:assembleOssRelease
+# Build native libcore, download geo assets, and assemble APK
+./run core
+./run assets
+./run apk release   # or: ./run apk debug
 ```
+
+Run `./run help` (or `make help`) to see all development commands (`core sync`, `core test`, `hevtun`, `all`, `clean`). All core and NDK versions are centrally managed in `buildScript/versions.env`.
 
 ## Disclaimer
 

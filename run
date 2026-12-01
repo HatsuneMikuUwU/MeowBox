@@ -1,21 +1,140 @@
-#!/bin/bash
+#!/usr/bin/env bash
+# MeowBox developer CLI — unified entry point for core, native, assets, and APK builds.
+set -euo pipefail
 
-EXEC=""
-TARGET="buildScript"
-declare -A PARAMS
-declare -i INDEX=0
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=buildScript/common.sh
+source "$REPO_ROOT/buildScript/common.sh"
 
-for e in $@; do
-  TARGET="$TARGET/$e"
-  PARAMS[$INDEX]=$e
-  INDEX=$INDEX+1
-  shift
-  if [ -x "${TARGET}.sh" ]; then
-    EXEC="${TARGET}.sh"
-    PARAMS=()
-    INDEX=0
+usage() {
+  cat <<'HELP'
+MeowBox Developer CLI
+
+Usage: ./run <command> [args...]
+
+Commands:
+  doctor                  Check local dev environment (Go, Java, SDK, NDK, Python, artifacts)
+  core [subcommand]       Manage and build native sing-box libcore.aar:
+    core                  Full core pipeline (sync + init + build)
+    core sync             Fetch & patch sing-box, sing-juicity, sing-trusttunnel
+    core init             Sync sources, install gomobile/gobind, and tidy go.mod
+    core test             Run Go unit tests in libcore
+    core build [--test]   Compile libcore.aar (assumes sources are already synced)
+  hevtun                  Build libhev-socks5-tunnel.so & libroottun.so via NDK
+  assets [--force]        Download & compress geoip.db.xz and geosite.db.xz
+  apk [variant]           Build Android APK via Gradle (debug | release | preview | fdroid)
+  package [ver] [suffix]  Collect & rename built APKs into upload_apks/
+  all                     Build core + hevtun + assets + debug APK
+  clean                   Remove local build caches (.hev-build, upload_apks, Gradle build)
+  help                    Show this help message
+HELP
+}
+
+cmd_doctor() {
+  log_info "Checking MeowBox development environment..."
+  local ok=1
+  local cmd
+  for cmd in git go java python3 curl xz; do
+    if command -v "$cmd" >/dev/null 2>&1; then
+      log_ok "$cmd: $(command -v "$cmd")"
+    else
+      log_warn "$cmd: NOT FOUND"
+      ok=0
+    fi
+  done
+
+  if command -v go >/dev/null 2>&1; then
+    log_info "Go version: $(go version) (expected ${GO_VERSION})"
   fi
-done
 
-echo ">> $EXEC"
-exec "$EXEC" $PARAMS
+  setup_android_sdk
+  if [ -n "${ANDROID_HOME:-}" ]; then
+    log_ok "ANDROID_HOME: $ANDROID_HOME"
+  else
+    log_warn "ANDROID_HOME: NOT SET"
+    ok=0
+  fi
+
+  if [ -f "${ANDROID_HOME:-}/ndk/${ANDROID_NDK_VERSION}/source.properties" ]; then
+    log_ok "Android NDK: ${ANDROID_NDK_VERSION}"
+  elif [ -n "${ANDROID_NDK_HOME:-}" ] && [ -f "$ANDROID_NDK_HOME/source.properties" ]; then
+    log_ok "Android NDK (custom): $ANDROID_NDK_HOME"
+  else
+    log_warn "Android NDK ${ANDROID_NDK_VERSION}: NOT FOUND"
+    ok=0
+  fi
+
+  log_info "Checking generated artifacts..."
+  [ -f "$REPO_ROOT/app/libs/libcore.aar" ] && log_ok "app/libs/libcore.aar present" || log_warn "app/libs/libcore.aar missing (run: ./run core)"
+  [ -f "$REPO_ROOT/app/src/main/assets/sing-box/geoip.db.xz" ] && log_ok "Geo assets present" || log_warn "Geo assets missing (run: ./run assets)"
+  [ -f "$REPO_ROOT/app/src/main/jniLibs/arm64-v8a/libhev-socks5-tunnel.so" ] && log_ok "HevTun jniLibs present" || log_warn "HevTun jniLibs missing (run: ./run hevtun)"
+
+  if [ "$ok" -eq 1 ]; then
+    log_ok "Environment looks ready."
+  else
+    log_warn "Some prerequisites are missing (see warnings above)."
+    return 1
+  fi
+}
+
+cmd_core() {
+  local sub="${1:-all}"
+  shift || true
+  case "$sub" in
+    all)   exec "$REPO_ROOT/buildScript/core/build.sh" --init "$@" ;;
+    sync)  exec "$REPO_ROOT/buildScript/core/sync.sh" "$@" ;;
+    init)  exec "$REPO_ROOT/buildScript/core/build.sh" --init-only "$@" ;;
+    test)  exec "$REPO_ROOT/buildScript/core/test.sh" "$@" ;;
+    build) exec "$REPO_ROOT/buildScript/core/build.sh" "$@" ;;
+    *)     die "Unknown core subcommand: $sub (use: sync | init | test | build)" ;;
+  esac
+}
+
+cmd_apk() {
+  local variant="${1:-debug}"
+  shift || true
+  local task
+  case "$variant" in
+    debug)   task="app:assembleOssDebug" ;;
+    release) task="app:assembleOssRelease" ;;
+    preview) task="app:assemblePreviewRelease" ;;
+    fdroid)  task="app:assembleFdroidRelease" ;;
+    *)       die "Unknown APK variant: $variant (use: debug | release | preview | fdroid)" ;;
+  esac
+  log_info "Running ./gradlew ${task} $*"
+  exec "$REPO_ROOT/gradlew" "$task" "$@"
+}
+
+cmd_clean() {
+  log_info "Cleaning build artifacts..."
+  rm -rf "$REPO_ROOT/.hev-build" "$REPO_ROOT/upload_apks" "$REPO_ROOT/libcore/libcore.aar"
+  if [ -x "$REPO_ROOT/gradlew" ]; then
+    "$REPO_ROOT/gradlew" clean || true
+  fi
+  log_ok "Clean complete."
+}
+
+cmd="${1:-help}"
+shift || true
+
+case "$cmd" in
+  doctor)  cmd_doctor "$@" ;;
+  core)    cmd_core "$@" ;;
+  hevtun)  exec "$REPO_ROOT/buildScript/hevtun.sh" "$@" ;;
+  assets)  exec "$REPO_ROOT/buildScript/assets.sh" "$@" ;;
+  apk)     cmd_apk "$@" ;;
+  package) exec "$REPO_ROOT/buildScript/package-apks.sh" "$@" ;;
+  all)
+    "$REPO_ROOT/buildScript/core/build.sh" --init
+    "$REPO_ROOT/buildScript/hevtun.sh"
+    "$REPO_ROOT/buildScript/assets.sh"
+    "$REPO_ROOT/gradlew" app:assembleOssDebug
+    ;;
+  clean)   cmd_clean "$@" ;;
+  help|-h|--help) usage ;;
+  *)
+    log_err "Unknown command: $cmd"
+    usage
+    exit 1
+    ;;
+esac

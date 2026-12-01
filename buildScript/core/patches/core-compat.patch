@@ -84,15 +84,3 @@ index ae05200..575d381 100644
  	Sniffer badoption.Listable[string] `json:"sniffer,omitempty" enum:"tls,http,quic,dns,stun,bittorrent,dtls,ssh,rdp,ntp"`
  	Timeout badoption.Duration         `json:"timeout,omitempty"`
  }
-diff --git a/route/rule/rule_action.go b/route/rule/rule_action.go
-index cb65611..94a7d96 100644
---- a/route/rule/rule_action.go
-+++ b/route/rule/rule_action.go
-@@ -106,6 +106,7 @@ func NewRuleAction(ctx context.Context, logger logger.ContextLogger, action opti
- 	case C.RuleActionTypeSniff:
- 		sniffAction := &RuleActionSniff{
- 			SnifferNames: action.SniffOptions.Sniffer,
-+ OverrideDestination: action.SniffOptions.OverrideDestination,
- 			Timeout:      time.Duration(action.SniffOptions.Timeout),
- 		}
- 		return sniffAction, sniffAction.build()

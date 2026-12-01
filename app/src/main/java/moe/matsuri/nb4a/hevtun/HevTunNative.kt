@@ -7,7 +7,7 @@ import androidx.annotation.Keep
  *
  * The native methods are registered via RegisterNatives in JNI_OnLoad against
  * the class named by the -DPKGNAME/-DCLSNAME macros in
- * buildScript/compile-hevtun.sh; keep both sides in sync.
+ * buildScript/hevtun.sh; keep both sides in sync.
  */
 @Keep
 object HevTunNative {
