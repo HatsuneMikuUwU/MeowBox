@@ -12,8 +12,8 @@ if [ ! -d "sing-box" ]; then
   git clone --no-checkout "$SING_BOX_REPO" sing-box
 fi
 pushd sing-box
-git fetch --depth 1 "$SING_BOX_REPO" "$COMMIT_SING_BOX"
-git checkout --detach FETCH_HEAD
+git fetch --depth 1 "$SING_BOX_REPO" "refs/tags/${SING_BOX_TAG}"
+git checkout --force --detach FETCH_HEAD
 git apply -C1 --ignore-whitespace --exclude=box.go --exclude=common/dialer/default.go "$SRC_ROOT/buildScript/lib/core/patches/android-preview.patch"
 python3 - <<'PY'
 from pathlib import Path
