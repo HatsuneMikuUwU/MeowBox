@@ -212,6 +212,9 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var coreCacheBufferSize by configurationStore.string(Key.CORE_CACHE_BUFFER_SIZE) { "" }
     var coreCacheFlushInterval by configurationStore.string(Key.CORE_CACHE_FLUSH_INTERVAL) { "" }
     var tunDnsMode by configurationStore.string(Key.TUN_DNS_MODE) { "" }
+    var tunUdpMapping by configurationStore.string(Key.TUN_UDP_MAPPING) { "" }
+    var tunUdpFiltering by configurationStore.string(Key.TUN_UDP_FILTERING) { "" }
+    var tunUdpNatMax by configurationStore.stringToInt(Key.TUN_UDP_NAT_MAX) { 0 }
     var previewTlsCertSha256 by configurationStore.string(Key.PREVIEW_TLS_CERT_SHA256) { "" }
     var strictRoute by configurationStore.boolean(Key.STRICT_ROUTE) { true }
     var connectionTestURL by configurationStore.string(Key.CONNECTION_TEST_URL) { CONNECTION_TEST_URL }
@@ -389,6 +392,8 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var dnsOptimisticCache by configurationStore.string(Key.DNS_OPTIMISTIC_CACHE) { "" }
     var mdnsInterfaces by configurationStore.string(Key.MDNS_INTERFACES) { "" }
     var enableMdns by configurationStore.boolean(Key.ENABLE_MDNS) { false }
+    var dnsReverseMapping by configurationStore.boolean(Key.DNS_REVERSE_MAPPING) { false }
+    var dnsClientSubnet by configurationStore.string(Key.DNS_CLIENT_SUBNET) { "" }
     var defaultUploadSpeed by configurationStore.stringToInt(Key.DEFAULT_UPLOAD_SPEED) { 0 }
     var defaultDownloadSpeed by configurationStore.stringToInt(Key.DEFAULT_DOWNLOAD_SPEED) { 0 }
     var certProvider by configurationStore.string(Key.CERT_PROVIDER) { "system" }

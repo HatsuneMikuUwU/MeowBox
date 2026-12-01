@@ -1677,4 +1677,12 @@
     <string name="pref_help_route_dns_search_domain">Match DNS search domains obtained from system, DHCP, or VPN. One per line: tag=domain1,domain2</string>
     <string name="enable_mdns">Enable mDNS (.local)</string>
     <string name="enable_mdns_summary">Resolve .local hostnames using sing-box mDNS transport</string>
+    <string name="tun_udp_mapping">TUN UDP NAT Mapping</string>
+    <string name="tun_udp_filtering">TUN UDP NAT Filtering</string>
+    <string name="tun_udp_nat_max">TUN UDP NAT Max</string>
+    <string name="tun_udp_nat_max_help">Maximum UDP NAT table entries for TUN (0 for default)</string>
+    <string name="dns_reverse_mapping">DNS Reverse Mapping</string>
+    <string name="dns_reverse_mapping_summary">Store IP-to-domain reverse mapping for logging and Clash API</string>
+    <string name="dns_client_subnet">DNS Client Subnet (EDNS0)</string>
+    <string name="dns_client_subnet_help">Global EDNS0 client subnet CIDR (e.g. 1.2.3.0/24; leave empty to disable)</string>
 </resources>

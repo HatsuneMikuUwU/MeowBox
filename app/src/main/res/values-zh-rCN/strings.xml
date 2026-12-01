@@ -1583,4 +1583,12 @@
     <string name="pref_help_route_dns_search_domain">匹配来自系统、DHCP 或 VPN 的 DNS 搜索域。每行一条：tag=domain1,domain2</string>
     <string name="enable_mdns">启用 mDNS (.local)</string>
     <string name="enable_mdns_summary">使用 sing-box mDNS 传输解析 .local 域名</string>
+    <string name="tun_udp_mapping">TUN UDP NAT 映射行为</string>
+    <string name="tun_udp_filtering">TUN UDP NAT 过滤行为</string>
+    <string name="tun_udp_nat_max">TUN UDP NAT 最大表项</string>
+    <string name="tun_udp_nat_max_help">TUN 的 UDP NAT 表最大条目数（0 表示默认值）</string>
+    <string name="dns_reverse_mapping">DNS 反向映射</string>
+    <string name="dns_reverse_mapping_summary">保存 IP 到域名的反向映射用于日志与 Clash API</string>
+    <string name="dns_client_subnet">DNS 客户端子网 (EDNS0)</string>
+    <string name="dns_client_subnet_help">全局 EDNS0 客户端子网 CIDR（例如 1.2.3.0/24；留空禁用）</string>
 </resources>

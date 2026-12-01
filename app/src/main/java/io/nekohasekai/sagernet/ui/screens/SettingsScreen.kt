@@ -663,6 +663,23 @@ fun SettingsScreen(
                     )
                     StoreSwitchPref(
                         store = store,
+                        key = Key.DNS_REVERSE_MAPPING,
+                        icon = Icons.Rounded.SwapHoriz,
+                        titleRes = R.string.dns_reverse_mapping,
+                        summaryRes = R.string.dns_reverse_mapping_summary,
+                        onChanged = { notifyNeedReload(); true },
+                    )
+                    StoreEditTextPref(
+                        store = store,
+                        key = Key.DNS_CLIENT_SUBNET,
+                        icon = Icons.Rounded.Public,
+                        titleRes = R.string.dns_client_subnet,
+                        dialogMessageRes = R.string.dns_client_subnet_help,
+                        defaultValue = "",
+                        onChanged = { notifyNeedReload() },
+                    )
+                    StoreSwitchPref(
+                        store = store,
                         key = Key.ENABLE_MDNS,
                         icon = Icons.Rounded.Router,
                         titleRes = R.string.enable_mdns,
@@ -766,6 +783,37 @@ fun SettingsScreen(
                         icon = Icons.Rounded.Tune,
                         onChanged = { notifyNeedReload() },
                     )
+                    if (!enableHevTun) {
+                        StoreListPref(
+                            store = store,
+                            key = Key.TUN_UDP_MAPPING,
+                            titleRes = R.string.tun_udp_mapping,
+                            entriesRes = R.array.udp_nat_behavior_entries,
+                            entryValuesRes = R.array.udp_nat_behavior_values,
+                            defaultValue = "",
+                            icon = Icons.Rounded.Tune,
+                            onChanged = { notifyNeedReload() },
+                        )
+                        StoreListPref(
+                            store = store,
+                            key = Key.TUN_UDP_FILTERING,
+                            titleRes = R.string.tun_udp_filtering,
+                            entriesRes = R.array.udp_nat_behavior_entries,
+                            entryValuesRes = R.array.udp_nat_behavior_values,
+                            defaultValue = "",
+                            icon = Icons.Rounded.Tune,
+                            onChanged = { notifyNeedReload() },
+                        )
+                        StoreEditTextPref(
+                            store = store,
+                            key = Key.TUN_UDP_NAT_MAX,
+                            icon = Icons.Rounded.Numbers,
+                            titleRes = R.string.tun_udp_nat_max,
+                            dialogMessageRes = R.string.tun_udp_nat_max_help,
+                            defaultValue = "0",
+                            onChanged = { notifyNeedReload() },
+                        )
+                    }
                     StoreSwitchPref(
                         store = store,
                         key = Key.ALLOW_APPS_BYPASS_VPN,

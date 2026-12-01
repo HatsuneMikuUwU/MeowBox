@@ -74,6 +74,9 @@ object Key {
     const val CORE_CACHE_BUFFER_SIZE = "coreCacheBufferSize"
     const val CORE_CACHE_FLUSH_INTERVAL = "coreCacheFlushInterval"
     const val TUN_DNS_MODE = "tunDnsMode"
+    const val TUN_UDP_MAPPING = "tunUdpMapping"
+    const val TUN_UDP_FILTERING = "tunUdpFiltering"
+    const val TUN_UDP_NAT_MAX = "tunUdpNatMax"
     const val PREVIEW_TLS_CERT_SHA256 = "previewTlsCertSha256"
     const val STRICT_ROUTE = "strictRoute"
 
@@ -258,6 +261,8 @@ object Key {
     const val DNS_OPTIMISTIC_CACHE = "dnsOptimisticCache"
     const val MDNS_INTERFACES = "mdnsInterfaces"
     const val ENABLE_MDNS = "enableMdns"
+    const val DNS_REVERSE_MAPPING = "dnsReverseMapping"
+    const val DNS_CLIENT_SUBNET = "dnsClientSubnet"
     const val DEFAULT_UPLOAD_SPEED = "defaultUploadSpeed"
     const val DEFAULT_DOWNLOAD_SPEED = "defaultDownloadSpeed"
     const val CERT_PROVIDER = "certProvider"

@@ -284,6 +284,14 @@ fun buildConfig(
         dns = DNSOptions().apply {
             servers = mutableListOf()
             rules = mutableListOf()
+            if (!forTest) {
+                if (DataStore.dnsReverseMapping) {
+                    reverse_mapping = true
+                }
+                DataStore.dnsClientSubnet.trim().takeIf { it.isNotEmpty() }?.let {
+                    _hack_config_map["client_subnet"] = it
+                }
+            }
         }
 
         fun autoDnsDomainStrategy(s: String): String? {
@@ -317,6 +325,15 @@ fun buildConfig(
                 auto_route = true
                 strict_route = DataStore.strictRoute
                 sniff = needSniff
+                DataStore.tunUdpMapping.trim().takeIf { it.isNotEmpty() }?.let {
+                    _hack_config_map["udp_mapping"] = it
+                }
+                DataStore.tunUdpFiltering.trim().takeIf { it.isNotEmpty() }?.let {
+                    _hack_config_map["udp_filtering"] = it
+                }
+                if (DataStore.tunUdpNatMax > 0) {
+                    _hack_config_map["udp_nat_max"] = DataStore.tunUdpNatMax
+                }
                 _hack_config_map["address"] = when (ipv6Mode) {
                     IPv6Mode.DISABLE -> listOf(VpnService.PRIVATE_VLAN4_CLIENT + "/28")
                     IPv6Mode.ONLY -> listOf(VpnService.PRIVATE_VLAN6_CLIENT + "/126")

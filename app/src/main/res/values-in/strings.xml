@@ -1525,4 +1525,12 @@
     <string name="pref_help_route_dns_search_domain">Cocokkan domain pencarian DNS dari sistem, DHCP, atau VPN. Satu per baris: tag=domain1,domain2</string>
     <string name="enable_mdns">Aktifkan mDNS (.local)</string>
     <string name="enable_mdns_summary">Resolve domain .local menggunakan transport mDNS sing-box</string>
+    <string name="tun_udp_mapping">Pemetaan NAT UDP TUN</string>
+    <string name="tun_udp_filtering">Penyaringan NAT UDP TUN</string>
+    <string name="tun_udp_nat_max">Maksimal NAT UDP TUN</string>
+    <string name="tun_udp_nat_max_help">Jumlah maksimum entri tabel NAT UDP untuk TUN (0 untuk bawaan)</string>
+    <string name="dns_reverse_mapping">Pemetaan Balik DNS</string>
+    <string name="dns_reverse_mapping_summary">Simpan pemetaan balik IP ke domain untuk log dan Clash API</string>
+    <string name="dns_client_subnet">Client Subnet DNS (EDNS0)</string>
+    <string name="dns_client_subnet_help">CIDR client subnet EDNS0 global (mis. 1.2.3.0/24; kosongkan untuk menonaktifkan)</string>
 </resources>
