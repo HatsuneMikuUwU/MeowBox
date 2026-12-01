@@ -541,7 +541,9 @@
     </string-array>
 
     <string-array name="log_level" translatable="false">
-        <item>none</item>
+        <item>panic</item>
+        <item>fatal</item>
+        <item>error</item>
         <item>warn</item>
         <item>info</item>
         <item>debug</item>
@@ -841,5 +843,14 @@
         <item>bbr2</item>
         <item>cubic</item>
         <item>reno</item>
+    </string-array>
+    <string-array name="int_array_7" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+        <item>6</item>
     </string-array>
 </resources>

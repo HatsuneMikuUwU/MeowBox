@@ -183,10 +183,10 @@ fun ShadowQUICBean.buildShadowQUICConfig(
         put(
             "log-level",
             when (DataStore.logLevel) {
-                0, 1 -> "error"
-                2 -> "warn"
-                3 -> "info"
-                4 -> "debug"
+                0, 1, 2 -> "error"
+                3 -> "warn"
+                4 -> "info"
+                5 -> "debug"
                 else -> "trace"
             }
         )

@@ -20,9 +20,9 @@ fun MasterDnsVPNBean.buildClientConfigText(): String {
         .filter { it.isNotEmpty() }
         .joinToString(", ") { q(it) }
     val masterDnsLogLevel = when (DataStore.logLevel) {
-        1 -> "WARN"
-        2 -> "INFO"
-        3, 4 -> "DEBUG"
+        3 -> "WARN"
+        4 -> "INFO"
+        5, 6 -> "DEBUG"
         else -> "ERROR"
     }
     return """

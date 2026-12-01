@@ -169,14 +169,7 @@ private fun escapeJsonStringContent(raw: String): String {
     return JSONObject.quote(raw).removeSurrounding("\"")
 }
 
-private fun logLevelName(level: Int): String = when (level) {
-    0 -> "panic"
-    1 -> "error"
-    2 -> "warn"
-    3 -> "info"
-    4 -> "debug"
-    else -> "trace"
-}
+private fun logLevelName(level: Int): String = io.nekohasekai.sagernet.logLevelString(level)
 
 private fun CustomPluginBean.buildPlaceholderValues(
     context: CustomPluginRenderContext,

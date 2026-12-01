@@ -670,3 +670,14 @@ object Action {
     const val THEME_CHANGED = "moe.meowbox.android.THEME_CHANGED"
     const val EXTRA_NOTIFICATION_COLOR = "notification_color"
 }
+
+fun logLevelString(level: Int): String = when (level) {
+    0 -> "panic"
+    1 -> "fatal"
+    2 -> "error"
+    3 -> "warn"
+    4 -> "info"
+    5 -> "debug"
+    6 -> "trace"
+    else -> "info"
+}

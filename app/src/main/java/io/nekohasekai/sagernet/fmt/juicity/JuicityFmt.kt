@@ -107,9 +107,9 @@ fun JuicityBean.buildJuicityConfig(port: Int): String {
         put(
             "log_level",
             when (DataStore.logLevel) {
-                0, 1 -> "error"
-                2 -> "warn"
-                3 -> "info"
+                0, 1, 2 -> "error"
+                3 -> "warn"
+                4 -> "info"
                 else -> "debug"
             }
         )
