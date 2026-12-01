@@ -1581,4 +1581,6 @@
     <string name="route_dns_search_domain">DNS 搜索域</string>
     <string name="pref_help_route_dns_server_address">匹配来自系统、DHCP 或 VPN 的 DNS 服务器地址。每行一条：tag=cidr1,cidr2</string>
     <string name="pref_help_route_dns_search_domain">匹配来自系统、DHCP 或 VPN 的 DNS 搜索域。每行一条：tag=domain1,domain2</string>
+    <string name="enable_mdns">启用 mDNS (.local)</string>
+    <string name="enable_mdns_summary">使用 sing-box mDNS 传输解析 .local 域名</string>
 </resources>

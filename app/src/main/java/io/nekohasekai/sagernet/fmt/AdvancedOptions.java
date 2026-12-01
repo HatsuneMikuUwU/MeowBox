@@ -128,10 +128,14 @@ public final class AdvancedOptions {
 
         // TUN DNS mode (sing-box 1.14+ / 1.15-alpha)
         if (options.tunDnsMode != null && !options.tunDnsMode.isBlank() && root.has("inbounds")) {
+            String dnsMode = options.tunDnsMode.trim();
+            if ("disable".equals(dnsMode)) {
+                dnsMode = "disabled";
+            }
             for (JsonElement item : root.getAsJsonArray("inbounds")) {
                 JsonObject inbound = item.getAsJsonObject();
                 if (inbound.has("type") && "tun".equals(inbound.get("type").getAsString())) {
-                    inbound.addProperty("dns_mode", options.tunDnsMode.trim());
+                    inbound.addProperty("dns_mode", dnsMode);
                 }
             }
         }

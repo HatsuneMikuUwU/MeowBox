@@ -1532,4 +1532,6 @@
     <string name="route_dns_search_domain">Поисковый домен DNS</string>
     <string name="pref_help_route_dns_server_address">Совпадение по адресам DNS-серверов системы, DHCP или VPN. По одному в строке: tag=cidr1,cidr2</string>
     <string name="pref_help_route_dns_search_domain">Совпадение по поисковым доменам DNS системы, DHCP или VPN. По одному в строке: tag=domain1,domain2</string>
+    <string name="enable_mdns">Включить mDNS (.local)</string>
+    <string name="enable_mdns_summary">Разрешать домены .local через транспорт mDNS sing-box</string>
 </resources>

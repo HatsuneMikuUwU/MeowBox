@@ -556,7 +556,6 @@
     <string-array name="traffic_sniffing_values">
         <item>@string/off</item>
         <item>@string/sniff_routing</item>
-        <item>@string/sniff_override</item>
     </string-array>
 
     <!-- Snell Protocol -->
@@ -623,12 +622,14 @@
     <string-array name="tun_dns_mode_entries">
         <item>@string/core_default</item>
         <item>hijack</item>
-        <item>disable</item>
+        <item>native</item>
+        <item>disabled</item>
     </string-array>
     <string-array name="tun_dns_mode_values" translatable="false">
         <item></item>
         <item>hijack</item>
-        <item>disable</item>
+        <item>native</item>
+        <item>disabled</item>
     </string-array>
     <string-array name="network_strategy_entries">
         <item>Auto</item>

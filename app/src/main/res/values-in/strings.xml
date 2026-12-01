@@ -1523,4 +1523,6 @@
     <string name="route_dns_search_domain">Domain Pencarian DNS</string>
     <string name="pref_help_route_dns_server_address">Cocokkan alamat server DNS dari sistem, DHCP, atau VPN. Satu per baris: tag=cidr1,cidr2</string>
     <string name="pref_help_route_dns_search_domain">Cocokkan domain pencarian DNS dari sistem, DHCP, atau VPN. Satu per baris: tag=domain1,domain2</string>
+    <string name="enable_mdns">Aktifkan mDNS (.local)</string>
+    <string name="enable_mdns_summary">Resolve domain .local menggunakan transport mDNS sing-box</string>
 </resources>

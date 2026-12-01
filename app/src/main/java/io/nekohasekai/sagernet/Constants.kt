@@ -257,6 +257,7 @@ object Key {
     const val SECURITY_ADVISORY = "securityAdvisory"
     const val DNS_OPTIMISTIC_CACHE = "dnsOptimisticCache"
     const val MDNS_INTERFACES = "mdnsInterfaces"
+    const val ENABLE_MDNS = "enableMdns"
     const val DEFAULT_UPLOAD_SPEED = "defaultUploadSpeed"
     const val DEFAULT_DOWNLOAD_SPEED = "defaultDownloadSpeed"
     const val CERT_PROVIDER = "certProvider"

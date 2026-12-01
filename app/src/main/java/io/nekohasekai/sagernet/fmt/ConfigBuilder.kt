@@ -216,7 +216,6 @@ fun buildConfig(
     val enableDnsRouting = DataStore.enableDnsRouting
     val useFakeDns = DataStore.enableFakeDns && !forTest
     val needSniff = DataStore.trafficSniffing > 0
-    val needSniffOverride = DataStore.trafficSniffing == 2
     val externalIndexMap = ArrayList<IndexEntity>()
     val ipv6Mode = if (forTest) IPv6Mode.ENABLE else DataStore.ipv6Mode
 
@@ -318,7 +317,6 @@ fun buildConfig(
                 auto_route = true
                 strict_route = DataStore.strictRoute
                 sniff = needSniff
-                sniff_override_destination = needSniffOverride
                 _hack_config_map["address"] = when (ipv6Mode) {
                     IPv6Mode.DISABLE -> listOf(VpnService.PRIVATE_VLAN4_CLIENT + "/28")
                     IPv6Mode.ONLY -> listOf(VpnService.PRIVATE_VLAN6_CLIENT + "/126")
@@ -335,7 +333,6 @@ fun buildConfig(
                 listen_port = DataStore.mixedPort
                 domain_strategy = genDomainStrategy(DataStore.resolveDestination)
                 sniff = needSniff
-                sniff_override_destination = needSniffOverride
                 if (DataStore.mixedInboundHasAuth) {
                     users = listOf(User().also { u ->
                         u.username = DataStore.mixedUsername
@@ -629,15 +626,6 @@ fun buildConfig(
                             }
                             DataStore.tcpKeepAliveInterval.trim().takeIf { it.isNotEmpty() }?.let {
                                 _hack_config_map["tcp_keep_alive_interval"] = it
-                            }
-                        }
-                        DataStore.networkStrategy.trim().takeIf { it.isNotEmpty() }?.let {
-                            _hack_config_map["network_strategy"] = it
-                        }
-                        DataStore.networkPreferredInterfaces.trim().takeIf { it.isNotEmpty() }?.let { raw ->
-                            val ifaces = raw.listByLineOrComma().filter { it.isNotBlank() }
-                            if (ifaces.isNotEmpty()) {
-                                _hack_config_map["network_type"] = ifaces
                             }
                         }
                     }
@@ -1254,7 +1242,7 @@ fun buildConfig(
                     dns.rules.add(fakeRule)
                 }
             }
-            if (DataStore.mdnsInterfaces.isNotBlank()) {
+            if (DataStore.enableMdns || DataStore.mdnsInterfaces.isNotBlank()) {
                 dns.servers.add(DNSServerOptions().apply {
                     tag = "dns-mdns"
                     _hack_config_map["type"] = "mdns"

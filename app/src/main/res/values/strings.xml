@@ -1675,4 +1675,6 @@
     <string name="route_dns_search_domain">DNS Search Domain</string>
     <string name="pref_help_route_dns_server_address">Match DNS server addresses obtained from system, DHCP, or VPN. One per line: tag=cidr1,cidr2</string>
     <string name="pref_help_route_dns_search_domain">Match DNS search domains obtained from system, DHCP, or VPN. One per line: tag=domain1,domain2</string>
+    <string name="enable_mdns">Enable mDNS (.local)</string>
+    <string name="enable_mdns_summary">Resolve .local hostnames using sing-box mDNS transport</string>
 </resources>

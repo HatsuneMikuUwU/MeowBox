@@ -415,7 +415,7 @@ fun SettingsScreen(
                         icon = Icons.Rounded.Radar,
                         titleRes = R.string.traffic_sniffing,
                         entriesRes = R.array.traffic_sniffing_values,
-                        entryValuesRes = R.array.int_array_3,
+                        entryValuesRes = R.array.int_array_2,
                         defaultValue = "1",
                         onChanged = { notifyNeedReload() },
                     )
@@ -435,25 +435,6 @@ fun SettingsScreen(
                         entriesRes = R.array.ipv6_mode,
                         entryValuesRes = R.array.int_array_4,
                         defaultValue = "0",
-                        onChanged = { notifyNeedReload() },
-                    )
-                    StoreListPref(
-                        store = store,
-                        key = Key.NETWORK_STRATEGY,
-                        titleRes = R.string.network_strategy,
-                        entriesRes = R.array.network_strategy_entries,
-                        entryValuesRes = R.array.network_strategy_values,
-                        defaultValue = "",
-                        icon = Icons.AutoMirrored.Rounded.AltRoute,
-                        onChanged = { notifyNeedReload() },
-                    )
-                    StoreEditTextPref(
-                        store = store,
-                        key = Key.NETWORK_PREFERRED_INTERFACES,
-                        icon = Icons.Rounded.Router,
-                        titleRes = R.string.network_preferred_interfaces,
-                        dialogMessageRes = R.string.network_preferred_interfaces_help,
-                        defaultValue = "",
                         onChanged = { notifyNeedReload() },
                     )
                     StoreListPref(
@@ -680,15 +661,14 @@ fun SettingsScreen(
                         multiline = true,
                         onChanged = { notifyNeedReload() },
                     )
-                    StoreEditTextPref(
+                    StoreSwitchPref(
                         store = store,
-                        key = Key.MDNS_INTERFACES,
+                        key = Key.ENABLE_MDNS,
                         icon = Icons.Rounded.Router,
-                        titleRes = R.string.mdns_interfaces,
-                        dialogMessageRes = R.string.mdns_interfaces_help,
-                        defaultValue = "",
+                        titleRes = R.string.enable_mdns,
+                        summaryRes = R.string.enable_mdns_summary,
                         position = ExpressiveGroupPosition.BOTTOM,
-                        onChanged = { notifyNeedReload() },
+                        onChanged = { notifyNeedReload(); true },
                     )
                 }
             }

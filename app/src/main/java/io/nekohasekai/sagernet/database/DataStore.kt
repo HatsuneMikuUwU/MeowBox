@@ -388,6 +388,7 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var securityAdvisory by configurationStore.boolean(Key.SECURITY_ADVISORY) { true }
     var dnsOptimisticCache by configurationStore.string(Key.DNS_OPTIMISTIC_CACHE) { "" }
     var mdnsInterfaces by configurationStore.string(Key.MDNS_INTERFACES) { "" }
+    var enableMdns by configurationStore.boolean(Key.ENABLE_MDNS) { false }
     var defaultUploadSpeed by configurationStore.stringToInt(Key.DEFAULT_UPLOAD_SPEED) { 0 }
     var defaultDownloadSpeed by configurationStore.stringToInt(Key.DEFAULT_DOWNLOAD_SPEED) { 0 }
     var certProvider by configurationStore.string(Key.CERT_PROVIDER) { "system" }
