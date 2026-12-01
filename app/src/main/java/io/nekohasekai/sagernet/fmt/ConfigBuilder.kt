@@ -631,17 +631,21 @@ fun buildConfig(
                             domainListDNSDirectForce.add("full:$serverAddress")
                         }
                     }
+                    val effectiveServerDomainStrategy = bean.serverDomainStrategy
+                        ?.trim()
+                        ?.takeIf { it.isNotEmpty() && it != "auto" }
+                        ?: defaultServerDomainStrategy
                     _hack_config_map["domain_strategy"] =
-                        if (forTest) "" else defaultServerDomainStrategy
+                        if (forTest) "" else effectiveServerDomainStrategy
 
                     if (!forTest) {
-                        if (DataStore.disableTcpKeepAlive) {
+                        if (bean.disableTcpKeepAlive == true) {
                             _hack_config_map["disable_tcp_keep_alive"] = true
                         } else {
-                            DataStore.tcpKeepAliveIdle.trim().takeIf { it.isNotEmpty() }?.let {
+                            bean.tcpKeepAlive?.trim()?.takeIf { it.isNotEmpty() }?.let {
                                 _hack_config_map["tcp_keep_alive"] = it
                             }
-                            DataStore.tcpKeepAliveInterval.trim().takeIf { it.isNotEmpty() }?.let {
+                            bean.tcpKeepAliveInterval?.trim()?.takeIf { it.isNotEmpty() }?.let {
                                 _hack_config_map["tcp_keep_alive_interval"] = it
                             }
                         }

@@ -1737,4 +1737,15 @@ object ProtocolPreferenceSchemas {
             ),
         ),
     )
+
+    val CommonDialer: PrefSectionSpec = PrefSectionSpec(
+        key = null,
+        title = PrefText.Literal("Dialer & Keep-Alive"),
+        items = listOf(
+            PrefFieldSpec(type = PrefFieldType.LIST, key = Key.PROFILE_DOMAIN_STRATEGY, title = PrefText.Res(R.string.domain_strategy_for_server), icon = Icons.Rounded.Public, summary = null, defaultValue = "", entriesRes = R.array.domain_strategy_direct_entries, entryValuesRes = R.array.domain_strategy_direct_values, dependency = null),
+            PrefFieldSpec(type = PrefFieldType.SWITCH, key = Key.PROFILE_DISABLE_TCP_KEEP_ALIVE, title = PrefText.Res(R.string.disable_tcp_keep_alive), icon = Icons.Rounded.Speed, summary = PrefText.Res(R.string.disable_tcp_keep_alive_summary), defaultValue = "false", entriesRes = null, entryValuesRes = null, dependency = null),
+            PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.PROFILE_TCP_KEEP_ALIVE_IDLE, title = PrefText.Res(R.string.tcp_keep_alive_idle), icon = Icons.Rounded.Timer, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null, dialogMessage = PrefText.Res(R.string.tcp_keep_alive_help)),
+            PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.PROFILE_TCP_KEEP_ALIVE_INTERVAL, title = PrefText.Res(R.string.tcp_keep_alive_interval), icon = Icons.Rounded.Timer, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null, dialogMessage = PrefText.Res(R.string.tcp_keep_alive_help)),
+        ),
+    )
 }

@@ -928,22 +928,6 @@ fun SettingsScreen(
                             context.startActivity(android.content.Intent(context, io.nekohasekai.sagernet.ui.PluginManagerActivity::class.java))
                         },
                     )
-                    StoreEditTextPref(
-                        store = store,
-                        key = Key.UPLOAD_SPEED,
-                        icon = Icons.Rounded.Speed,
-                        titleRes = R.string.hysteria_upload_mbps,
-                        defaultValue = "0",
-                        isNumber = true,
-                    )
-                    StoreEditTextPref(
-                        store = store,
-                        key = Key.DOWNLOAD_SPEED,
-                        icon = Icons.Rounded.Speed,
-                        titleRes = R.string.hysteria_download_mbps,
-                        defaultValue = "0",
-                        isNumber = true,
-                    )
                     StoreListPref(
                         store = store,
                         key = Key.PROVIDER_HYSTERIA2,
@@ -978,7 +962,6 @@ fun SettingsScreen(
             item {
                 val ntpEnabled = store.getBoolean(Key.NTP_ENABLE, false)
                 val coreCacheEnabled = store.getBoolean(Key.CORE_CACHE_FILE, false)
-                val disableKeepAlive = store.getBoolean(Key.DISABLE_TCP_KEEP_ALIVE, false)
                 PrefCategory(titleRes = R.string.cag_misc) {
                     val testUrlSummary = store.getString(Key.CONNECTION_TEST_URL, DataStore.connectionTestURL).ifBlank { DataStore.connectionTestURL }
                     val testConcSummary = store.getInt(Key.CONNECTION_TEST_CONCURRENT, DataStore.connectionTestConcurrent)
@@ -1056,34 +1039,6 @@ fun SettingsScreen(
                         summaryRes = R.string.wake_reset_connections_summary,
                         icon = Icons.Rounded.PowerSettingsNew,
                     )
-                    StoreSwitchPref(
-                        store = store,
-                        key = Key.DISABLE_TCP_KEEP_ALIVE,
-                        icon = Icons.Rounded.Speed,
-                        titleRes = R.string.disable_tcp_keep_alive,
-                        summaryRes = R.string.disable_tcp_keep_alive_summary,
-                        onChanged = { notifyNeedReload(); true },
-                    )
-                    if (!disableKeepAlive) {
-                        StoreEditTextPref(
-                            store = store,
-                            key = Key.TCP_KEEP_ALIVE_IDLE,
-                            icon = Icons.Rounded.Timer,
-                            titleRes = R.string.tcp_keep_alive_idle,
-                            dialogMessageRes = R.string.tcp_keep_alive_help,
-                            defaultValue = "",
-                            onChanged = { notifyNeedReload() },
-                        )
-                        StoreEditTextPref(
-                            store = store,
-                            key = Key.TCP_KEEP_ALIVE_INTERVAL,
-                            icon = Icons.Rounded.Timer,
-                            titleRes = R.string.tcp_keep_alive_interval,
-                            dialogMessageRes = R.string.tcp_keep_alive_help,
-                            defaultValue = "",
-                            onChanged = { notifyNeedReload() },
-                        )
-                    }
                     StoreSwitchPref(
                         store = store,
                         key = Key.CORE_CACHE_FILE,

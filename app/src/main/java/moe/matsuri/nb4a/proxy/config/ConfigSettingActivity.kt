@@ -7,6 +7,8 @@ import io.nekohasekai.sagernet.ui.profile.ProfileSettingsActivity
 
 class ConfigSettingActivity : ProfileSettingsActivity<ConfigBean>() {
 
+    override val showDialerSection: Boolean = false
+
     private val isOutboundOnlyKey = "isOutboundOnly"
 
     override fun createEntity() = ConfigBean()

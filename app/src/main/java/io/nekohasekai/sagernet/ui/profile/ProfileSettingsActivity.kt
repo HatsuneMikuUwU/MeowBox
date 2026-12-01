@@ -78,6 +78,7 @@ import io.nekohasekai.sagernet.ui.components.rememberBlurBackdrop
 import io.nekohasekai.sagernet.ui.components.rememberFabExpanded
 import io.nekohasekai.sagernet.ui.components.ComposePreferenceStore
 import io.nekohasekai.sagernet.ui.components.PrefSectionSpec
+import io.nekohasekai.sagernet.ui.components.ProtocolPreferenceSchemas
 import io.nekohasekai.sagernet.ui.components.ProtocolPreferenceComposeScreen
 import io.nekohasekai.sagernet.ui.components.rememberComposePreferenceStore
 import kotlin.properties.Delegates
@@ -107,6 +108,7 @@ abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
     abstract fun T.serialize()
 
     open val preferenceSchema: List<PrefSectionSpec> = emptyList()
+    open val showDialerSection: Boolean = true
     open val passwordKeys: Set<String> = emptySet()
 
     open fun isPreferenceVisible(key: String, store: ComposePreferenceStore): Boolean = true
@@ -127,7 +129,10 @@ abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
 
         val initialMoveGroups: List<ProxyGroup> = if (editingId == 0L) {
             DataStore.editingGroup = DataStore.selectedGroupForImport()
-            createEntity().applyDefaultValues().init()
+            createEntity().applyDefaultValues().apply {
+                init()
+                initCommonDialer(this)
+            }
             emptyList()
         } else {
             val ent = proxyEntity
@@ -136,7 +141,10 @@ abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
                 return
             }
             DataStore.editingGroup = ent.groupId
-            (ent.requireBean() as T).init()
+            (ent.requireBean() as T).apply {
+                init()
+                initCommonDialer(this)
+            }
             SagerDatabase.groupDao.allGroups()
                 .filter { it.type == GroupType.BASIC && it.id != ent.groupId }
         }
@@ -488,13 +496,40 @@ abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
         }
     }
 
+    private fun initCommonDialer(bean: AbstractBean) {
+        val c = DataStore.profileCacheStore
+        c.putBoolean(Key.PROFILE_DISABLE_TCP_KEEP_ALIVE, bean.disableTcpKeepAlive == true)
+        c.putString(Key.PROFILE_TCP_KEEP_ALIVE_IDLE, bean.tcpKeepAlive.orEmpty())
+        c.putString(Key.PROFILE_TCP_KEEP_ALIVE_INTERVAL, bean.tcpKeepAliveInterval.orEmpty())
+        c.putString(Key.PROFILE_DOMAIN_STRATEGY, bean.serverDomainStrategy.orEmpty())
+    }
+
+    private fun serializeCommonDialer(bean: AbstractBean) {
+        val c = DataStore.profileCacheStore
+        bean.disableTcpKeepAlive = c.getBoolean(Key.PROFILE_DISABLE_TCP_KEEP_ALIVE, false)
+        bean.tcpKeepAlive = c.getString(Key.PROFILE_TCP_KEEP_ALIVE_IDLE).orEmpty().trim()
+        bean.tcpKeepAliveInterval = c.getString(Key.PROFILE_TCP_KEEP_ALIVE_INTERVAL).orEmpty().trim()
+        bean.serverDomainStrategy = c.getString(Key.PROFILE_DOMAIN_STRATEGY).orEmpty().trim()
+    }
+
     @Composable
     open fun ProfileSettingsContent(store: ComposePreferenceStore) {
+        val sections = if (showDialerSection && preferenceSchema.isNotEmpty()) {
+            preferenceSchema + ProtocolPreferenceSchemas.CommonDialer
+        } else {
+            preferenceSchema
+        }
         ProtocolPreferenceComposeScreen(
-            sections = preferenceSchema,
+            sections = sections,
             store = store,
             passwordKeys = passwordKeys,
-            isKeyVisible = ::isPreferenceVisible,
+            isKeyVisible = { key, s ->
+                when (key) {
+                    Key.PROFILE_TCP_KEEP_ALIVE_IDLE, Key.PROFILE_TCP_KEEP_ALIVE_INTERVAL ->
+                        !s.getBoolean(Key.PROFILE_DISABLE_TCP_KEEP_ALIVE, false)
+                    else -> isPreferenceVisible(key, s)
+                }
+            },
             isKeyEnabled = ::isPreferenceEnabled,
             resolveTitleRes = ::resolvePreferenceTitleRes,
             resolveListOptions = ::resolvePreferenceListOptions,
@@ -506,7 +541,7 @@ abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
         val editingId = DataStore.editingId
         if (editingId == 0L) {
             val editingGroup = DataStore.editingGroup
-            ProfileManager.createProfile(editingGroup, createEntity().apply { serialize() })
+            ProfileManager.createProfile(editingGroup, createEntity().apply { serialize(); serializeCommonDialer(this) })
         } else {
             val ent = proxyEntity
             if (ent == null) {
@@ -516,7 +551,7 @@ abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
             if (ent.id == DataStore.selectedProxy) {
                 SagerNet.stopService()
             }
-            ProfileManager.updateProfile(ent.apply { (requireBean() as T).serialize() })
+            ProfileManager.updateProfile(ent.apply { (requireBean() as T).apply { serialize(); serializeCommonDialer(this) } })
         }
         onMainDispatcher { finish() }
     }

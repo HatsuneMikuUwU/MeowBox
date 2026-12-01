@@ -23,6 +23,10 @@ public abstract class AbstractBean extends Serializable {
 
     public String customOutboundJson;
     public String customConfigJson;
+    public Boolean disableTcpKeepAlive;
+    public String tcpKeepAlive;
+    public String tcpKeepAliveInterval;
+    public String serverDomainStrategy;
 
     //
     public transient String finalAddress;
@@ -73,6 +77,10 @@ public abstract class AbstractBean extends Serializable {
 
         if (customOutboundJson == null) customOutboundJson = "";
         if (customConfigJson == null) customConfigJson = "";
+        if (disableTcpKeepAlive == null) disableTcpKeepAlive = false;
+        if (tcpKeepAlive == null) tcpKeepAlive = "";
+        if (tcpKeepAliveInterval == null) tcpKeepAliveInterval = "";
+        if (serverDomainStrategy == null) serverDomainStrategy = "";
     }
 
 
@@ -82,12 +90,16 @@ public abstract class AbstractBean extends Serializable {
     public void serializeToBuffer(@NonNull ByteBufferOutput output) {
         serialize(output);
 
-        output.writeInt(1);
+        output.writeInt(2);
         if (!serializeWithoutName) {
             output.writeString(name);
         }
         output.writeString(customOutboundJson);
         output.writeString(customConfigJson);
+        output.writeBoolean(disableTcpKeepAlive != null && disableTcpKeepAlive);
+        output.writeString(tcpKeepAlive != null ? tcpKeepAlive : "");
+        output.writeString(tcpKeepAliveInterval != null ? tcpKeepAliveInterval : "");
+        output.writeString(serverDomainStrategy != null ? serverDomainStrategy : "");
     }
 
     @Override
@@ -99,6 +111,12 @@ public abstract class AbstractBean extends Serializable {
         name = input.readString();
         customOutboundJson = input.readString();
         customConfigJson = input.readString();
+        if (extraVersion >= 2) {
+            disableTcpKeepAlive = input.readBoolean();
+            tcpKeepAlive = input.readString();
+            tcpKeepAliveInterval = input.readString();
+            serverDomainStrategy = input.readString();
+        }
     }
 
     public void serialize(ByteBufferOutput output) {

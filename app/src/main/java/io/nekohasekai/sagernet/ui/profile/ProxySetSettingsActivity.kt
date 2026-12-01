@@ -80,6 +80,8 @@ import kotlinx.coroutines.withContext
 
 class ProxySetSettingsActivity : ProfileSettingsActivity<ProxySetBean>() {
 
+    override val showDialerSection: Boolean = false
+
     override fun createEntity() = ProxySetBean()
 
     override fun ProxySetBean.init() {

@@ -63,6 +63,8 @@ import kotlinx.coroutines.withContext
 
 class ChainSettingsActivity : ProfileSettingsActivity<ChainBean>() {
 
+    override val showDialerSection: Boolean = false
+
     override fun createEntity() = ChainBean()
 
     private var chainIds: List<Long> = emptyList()
