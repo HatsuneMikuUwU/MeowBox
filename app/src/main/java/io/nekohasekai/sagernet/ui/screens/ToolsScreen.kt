@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -70,7 +69,6 @@ import io.nekohasekai.sagernet.ktx.runOnDefaultDispatcher
 import io.nekohasekai.sagernet.ui.StunActivity
 import io.nekohasekai.sagernet.ui.WebDAVSettingsActivity
 import io.nekohasekai.sagernet.ui.components.AppDialog
-import io.nekohasekai.sagernet.ui.components.AppLoadingIndicator
 import io.nekohasekai.sagernet.ui.components.AppMotion
 import io.nekohasekai.sagernet.ui.components.BlurContentBox
 import io.nekohasekai.sagernet.ui.components.DialogCancelButton
@@ -327,15 +325,6 @@ fun ToolsScreen(
                 backdrop = topBackdrop,
                 title = stringResource(R.string.menu_tools),
                 onBack = onBack,
-                actions = if (busy) {
-                    {
-                        AppLoadingIndicator(
-                            modifier = Modifier.padding(horizontal = 12.dp).size(24.dp),
-                        )
-                    }
-                } else {
-                    null
-                },
             )
         },
     ) { pad ->
