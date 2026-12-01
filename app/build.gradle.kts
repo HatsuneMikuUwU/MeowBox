@@ -118,7 +118,7 @@ val buildHevTun = tasks.register("buildHevTun") {
     val scriptPath = rootProject.file("buildScript/compile-hevtun.sh").absolutePath
     val workDir = rootProject.projectDir
     doLast {
-        val missing = hevAbis.any { !file("src/main/jniLibs/$it/libhev-socks5-tunnel.so").exists() || !file("src/main/jniLibs/$it/libhevsockstun.so").exists() }
+        val missing = hevAbis.any { !file("src/main/jniLibs/$it/libhev-socks5-tunnel.so").exists() || !file("src/main/jniLibs/$it/libroottun.so").exists() }
         if (missing || System.getenv("FORCE_HEV") == "1") {
             val proc = ProcessBuilder("bash", scriptPath)
                 .directory(workDir)

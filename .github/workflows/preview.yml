@@ -81,7 +81,7 @@ jobs:
       - name: HevTun Status
         run: |
           git submodule status hev-socks5-tunnel > hev_status
-          cat buildScript/compile-hevtun.sh | sha1sum >> hev_status
+          cat buildScript/compile-hevtun.sh buildScript/roottun.c | sha1sum >> hev_status
       - name: HevTun Cache
         uses: actions/cache@v6
         with:
@@ -90,10 +90,10 @@ jobs:
             app/src/main/jniLibs/armeabi-v7a/libhev-socks5-tunnel.so
             app/src/main/jniLibs/x86/libhev-socks5-tunnel.so
             app/src/main/jniLibs/x86_64/libhev-socks5-tunnel.so
-            app/src/main/jniLibs/arm64-v8a/libhevsockstun.so
-            app/src/main/jniLibs/armeabi-v7a/libhevsockstun.so
-            app/src/main/jniLibs/x86/libhevsockstun.so
-            app/src/main/jniLibs/x86_64/libhevsockstun.so
+            app/src/main/jniLibs/arm64-v8a/libroottun.so
+            app/src/main/jniLibs/armeabi-v7a/libroottun.so
+            app/src/main/jniLibs/x86/libroottun.so
+            app/src/main/jniLibs/x86_64/libroottun.so
           key: hevtun-${{ hashFiles('hev_status') }}
       - name: Gradle Dependencies Cache
         uses: actions/cache@v6
