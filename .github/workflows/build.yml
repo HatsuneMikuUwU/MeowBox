@@ -108,11 +108,24 @@ jobs:
           export LOCAL_PROPERTIES="${{ secrets.LOCAL_PROPERTIES }}"
           ./run init action gradle
           KEYSTORE_PASS="${{ secrets.KEYSTORE_PASS }}" ALIAS_NAME="${{ secrets.ALIAS_NAME }}" ALIAS_PASS="${{ secrets.ALIAS_PASS }}" ./gradlew app:assembleOssRelease
-          APK=$(find app/build/outputs/apk -name '*arm64-v8a*.apk')
-          APK=$(dirname $APK)
-          echo "APK=$APK" >> $GITHUB_ENV
+          VERSION_NAME=$(grep -E '^VERSION_NAME=' nb4a.properties | cut -d'=' -f2- | tr -d '\r')
+          ARTIFACT_VERSION="v${VERSION_NAME#v}"
+          mkdir -p upload_apks
+          while IFS= read -r -d '' apk; do
+            base=$(basename "$apk")
+            case "$base" in
+              *arm64-v8a*) abi="arm64-v8a" ;;
+              *armeabi-v7a*) abi="armeabi-v7a" ;;
+              *x86_64*) abi="x86_64" ;;
+              *x86*) abi="x86" ;;
+              *) abi="universal" ;;
+            esac
+            cp "$apk" "upload_apks/MeowBox-${ARTIFACT_VERSION}-${abi}.apk"
+          done < <(find app/build/outputs/apk -name '*.apk' -print0)
+          ls -la upload_apks/*.apk
+          echo "ARTIFACT_VERSION=${ARTIFACT_VERSION}" >> "$GITHUB_ENV"
       - name: Upload Artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: MeowBox
-          path: ${{ env.APK }}
+          name: MeowBox-${{ env.ARTIFACT_VERSION }}
+          path: upload_apks/*.apk

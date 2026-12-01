@@ -34,27 +34,16 @@ fun Project.requireLocalProperties(): Properties {
     return localProperties
 }
 
-private val coreEnvPattern = Regex("""^export\s+(\w+)="?([^"]*)"?\s*$""")
-
-private fun Project.requireCoreEnv(): Map<String, String> {
-    val file = rootProject.file("buildScript/lib/core/get_source_env.sh")
-    if (!file.exists()) return emptyMap()
-    return file.readLines()
-        .mapNotNull { coreEnvPattern.matchEntire(it.trim()) }
-        .associate { it.groupValues[1] to it.groupValues[2] }
-}
-
 fun Project.setupCommon() {
-    val coreEnv = requireCoreEnv()
     android.apply {
         compileSdk {
             version = release(37) {
                 minorApiLevel = 2
             }
         }
-        ndkVersion = coreEnv["ANDROID_NDK_VERSION"] ?: "30.0.16248370"
+        ndkVersion = "30.0.16248370"
         defaultConfig {
-            minSdk = coreEnv["ANDROID_MIN_API"]?.toIntOrNull() ?: 24
+            minSdk = 24
             targetSdk = 37
         }
         buildTypes {
