@@ -22,6 +22,16 @@ func (g *geoip) Open(path string) error {
 	return err
 }
 
+
+func (g *geoip) Close() error {
+	var err error
+	if g.geoipReader != nil {
+		err = g.geoipReader.Close()
+	}
+	g.geoipReader = nil
+	return err
+}
+
 func (g *geoip) Rules(countryCode string) ([]option.HeadlessRule, error) {
 	networks := g.geoipReader.Networks(maxminddb.SkipAliasedNetworks)
 	countryMap := make(map[string][]*net.IPNet)

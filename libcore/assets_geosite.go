@@ -2,6 +2,7 @@ package libcore
 
 import (
 	"fmt"
+	"io"
 	"path/filepath"
 
 	geosites "github.com/sagernet/sing-box/common/geosite"
@@ -12,11 +13,25 @@ import (
 
 type geosite struct {
 	geositeReader *geosites.Reader
+	codes         []string
 }
 
 func (g *geosite) Open(path string) error {
-	geositeReader, _, err := geosites.Open(path)
+	geositeReader, codes, err := geosites.Open(path)
 	g.geositeReader = geositeReader
+	g.codes = codes
+	return err
+}
+
+func (g *geosite) Close() error {
+	var err error
+	if g.geositeReader != nil {
+		if closer, ok := g.geositeReader.Upstream().(io.Closer); ok {
+			err = closer.Close()
+		}
+	}
+	g.geositeReader = nil
+	g.codes = nil
 	return err
 }
 
@@ -49,6 +64,7 @@ func init() {
 		if err := g.Open(filepath.Join(externalAssetsPath, "geosite.db")); err != nil {
 			return nil, err
 		}
+		defer g.Close()
 		return g.Rules(name)
 	}
 }

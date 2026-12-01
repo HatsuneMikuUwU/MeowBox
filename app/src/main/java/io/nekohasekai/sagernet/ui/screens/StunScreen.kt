@@ -1,0 +1,356 @@
+package io.nekohasekai.sagernet.ui.screens
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.NetworkPing
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ToggleButtonDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import io.nekohasekai.sagernet.R
+import io.nekohasekai.sagernet.ui.StunPreset
+import io.nekohasekai.sagernet.ui.background.screenContainerColor
+import io.nekohasekai.sagernet.ui.components.ExpressiveGroupPosition
+import io.nekohasekai.sagernet.ui.components.ExpressiveSurfaceItem
+import io.nekohasekai.sagernet.ui.components.FloatingTopBar
+import io.nekohasekai.sagernet.ui.components.blurBackdropSource
+import io.nekohasekai.sagernet.ui.components.floatingTopBarSpace
+import io.nekohasekai.sagernet.ui.components.hapticBooleanChange
+import io.nekohasekai.sagernet.ui.components.hapticClick
+import io.nekohasekai.sagernet.ui.components.rememberBlurBackdrop
+
+internal data class StunServerPresentation(
+    val name: String,
+    val status: String,
+    val details: String,
+)
+
+internal data class StunResultPresentation(
+    val assessmentTitle: String,
+    val assessmentImpact: String,
+    val technicalSummary: String,
+    val servers: List<StunServerPresentation>,
+)
+
+@Composable
+internal fun StunScreen(
+    selectedPreset: StunPreset,
+    customServers: String,
+    customServersError: String?,
+    isRunning: Boolean,
+    progressText: String,
+    result: StunResultPresentation?,
+    detailsExpanded: Boolean,
+    onClose: () -> Unit,
+    onPresetSelected: (StunPreset) -> Unit,
+    onCustomServersChanged: (String) -> Unit,
+    onAction: () -> Unit,
+    onToggleDetails: () -> Unit,
+) {
+    val backdrop = rememberBlurBackdrop()
+    val topSpace = floatingTopBarSpace()
+    val presets = StunPreset.entries
+
+    Scaffold(
+        containerColor = screenContainerColor(),
+    ) { padding ->
+        Box(modifier = Modifier.fillMaxSize()) {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .blurBackdropSource(backdrop),
+                contentPadding = PaddingValues(
+                    top = topSpace + 16.dp,
+                    bottom = padding.calculateBottomPadding() + 24.dp,
+                    start = 16.dp,
+                    end = 16.dp,
+                ),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                item(key = "preset_selector") {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            text = stringResource(R.string.stun_preset_label),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+                        ) {
+                            presets.forEachIndexed { index, preset ->
+                                val selected = preset == selectedPreset
+                                val shapes = when (index) {
+                                    0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                                    presets.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                                    else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                                }
+                                ToggleButton(
+                                    checked = selected,
+                                    onCheckedChange = hapticBooleanChange {
+                                        if (!isRunning) onPresetSelected(preset)
+                                    },
+                                    enabled = !isRunning,
+                                    modifier = Modifier.weight(1f),
+                                    shapes = shapes,
+                                    colors = ToggleButtonDefaults.colors(
+                                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                        checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    ),
+                                ) {
+                                    Text(
+                                        text = stringResource(preset.titleRes),
+                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                            }
+                        }
+                        Text(
+                            text = stringResource(selectedPreset.descriptionRes),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+
+                if (selectedPreset == StunPreset.CUSTOM) {
+                    item(key = "custom_servers") {
+                        OutlinedTextField(
+                            value = customServers,
+                            onValueChange = onCustomServersChanged,
+                            enabled = !isRunning,
+                            label = { Text(stringResource(R.string.stun_custom_servers_label)) },
+                            placeholder = { Text("stun.cloudflare.com:3478\nstun.l.google.com:19302") },
+                            supportingText = {
+                                Text(
+                                    text = customServersError ?: stringResource(R.string.stun_custom_servers_helper),
+                                )
+                            },
+                            isError = customServersError != null,
+                            minLines = 3,
+                            maxLines = 8,
+                            shape = RoundedCornerShape(18.dp),
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                } else {
+                    item(key = "preset_servers_preview") {
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(20.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainer,
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(14.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.stun_preset_servers_label),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                Text(
+                                    text = selectedPreset.servers.joinToString("\n"),
+                                    fontFamily = FontFamily.Monospace,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                            }
+                        }
+                    }
+                }
+
+                item(key = "action_button") {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(
+                            onClick = hapticClick(onAction),
+                            shape = CircleShape,
+                            colors = if (isRunning) {
+                                ButtonDefaults.buttonColors(
+                                    containerColor = MaterialTheme.colorScheme.errorContainer,
+                                    contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                                )
+                            } else {
+                                ButtonDefaults.buttonColors()
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(52.dp),
+                        ) {
+                            if (isRunning) {
+                                LoadingIndicator(
+                                    modifier = Modifier.size(20.dp),
+                                    color = MaterialTheme.colorScheme.onErrorContainer,
+                                )
+                                Spacer(Modifier.width(8.dp))
+                                Icon(Icons.Rounded.Close, contentDescription = null)
+                                Spacer(Modifier.width(4.dp))
+                                Text(stringResource(android.R.string.cancel), fontWeight = FontWeight.Bold)
+                            } else {
+                                Icon(Icons.Rounded.NetworkPing, contentDescription = null)
+                                Spacer(Modifier.width(8.dp))
+                                Text(stringResource(R.string.stun_test), fontWeight = FontWeight.Bold)
+                            }
+                        }
+                        if (isRunning && progressText.isNotBlank()) {
+                            Text(
+                                text = progressText,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+
+                if (result != null) {
+                    item(key = "result_summary") {
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(24.dp),
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(18.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Text(
+                                    text = result.assessmentTitle,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                )
+                                Text(
+                                    text = result.assessmentImpact,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                )
+                                if (result.technicalSummary.isNotBlank()) {
+                                    Text(
+                                        text = result.technicalSummary,
+                                        fontFamily = FontFamily.Monospace,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.9f),
+                                    )
+                                }
+                                if (result.servers.isNotEmpty()) {
+                                    TextButton(
+                                        onClick = hapticClick(onToggleDetails),
+                                        modifier = Modifier.align(Alignment.End),
+                                    ) {
+                                        Text(
+                                            text = stringResource(
+                                                if (detailsExpanded) R.string.stun_hide_details else R.string.stun_show_details,
+                                            ),
+                                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        )
+                                        Spacer(Modifier.width(4.dp))
+                                        Icon(
+                                            imageVector = if (detailsExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    if (detailsExpanded) {
+                        itemsIndexed(result.servers, key = { idx, item -> "${idx}_${item.name}" }) { index, server ->
+                            val pos = when {
+                                result.servers.size == 1 -> ExpressiveGroupPosition.SINGLE
+                                index == 0 -> ExpressiveGroupPosition.TOP
+                                index == result.servers.lastIndex -> ExpressiveGroupPosition.BOTTOM
+                                else -> ExpressiveGroupPosition.MIDDLE
+                            }
+                            ExpressiveSurfaceItem(position = pos) {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(14.dp),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Text(
+                                            text = server.name,
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.SemiBold,
+                                            modifier = Modifier.weight(1f),
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                        Spacer(Modifier.width(8.dp))
+                                        Text(
+                                            text = server.status,
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = MaterialTheme.colorScheme.primary,
+                                        )
+                                    }
+                                    if (server.details.isNotBlank()) {
+                                        Text(
+                                            text = server.details,
+                                            fontFamily = FontFamily.Monospace,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            FloatingTopBar(
+                title = stringResource(R.string.stun_test),
+                onBack = onClose,
+                backdrop = backdrop,
+                modifier = Modifier.align(Alignment.TopCenter),
+            )
+        }
+    }
+}

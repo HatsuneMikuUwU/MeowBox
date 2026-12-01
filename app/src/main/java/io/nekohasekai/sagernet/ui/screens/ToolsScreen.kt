@@ -29,7 +29,11 @@ import androidx.compose.material.icons.rounded.CloudUpload
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.Lan
 import androidx.compose.material.icons.rounded.NetworkPing
+import androidx.compose.material.icons.rounded.Rule
+import androidx.compose.material.icons.rounded.SignalCellularAlt
+import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Upload
@@ -69,6 +73,10 @@ import io.nekohasekai.sagernet.ktx.onMainDispatcher
 import io.nekohasekai.sagernet.ktx.readableMessage
 import io.nekohasekai.sagernet.ktx.runOnDefaultDispatcher
 import io.nekohasekai.sagernet.utils.AppLocale
+import io.nekohasekai.sagernet.ui.CellularNetworkActivity
+import io.nekohasekai.sagernet.ui.NetworkInterfacesActivity
+import io.nekohasekai.sagernet.ui.RuleSetMatchActivity
+import io.nekohasekai.sagernet.ui.SpeedTestActivity
 import io.nekohasekai.sagernet.ui.StunActivity
 import io.nekohasekai.sagernet.ui.WebDAVSettingsActivity
 import io.nekohasekai.sagernet.ui.components.AppDialog
@@ -395,11 +403,44 @@ fun ToolsScreen(
                                 PrefCategory(titleRes = R.string.tools_network) {
                                     PrefActionRow(
                                         title = stringResource(R.string.stun_test),
-                                        summary = stringResource(R.string.nat_type_test_summary),
+                                        summary = stringResource(R.string.stun_test_summary),
                                         icon = Icons.Rounded.NetworkPing,
-                                        position = ExpressiveGroupPosition.SINGLE,
+                                        position = ExpressiveGroupPosition.TOP,
                                         onClick = {
                                             context.startActivity(Intent(context, StunActivity::class.java))
+                                        },
+                                    )
+                                    PrefActionRow(
+                                        title = stringResource(R.string.speed_test),
+                                        summary = stringResource(R.string.speed_test_summary),
+                                        icon = Icons.Rounded.Speed,
+                                        onClick = {
+                                            context.startActivity(Intent(context, SpeedTestActivity::class.java))
+                                        },
+                                    )
+                                    PrefActionRow(
+                                        title = stringResource(R.string.ruleset_match_title),
+                                        summary = stringResource(R.string.ruleset_match_summary),
+                                        icon = Icons.Rounded.Rule,
+                                        onClick = {
+                                            context.startActivity(Intent(context, RuleSetMatchActivity::class.java))
+                                        },
+                                    )
+                                    PrefActionRow(
+                                        title = stringResource(R.string.cellular_network_title),
+                                        summary = stringResource(R.string.cellular_network_summary),
+                                        icon = Icons.Rounded.SignalCellularAlt,
+                                        onClick = {
+                                            context.startActivity(Intent(context, CellularNetworkActivity::class.java))
+                                        },
+                                    )
+                                    PrefActionRow(
+                                        title = stringResource(R.string.network_interfaces_title),
+                                        summary = stringResource(R.string.network_interfaces_summary),
+                                        icon = Icons.Rounded.Lan,
+                                        position = ExpressiveGroupPosition.BOTTOM,
+                                        onClick = {
+                                            context.startActivity(Intent(context, NetworkInterfacesActivity::class.java))
                                         },
                                     )
                                 }

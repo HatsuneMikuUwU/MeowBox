@@ -11,6 +11,7 @@ import io.nekohasekai.sagernet.Key
 import io.nekohasekai.sagernet.aidl.ISagerNetService
 import io.nekohasekai.sagernet.aidl.ISagerNetServiceCallback
 import io.nekohasekai.sagernet.aidl.SpeedDisplayData
+import io.nekohasekai.sagernet.aidl.SpeedTestData
 import io.nekohasekai.sagernet.aidl.TrafficDataBatch
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.ktx.runOnMainDispatcher
@@ -34,6 +35,8 @@ class SagerConnection(
         const val CONNECTION_ID_MAIN_ACTIVITY_FOREGROUND = 2
         const val CONNECTION_ID_MAIN_ACTIVITY_BACKGROUND = 3
         const val CONNECTION_ID_RESTART_BG = 4
+        const val CONNECTION_ID_SPEED_TEST = 5
+        const val CONNECTION_ID_NETWORK_INTERFACES = 6
 
         var restartingApp = false
     }
@@ -44,6 +47,7 @@ class SagerConnection(
         fun cbSpeedUpdate(stats: SpeedDisplayData) {}
         suspend fun cbTrafficUpdate(data: TrafficDataBatch) {}
         fun cbSelectorUpdate(id: Long) {}
+        fun cbSpeedTestUpdate(status: SpeedTestData) {}
 
         fun stateChanged(state: BaseService.State, profileName: String?, msg: String?)
 
@@ -91,6 +95,13 @@ class SagerConnection(
             val callback = callback ?: return
             runOnMainDispatcher {
                 callback.cbSelectorUpdate(id)
+            }
+        }
+
+        override fun cbSpeedTestUpdate(status: SpeedTestData) {
+            val callback = callback ?: return
+            runOnMainDispatcher {
+                callback.cbSpeedTestUpdate(status)
             }
         }
 

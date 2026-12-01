@@ -113,6 +113,13 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var concurrentDial by configurationStore.boolean(Key.CONCURRENT_DIAL)
 
     var allowAccess by configurationStore.boolean(Key.ALLOW_ACCESS)
+    var stunTestPreset by configurationStore.string(Key.STUN_TEST_PRESET) { "balanced" }
+    var stunTestCustomServers by configurationStore.string(Key.STUN_TEST_CUSTOM_SERVERS) { "" }
+    var speedTestDuration by configurationStore.stringToInt(Key.SPEED_TEST_DURATION) { 5000 }
+    var speedTestConnections by configurationStore.stringToInt(Key.SPEED_TEST_CONNECTIONS) { 8 }
+    var speedTestServerMode by configurationStore.stringToInt(Key.SPEED_TEST_SERVER_MODE)
+    var speedTestServerValue by configurationStore.string(Key.SPEED_TEST_SERVER_VALUE) { "" }
+    var speedTestFinalResult by configurationStore.stringToInt(Key.SPEED_TEST_FINAL_RESULT)
     var speedInterval by configurationStore.stringToInt(Key.SPEED_INTERVAL) { 1000 }
 
     var globalCustomConfig by configurationStore.string(Key.GLOBAL_CUSTOM_CONFIG) { "" }

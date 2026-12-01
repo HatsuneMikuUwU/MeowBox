@@ -7,7 +7,6 @@
     <string name="duplicate">复制</string>
     <string name="removed">已移除 %1$d</string>
     <string name="backup_imported">备份已导入</string>
-    <string name="nat_type_test_summary">使用 STUN 服务器检测 NAT 类型</string>
     <string name="route_domain">域名</string>
     <string name="route_ip">目标 IP</string>
     <string name="route_port">目标端口</string>

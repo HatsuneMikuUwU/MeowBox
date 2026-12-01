@@ -1,6 +1,7 @@
 package io.nekohasekai.sagernet.aidl;
 
 import io.nekohasekai.sagernet.aidl.SpeedDisplayData;
+import io.nekohasekai.sagernet.aidl.SpeedTestData;
 import io.nekohasekai.sagernet.aidl.TrafficDataBatch;
 
 oneway interface ISagerNetServiceCallback {
@@ -9,4 +10,5 @@ oneway interface ISagerNetServiceCallback {
   void cbSpeedUpdate(in SpeedDisplayData stats);
   void cbTrafficUpdate(in TrafficDataBatch stats);
   void cbSelectorUpdate(long id);
+  void cbSpeedTestUpdate(in SpeedTestData status);
 }

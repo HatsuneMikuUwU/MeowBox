@@ -1,6 +1,7 @@
 package io.nekohasekai.sagernet.aidl;
 
 import io.nekohasekai.sagernet.aidl.ISagerNetServiceCallback;
+import io.nekohasekai.sagernet.aidl.SpeedTestData;
 
 interface ISagerNetService {
   int getState();
@@ -12,4 +13,12 @@ interface ISagerNetService {
 
   int urlTest();
   String detectIP();
+
+  oneway void startSpeedTest(long runId, int durationMillis, int connections, int serverMode, String serverValue, int finalResult);
+  oneway void stopSpeedTest(long runId);
+  SpeedTestData speedTestStatus();
+
+  String activeProxyListeners();
+  boolean isNetworkSharingConfigurable();
+  boolean setNetworkSharingEnabled(boolean enabled);
 }

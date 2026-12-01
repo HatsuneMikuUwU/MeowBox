@@ -7,7 +7,6 @@
     <string name="duplicate">Duplikat</string>
     <string name="removed">Berhasil hapus %1$d</string>
     <string name="backup_imported">Backup berhasil diimpor</string>
-    <string name="nat_type_test_summary">Cek tipe NAT pakai server STUN</string>
     <string name="route_domain">Domain</string>
     <string name="route_ip">IP Tujuan</string>
     <string name="route_port">Port Tujuan</string>

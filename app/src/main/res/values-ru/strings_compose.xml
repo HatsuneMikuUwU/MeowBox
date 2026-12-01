@@ -7,7 +7,6 @@
     <string name="duplicate">Дублировать</string>
     <string name="removed">Удалено: %1$d</string>
     <string name="backup_imported">Резервная копия импортирована</string>
-    <string name="nat_type_test_summary">Определить тип NAT с помощью STUN-сервера</string>
     <string name="route_domain">Домен</string>
     <string name="route_ip">IP назначения</string>
     <string name="route_port">Порт назначения</string>

@@ -7,7 +7,6 @@
     <string name="duplicate">Duplicate</string>
     <string name="removed">Removed %1$d</string>
     <string name="backup_imported">Backup imported</string>
-    <string name="nat_type_test_summary">Detect NAT type using a STUN server</string>
     <string name="route_domain">Domain</string>
     <string name="route_ip">Destination IP</string>
     <string name="route_port">Destination Port</string>

@@ -12,7 +12,18 @@ import io.nekohasekai.sagernet.BootReceiver
 import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.SagerNet
 import io.nekohasekai.sagernet.aidl.ISagerNetService
+import android.content.pm.PackageManager
+import androidx.core.content.ContextCompat
+import io.nekohasekai.sagernet.LocalNetworkPermission
 import io.nekohasekai.sagernet.aidl.ISagerNetServiceCallback
+import io.nekohasekai.sagernet.aidl.SpeedTestData
+import io.nekohasekai.sagernet.utils.NetworkInterfacesPolicy
+import io.nekohasekai.sagernet.utils.NetworkSharingPolicy
+import io.nekohasekai.sagernet.utils.NetworkSharingPreferences
+import libcore.SpeedTestListener
+import libcore.SpeedTestSession
+import libcore.SpeedTestStatus
+import moe.matsuri.nb4a.proxy.config.ConfigBean
 import io.nekohasekai.sagernet.bg.proto.ProxyInstance
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.database.SagerDatabase
@@ -81,6 +92,8 @@ class BaseService {
 
         val binder = Binder(this)
         var connectingJob: Job? = null
+
+        internal fun restartService() = service.stopRunner(restart = true)
 
         fun changeState(s: State, msg: String? = null) {
             if (state == s && msg == null) return
@@ -166,6 +179,140 @@ class BaseService {
             }.getOrDefault("")
         }
 
+        private val speedTestMutex = Mutex()
+        private var speedTestSession: SpeedTestSession? = null
+        @Volatile
+        private var latestSpeedTestStatus = SpeedTestData()
+
+        override fun startSpeedTest(
+            runId: Long,
+            durationMillis: Int,
+            connections: Int,
+            serverMode: Int,
+            serverValue: String?,
+            finalResult: Int,
+        ) {
+            launch(Dispatchers.IO) {
+                val startedSession = speedTestMutex.withLock {
+                    speedTestSession?.close()
+                    speedTestSession = null
+                    val currentData = data
+                    val activeBox = if (currentData?.state == State.Connected) {
+                        currentData.proxy?.takeIf { it.isInitialized() }?.box
+                    } else null
+                    val listener = object : SpeedTestListener {
+                        override fun update(status: SpeedTestStatus) {
+                            publishSpeedTestStatus(status.toSpeedTestData())
+                        }
+                    }
+                    val session = try {
+                        Libcore.newSpeedTestSession(
+                            activeBox,
+                            runId,
+                            durationMillis,
+                            connections,
+                            serverMode,
+                            serverValue.orEmpty(),
+                            finalResult,
+                            listener,
+                        )
+                    } catch (e: Exception) {
+                        publishSpeedTestStatus(
+                            SpeedTestData(
+                                runId = runId,
+                                phase = SpeedTestData.PHASE_ERROR,
+                                errorCode = "invalid_configuration",
+                                errorMessage = e.readableMessage,
+                            ),
+                        )
+                        return@withLock null
+                    }
+                    speedTestSession = session
+                    latestSpeedTestStatus = SpeedTestData(
+                        runId = runId,
+                        phase = SpeedTestData.PHASE_FINDING_SERVER,
+                        usingProxy = activeBox != null,
+                    )
+                    session
+                } ?: return@launch
+                startedSession.start()
+            }
+        }
+
+        override fun stopSpeedTest(runId: Long) {
+            launch(Dispatchers.IO) {
+                stopSpeedTestAndWait(runId)
+            }
+        }
+
+        override fun speedTestStatus(): SpeedTestData = latestSpeedTestStatus
+
+        suspend fun stopSpeedTestAndWait(runId: Long? = null) {
+            speedTestMutex.withLock {
+                val session = speedTestSession ?: return@withLock
+                if (runId != null && latestSpeedTestStatus.runId != runId) return@withLock
+                session.close()
+                speedTestSession = null
+            }
+        }
+
+        private fun publishSpeedTestStatus(status: SpeedTestData) {
+            latestSpeedTestStatus = status
+            launch {
+                broadcast { callback ->
+                    callback.cbSpeedTestUpdate(status)
+                }
+            }
+        }
+
+        private fun SpeedTestStatus.toSpeedTestData() = SpeedTestData(
+            runId = runID,
+            phase = phase,
+            progress = progress,
+            downloadRate = downloadRate,
+            uploadRate = uploadRate,
+            downloadedBytes = downloadedBytes,
+            uploadedBytes = uploadedBytes,
+            latencyMilliseconds = latencyMilliseconds,
+            serverName = serverName,
+            serverCountry = serverCountry,
+            usingProxy = usingProxy,
+            errorCode = errorCode,
+            errorMessage = errorMessage,
+        )
+
+        override fun activeProxyListeners(): String {
+            val current = data ?: return "[]"
+            if (current.state != State.Connected) return "[]"
+            val proxy = current.proxy?.takeIf { it.isInitialized() } ?: return "[]"
+            val listeners = runCatching {
+                NetworkInterfacesPolicy.listenersFromConfig(proxy.config.config)
+            }.getOrDefault(emptyList())
+            if (current.state != State.Connected || current.proxy !== proxy) return "[]"
+            return NetworkInterfacesPolicy.listenersJson(listeners)
+        }
+
+        override fun isNetworkSharingConfigurable(): Boolean {
+            val proxy = data?.proxy ?: return false
+            return (proxy.profile.requireBean() as? ConfigBean)?.type != 0
+        }
+
+        override fun setNetworkSharingEnabled(enabled: Boolean): Boolean = runBlocking(Dispatchers.Main.immediate) {
+            val current = data ?: return@runBlocking false
+            if (current.state != State.Connected || !isNetworkSharingConfigurable()) return@runBlocking false
+            val context = SagerNet.application
+            val granted = ContextCompat.checkSelfPermission(
+                context,
+                LocalNetworkPermission.NAME,
+            ) == PackageManager.PERMISSION_GRANTED
+            if (NetworkSharingPolicy.permissionRequired(enabled, Build.VERSION.SDK_INT, granted)) {
+                return@runBlocking false
+            }
+            NetworkSharingPreferences.save(enabled)
+            current.restartService()
+            true
+        }
+
         fun stateChanged(s: State, msg: String?) = launch {
             val profileName = profileName
             broadcast { it.stateChanged(s.ordinal, profileName, msg) }
@@ -177,6 +324,8 @@ class BaseService {
         }
 
         override fun close() {
+            runCatching { speedTestSession?.close() }
+            speedTestSession = null
             callbacks.kill()
             cancel()
             data = null
@@ -262,6 +411,7 @@ class BaseService {
                 data.connectingJob?.cancelAndJoin() // ensure stop connecting first
                 // we use a coroutineScope here to allow clean-up in parallel
                 coroutineScope {
+                    data.binder.stopSpeedTestAndWait()
                     killProcesses()
                     val data = data
                     if (data.closeReceiverRegistered) {

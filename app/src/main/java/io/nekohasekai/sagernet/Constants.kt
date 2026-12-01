@@ -45,6 +45,13 @@ object Key {
     const val MIXED_USERNAME = "neko" // default username presented to the authed mixed inbound
     const val MIXED_USERNAME_PREF = "mixedUsername" // storage key for the inbound username
     const val ALLOW_ACCESS = "allowAccess"
+    const val STUN_TEST_PRESET = "stunTestPreset"
+    const val STUN_TEST_CUSTOM_SERVERS = "stunTestCustomServers"
+    const val SPEED_TEST_DURATION = "speedTestDuration"
+    const val SPEED_TEST_CONNECTIONS = "speedTestConnections"
+    const val SPEED_TEST_SERVER_MODE = "speedTestServerMode"
+    const val SPEED_TEST_SERVER_VALUE = "speedTestServerValue"
+    const val SPEED_TEST_FINAL_RESULT = "speedTestFinalResult"
     const val SPEED_INTERVAL = "speedInterval"
     const val SHOW_DIRECT_SPEED = "showDirectSpeed"
 
