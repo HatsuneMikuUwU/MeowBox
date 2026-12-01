@@ -23,8 +23,12 @@ object RootProxyManager {
     private const val TABLE = 2024
     private const val PRIORITY = 1000
     private const val FWMARK = 255
-    private const val MARK = 1
+    private const val PROTECTED_VPN_MARK = "0x20000/0x20000"
+    private const val MARK = "0x20000000"
+    private const val MARK_SPEC = "0x20000000/0x20000000"
     private const val DNS_TETHER_UID = 1052
+    // Android telephony, 464XLAT (clatd), Wi-Fi, and ConnectivityService/NetworkMonitor UIDs
+    private val systemNetworkBypassUids = listOf(1001, 1010, 1029, 1073)
     private const val TUN_ADDR_V4 = "198.18.0.1/15"
     private const val TUN_ADDR_V6 = "fdfe:dcba:9876::1/64"
     private const val TUN2SOCKS_BIN = "libhevsockstun.so"
@@ -172,6 +176,7 @@ object RootProxyManager {
         val logFile = File(runDir, "tun2socks.log").absolutePath
         val cfgFile = File(runDir, "tun2socks.yml")
         val oomGuardPid = File(runDir, "oomguard.pid").absolutePath
+        val teardownScriptPath = File(runDir, "teardown_rules.sh").absolutePath
         val ipv6 = DataStore.ipv6Mode != IPv6Mode.DISABLE
         val lanShare = forceLanShare || DataStore.rootLanSharing
         val corePid = Process.myPid()
@@ -195,7 +200,7 @@ object RootProxyManager {
             appendLine("set -e")
             append(iptInitPreamble())
             appendLine("BIN='${bin.absolutePath}'")
-            appendLine("nohup sh -c 'while [ -d /proc/$corePid ]; do echo $OOM_SCORE > /proc/$corePid/oom_score_adj 2>/dev/null; sleep 5; done' >/dev/null 2>&1 &")
+            appendLine("nohup sh -c 'while [ -d /proc/$corePid ]; do echo $OOM_SCORE > /proc/$corePid/oom_score_adj 2>/dev/null; sleep 5; done; [ -f \"$teardownScriptPath\" ] && sh \"$teardownScriptPath\" >/dev/null 2>&1' >/dev/null 2>&1 &")
             appendLine("echo \$! > '$oomGuardPid'")
             appendLine("if [ ! -e /dev/net/tun ]; then mkdir -p /dev/net; mknod /dev/net/tun c 10 200; chmod 666 /dev/net/tun; fi")
             appendLine("nohup \"\$BIN\" '$cfgPath' >'$logFile' 2>&1 &")
@@ -210,7 +215,7 @@ object RootProxyManager {
             appendLine("ip addr replace $TUN_ADDR_V4 dev $TUN 2>/dev/null || ip addr add $TUN_ADDR_V4 dev $TUN 2>/dev/null || true")
             appendLine("ip link set dev $TUN mtu $mtu up")
             appendLine("ip route replace default dev $TUN table $TABLE mtu $mtu")
-            appendLine("ip rule add fwmark $MARK table $TABLE priority $PRIORITY")
+            appendLine("ip rule add fwmark $MARK_SPEC table $TABLE priority $PRIORITY")
             if (captureDeviceTraffic) {
                 append(buildMangleMarking("\$IPT", false, appUid, perAppEnabled, bypassApps, selectedUids, lanShare))
                 appendLine("\$IPT -t mangle -D POSTROUTING -o $TUN -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu 2>/dev/null || true")
@@ -225,7 +230,7 @@ object RootProxyManager {
                 if (ipv6) {
                     appendLine("ip -6 addr replace $TUN_ADDR_V6 dev $TUN 2>/dev/null || ip -6 addr add $TUN_ADDR_V6 dev $TUN 2>/dev/null || true")
                     appendLine("ip -6 route replace default dev $TUN table $TABLE mtu $mtu 2>/dev/null || true")
-                    appendLine("ip -6 rule add fwmark $MARK table $TABLE priority $PRIORITY 2>/dev/null || true")
+                    appendLine("ip -6 rule add fwmark $MARK_SPEC table $TABLE priority $PRIORITY 2>/dev/null || true")
                     append(buildMangleMarking("\$IP6T", true, appUid, perAppEnabled, bypassApps, selectedUids, lanShare))
                     appendLine("\$IP6T -t mangle -D POSTROUTING -o $TUN -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu 2>/dev/null || true")
                     appendLine("\$IP6T -t mangle -A POSTROUTING -o $TUN -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu 2>/dev/null || true")
@@ -311,20 +316,24 @@ object RootProxyManager {
             appendLine("$cmd -t mangle -N $CHAIN 2>/dev/null || true")
             appendLine("$cmd -t mangle -F $CHAIN")
             appendLine("$cmd -t mangle -A $CHAIN -m mark --mark $FWMARK -j RETURN")
+            appendLine("$cmd -t mangle -A $CHAIN -m mark --mark $PROTECTED_VPN_MARK -j RETURN")
             appendLine("$cmd -t mangle -A $CHAIN -m owner --uid-owner $appUid -j RETURN")
             appendLine("$cmd -t mangle -A $CHAIN -o lo -j RETURN")
+            systemNetworkBypassUids.forEach {
+                appendLine("$cmd -t mangle -A $CHAIN -m owner --uid-owner $it -j RETURN")
+            }
             if (bypassSelected) {
                 selectedUids.forEach { appendLine("$cmd -t mangle -A $CHAIN -m owner --uid-owner $it -j RETURN") }
             }
             if (!lanShare) appendLine("$cmd -t mangle -A $CHAIN -m owner --uid-owner $DNS_TETHER_UID -j RETURN")
-            appendLine("$cmd -t mangle -A $CHAIN -p udp --dport 53 -j MARK --set-xmark $MARK")
-            appendLine("$cmd -t mangle -A $CHAIN -p tcp --dport 53 -j MARK --set-xmark $MARK")
+            appendLine("$cmd -t mangle -A $CHAIN -p udp --dport 53 -j MARK --set-xmark $MARK_SPEC")
+            appendLine("$cmd -t mangle -A $CHAIN -p tcp --dport 53 -j MARK --set-xmark $MARK_SPEC")
             val cidrs = if (isV6) bypassCidrsV6 else bypassCidrs
             cidrs.forEach { appendLine("$cmd -t mangle -A $CHAIN -d $it -j RETURN") }
             if (allowMode) {
-                selectedUids.forEach { appendLine("$cmd -t mangle -A $CHAIN -m owner --uid-owner $it -j MARK --set-xmark $MARK") }
+                selectedUids.forEach { appendLine("$cmd -t mangle -A $CHAIN -m owner --uid-owner $it -j MARK --set-xmark $MARK_SPEC") }
             } else {
-                appendLine("$cmd -t mangle -A $CHAIN -j MARK --set-xmark $MARK")
+                appendLine("$cmd -t mangle -A $CHAIN -j MARK --set-xmark $MARK_SPEC")
             }
             appendLine("while $cmd -t mangle -D OUTPUT -j $CHAIN 2>/dev/null; do :; done")
             appendLine("$cmd -t mangle -A OUTPUT -j $CHAIN")
@@ -340,8 +349,8 @@ object RootProxyManager {
             appendLine("$cmd -t nat -N $DNS_OUT_CHAIN 2>/dev/null || true")
             appendLine("$cmd -t nat -F $DNS_OUT_CHAIN")
             lanCidrs.forEach {
-                appendLine("$cmd -t nat -A $DNS_OUT_CHAIN -m mark --mark $MARK -d $it -p udp --dport 53 -j DNAT --to-destination $dns")
-                appendLine("$cmd -t nat -A $DNS_OUT_CHAIN -m mark --mark $MARK -d $it -p tcp --dport 53 -j DNAT --to-destination $dns")
+                appendLine("$cmd -t nat -A $DNS_OUT_CHAIN -m mark --mark $MARK_SPEC -d $it -p udp --dport 53 -j DNAT --to-destination $dns")
+                appendLine("$cmd -t nat -A $DNS_OUT_CHAIN -m mark --mark $MARK_SPEC -d $it -p tcp --dport 53 -j DNAT --to-destination $dns")
             }
             appendLine("while $cmd -t nat -D OUTPUT -j $DNS_OUT_CHAIN 2>/dev/null; do :; done")
             appendLine("$cmd -t nat -A OUTPUT -j $DNS_OUT_CHAIN")
@@ -362,8 +371,13 @@ object RootProxyManager {
             appendLine("\$IP6T -t filter -N $V6_CHAIN 2>/dev/null || true")
             appendLine("\$IP6T -t filter -F $V6_CHAIN")
             appendLine("\$IP6T -t filter -A $V6_CHAIN -m mark --mark $FWMARK -j RETURN")
+            appendLine("\$IP6T -t filter -A $V6_CHAIN -m mark --mark $PROTECTED_VPN_MARK -j RETURN")
             appendLine("\$IP6T -t filter -A $V6_CHAIN -m owner --uid-owner $appUid -j RETURN")
             appendLine("\$IP6T -t filter -A $V6_CHAIN -o lo -j RETURN")
+            systemNetworkBypassUids.forEach {
+                appendLine("\$IP6T -t filter -A $V6_CHAIN -m owner --uid-owner $it -j RETURN")
+            }
+            appendLine("\$IP6T -t filter -A $V6_CHAIN -m owner --uid-owner $DNS_TETHER_UID -j RETURN")
             bypassCidrsV6.forEach { appendLine("\$IP6T -t filter -A $V6_CHAIN -d $it -j RETURN") }
             if (bypassSelected) {
                 selectedUids.forEach { appendLine("\$IP6T -t filter -A $V6_CHAIN -m owner --uid-owner $it -j RETURN") }
@@ -418,16 +432,16 @@ object RootProxyManager {
                 if (!captureDeviceTraffic) {
                     appendLine("ip -6 addr replace $TUN_ADDR_V6 dev $TUN 2>/dev/null || ip -6 addr add $TUN_ADDR_V6 dev $TUN 2>/dev/null || true")
                     appendLine("ip -6 route replace default dev $TUN table $TABLE mtu $mtu 2>/dev/null || true")
-                    appendLine("ip -6 rule add fwmark $MARK table $TABLE priority $PRIORITY 2>/dev/null || true")
+                    appendLine("ip -6 rule add fwmark $MARK_SPEC table $TABLE priority $PRIORITY 2>/dev/null || true")
                 }
                 appendLine("\$IP6T -A $V6_FWD_CHAIN -i $TUN -j ACCEPT")
                 appendLine("\$IP6T -A $V6_FWD_CHAIN -o $TUN -j ACCEPT")
                 appendLine("\$IP6T -t mangle -N $V6_PRE_CHAIN 2>/dev/null || true")
                 appendLine("\$IP6T -t mangle -F $V6_PRE_CHAIN")
-                appendLine("\$IP6T -t mangle -A $V6_PRE_CHAIN ! -i $TUN -p udp --dport 53 -j MARK --set-xmark $MARK")
-                appendLine("\$IP6T -t mangle -A $V6_PRE_CHAIN ! -i $TUN -p tcp --dport 53 -j MARK --set-xmark $MARK")
+                appendLine("\$IP6T -t mangle -A $V6_PRE_CHAIN ! -i $TUN -p udp --dport 53 -j MARK --set-xmark $MARK_SPEC")
+                appendLine("\$IP6T -t mangle -A $V6_PRE_CHAIN ! -i $TUN -p tcp --dport 53 -j MARK --set-xmark $MARK_SPEC")
                 bypassCidrsV6.forEach { appendLine("\$IP6T -t mangle -A $V6_PRE_CHAIN ! -i $TUN -d $it -j RETURN") }
-                appendLine("\$IP6T -t mangle -A $V6_PRE_CHAIN ! -i $TUN -j MARK --set-xmark $MARK")
+                appendLine("\$IP6T -t mangle -A $V6_PRE_CHAIN ! -i $TUN -j MARK --set-xmark $MARK_SPEC")
                 appendLine("while \$IP6T -t mangle -D PREROUTING -j $V6_PRE_CHAIN 2>/dev/null; do :; done")
                 appendLine("\$IP6T -t mangle -A PREROUTING -j $V6_PRE_CHAIN")
                 appendLine("\$IP6T -A $V6_FWD_CHAIN -j REJECT --reject-with icmp6-no-route")
@@ -454,8 +468,12 @@ object RootProxyManager {
             appendLine("while \$IP6T -t filter -D OUTPUT -j $V6_CHAIN 2>/dev/null; do :; done")
             appendLine("\$IP6T -t filter -F $V6_CHAIN 2>/dev/null || true")
             appendLine("\$IP6T -t filter -X $V6_CHAIN 2>/dev/null || true")
-            appendLine("while ip rule del fwmark $MARK table $TABLE priority $PRIORITY 2>/dev/null; do :; done")
-            appendLine("while ip -6 rule del fwmark $MARK table $TABLE priority $PRIORITY 2>/dev/null; do :; done")
+            appendLine("if [ -f '$oomGuardPid' ]; then P=\$(cat '$oomGuardPid'); kill \"\$P\" 2>/dev/null || true; kill -9 \"\$P\" 2>/dev/null || true; fi")
+            appendLine("rm -f '$oomGuardPid'")
+            appendLine("while ip rule del fwmark $MARK_SPEC table $TABLE priority $PRIORITY 2>/dev/null; do :; done")
+            appendLine("while ip -6 rule del fwmark $MARK_SPEC table $TABLE priority $PRIORITY 2>/dev/null; do :; done")
+            appendLine("while ip rule del fwmark 1 table $TABLE priority $PRIORITY 2>/dev/null; do :; done")
+            appendLine("while ip -6 rule del fwmark 1 table $TABLE priority $PRIORITY 2>/dev/null; do :; done")
             appendLine("ip route flush table $TABLE 2>/dev/null || true")
             appendLine("ip -6 route flush table $TABLE 2>/dev/null || true")
             appendLine("while \$IPT -D FORWARD -j $FWD_CHAIN 2>/dev/null; do :; done")
@@ -484,8 +502,6 @@ object RootProxyManager {
             appendLine("if [ -f '$pidFile' ]; then P=\$(cat '$pidFile'); kill \"\$P\" 2>/dev/null || true; sleep 0.2; kill -9 \"\$P\" 2>/dev/null || true; fi")
             appendLine("pkill -9 -f '$cfgPath' 2>/dev/null || true")
             appendLine("rm -f '$pidFile'")
-            appendLine("if [ -f '$oomGuardPid' ]; then P=\$(cat '$oomGuardPid'); kill \"\$P\" 2>/dev/null || true; kill -9 \"\$P\" 2>/dev/null || true; fi")
-            appendLine("rm -f '$oomGuardPid'")
             appendLine("echo 0 > /proc/$corePid/oom_score_adj 2>/dev/null || true")
         }
     }
