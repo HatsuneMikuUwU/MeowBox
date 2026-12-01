@@ -37,11 +37,10 @@ object BackupManager {
         val assets: List<AssetEntity>?,
         val rules: List<RuleEntity>?,
         val settings: List<KeyValuePair>?,
-        val appearance: JSONObject? = null,
     ) {
         val hasGroupsAndConfig: Boolean get() = groups != null || profiles != null || assets != null
         val hasRules: Boolean get() = rules != null
-        val hasSettings: Boolean get() = settings != null || appearance != null
+        val hasSettings: Boolean get() = settings != null
     }
 
     data class WebDAVEntry(
@@ -119,7 +118,6 @@ object BackupManager {
             }
             if (backupSettings) {
                 put("settings", exportSettingsJson(PublicDatabase.kvPairDao.all()))
-                put("appearance", Appearance.exportToJson())
             }
         }
         return root.toString(2)
@@ -185,9 +183,7 @@ object BackupManager {
             else -> null
         }
 
-        val appearance = root.optJSONObject("appearance")
-
-        if (groups == null && profiles == null && assets == null && rules == null && settings == null && appearance == null) {
+        if (groups == null && profiles == null && assets == null && rules == null && settings == null) {
             error("Invalid backup file: no backup data found")
         }
 
@@ -198,7 +194,6 @@ object BackupManager {
             assets = assets,
             rules = rules,
             settings = settings,
-            appearance = appearance,
         )
     }
 
@@ -212,16 +207,12 @@ object BackupManager {
             SagerNet.stopService()
         }
 
-        if (restoreSettings) {
-            if (payload.settings != null) {
-                PublicDatabase.kvPairDao.reset()
-                if (payload.settings.isNotEmpty()) {
-                    PublicDatabase.kvPairDao.insert(payload.settings)
-                }
+        if (restoreSettings && payload.settings != null) {
+            PublicDatabase.kvPairDao.reset()
+            if (payload.settings.isNotEmpty()) {
+                PublicDatabase.kvPairDao.insert(payload.settings)
             }
-            if (payload.appearance != null) {
-                Appearance.importFromJson(payload.appearance)
-            }
+            Appearance.reload(broadcast = true)
         }
 
         if (restoreGroupsAndConfig && payload.hasGroupsAndConfig) {
