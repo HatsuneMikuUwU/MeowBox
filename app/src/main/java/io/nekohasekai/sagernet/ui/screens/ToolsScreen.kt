@@ -1,6 +1,7 @@
 package io.nekohasekai.sagernet.ui.screens
 
 import android.content.Intent
+import android.text.format.Formatter
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
@@ -13,17 +14,23 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CloudDownload
 import androidx.compose.material.icons.rounded.CloudSync
 import androidx.compose.material.icons.rounded.CloudUpload
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.NetworkPing
 import androidx.compose.material.icons.rounded.Restore
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Upload
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -49,7 +56,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.content.FileProvider
+import io.nekohasekai.sagernet.BuildConfig
 import io.nekohasekai.sagernet.Key
 import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.database.BackupManager
@@ -60,28 +70,28 @@ import io.nekohasekai.sagernet.ktx.runOnDefaultDispatcher
 import io.nekohasekai.sagernet.ui.StunActivity
 import io.nekohasekai.sagernet.ui.WebDAVSettingsActivity
 import io.nekohasekai.sagernet.ui.components.AppDialog
+import io.nekohasekai.sagernet.ui.components.AppLoadingIndicator
 import io.nekohasekai.sagernet.ui.components.AppMotion
 import io.nekohasekai.sagernet.ui.components.BlurContentBox
 import io.nekohasekai.sagernet.ui.components.DialogCancelButton
 import io.nekohasekai.sagernet.ui.components.DialogConfirmButton
 import io.nekohasekai.sagernet.ui.components.ExpressiveGroupPosition
+import io.nekohasekai.sagernet.ui.components.ExpressiveSurfaceItem
 import io.nekohasekai.sagernet.ui.components.FloatingTopBar
 import io.nekohasekai.sagernet.ui.components.LocalBottomInset
 import io.nekohasekai.sagernet.ui.components.PrefActionRow
 import io.nekohasekai.sagernet.ui.components.PrefCategory
 import io.nekohasekai.sagernet.ui.components.PrefSwitchRow
+import io.nekohasekai.sagernet.ui.components.animateItemExpressive
 import io.nekohasekai.sagernet.ui.components.contentTopPadding
 import io.nekohasekai.sagernet.ui.components.hapticClick
 import io.nekohasekai.sagernet.ui.components.rememberBlurBackdrop
-import okhttp3.Credentials
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.OkHttpClient
-import okhttp3.Request
-import okhttp3.RequestBody.Companion.toRequestBody
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-import java.util.concurrent.TimeUnit
+import java.io.File
+
+private enum class WebDAVListMode {
+    RESTORE,
+    DELETE,
+}
 
 @Composable
 fun ToolsScreen(
@@ -100,8 +110,13 @@ fun ToolsScreen(
     var restoreRules by remember { mutableStateOf(true) }
     var restoreSettings by remember { mutableStateOf(true) }
 
+    var webDavListMode by remember { mutableStateOf<WebDAVListMode?>(null) }
+    var webDavEntries by remember { mutableStateOf<List<BackupManager.WebDAVEntry>>(emptyList()) }
+
+    val hasExportSelection = backupGroups || backupRules || backupSettings
+
     fun openRestorePrompt(payload: BackupManager.BackupPayload) {
-        restoreGroups = payload.hasGroups
+        restoreGroups = payload.hasGroupsAndConfig
         restoreRules = payload.hasRules
         restoreSettings = payload.hasSettings
         pendingRestore = payload
@@ -115,7 +130,7 @@ fun ToolsScreen(
             runOnDefaultDispatcher {
                 try {
                     val json = BackupManager.exportBackup(
-                        backupGroups = backupGroups,
+                        backupGroupsAndConfig = backupGroups,
                         backupRules = backupRules,
                         backupSettings = backupSettings,
                     )
@@ -161,7 +176,38 @@ fun ToolsScreen(
         }
     }
 
-    fun buildWebDavUrl(): Triple<String, String, String>? {
+    fun shareBackupFile() {
+        if (!hasExportSelection) return
+        busy = true
+        runOnDefaultDispatcher {
+            try {
+                val json = BackupManager.exportBackup(backupGroups, backupRules, backupSettings)
+                val outFile = File(context.cacheDir, BackupManager.defaultBackupFileName())
+                outFile.writeText(json)
+                val uri = FileProvider.getUriForFile(
+                    context,
+                    "${BuildConfig.APPLICATION_ID}.cache",
+                    outFile,
+                )
+                val intent = Intent(Intent.ACTION_SEND).apply {
+                    type = "application/json"
+                    putExtra(Intent.EXTRA_STREAM, uri)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                onMainDispatcher {
+                    busy = false
+                    context.startActivity(Intent.createChooser(intent, outFile.name))
+                }
+            } catch (e: Exception) {
+                onMainDispatcher {
+                    busy = false
+                    onShowMessage(e.readableMessage)
+                }
+            }
+        }
+    }
+
+    fun resolveWebDavConfig(): Triple<String, String, String>? {
         val server = DataStore.configurationStore.getString(Key.WEBDAV_SERVER, "").orEmpty().trim().trimEnd('/')
         if (server.isBlank()) {
             onShowMessage("WebDAV server URL is empty")
@@ -178,37 +224,15 @@ fun ToolsScreen(
     }
 
     fun uploadToWebDav() {
-        val cfg = buildWebDavUrl() ?: return
+        if (!hasExportSelection) return
+        val cfg = resolveWebDavConfig() ?: return
         val (dirUrl, user, pass) = cfg
         busy = true
         runOnDefaultDispatcher {
             try {
                 val json = BackupManager.exportBackup(backupGroups, backupRules, backupSettings)
-                val client = OkHttpClient.Builder()
-                    .connectTimeout(15, TimeUnit.SECONDS)
-                    .readTimeout(30, TimeUnit.SECONDS)
-                    .writeTimeout(30, TimeUnit.SECONDS)
-                    .build()
-                val authHeader = if (user.isNotBlank()) Credentials.basic(user, pass) else null
-
-                // Ensure remote directory exists (ignore 405/301 if already present)
-                val mkcol = Request.Builder()
-                    .url("$dirUrl/")
-                    .method("MKCOL", null)
-                    .apply { if (authHeader != null) header("Authorization", authHeader) }
-                    .build()
-                runCatching { client.newCall(mkcol).execute().close() }
-
-                val putReq = Request.Builder()
-                    .url("$dirUrl/meowbox_backup.json")
-                    .put(json.toRequestBody("application/json; charset=utf-8".toMediaType()))
-                    .apply { if (authHeader != null) header("Authorization", authHeader) }
-                    .build()
-                client.newCall(putReq).execute().use { resp ->
-                    if (!resp.isSuccessful) {
-                        error("HTTP ${resp.code} ${resp.message}")
-                    }
-                }
+                val fileName = BackupManager.defaultBackupFileName()
+                BackupManager.webDavUpload(dirUrl, user, pass, fileName, json)
                 onMainDispatcher {
                     busy = false
                     onShowMessage(context.getString(R.string.action_export_msg))
@@ -222,30 +246,66 @@ fun ToolsScreen(
         }
     }
 
-    fun restoreFromWebDav() {
-        val cfg = buildWebDavUrl() ?: return
+    fun loadWebDavBackups(mode: WebDAVListMode) {
+        val cfg = resolveWebDavConfig() ?: return
         val (dirUrl, user, pass) = cfg
         busy = true
         runOnDefaultDispatcher {
             try {
-                val client = OkHttpClient.Builder()
-                    .connectTimeout(15, TimeUnit.SECONDS)
-                    .readTimeout(30, TimeUnit.SECONDS)
-                    .build()
-                val authHeader = if (user.isNotBlank()) Credentials.basic(user, pass) else null
-                val getReq = Request.Builder()
-                    .url("$dirUrl/meowbox_backup.json")
-                    .get()
-                    .apply { if (authHeader != null) header("Authorization", authHeader) }
-                    .build()
-                val body = client.newCall(getReq).execute().use { resp ->
-                    if (!resp.isSuccessful) error("HTTP ${resp.code} ${resp.message}")
-                    resp.body?.string().orEmpty()
+                val entries = BackupManager.webDavListBackups(dirUrl, user, pass)
+                onMainDispatcher {
+                    busy = false
+                    if (entries.isEmpty()) {
+                        onShowMessage(context.getString(R.string.invalid_backup_file))
+                    } else {
+                        webDavEntries = entries
+                        webDavListMode = mode
+                    }
                 }
+            } catch (e: Exception) {
+                onMainDispatcher {
+                    busy = false
+                    onShowMessage(e.readableMessage)
+                }
+            }
+        }
+    }
+
+    fun restoreWebDavEntry(entry: BackupManager.WebDAVEntry) {
+        val cfg = resolveWebDavConfig() ?: return
+        val (dirUrl, user, pass) = cfg
+        webDavListMode = null
+        busy = true
+        runOnDefaultDispatcher {
+            try {
+                val body = BackupManager.webDavDownload(dirUrl, user, pass, entry.name)
                 val payload = BackupManager.parseBackup(body)
                 onMainDispatcher {
                     busy = false
                     openRestorePrompt(payload)
+                }
+            } catch (e: Exception) {
+                onMainDispatcher {
+                    busy = false
+                    onShowMessage(e.readableMessage)
+                }
+            }
+        }
+    }
+
+    fun deleteWebDavEntry(entry: BackupManager.WebDAVEntry) {
+        val cfg = resolveWebDavConfig() ?: return
+        val (dirUrl, user, pass) = cfg
+        busy = true
+        runOnDefaultDispatcher {
+            try {
+                BackupManager.webDavDelete(dirUrl, user, pass, entry.name)
+                val remaining = BackupManager.webDavListBackups(dirUrl, user, pass)
+                onMainDispatcher {
+                    busy = false
+                    webDavEntries = remaining
+                    if (remaining.isEmpty()) webDavListMode = null
+                    onShowMessage(context.getString(R.string.delete))
                 }
             } catch (e: Exception) {
                 onMainDispatcher {
@@ -266,6 +326,15 @@ fun ToolsScreen(
                 backdrop = topBackdrop,
                 title = stringResource(R.string.menu_tools),
                 onBack = onBack,
+                actions = if (busy) {
+                    {
+                        AppLoadingIndicator(
+                            modifier = Modifier.padding(horizontal = 12.dp).size(24.dp),
+                        )
+                    }
+                } else {
+                    null
+                },
             )
         },
     ) { pad ->
@@ -357,38 +426,45 @@ fun ToolsScreen(
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                                        .padding(horizontal = 16.dp, vertical = 6.dp),
                                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                                 ) {
                                     Button(
                                         onClick = hapticClick {
-                                            if (!backupGroups && !backupRules && !backupSettings) {
-                                                onShowMessage(context.getString(R.string.backup_summary))
-                                            } else {
-                                                val stamp = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
-                                                exportBackupLauncher.launch("meowbox_backup_$stamp.json")
-                                            }
+                                            exportBackupLauncher.launch(BackupManager.defaultBackupFileName())
                                         },
-                                        enabled = !busy,
+                                        enabled = !busy && hasExportSelection,
                                         modifier = Modifier.weight(1f),
                                         shapes = ButtonDefaults.shapes(),
                                     ) {
                                         Icon(Icons.Rounded.Upload, null)
                                         Spacer(Modifier.width(6.dp))
-                                        Text(stringResource(R.string.action_export_file))
+                                        Text(stringResource(R.string.action_export_file), maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     }
                                     FilledTonalButton(
-                                        onClick = hapticClick {
-                                            importBackupLauncher.launch(arrayOf("application/json", "*/*"))
-                                        },
-                                        enabled = !busy,
-                                        modifier = Modifier.weight(1f),
+                                        onClick = hapticClick { shareBackupFile() },
+                                        enabled = !busy && hasExportSelection,
                                         shapes = ButtonDefaults.shapes(),
                                     ) {
-                                        Icon(Icons.Rounded.Download, null)
-                                        Spacer(Modifier.width(6.dp))
-                                        Text(stringResource(R.string.action_import_file))
+                                        Icon(Icons.Rounded.Share, null)
                                     }
+                                }
+                            }
+
+                            item {
+                                FilledTonalButton(
+                                    onClick = hapticClick {
+                                        importBackupLauncher.launch(arrayOf("application/json", "*/*"))
+                                    },
+                                    enabled = !busy,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 16.dp, vertical = 4.dp),
+                                    shapes = ButtonDefaults.shapes(),
+                                ) {
+                                    Icon(Icons.Rounded.Download, null)
+                                    Spacer(Modifier.width(8.dp))
+                                    Text(stringResource(R.string.action_import_file))
                                 }
                             }
 
@@ -408,15 +484,21 @@ fun ToolsScreen(
                                     PrefActionRow(
                                         title = stringResource(R.string.backup_to_webdav),
                                         icon = Icons.Rounded.CloudUpload,
-                                        enabled = !busy,
+                                        enabled = !busy && hasExportSelection,
                                         onClick = { uploadToWebDav() },
                                     )
                                     PrefActionRow(
                                         title = stringResource(R.string.restore_from_webdav),
                                         icon = Icons.Rounded.CloudDownload,
                                         enabled = !busy,
+                                        onClick = { loadWebDavBackups(WebDAVListMode.RESTORE) },
+                                    )
+                                    PrefActionRow(
+                                        title = stringResource(R.string.delete),
+                                        icon = Icons.Rounded.DeleteOutline,
+                                        enabled = !busy,
                                         position = ExpressiveGroupPosition.BOTTOM,
-                                        onClick = { restoreFromWebDav() },
+                                        onClick = { loadWebDavBackups(WebDAVListMode.DELETE) },
                                     )
                                 }
                             }
@@ -425,6 +507,70 @@ fun ToolsScreen(
                 }
             }
         }
+    }
+
+    webDavListMode?.let { mode ->
+        val isDelete = mode == WebDAVListMode.DELETE
+        AppDialog(
+            icon = if (isDelete) Icons.Rounded.Delete else Icons.Rounded.CloudDownload,
+            title = stringResource(if (isDelete) R.string.delete else R.string.restore_from_webdav),
+            onDismiss = { webDavListMode = null },
+            text = {
+                LazyColumn(
+                    modifier = Modifier.heightIn(max = 320.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    itemsIndexed(webDavEntries, key = { _, e -> e.name }) { idx, entry ->
+                        val pos = when {
+                            webDavEntries.size == 1 -> ExpressiveGroupPosition.SINGLE
+                            idx == 0 -> ExpressiveGroupPosition.TOP
+                            idx == webDavEntries.lastIndex -> ExpressiveGroupPosition.BOTTOM
+                            else -> ExpressiveGroupPosition.MIDDLE
+                        }
+                        ExpressiveSurfaceItem(
+                            position = pos,
+                            modifier = animateItemExpressive(),
+                            onClick = {
+                                if (isDelete) deleteWebDavEntry(entry) else restoreWebDavEntry(entry)
+                            },
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                            ) {
+                                Text(
+                                    text = entry.name,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                val meta = buildList {
+                                    if (entry.size >= 0L) add(Formatter.formatFileSize(context, entry.size))
+                                    if (entry.lastModified.isNotBlank()) add(entry.lastModified)
+                                }.joinToString(" • ")
+                                if (meta.isNotBlank()) {
+                                    Text(
+                                        text = meta,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                DialogCancelButton(
+                    label = stringResource(android.R.string.cancel),
+                    onClick = { webDavListMode = null },
+                )
+            },
+        )
     }
 
     pendingRestore?.let { payload ->
@@ -439,7 +585,7 @@ fun ToolsScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    if (payload.hasGroups) {
+                    if (payload.hasGroupsAndConfig) {
                         val gCount = payload.groups?.size ?: 0
                         val pCount = payload.profiles?.size ?: 0
                         RestoreOptionRow(
@@ -479,7 +625,7 @@ fun ToolsScreen(
                             try {
                                 BackupManager.restoreBackup(
                                     payload = target,
-                                    restoreGroups = doGroups,
+                                    restoreGroupsAndConfig = doGroups,
                                     restoreRules = doRules,
                                     restoreSettings = doSettings,
                                 )
