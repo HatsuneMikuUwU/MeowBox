@@ -248,7 +248,7 @@ internal fun SpeedTestScreen(
 
                 item(key = "action_btn") {
                     Button(
-                        onClick = hapticClick(onAction),
+                        onClick = hapticClick { onAction() },
                         enabled = actionEnabled,
                         shape = CircleShape,
                         colors = if (status.isRunning) {
@@ -285,7 +285,7 @@ internal fun SpeedTestScreen(
                 modifier = Modifier.align(Alignment.TopCenter),
                 actions = {
                     IconButton(
-                        onClick = hapticClick(onShowSettings),
+                        onClick = hapticClick { onShowSettings() },
                         enabled = !status.isRunning,
                     ) {
                         Icon(

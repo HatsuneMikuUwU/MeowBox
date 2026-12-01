@@ -203,7 +203,7 @@ internal fun StunScreen(
                 item(key = "action_button") {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(
-                            onClick = hapticClick(onAction),
+                            onClick = hapticClick { onAction() },
                             shape = CircleShape,
                             colors = if (isRunning) {
                                 ButtonDefaults.buttonColors(
@@ -274,7 +274,7 @@ internal fun StunScreen(
                                 }
                                 if (result.servers.isNotEmpty()) {
                                     TextButton(
-                                        onClick = hapticClick(onToggleDetails),
+                                        onClick = hapticClick { onToggleDetails() },
                                         modifier = Modifier.align(Alignment.End),
                                     ) {
                                         Text(

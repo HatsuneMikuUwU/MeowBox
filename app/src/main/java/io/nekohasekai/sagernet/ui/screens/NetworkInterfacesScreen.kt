@@ -284,7 +284,7 @@ internal fun NetworkInterfacesScreen(
                 backdrop = backdrop,
                 modifier = Modifier.align(Alignment.TopCenter),
                 actions = {
-                    IconButton(onClick = hapticClick(onRefresh)) {
+                    IconButton(onClick = hapticClick { onRefresh() }) {
                         Icon(
                             imageVector = Icons.Rounded.Refresh,
                             contentDescription = stringResource(R.string.network_interfaces_refresh),

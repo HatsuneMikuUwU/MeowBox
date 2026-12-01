@@ -187,7 +187,7 @@ internal fun RuleSetMatchScreen(
                 modifier = Modifier.align(Alignment.TopCenter),
                 actions = {
                     if (state.results.isNotEmpty()) {
-                        IconButton(onClick = hapticClick(onCopyAll)) {
+                        IconButton(onClick = hapticClick { onCopyAll() }) {
                             Icon(
                                 imageVector = Icons.Rounded.ContentCopy,
                                 contentDescription = stringResource(R.string.ruleset_match_copy_all),
