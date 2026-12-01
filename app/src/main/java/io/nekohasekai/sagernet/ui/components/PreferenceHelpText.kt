@@ -74,8 +74,8 @@ fun resolvePreferenceHelpRes(key: String): Int? = when (key) {
     Key.TCP_KEEP_ALIVE_IDLE -> R.string.pref_help_tcp_keep_alive_idle
     Key.TCP_KEEP_ALIVE_INTERVAL -> R.string.pref_help_tcp_keep_alive_interval
     Key.UDP_TIMEOUT -> R.string.pref_help_udp_timeout
-    Key.UPLOAD_SPEED, Key.DEFAULT_UPLOAD_SPEED, Key.SERVER_UPLOAD_SPEED -> R.string.pref_help_upload_speed
-    Key.DOWNLOAD_SPEED, Key.DEFAULT_DOWNLOAD_SPEED, Key.SERVER_DOWNLOAD_SPEED -> R.string.pref_help_download_speed
+    Key.UPLOAD_SPEED, Key.SERVER_UPLOAD_SPEED -> R.string.pref_help_upload_speed
+    Key.DOWNLOAD_SPEED, Key.SERVER_DOWNLOAD_SPEED -> R.string.pref_help_download_speed
     Key.WEBDAV_SERVER -> R.string.pref_help_webdav_server
     Key.WEBDAV_PATH -> R.string.pref_help_webdav_path
     Key.WEBDAV_USERNAME -> R.string.pref_help_webdav_username

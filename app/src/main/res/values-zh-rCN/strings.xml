@@ -976,8 +976,6 @@
     <string name="mdns_interfaces">mDNS 接口</string>
     <string name="mdns_interfaces_help">为 .local 域名启用 mDNS 解析（填入接口名或任意非空值启用，留空禁用）。</string>
     <string name="cert_provider">TLS 证书存储</string>
-    <string name="default_upload_speed">默认上传带宽 (Mbps)</string>
-    <string name="default_download_speed">默认下载带宽 (Mbps)</string>
     <string name="connection_test_unified_delay">统一延迟测试</string>
     <string name="route_package_name_regex">应用包名正则</string>
     <string name="route_network_interface_address">网络接口地址</string>

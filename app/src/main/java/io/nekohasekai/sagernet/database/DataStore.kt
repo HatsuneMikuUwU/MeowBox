@@ -394,8 +394,6 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var enableMdns by configurationStore.boolean(Key.ENABLE_MDNS) { false }
     var dnsReverseMapping by configurationStore.boolean(Key.DNS_REVERSE_MAPPING) { false }
     var dnsClientSubnet by configurationStore.string(Key.DNS_CLIENT_SUBNET) { "" }
-    var defaultUploadSpeed by configurationStore.stringToInt(Key.DEFAULT_UPLOAD_SPEED) { 0 }
-    var defaultDownloadSpeed by configurationStore.stringToInt(Key.DEFAULT_DOWNLOAD_SPEED) { 0 }
     var certProvider by configurationStore.string(Key.CERT_PROVIDER) { "system" }
     var connectionTestUnifiedDelay by configurationStore.boolean(Key.CONNECTION_TEST_UNIFIED_DELAY) { false }
     var connectionTestIgnoreHandshakeTime by configurationStore.boolean(Key.CONNECTION_TEST_IGNORE_HANDSHAKE_TIME) { false }

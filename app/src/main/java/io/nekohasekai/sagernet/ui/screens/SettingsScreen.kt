@@ -68,6 +68,8 @@ import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LockOpen
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.Upload
 import androidx.compose.material.icons.rounded.Numbers
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.NetworkCheck
@@ -918,7 +920,25 @@ fun SettingsScreen(
                         entriesRes = R.array.plugin_provider_entry,
                         entryValuesRes = R.array.plugin_provider_value,
                         defaultValue = "0",
+                    )
+                    StoreEditTextPref(
+                        store = store,
+                        key = Key.UPLOAD_SPEED,
+                        icon = Icons.Rounded.Upload,
+                        titleRes = R.string.hysteria_upload_mbps,
+                        defaultValue = "0",
+                        isNumber = true,
+                        onChanged = { notifyNeedReload() },
+                    )
+                    StoreEditTextPref(
+                        store = store,
+                        key = Key.DOWNLOAD_SPEED,
+                        icon = Icons.Rounded.Download,
+                        titleRes = R.string.hysteria_download_mbps,
+                        defaultValue = "0",
+                        isNumber = true,
                         position = ExpressiveGroupPosition.BOTTOM,
+                        onChanged = { notifyNeedReload() },
                     )
                 }
             }
@@ -1082,6 +1102,7 @@ fun SettingsScreen(
                         icon = Icons.Rounded.Schedule,
                         titleRes = R.string.ntp_enable,
                         summaryRes = R.string.ntp_enable_help,
+                        position = if (ntpEnabled) ExpressiveGroupPosition.MIDDLE else ExpressiveGroupPosition.BOTTOM,
                         onChanged = { notifyNeedReload(); true },
                     )
                     if (ntpEnabled) {
@@ -1108,28 +1129,10 @@ fun SettingsScreen(
                             icon = Icons.Rounded.Timer,
                             titleRes = R.string.ntp_interval,
                             defaultValue = "30m",
+                            position = ExpressiveGroupPosition.BOTTOM,
                             onChanged = { notifyNeedReload() },
                         )
                     }
-                    StoreEditTextPref(
-                        store = store,
-                        key = Key.DEFAULT_UPLOAD_SPEED,
-                        icon = Icons.Rounded.Speed,
-                        titleRes = R.string.default_upload_speed,
-                        defaultValue = "0",
-                        isNumber = true,
-                        onChanged = { notifyNeedReload() },
-                    )
-                    StoreEditTextPref(
-                        store = store,
-                        key = Key.DEFAULT_DOWNLOAD_SPEED,
-                        icon = Icons.Rounded.Speed,
-                        titleRes = R.string.default_download_speed,
-                        defaultValue = "0",
-                        isNumber = true,
-                        position = ExpressiveGroupPosition.BOTTOM,
-                        onChanged = { notifyNeedReload() },
-                    )
                 }
             }
 

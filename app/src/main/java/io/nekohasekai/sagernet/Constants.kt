@@ -263,8 +263,6 @@ object Key {
     const val ENABLE_MDNS = "enableMdns"
     const val DNS_REVERSE_MAPPING = "dnsReverseMapping"
     const val DNS_CLIENT_SUBNET = "dnsClientSubnet"
-    const val DEFAULT_UPLOAD_SPEED = "defaultUploadSpeed"
-    const val DEFAULT_DOWNLOAD_SPEED = "defaultDownloadSpeed"
     const val CERT_PROVIDER = "certProvider"
     const val CONNECTION_TEST_UNIFIED_DELAY = "connectionTestUnifiedDelay"
     const val CONNECTION_TEST_IGNORE_HANDSHAKE_TIME = "connectionTestIgnoreHandshakeTime"

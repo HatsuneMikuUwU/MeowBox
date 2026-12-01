@@ -928,8 +928,6 @@
     <string name="mdns_interfaces">Интерфейсы mDNS</string>
     <string name="mdns_interfaces_help">Включить резолвер mDNS для доменов .local (например, wlan0 или любое непустое значение). Оставьте пустым, чтобы отключить.</string>
     <string name="cert_provider">Хранилище сертификатов TLS</string>
-    <string name="default_upload_speed">Скорость отдачи по умолчанию (Мбит/с)</string>
-    <string name="default_download_speed">Скорость загрузки по умолчанию (Мбит/с)</string>
     <string name="connection_test_unified_delay">Единый тест задержки</string>
     <string name="route_package_name_regex">Регулярное выражение имени пакета</string>
     <string name="route_network_interface_address">Адрес сетевого интерфейса</string>

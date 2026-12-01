@@ -928,8 +928,6 @@
     <string name="mdns_interfaces">Antarmuka mDNS</string>
     <string name="mdns_interfaces_help">Aktifkan resolver mDNS untuk domain .local (mis. wlan0 atau nilai apa pun yang tidak kosong). Kosongkan untuk menonaktifkan.</string>
     <string name="cert_provider">Penyimpanan Sertifikat TLS</string>
-    <string name="default_upload_speed">Kecepatan Unggah Bawaan (Mbps)</string>
-    <string name="default_download_speed">Kecepatan Unduh Bawaan (Mbps)</string>
     <string name="connection_test_unified_delay">Tes Delay Terpadu</string>
     <string name="route_package_name_regex">Regex nama paket</string>
     <string name="route_network_interface_address">Alamat antarmuka jaringan</string>
