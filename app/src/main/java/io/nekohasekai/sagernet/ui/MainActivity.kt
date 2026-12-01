@@ -186,6 +186,8 @@ class MainActivity : ThemedActivity(),
     private val serviceStateFlow = MutableStateFlow(BaseService.State.Idle)
     private val txRateFlow = MutableStateFlow(0L)
     private val rxRateFlow = MutableStateFlow(0L)
+    private val connectionTestStatusFlow = MutableStateFlow<String?>(null)
+    private val detectedIpFlow = MutableStateFlow<String?>(null)
     private val enableClashApiFlow = MutableStateFlow(DataStore.enableClashAPI)
     private val profileRefreshSignal = MutableStateFlow(0)
 
@@ -640,20 +642,20 @@ class MainActivity : ThemedActivity(),
         val isConnected = state == BaseService.State.Connected
         val isTransitioning = state == BaseService.State.Connecting || state == BaseService.State.Stopping
         var testing by remember { mutableStateOf(false) }
-        var testStatusText by remember { mutableStateOf<String?>(null) }
-        var detectedIp by remember { mutableStateOf<String?>(null) }
+        val testStatusText by connectionTestStatusFlow.collectAsState()
+        val detectedIp by detectedIpFlow.collectAsState()
 
         LaunchedEffect(isConnected) {
             if (!isConnected) {
-                detectedIp = null
-                testStatusText = null
-            } else if (DataStore.autoDetectIP) {
+                detectedIpFlow.value = null
+                connectionTestStatusFlow.value = null
+            } else if (DataStore.autoDetectIP && detectedIpFlow.value.isNullOrBlank()) {
                 delay(400)
                 runOnDefaultDispatcher {
                     val ip = detectOutboundIp()
                     onMainDispatcher {
                         if (ip != null) {
-                            detectedIp = ip
+                            detectedIpFlow.value = ip
                         }
                     }
                 }
@@ -692,14 +694,14 @@ class MainActivity : ThemedActivity(),
         Surface(
             onClick = hapticClick {
                 testing = true
-                testStatusText = getString(R.string.connection_test_testing)
+                connectionTestStatusFlow.value = getString(R.string.connection_test_testing)
                 runOnDefaultDispatcher {
                     val result = runCatching { onUrlTest() }
-                    val ip = if (result.isSuccess && DataStore.autoDetectIP) detectOutboundIp() else detectedIp
+                    val ip = if (result.isSuccess && DataStore.autoDetectIP) detectOutboundIp() else detectedIpFlow.value
                     onMainDispatcher {
                         testing = false
-                        if (ip != null) detectedIp = ip
-                        testStatusText = result.fold(
+                        if (ip != null) detectedIpFlow.value = ip
+                        connectionTestStatusFlow.value = result.fold(
                             onSuccess = { ms -> getString(R.string.connection_test_available, ms) },
                             onFailure = { getString(R.string.connection_test_error, it.readableMessage) },
                         )
