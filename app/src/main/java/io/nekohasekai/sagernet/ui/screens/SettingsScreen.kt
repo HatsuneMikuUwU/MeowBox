@@ -15,7 +15,6 @@ import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -115,7 +114,6 @@ import androidx.compose.material.icons.rounded.WifiTethering
 import io.nekohasekai.sagernet.ktx.triggerFullRestart
 import io.nekohasekai.sagernet.ui.AppManagerActivity
 import io.nekohasekai.sagernet.ui.components.ExpressiveGroupPosition
-import io.nekohasekai.sagernet.ui.components.AppMotion
 import io.nekohasekai.sagernet.ui.components.BlurContentBox
 import io.nekohasekai.sagernet.ui.components.FloatingTopBar
 import io.nekohasekai.sagernet.ui.components.LocalTopInset
@@ -385,11 +383,7 @@ fun SettingsScreen(
                             true
                         },
                     )
-                    AnimatedVisibility(
-                        visible = proxyAppsEnabled,
-                        enter = AppMotion.expandEnter(),
-                        exit = AppMotion.expandExit(),
-                    ) {
+                    if (proxyAppsEnabled) {
                         PrefActionRow(
                             title = stringResource(R.string.apps),
                             summary = stringResource(R.string.proxied_apps_summary),
