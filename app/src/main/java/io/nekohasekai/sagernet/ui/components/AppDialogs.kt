@@ -7,6 +7,7 @@ import android.view.View
 import android.view.Window
 import android.view.WindowManager
 import androidx.annotation.RequiresApi
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -398,7 +399,11 @@ fun SheetOptionItem(
     trailing: (@Composable RowScope.() -> Unit)? = null,
 ) {
     val cs = MaterialTheme.colorScheme
-    val container = if (selected) cs.primaryContainer else cs.surfaceContainer
+    val container by animateColorAsState(
+        targetValue = if (selected) cs.primaryContainer else cs.surfaceContainer,
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+        label = "sheetOptionColor",
+    )
     val content =
         when {
             selected -> cs.onPrimaryContainer

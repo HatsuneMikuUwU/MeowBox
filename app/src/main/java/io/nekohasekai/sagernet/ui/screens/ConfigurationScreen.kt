@@ -7,6 +7,7 @@ import io.nekohasekai.sagernet.ui.components.hapticClick
 import io.nekohasekai.sagernet.ui.components.hapticBooleanChange
 
 import io.nekohasekai.sagernet.ui.components.AppDialog
+import io.nekohasekai.sagernet.ui.components.AppMotion
 import io.nekohasekai.sagernet.ui.components.DialogCancelButton
 import io.nekohasekai.sagernet.ui.components.DialogDestructiveButton
 import android.content.Intent
@@ -599,7 +600,7 @@ fun ConfigurationScreen(
 
         AnimatedContent(
             targetState = searchActive,
-            transitionSpec = { fadeIn() togetherWith fadeOut() },
+            transitionSpec = { AppMotion.fadeThrough() },
             label = "configTopBarMode",
             modifier = Modifier.align(Alignment.TopCenter),
         ) { searching ->
@@ -1022,7 +1023,7 @@ private fun ProfileExpressiveCard(
         position = position,
         selected = selected,
         onClick = onSelect,
-        modifier = Modifier.animateContentSize(),
+        modifier = Modifier.animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec()),
     ) {
         Row(
             modifier = Modifier

@@ -86,6 +86,7 @@ import io.nekohasekai.sagernet.SagerNet
 import io.nekohasekai.sagernet.ktx.launchCustomTab
 import io.nekohasekai.sagernet.plugin.PluginManager.loadString
 import io.nekohasekai.sagernet.ui.components.AppMotion
+import io.nekohasekai.sagernet.ui.components.RotatingCookieFrame
 import io.nekohasekai.sagernet.ui.components.FloatingTopBar
 import io.nekohasekai.sagernet.ui.components.LocalBottomInset
 import io.nekohasekai.sagernet.ui.components.blurBackdropSource
@@ -267,39 +268,6 @@ fun AboutScreen(
     }
 }
 
-@Composable
-private fun RotatingCookieFrame(
-    modifier: Modifier = Modifier,
-    frameSize: Dp = 176.dp,
-    innerSize: Dp = 116.dp,
-    content: @Composable BoxScope.() -> Unit,
-) {
-    val cs = MaterialTheme.colorScheme
-    val spin = rememberInfiniteTransition(label = "cookie-spin")
-    val angle by spin.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(tween(24000, easing = LinearEasing)),
-        label = "cookie-angle",
-    )
-    Box(modifier.size(frameSize), contentAlignment = Alignment.Center) {
-        Box(
-            Modifier
-                .fillMaxSize()
-                .graphicsLayer { rotationZ = angle }
-                .clip(MaterialShapes.Cookie12Sided.toShape())
-                .background(cs.primaryContainer),
-        )
-        Box(
-            Modifier
-                .size(innerSize)
-                .clip(MaterialShapes.Cookie9Sided.toShape())
-                .background(cs.primary),
-            contentAlignment = Alignment.Center,
-            content = content,
-        )
-    }
-}
 
 @Composable
 private fun AboutHero() {

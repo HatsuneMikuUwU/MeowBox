@@ -32,7 +32,11 @@ import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.FileOpen
 import androidx.compose.material.icons.rounded.FolderZip
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.togetherWith
+import io.nekohasekai.sagernet.ui.components.AppLoadingIndicator
+import io.nekohasekai.sagernet.ui.components.AppMotion
+import io.nekohasekai.sagernet.ui.components.animateItemExpressive
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -254,7 +258,7 @@ class AssetsActivity : ThemedActivity() {
                                     versionText != null -> "$versionText • ${Formatter.formatFileSize(context, file.length())}"
                                     else -> Formatter.formatFileSize(context, file.length())
                                 }
-                                ExpressiveSurfaceItem(position = pos) {
+                                ExpressiveSurfaceItem(position = pos, modifier = animateItemExpressive()) {
                                     Row(
                                         modifier = Modifier
                                             .fillMaxWidth()
@@ -344,14 +348,19 @@ class AssetsActivity : ThemedActivity() {
                     title = stringResource(R.string.route_manage_assets),
                     onBack = { finish() },
                     actions = {
-                        if (updating) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.padding(horizontal = 12.dp).size(20.dp),
-                                strokeWidth = 2.dp,
-                            )
-                        } else {
-                            IconButton(onClick = hapticClick { updateBuiltIn(null) }) {
-                                Icon(Icons.Rounded.Refresh, contentDescription = stringResource(R.string.assets_update_all))
+                        AnimatedContent(
+                            targetState = updating,
+                            transitionSpec = { AppMotion.popEnter() togetherWith AppMotion.popExit() },
+                            label = "assetsUpdatingIcon",
+                        ) { isUpdating ->
+                            if (isUpdating) {
+                                AppLoadingIndicator(
+                                    modifier = Modifier.padding(horizontal = 12.dp).size(24.dp),
+                                )
+                            } else {
+                                IconButton(onClick = hapticClick { updateBuiltIn(null) }) {
+                                    Icon(Icons.Rounded.Refresh, contentDescription = stringResource(R.string.assets_update_all))
+                                }
                             }
                         }
                         IconButton(onClick = hapticClick { showUrlDialog = true }) {

@@ -147,6 +147,7 @@ import io.nekohasekai.sagernet.ui.background.LocalAnimatedBackgroundActive
 import io.nekohasekai.sagernet.ui.background.rememberActiveBackground
 import io.nekohasekai.sagernet.ui.components.AppDialog
 import io.nekohasekai.sagernet.ui.components.hapticClick
+import io.nekohasekai.sagernet.ui.components.AnimatedNavIcon
 import io.nekohasekai.sagernet.ui.components.AppMotion
 import io.nekohasekai.sagernet.ui.onboarding.Onboarding
 import io.nekohasekai.sagernet.ui.onboarding.OnboardingScreen
@@ -222,7 +223,7 @@ class MainActivity : ThemedActivity(),
             val onboardingDone by Onboarding.done.collectAsStateWithLifecycle()
             AnimatedContent(
                 targetState = onboardingDone,
-                transitionSpec = { fadeIn() togetherWith fadeOut() },
+                transitionSpec = { AppMotion.fadeThrough() },
                 label = "onboardingTransition",
             ) { done ->
                 if (done) {
@@ -301,9 +302,22 @@ class MainActivity : ThemedActivity(),
                     )
                 }
                 val backToSettings: () -> Unit = { currentDestination.value = MainDestination.SETTINGS }
+                val density = LocalDensity.current
+                val slidePx = remember(density) {
+                    with(density) { AppMotion.SHARED_AXIS_SLIDE_DP.dp.roundToPx() }
+                }
                 AnimatedContent(
                     targetState = destination,
-                    transitionSpec = { fadeIn() togetherWith fadeOut() },
+                    transitionSpec = {
+                        if (targetState.inBottomBar != initialState.inBottomBar) {
+                            AppMotion.sharedAxisX(
+                                forward = !targetState.inBottomBar,
+                                slidePx = slidePx,
+                            )
+                        } else {
+                            AppMotion.fadeThrough()
+                        }
+                    },
                     label = "mainDestinationTransition",
                     modifier = Modifier.fillMaxSize(),
                 ) { target ->
@@ -348,25 +362,35 @@ class MainActivity : ThemedActivity(),
                 }
             }
 
-            if (!isSettingsSubScreen) {
-                val bg = MaterialTheme.colorScheme.background
-                val fadeBrush = remember(bg) { bottomScrim(bg) }
-                val scrimHeight = if (isMaterialNav) {
-                    navBarInset + 80.dp + 104.dp
-                } else {
-                    floatingTabBarSpace() + 104.dp
-                }
+            val bg = MaterialTheme.colorScheme.background
+            val fadeBrush = remember(bg) { bottomScrim(bg) }
+            val scrimHeight = if (isMaterialNav) {
+                navBarInset + 80.dp + 104.dp
+            } else {
+                floatingTabBarSpace() + 104.dp
+            }
+            AnimatedVisibility(
+                visible = !isSettingsSubScreen,
+                enter = AppMotion.fadeEnter(),
+                exit = AppMotion.fadeExit(),
+                modifier = Modifier.align(Alignment.BottomCenter),
+            ) {
                 Box(
                     modifier = Modifier
-                        .align(Alignment.BottomCenter)
                         .fillMaxWidth()
                         .height(scrimHeight)
                         .background(fadeBrush),
                 )
+            }
 
+            AnimatedVisibility(
+                visible = !isSettingsSubScreen,
+                enter = AppMotion.slideInBottom(),
+                exit = AppMotion.slideOutBottom(),
+                modifier = Modifier.align(Alignment.BottomCenter),
+            ) {
                 Column(
                     modifier = Modifier
-                        .align(Alignment.BottomCenter)
                         .fillMaxWidth()
                         .then(
                             if (isMaterialNav) {
@@ -413,8 +437,9 @@ class MainActivity : ThemedActivity(),
                                     selected = destination == dest,
                                     onClick = hapticClick { currentDestination.value = dest },
                                     icon = {
-                                        Icon(
-                                            imageVector = dest.icon,
+                                        AnimatedNavIcon(
+                                            selected = destination == dest,
+                                            icon = dest.icon,
                                             contentDescription = stringResource(dest.titleRes),
                                         )
                                     },
@@ -435,7 +460,12 @@ class MainActivity : ThemedActivity(),
                             selectedIndex = { bottomTabs.indexOf(destination).coerceAtLeast(0) },
                             onSelected = { idx -> currentDestination.value = bottomTabs[idx] },
                             iconContent = { dest, _ ->
-                                Icon(dest.icon, contentDescription = null, modifier = Modifier.size(22.dp))
+                                AnimatedNavIcon(
+                                    selected = destination == dest,
+                                    icon = dest.icon,
+                                    contentDescription = null,
+                                    iconModifier = Modifier.size(22.dp),
+                                )
                             },
                             labelContent = { dest, _ ->
                                 Text(
@@ -616,13 +646,33 @@ class MainActivity : ThemedActivity(),
             }
         }
 
+        val motionScheme = MaterialTheme.motionScheme
         val dockContainerColor by animateColorAsState(
             targetValue = when {
                 isConnected -> MaterialTheme.colorScheme.primaryContainer
                 isTransitioning -> MaterialTheme.colorScheme.secondaryContainer
                 else -> MaterialTheme.colorScheme.surfaceContainer
             },
+            animationSpec = motionScheme.defaultEffectsSpec(),
             label = "dockColor",
+        )
+        val fabContainerColor by animateColorAsState(
+            targetValue = if (isConnected) {
+                MaterialTheme.colorScheme.errorContainer
+            } else {
+                MaterialTheme.colorScheme.primary
+            },
+            animationSpec = motionScheme.defaultEffectsSpec(),
+            label = "dockFabContainerColor",
+        )
+        val fabContentColor by animateColorAsState(
+            targetValue = if (isConnected) {
+                MaterialTheme.colorScheme.onErrorContainer
+            } else {
+                MaterialTheme.colorScheme.onPrimary
+            },
+            animationSpec = motionScheme.defaultEffectsSpec(),
+            label = "dockFabContentColor",
         )
         val backdrop = LocalBlurBackdrop.current
         Surface(
@@ -669,14 +719,20 @@ class MainActivity : ThemedActivity(),
                         BaseService.State.Stopping -> stringResource(R.string.stopping)
                         else -> stringResource(R.string.not_connected)
                     }
-                    Text(
-                        text = statusLabel,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = if (isConnected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    AnimatedContent(
+                        targetState = statusLabel,
+                        transitionSpec = { AppMotion.crossfade(motionScheme) },
+                        label = "dockStatusLabel",
+                    ) { label ->
+                        Text(
+                            text = label,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = if (isConnected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                     Spacer(modifier = Modifier.height(2.dp))
                     val txStr = Formatter.formatFileSize(this@MainActivity, txRate)
                     val rxStr = Formatter.formatFileSize(this@MainActivity, rxRate)
@@ -709,29 +765,36 @@ class MainActivity : ThemedActivity(),
                         focusedElevation = 0.dp,
                         hoveredElevation = 0.dp,
                     ),
-                    containerColor = if (isConnected) {
-                        MaterialTheme.colorScheme.errorContainer
-                    } else {
-                        MaterialTheme.colorScheme.primary
-                    },
-                    contentColor = if (isConnected) {
-                        MaterialTheme.colorScheme.onErrorContainer
-                    } else {
-                        MaterialTheme.colorScheme.onPrimary
-                    },
+                    containerColor = fabContainerColor,
+                    contentColor = fabContentColor,
                     modifier = Modifier.size(56.dp),
                 ) {
-                    if (isTransitioning) {
-                        LoadingIndicator(
-                            modifier = Modifier.size(28.dp),
-                            color = MaterialTheme.colorScheme.onPrimary,
-                        )
-                    } else {
-                        Icon(
-                            imageVector = if (isConnected) Icons.Rounded.Stop else Icons.Rounded.PlayArrow,
-                            contentDescription = if (isConnected) stringResource(R.string.stop) else stringResource(R.string.connect),
-                            modifier = Modifier.size(28.dp),
-                        )
+                    val fabIconState = when {
+                        isTransitioning -> 0
+                        isConnected -> 1
+                        else -> 2
+                    }
+                    AnimatedContent(
+                        targetState = fabIconState,
+                        transitionSpec = { AppMotion.popEnter() togetherWith AppMotion.popExit() },
+                        label = "dockFabIcon",
+                    ) { iconState ->
+                        when (iconState) {
+                            0 -> LoadingIndicator(
+                                modifier = Modifier.size(28.dp),
+                                color = fabContentColor,
+                            )
+                            1 -> Icon(
+                                imageVector = Icons.Rounded.Stop,
+                                contentDescription = stringResource(R.string.stop),
+                                modifier = Modifier.size(28.dp),
+                            )
+                            else -> Icon(
+                                imageVector = Icons.Rounded.PlayArrow,
+                                contentDescription = stringResource(R.string.connect),
+                                modifier = Modifier.size(28.dp),
+                            )
+                        }
                     }
                 }
             }

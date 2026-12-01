@@ -1,6 +1,9 @@
 package io.nekohasekai.sagernet.ui
 
+import io.nekohasekai.sagernet.ui.components.AppMotion
 import io.nekohasekai.sagernet.ui.components.ExpressiveEmptyState
+import io.nekohasekai.sagernet.ui.components.animateItemExpressive
+import io.nekohasekai.sagernet.ui.components.rememberHeldPhase
 
 import androidx.compose.material.icons.rounded.SearchOff
 
@@ -10,6 +13,7 @@ import io.nekohasekai.sagernet.ui.components.hapticClick
 
 import android.content.pm.ApplicationInfo
 import android.os.Bundle
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -147,32 +151,45 @@ class AppListActivity : ThemedActivity() {
                         )
                     }
 
-                    if (loading) {
-                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            LoadingIndicator()
-                        }
-                    } else if (filtered.isEmpty()) {
-                        ExpressiveEmptyState(
-                            icon = Icons.Rounded.SearchOff,
-                            title = stringResource(R.string.search),
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                    } else {
-                        LazyColumn(
-                            contentPadding = PaddingValues(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            itemsIndexed(filtered, key = { _, item -> item.packageName }) { idx, item ->
-                                val checked = item.packageName in selectedPackages
-                                val pos = when {
-                                    filtered.size == 1 -> ExpressiveGroupPosition.SINGLE
-                                    idx == 0 -> ExpressiveGroupPosition.TOP
-                                    idx == filtered.lastIndex -> ExpressiveGroupPosition.BOTTOM
-                                    else -> ExpressiveGroupPosition.MIDDLE
-                                }
-                                ExpressiveSurfaceItem(
-                                    position = pos,
-                                    selected = checked,
+                    val phase = rememberHeldPhase(
+                        target = when {
+                            loading -> 0
+                            filtered.isEmpty() -> 1
+                            else -> 2
+                        },
+                        loadingPhase = 0,
+                    )
+                    AnimatedContent(
+                        targetState = phase,
+                        transitionSpec = { AppMotion.fadeThrough() },
+                        label = "appListPhase",
+                        modifier = Modifier.weight(1f),
+                    ) { currentPhase ->
+                        when (currentPhase) {
+                            0 -> Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                LoadingIndicator()
+                            }
+                            1 -> ExpressiveEmptyState(
+                                icon = Icons.Rounded.SearchOff,
+                                title = stringResource(R.string.search),
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                            else -> LazyColumn(
+                                contentPadding = PaddingValues(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                itemsIndexed(filtered, key = { _, item -> item.packageName }) { idx, item ->
+                                    val checked = item.packageName in selectedPackages
+                                    val pos = when {
+                                        filtered.size == 1 -> ExpressiveGroupPosition.SINGLE
+                                        idx == 0 -> ExpressiveGroupPosition.TOP
+                                        idx == filtered.lastIndex -> ExpressiveGroupPosition.BOTTOM
+                                        else -> ExpressiveGroupPosition.MIDDLE
+                                    }
+                                    ExpressiveSurfaceItem(
+                                        position = pos,
+                                        selected = checked,
+                                        modifier = animateItemExpressive(),
                                     onClick = {
                                         selectedPackages = if (checked) {
                                             selectedPackages - item.packageName
@@ -215,6 +232,7 @@ class AppListActivity : ThemedActivity() {
                                     }
                                 }
                             }
+                        }
                         }
                     }
                     }

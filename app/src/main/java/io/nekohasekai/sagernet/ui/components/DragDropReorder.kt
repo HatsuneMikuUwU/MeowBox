@@ -1,6 +1,7 @@
 package io.nekohasekai.sagernet.ui.components
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Box
@@ -202,6 +203,7 @@ fun LazyItemScope.DraggableItem(
     val isDragging = index == dragDropState.draggedIndex
     val scale by animateFloatAsState(
         targetValue = if (isDragging) 1.02f else 1f,
+        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
         label = "dragItemScale",
     )
     val itemModifier = if (isDragging) {
@@ -216,7 +218,7 @@ fun LazyItemScope.DraggableItem(
     } else {
         modifier
             .zIndex(0f)
-            .animateItem()
+            .then(animateItemExpressive())
     }
     Box(modifier = itemModifier) {
         content(isDragging)

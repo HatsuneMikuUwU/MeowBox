@@ -31,6 +31,7 @@ import io.nekohasekai.sagernet.ui.components.AppMotion
 import io.nekohasekai.sagernet.ui.theme.Appearance
 import io.nekohasekai.sagernet.ui.theme.MeowBoxTheme
 import io.nekohasekai.sagernet.ui.theme.UiScaled
+import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.utils.Theme
 import kotlinx.coroutines.CoroutineScope
@@ -70,8 +71,43 @@ abstract class ThemedActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         if (!isDialog) {
             enableEdgeToEdge()
+            if (this !is MainActivity) {
+                applySharedAxisOpenTransition()
+            }
         }
         uiMode = resources.configuration.uiMode
+    }
+
+    override fun finish() {
+        super.finish()
+        if (!isDialog && this !is MainActivity) {
+            applySharedAxisCloseTransition()
+        }
+    }
+
+    private fun applySharedAxisOpenTransition() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            overrideActivityTransition(
+                OVERRIDE_TRANSITION_OPEN,
+                R.anim.shared_axis_x_enter,
+                R.anim.shared_axis_x_exit,
+            )
+            overrideActivityTransition(
+                OVERRIDE_TRANSITION_CLOSE,
+                R.anim.shared_axis_x_pop_enter,
+                R.anim.shared_axis_x_pop_exit,
+            )
+        } else {
+            @Suppress("DEPRECATION")
+            overridePendingTransition(R.anim.shared_axis_x_enter, R.anim.shared_axis_x_exit)
+        }
+    }
+
+    private fun applySharedAxisCloseTransition() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            @Suppress("DEPRECATION")
+            overridePendingTransition(R.anim.shared_axis_x_pop_enter, R.anim.shared_axis_x_pop_exit)
+        }
     }
 
     override fun onStart() {

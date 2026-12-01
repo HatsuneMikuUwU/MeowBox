@@ -1,10 +1,12 @@
 package io.nekohasekai.sagernet.ui.screens
 
+import io.nekohasekai.sagernet.ui.components.AppMotion
 import io.nekohasekai.sagernet.ui.components.hapticClick
 
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -163,28 +165,34 @@ fun ToolsScreen(
                 }
             }
 
-            if (selectedTab == 0) {
-                LazyColumn(
-                    contentPadding = PaddingValues(vertical = 8.dp),
-                ) {
-                    item {
-                        PrefCategory(titleRes = R.string.tools_network) {
-                            PrefActionRow(
-                                title = stringResource(R.string.stun_test),
-                                summary = stringResource(R.string.nat_type_test_summary),
-                                icon = Icons.Rounded.NetworkPing,
-                                position = ExpressiveGroupPosition.SINGLE,
-                                onClick = {
-                                    context.startActivity(Intent(context, StunActivity::class.java))
-                                },
-                            )
+            AnimatedContent(
+                targetState = selectedTab,
+                transitionSpec = { AppMotion.fadeThrough() },
+                label = "toolsTabTransition",
+                modifier = Modifier.weight(1f),
+            ) { currentTab ->
+                if (currentTab == 0) {
+                    LazyColumn(
+                        contentPadding = PaddingValues(vertical = 8.dp),
+                    ) {
+                        item {
+                            PrefCategory(titleRes = R.string.tools_network) {
+                                PrefActionRow(
+                                    title = stringResource(R.string.stun_test),
+                                    summary = stringResource(R.string.nat_type_test_summary),
+                                    icon = Icons.Rounded.NetworkPing,
+                                    position = ExpressiveGroupPosition.SINGLE,
+                                    onClick = {
+                                        context.startActivity(Intent(context, StunActivity::class.java))
+                                    },
+                                )
+                            }
                         }
                     }
-                }
-            } else {
-                LazyColumn(
-                    contentPadding = PaddingValues(vertical = 8.dp),
-                ) {
+                } else {
+                    LazyColumn(
+                        contentPadding = PaddingValues(vertical = 8.dp),
+                    ) {
                     item {
                         PrefCategory(titleRes = R.string.backup_summary) {
                             PrefSwitchRow(
@@ -250,6 +258,7 @@ fun ToolsScreen(
                         }
                     }
                 }
+            }
             }
         }
          }

@@ -2,74 +2,366 @@
 
 package io.nekohasekai.sagernet.ui.components
 
-import androidx.compose.material3.SwitchDefaults
-
-import androidx.compose.material3.Switch
-
-import androidx.compose.material.icons.filled.Close
-
-import androidx.compose.material.icons.filled.Check
-
-import androidx.compose.material.icons.rounded.QrCode2
 import android.graphics.Bitmap
+import android.widget.Toast
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LinearWavyProgressIndicator
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.toShape
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ToggleButtonDefaults
+import androidx.compose.material3.WavyProgressIndicatorDefaults
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.MultiFormatWriter
+import kotlinx.coroutines.flow.Flow
 import java.nio.charset.StandardCharsets
+
+@Composable
+fun AppLoadingIndicator(
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+) {
+    val accessibleModifier = modifier.clearAndSetSemantics { contentDescription = "Loading" }
+    if (color == Color.Unspecified) {
+        LoadingIndicator(modifier = accessibleModifier)
+    } else {
+        LoadingIndicator(modifier = accessibleModifier, color = color)
+    }
+}
+
+@Composable
+fun SmallWavyProgress(
+    progress: () -> Float,
+    modifier: Modifier = Modifier,
+) {
+    val density = LocalDensity.current
+    val stroke =
+        remember(density) {
+            Stroke(width = with(density) { 2.5.dp.toPx() }, cap = StrokeCap.Round)
+        }
+    CircularWavyProgressIndicator(
+        progress = progress,
+        modifier = modifier,
+        stroke = stroke,
+        trackStroke = stroke,
+    )
+}
+
+@Composable
+fun WavyLinearProgress(
+    progress: () -> Float,
+    modifier: Modifier = Modifier,
+    color: Color = WavyProgressIndicatorDefaults.indicatorColor,
+    trackColor: Color = WavyProgressIndicatorDefaults.trackColor,
+) {
+    LinearWavyProgressIndicator(
+        progress = progress,
+        modifier = modifier,
+        color = color,
+        trackColor = trackColor,
+    )
+}
+
+@Composable
+fun ExpressivePullToRefreshBox(
+    isRefreshing: Boolean,
+    onRefresh: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    topPadding: Dp = 0.dp,
+    errors: Flow<String>? = null,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    val context = LocalContext.current
+    if (errors != null) {
+        LaunchedEffect(errors) {
+            errors.collect { msg ->
+                Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+    val state = rememberPullToRefreshState()
+    val hapticOnRefresh = hapticClick(block = onRefresh)
+    PullToRefreshBox(
+        isRefreshing = isRefreshing,
+        onRefresh = hapticOnRefresh,
+        modifier = modifier,
+        enabled = enabled,
+        state = state,
+        indicator = {
+            PullToRefreshDefaults.LoadingIndicator(
+                state = state,
+                isRefreshing = isRefreshing,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = topPadding),
+            )
+        },
+        content = content,
+    )
+}
+
+@Composable
+fun ExpressiveToggleChip(
+    selected: Boolean,
+    onClick: () -> Unit,
+    label: String,
+    modifier: Modifier = Modifier,
+    count: Int? = null,
+) {
+    val hapticOnClick = hapticToggle(checked = selected, block = onClick)
+    ToggleButton(
+        checked = selected,
+        onCheckedChange = { hapticOnClick() },
+        modifier = modifier,
+        colors =
+            ToggleButtonDefaults.colors(
+                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                checkedContainerColor = MaterialTheme.colorScheme.primary,
+                checkedContentColor = MaterialTheme.colorScheme.onPrimary,
+            ),
+    ) {
+        if (selected) {
+            Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+            Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+        }
+        Text(label, fontWeight = FontWeight.Bold)
+        if (count != null) {
+            Spacer(Modifier.width(8.dp))
+            CountBadge(
+                count = count,
+                containerColor =
+                    if (selected) {
+                        MaterialTheme.colorScheme.onPrimary
+                    } else {
+                        MaterialTheme.colorScheme.primary
+                    },
+                contentColor =
+                    if (selected) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onPrimary
+                    },
+            )
+        }
+    }
+}
+
+@Composable
+fun AppBadge(
+    modifier: Modifier = Modifier,
+    content: @Composable RowScope.() -> Unit,
+) {
+    Badge(
+        modifier = modifier,
+        containerColor = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        content = content,
+    )
+}
+
+@Composable
+fun AppBadgedBox(
+    count: Int,
+    modifier: Modifier = Modifier,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    var shown by remember { mutableIntStateOf(count) }
+    if (count > 0) shown = count
+    val scale by animateFloatAsState(
+        targetValue = if (count > 0) 1f else 0f,
+        animationSpec = spring(dampingRatio = 0.7f, stiffness = 400f),
+        label = "badge-scale",
+    )
+    BadgedBox(
+        modifier = modifier,
+        badge = {
+            if (scale > 0f) {
+                AppBadge(
+                    Modifier.graphicsLayer {
+                        scaleX = scale
+                        scaleY = scale
+                    },
+                ) {
+                    Text(if (shown > 99) "99+" else shown.toString(), maxLines = 1)
+                }
+            }
+        },
+        content = content,
+    )
+}
+
+@Composable
+fun CountBadge(
+    count: Int,
+    containerColor: Color,
+    contentColor: Color,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier =
+            modifier
+                .defaultMinSize(minWidth = 22.dp, minHeight = 22.dp)
+                .clip(CircleShape)
+                .background(containerColor)
+                .padding(horizontal = 7.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = count.toString(),
+            color = contentColor,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.Bold,
+        )
+    }
+}
+
+@Composable
+fun ExpressiveChip(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    containerColor: Color = MaterialTheme.colorScheme.secondaryContainer,
+    contentColor: Color = MaterialTheme.colorScheme.onSecondaryContainer,
+    leading: (@Composable () -> Unit)? = null,
+    hapticEnabled: Boolean = true,
+) {
+    Button(
+        onClick = if (hapticEnabled) hapticClick(block = onClick) else onClick,
+        modifier = modifier.heightIn(min = ButtonDefaults.ExtraSmallContainerHeight),
+        shapes = ButtonDefaults.shapes(),
+        colors =
+            ButtonDefaults.buttonColors(
+                containerColor = containerColor,
+                contentColor = contentColor,
+            ),
+        contentPadding = ButtonDefaults.ExtraSmallContentPadding,
+    ) {
+        if (leading != null) {
+            leading()
+            Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+        }
+        Text(label, fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+fun RotatingCookieFrame(
+    modifier: Modifier = Modifier,
+    frameSize: Dp = 176.dp,
+    innerSize: Dp = 116.dp,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    val cs = MaterialTheme.colorScheme
+    val spin = rememberInfiniteTransition(label = "cookie-spin")
+    val angle by spin.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(tween(24000, easing = LinearEasing)),
+        label = "cookie-angle",
+    )
+    Box(modifier.size(frameSize), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .graphicsLayer { rotationZ = angle }
+                .clip(MaterialShapes.Cookie12Sided.toShape())
+                .background(cs.primaryContainer),
+        )
+        Box(
+            Modifier
+                .size(innerSize)
+                .clip(MaterialShapes.Cookie9Sided.toShape())
+                .background(cs.primary),
+            contentAlignment = Alignment.Center,
+            content = content,
+        )
+    }
+}
 
 /**
  * Material 3 Expressive segmented card corner shapes for grouped lists.
@@ -145,6 +437,7 @@ fun ExpressiveSurfaceItem(
         } else {
             MaterialTheme.colorScheme.surfaceContainer
         },
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
         label = "expressiveCardColor",
     )
     val performClickHaptic = rememberHapticAction(clickHapticType)
@@ -251,7 +544,10 @@ fun ExpressiveSearchField(
         },
         trailingIcon = {
             if (query.isNotEmpty()) {
-                IconButton(onClick = hapticClick { onQueryChange("") }) {
+                IconButton(
+                    onClick = hapticClick { onQueryChange("") },
+                    shapes = IconButtonDefaults.shapes(),
+                ) {
                     Icon(
                         imageVector = Icons.Rounded.Close,
                         contentDescription = null,
@@ -393,7 +689,7 @@ fun ExpressiveEmptyState(
             Spacer(modifier = Modifier.height(20.dp))
             Button(
                 onClick = hapticClick(block = onAction),
-                shape = CircleShape,
+                shapes = ButtonDefaults.shapes(),
             ) {
                 Text(actionLabel)
             }
@@ -471,7 +767,6 @@ private fun generateQrBitmap(content: String, sizePx: Int): Bitmap? {
         null
     }
 }
-
 
 @Composable
 fun ExpressiveSwitch(
