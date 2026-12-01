@@ -796,7 +796,6 @@ fun ConfigurationScreen(
             ExpressiveEmptyState(
                 icon = Icons.Rounded.Router,
                 title = stringResource(R.string.no_proxies_found),
-                subtitle = stringResource(R.string.add_profile),
                 actionLabel = if (!selectMode) stringResource(R.string.add_profile) else null,
                 onAction = if (!selectMode) { { showAddMenu = true } } else null,
                 modifier = Modifier
@@ -913,7 +912,6 @@ fun ConfigurationScreen(
                         ExpressiveEmptyState(
                             icon = Icons.Rounded.Router,
                             title = stringResource(R.string.no_proxies_found),
-                            subtitle = stringResource(R.string.add_profile),
                             actionLabel = if (!selectMode) stringResource(R.string.add_profile) else null,
                             onAction = if (!selectMode) { { showAddMenu = true } } else null,
                             modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
