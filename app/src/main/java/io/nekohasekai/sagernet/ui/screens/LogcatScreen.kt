@@ -26,6 +26,7 @@ import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -50,7 +51,9 @@ import io.nekohasekai.sagernet.ktx.readableMessage
 import io.nekohasekai.sagernet.ktx.runOnDefaultDispatcher
 import io.nekohasekai.sagernet.ui.components.ExpressiveSearchField
 import io.nekohasekai.sagernet.ui.components.AppMotion
+import io.nekohasekai.sagernet.ui.components.BlurContentBox
 import io.nekohasekai.sagernet.ui.components.FloatingTopBar
+import io.nekohasekai.sagernet.ui.components.contentTopPadding
 import io.nekohasekai.sagernet.ui.components.LocalBottomInset
 import io.nekohasekai.sagernet.ui.components.floatingTopBarSpace
 import io.nekohasekai.sagernet.ui.components.rememberBlurBackdrop
@@ -95,20 +98,54 @@ fun LogcatScreen(
         else logLines.filter { it.contains(filterQuery, ignoreCase = true) }
     }
 
-    val topInset = floatingTopBarSpace()
-    val bottomInset = LocalBottomInset.current
-
+    val parentBottomInset = LocalBottomInset.current
     val topBackdrop = rememberBlurBackdrop()
-    Box(modifier = Modifier.fillMaxSize()) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .blurBackdropSource(topBackdrop),
+
+    Scaffold(
+        containerColor = Color.Transparent,
+        topBar = {
+            FloatingTopBar(
+                backdrop = topBackdrop,
+                title = stringResource(R.string.menu_log),
+                onBack = onBack,
+                actions = {
+                    IconButton(onClick = hapticClick { reloadLogs() }) {
+                        Icon(Icons.Rounded.Refresh, contentDescription = "Refresh")
+                    }
+                    IconButton(onClick = hapticClick {
+                        runOnDefaultDispatcher {
+                            SendLog.sendLog(context, "MeowBox")
+                        }
+                    }) {
+                        Icon(Icons.Rounded.Share, contentDescription = "Send Log")
+                    }
+                    IconButton(onClick = hapticClick {
+                        runOnDefaultDispatcher {
+                            try {
+                                Libcore.nekoLogClear()
+                                Runtime.getRuntime().exec("/system/bin/logcat -c")
+                                onMainDispatcher { logLines = emptyList() }
+                            } catch (e: Exception) {
+                                onMainDispatcher { onShowMessage(e.readableMessage) }
+                            }
+                        }
+                    }) {
+                        Icon(Icons.Rounded.DeleteSweep, contentDescription = "Clear")
+                    }
+                },
+            )
+        },
+    ) { pad ->
+        BlurContentBox(
+            pad = pad,
+            backdrop = topBackdrop,
+            overrideBottomInset = parentBottomInset,
         ) {
+        val bottomInset = LocalBottomInset.current
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(top = topInset + 12.dp, bottom = bottomInset + 12.dp),
+                .padding(top = contentTopPadding(), bottom = bottomInset + 12.dp),
         ) {
             ExpressiveSearchField(
                 query = filterQuery,
@@ -165,38 +202,6 @@ fun LogcatScreen(
             }
             }
         }
-         }
-
-        FloatingTopBar(
-            backdrop = topBackdrop,
-            title = stringResource(R.string.menu_log),
-            onBack = onBack,
-            actions = {
-                IconButton(onClick = hapticClick { reloadLogs() }) {
-                    Icon(Icons.Rounded.Refresh, contentDescription = "Refresh")
-                }
-                IconButton(onClick = hapticClick {
-                    runOnDefaultDispatcher {
-                        SendLog.sendLog(context, "MeowBox")
-                    }
-                }) {
-                    Icon(Icons.Rounded.Share, contentDescription = "Send Log")
-                }
-                IconButton(onClick = hapticClick {
-                    runOnDefaultDispatcher {
-                        try {
-                            Libcore.nekoLogClear()
-                            Runtime.getRuntime().exec("/system/bin/logcat -c")
-                            onMainDispatcher { logLines = emptyList() }
-                        } catch (e: Exception) {
-                            onMainDispatcher { onShowMessage(e.readableMessage) }
-                        }
-                    }
-                }) {
-                    Icon(Icons.Rounded.DeleteSweep, contentDescription = "Clear")
-                }
-            },
-            modifier = Modifier.align(Alignment.TopCenter),
-        )
+        }
     }
 }

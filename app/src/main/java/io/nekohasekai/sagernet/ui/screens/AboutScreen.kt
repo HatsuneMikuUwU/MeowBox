@@ -54,6 +54,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.toShape
@@ -87,7 +88,9 @@ import io.nekohasekai.sagernet.ktx.launchCustomTab
 import io.nekohasekai.sagernet.plugin.PluginManager.loadString
 import io.nekohasekai.sagernet.ui.components.AppMotion
 import io.nekohasekai.sagernet.ui.components.RotatingCookieFrame
+import io.nekohasekai.sagernet.ui.components.BlurContentBox
 import io.nekohasekai.sagernet.ui.components.FloatingTopBar
+import io.nekohasekai.sagernet.ui.components.LocalTopInset
 import io.nekohasekai.sagernet.ui.components.LocalBottomInset
 import io.nekohasekai.sagernet.ui.components.blurBackdropSource
 import io.nekohasekai.sagernet.ui.components.floatingTopBarSpace
@@ -194,17 +197,27 @@ fun AboutScreen(
         )
     }
 
-    val topInset = floatingTopBarSpace()
-    val bottomInset = LocalBottomInset.current
+    val parentBottomInset = LocalBottomInset.current
     val topBackdrop = rememberBlurBackdrop()
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .blurBackdropSource(topBackdrop),
+    Scaffold(
+        containerColor = Color.Transparent,
+        topBar = {
+            FloatingTopBar(
+                backdrop = topBackdrop,
+                title = stringResource(R.string.menu_about),
+                onBack = onBack,
+            )
+        },
+    ) { pad ->
+        BlurContentBox(
+            pad = pad,
+            backdrop = topBackdrop,
             contentAlignment = Alignment.TopCenter,
+            overrideBottomInset = parentBottomInset,
         ) {
+            val topInset = LocalTopInset.current
+            val bottomInset = LocalBottomInset.current
             Column(
                 modifier = Modifier
                     .widthIn(max = 640.dp)
@@ -258,13 +271,6 @@ fun AboutScreen(
                 Spacer(Modifier.height(24.dp + bottomInset))
             }
         }
-
-        FloatingTopBar(
-            backdrop = topBackdrop,
-            title = stringResource(R.string.menu_about),
-            onBack = onBack,
-            modifier = Modifier.align(Alignment.TopCenter),
-        )
     }
 }
 

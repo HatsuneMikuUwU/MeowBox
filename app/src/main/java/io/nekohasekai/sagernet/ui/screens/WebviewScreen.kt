@@ -29,6 +29,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -69,7 +70,6 @@ fun WebviewScreen(
     var mainFrameError by remember { mutableStateOf<String?>(null) }
     var reloadNonce by remember { mutableIntStateOf(0) }
 
-    val topInset = floatingTopBarSpace()
     val bottomInset = LocalBottomInset.current
     val isLocalController = remember(currentUrl) {
         currentUrl.contains("127.0.0.1:9090") || currentUrl.contains("localhost:9090")
@@ -103,11 +103,32 @@ fun WebviewScreen(
         }
     }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
-    ) {
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            FloatingTopBar(
+                backdrop = null,
+                title = null,
+                onBack = onBack,
+                actions = {
+                    IconButton(onClick = hapticClick {
+                        mainFrameError = null
+                        reloadNonce++
+                    }) {
+                        Icon(Icons.Rounded.Refresh, contentDescription = stringResource(R.string.dashboard_retry))
+                    }
+                    IconButton(onClick = hapticClick { showCleanupDialog = true }) {
+                        Icon(Icons.Rounded.CleaningServices, contentDescription = stringResource(R.string.webview_cleanup))
+                    }
+                    IconButton(onClick = hapticClick { showUrlDialog = true }) {
+                        Icon(Icons.Rounded.Link, contentDescription = stringResource(R.string.set_panel_url))
+                    }
+                },
+            )
+        },
+    ) { pad ->
+        val topInset = pad.calculateTopPadding()
+        Box(modifier = Modifier.fillMaxSize()) {
         if (showDisconnected) {
             ExpressiveEmptyState(
                 icon = Icons.Rounded.CloudOff,
@@ -193,26 +214,7 @@ fun WebviewScreen(
             }
         }
 
-        FloatingTopBar(
-            backdrop = null,
-            title = null,
-            onBack = onBack,
-            actions = {
-                IconButton(onClick = hapticClick {
-                    mainFrameError = null
-                    reloadNonce++
-                }) {
-                    Icon(Icons.Rounded.Refresh, contentDescription = stringResource(R.string.dashboard_retry))
-                }
-                IconButton(onClick = hapticClick { showCleanupDialog = true }) {
-                    Icon(Icons.Rounded.CleaningServices, contentDescription = stringResource(R.string.webview_cleanup))
-                }
-                IconButton(onClick = hapticClick { showUrlDialog = true }) {
-                    Icon(Icons.Rounded.Link, contentDescription = stringResource(R.string.set_panel_url))
-                }
-            },
-            modifier = Modifier.align(Alignment.TopCenter),
-        )
+        }
     }
 
     if (showUrlDialog) {

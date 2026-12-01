@@ -69,6 +69,15 @@ object AppMotion {
             sizeTransform = SizeTransform(clip = false),
         )
 
+    fun pop(m: MotionScheme): ContentTransform =
+        ContentTransform(
+            fadeIn(m.defaultEffectsSpec<Float>()) +
+                scaleIn(m.defaultSpatialSpec<Float>(), initialScale = FADE_THROUGH_START_SCALE),
+            fadeOut(m.fastEffectsSpec<Float>()) +
+                scaleOut(m.fastSpatialSpec<Float>(), targetScale = FADE_THROUGH_START_SCALE),
+            sizeTransform = SizeTransform(clip = false),
+        )
+
     fun sharedAxisXEnter(
         forward: Boolean,
         slidePx: Int,

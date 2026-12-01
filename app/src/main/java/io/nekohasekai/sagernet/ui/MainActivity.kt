@@ -790,7 +790,7 @@ class MainActivity : ThemedActivity(),
                     }
                     AnimatedContent(
                         targetState = fabIconState,
-                        transitionSpec = { AppMotion.popEnter() togetherWith AppMotion.popExit() },
+                        transitionSpec = { AppMotion.pop(motionScheme) },
                         label = "dockFabIcon",
                     ) { iconState ->
                         when (iconState) {

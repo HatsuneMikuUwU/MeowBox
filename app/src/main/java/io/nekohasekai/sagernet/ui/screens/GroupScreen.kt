@@ -42,6 +42,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -69,7 +70,10 @@ import io.nekohasekai.sagernet.group.GroupUpdater
 import io.nekohasekai.sagernet.ktx.runOnDefaultDispatcher
 import io.nekohasekai.sagernet.ui.GroupSettingsActivity
 import io.nekohasekai.sagernet.ui.components.ExpressiveEmptyState
+import io.nekohasekai.sagernet.ui.components.BlurContentBox
 import io.nekohasekai.sagernet.ui.components.FloatingTopBar
+import io.nekohasekai.sagernet.ui.components.LocalTopInset
+import io.nekohasekai.sagernet.ui.components.contentTopPadding
 import io.nekohasekai.sagernet.ui.components.LocalBottomInset
 import io.nekohasekai.sagernet.ui.components.floatingTopBarSpace
 import io.nekohasekai.sagernet.ui.components.rememberBlurBackdrop
@@ -151,16 +155,35 @@ fun GroupScreen(
         onDispose { GroupManager.removeListener(listener) }
     }
 
-    val topInset = floatingTopBarSpace()
-    val bottomInset = LocalBottomInset.current
-
+    val parentBottomInset = LocalBottomInset.current
     val topBackdrop = rememberBlurBackdrop()
-    Box(modifier = Modifier.fillMaxSize()) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .blurBackdropSource(topBackdrop),
+
+    Scaffold(
+        containerColor = Color.Transparent,
+        topBar = {
+            FloatingTopBar(
+                backdrop = topBackdrop,
+                title = null,
+                actions = {
+                    IconButton(onClick = hapticClick { showUpdateAllDialog = true }) {
+                        Icon(Icons.Rounded.Sync, contentDescription = stringResource(R.string.update_all_subscription))
+                    }
+                    IconButton(onClick = hapticClick {
+                        context.startActivity(Intent(context, GroupSettingsActivity::class.java))
+                    }) {
+                        Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.group_create))
+                    }
+                },
+            )
+        },
+    ) { pad ->
+        BlurContentBox(
+            pad = pad,
+            backdrop = topBackdrop,
+            overrideBottomInset = parentBottomInset,
         ) {
+        val topInset = LocalTopInset.current
+        val bottomInset = LocalBottomInset.current
         if (groups.isEmpty()) {
             ExpressiveEmptyState(
                 icon = Icons.Rounded.FolderCopy,
@@ -201,7 +224,7 @@ fun GroupScreen(
                 contentPadding = PaddingValues(
                     start = 16.dp,
                     end = 16.dp,
-                    top = topInset + 12.dp,
+                    top = contentTopPadding(),
                     bottom = bottomInset + 16.dp,
                 ),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -277,24 +300,7 @@ fun GroupScreen(
                 }
             }
         }
-
         }
-
-        FloatingTopBar(
-            backdrop = topBackdrop,
-            title = null,
-            actions = {
-                IconButton(onClick = hapticClick { showUpdateAllDialog = true }) {
-                    Icon(Icons.Rounded.Sync, contentDescription = stringResource(R.string.update_all_subscription))
-                }
-                IconButton(onClick = hapticClick {
-                    context.startActivity(Intent(context, GroupSettingsActivity::class.java))
-                }) {
-                    Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.group_create))
-                }
-            },
-            modifier = Modifier.align(Alignment.TopCenter),
-        )
     }
 
     if (showUpdateAllDialog) {

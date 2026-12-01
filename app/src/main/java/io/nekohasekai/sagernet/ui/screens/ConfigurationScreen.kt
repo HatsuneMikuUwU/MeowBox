@@ -68,6 +68,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -114,7 +115,10 @@ import io.nekohasekai.sagernet.ui.components.ExpressiveEmptyState
 import io.nekohasekai.sagernet.ui.components.ExpressiveGroupPosition
 import io.nekohasekai.sagernet.ui.components.ExpressivePillBadge
 import io.nekohasekai.sagernet.ui.components.FloatingSearchBar
+import io.nekohasekai.sagernet.ui.components.BlurContentBox
 import io.nekohasekai.sagernet.ui.components.FloatingTopBar
+import io.nekohasekai.sagernet.ui.components.LocalTopInset
+import io.nekohasekai.sagernet.ui.components.contentTopPadding
 import io.nekohasekai.sagernet.ui.components.LocalBottomInset
 import io.nekohasekai.sagernet.ui.components.floatingTopBarSpace
 import io.nekohasekai.sagernet.ui.components.rememberBlurBackdrop
@@ -404,195 +408,12 @@ fun ConfigurationScreen(
         }
     }
 
-    val topInset = floatingTopBarSpace()
-    val bottomInset = LocalBottomInset.current
-
+    val parentBottomInset = LocalBottomInset.current
     val topBackdrop = rememberBlurBackdrop()
-    Box(modifier = Modifier.fillMaxSize()) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .blurBackdropSource(topBackdrop),
-        ) {
-        if (filteredProfiles.isEmpty() && groups.size <= 1) {
-            ExpressiveEmptyState(
-                icon = Icons.Rounded.Router,
-                title = stringResource(R.string.no_proxies_found),
-                subtitle = stringResource(R.string.add_profile),
-                actionLabel = if (!selectMode) stringResource(R.string.add_profile) else null,
-                onAction = if (!selectMode) { { showAddMenu = true } } else null,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(top = topInset, bottom = bottomInset),
-            )
-        } else {
-            val listState = rememberLazyListState()
-            val canReorderProfiles = !selectMode && searchQuery.isBlank() && filteredProfiles.size > 1
-            val dragDropState = rememberDragDropState(
-                listState = listState,
-                headerCount = if (groups.size > 1) 1 else 0,
-                onMove = { fromIndex, toIndex ->
-                    if (canReorderProfiles) {
-                        profiles = profiles.moveItem(fromIndex, toIndex)
-                    }
-                },
-                onDragEnd = {
-                    if (canReorderProfiles) {
-                        val reordered = profiles.toList()
-                        val activeGroup = groups.firstOrNull { it.id == selectedGroupId }
-                        runOnDefaultDispatcher {
-                            reordered.forEachIndexed { idx, entity ->
-                                entity.userOrder = (idx + 1).toLong()
-                            }
-                            if (activeGroup != null && activeGroup.order != GroupOrder.ORIGIN) {
-                                activeGroup.order = GroupOrder.ORIGIN
-                                SagerDatabase.groupDao.updateGroup(activeGroup)
-                            }
-                            SagerDatabase.proxyDao.updateProxy(reordered)
-                        }
-                    }
-                },
-            )
-            LazyColumn(
-                state = listState,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .dragContainer(dragDropState, enabled = canReorderProfiles),
-                contentPadding = PaddingValues(
-                    start = 16.dp,
-                    end = 16.dp,
-                    top = topInset + 12.dp,
-                    bottom = bottomInset + 16.dp,
-                ),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                if (groups.size > 1) {
-                    item(key = "group-chips") {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .horizontalScroll(rememberScrollState())
-                                .padding(bottom = 8.dp),
-                            horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
-                        ) {
-                            groups.forEachIndexed { index, group ->
-                                val selected = group.id == selectedGroupId
-                                val shapes = when (index) {
-                                    0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-                                    groups.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-                                    else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-                                }
-                                ToggleButton(
-                                    checked = selected,
-                                    onCheckedChange = hapticBooleanChange {
-                                        selectedGroupId = group.id
-                                        DataStore.selectedGroup = group.id
-                                    },
-                                    shapes = shapes,
-                                    colors = ToggleButtonDefaults.colors(
-                                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                        checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    ),
-                                ) {
-                                    val count = if (selected) profiles.size.toLong() else (groupCounts[group.id] ?: 0L)
-                                    Text(
-                                        text = group.displayName(),
-                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                        maxLines = 1,
-                                    )
-                                    Spacer(modifier = Modifier.width(6.dp))
-                                    Surface(
-                                        shape = CircleShape,
-                                        color = if (selected) {
-                                            MaterialTheme.colorScheme.primary.copy(alpha = 0.20f)
-                                        } else {
-                                            MaterialTheme.colorScheme.surfaceContainerHighest
-                                        },
-                                    ) {
-                                        Text(
-                                            text = count.toString(),
-                                            style = MaterialTheme.typography.labelSmall,
-                                            fontWeight = FontWeight.SemiBold,
-                                            color = if (selected) {
-                                                MaterialTheme.colorScheme.onPrimaryContainer
-                                            } else {
-                                                MaterialTheme.colorScheme.onSurfaceVariant
-                                            },
-                                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                            maxLines = 1,
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
 
-                if (filteredProfiles.isEmpty()) {
-                    item(key = "empty-profiles") {
-                        ExpressiveEmptyState(
-                            icon = Icons.Rounded.Router,
-                            title = stringResource(R.string.no_proxies_found),
-                            subtitle = stringResource(R.string.add_profile),
-                            actionLabel = if (!selectMode) stringResource(R.string.add_profile) else null,
-                            onAction = if (!selectMode) { { showAddMenu = true } } else null,
-                            modifier = Modifier.fillParentMaxHeight(0.7f),
-                        )
-                    }
-                } else {
-                    itemsIndexed(filteredProfiles, key = { _, p -> p.id }) { index, entity ->
-                        val position = when {
-                            filteredProfiles.size == 1 -> ExpressiveGroupPosition.SINGLE
-                            index == 0 -> ExpressiveGroupPosition.TOP
-                            index == filteredProfiles.lastIndex -> ExpressiveGroupPosition.BOTTOM
-                            else -> ExpressiveGroupPosition.MIDDLE
-                        }
-                        val isSelected = entity.id == selectedProxyId
-                        DraggableItem(dragDropState = dragDropState, index = index) { _ ->
-                        ProfileExpressiveCard(
-                            entity = entity,
-                            profileName = entity.displayName(),
-                            profileAddress = entity.displayAddress(),
-                            selected = isSelected,
-                            position = position,
-                            selectMode = selectMode,
-                            onSelect = {
-                                if (selectMode) {
-                                    onProfileSelected?.invoke(entity)
-                                } else {
-                                    val oldId = DataStore.selectedProxy
-                                    DataStore.selectedProxy = entity.id
-                                    selectedProxyId = entity.id
-                                    if (DataStore.serviceState.canStop && oldId != entity.id) {
-                                        SagerNet.reloadService()
-                                    }
-                                }
-                            },
-                            onEdit = { context.startActivity(entity.settingIntent(context, false)) },
-                            onShareQr = { qrDialogData = entity.displayName() to entity.toStdLink() },
-                            onCopyLink = {
-                                SagerNet.trySetPrimaryClip(entity.toStdLink())
-                                onShowMessage(context.getString(R.string.copy_success))
-                            },
-                            onDuplicate = {
-                                runOnDefaultDispatcher {
-                                    ProfileManager.createProfile(entity.groupId, entity.requireBean())
-                                }
-                            },
-                            onDelete = {
-                                deleteConfirmEntity = entity
-                            },
-                        )
-                        }
-                    }
-                }
-            }
-        }
-
-        }
-
+    Scaffold(
+        containerColor = Color.Transparent,
+        topBar = {
         BackHandler(enabled = searchActive) {
             searchActive = false
             searchQuery = ""
@@ -602,7 +423,6 @@ fun ConfigurationScreen(
             targetState = searchActive,
             transitionSpec = { AppMotion.fadeThrough() },
             label = "configTopBarMode",
-            modifier = Modifier.align(Alignment.TopCenter),
         ) { searching ->
             if (searching) {
                 FloatingSearchBar(
@@ -963,6 +783,194 @@ fun ConfigurationScreen(
                 )
             }
         }
+        },
+    ) { pad ->
+        BlurContentBox(
+            pad = pad,
+            backdrop = topBackdrop,
+            overrideBottomInset = parentBottomInset,
+        ) {
+        val topInset = LocalTopInset.current
+        val bottomInset = LocalBottomInset.current
+        if (filteredProfiles.isEmpty() && groups.size <= 1) {
+            ExpressiveEmptyState(
+                icon = Icons.Rounded.Router,
+                title = stringResource(R.string.no_proxies_found),
+                subtitle = stringResource(R.string.add_profile),
+                actionLabel = if (!selectMode) stringResource(R.string.add_profile) else null,
+                onAction = if (!selectMode) { { showAddMenu = true } } else null,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(top = topInset, bottom = bottomInset),
+            )
+        } else {
+            val listState = rememberLazyListState()
+            val canReorderProfiles = !selectMode && searchQuery.isBlank() && filteredProfiles.size > 1
+            val dragDropState = rememberDragDropState(
+                listState = listState,
+                headerCount = if (groups.size > 1) 1 else 0,
+                onMove = { fromIndex, toIndex ->
+                    if (canReorderProfiles) {
+                        profiles = profiles.moveItem(fromIndex, toIndex)
+                    }
+                },
+                onDragEnd = {
+                    if (canReorderProfiles) {
+                        val reordered = profiles.toList()
+                        val activeGroup = groups.firstOrNull { it.id == selectedGroupId }
+                        runOnDefaultDispatcher {
+                            reordered.forEachIndexed { idx, entity ->
+                                entity.userOrder = (idx + 1).toLong()
+                            }
+                            if (activeGroup != null && activeGroup.order != GroupOrder.ORIGIN) {
+                                activeGroup.order = GroupOrder.ORIGIN
+                                SagerDatabase.groupDao.updateGroup(activeGroup)
+                            }
+                            SagerDatabase.proxyDao.updateProxy(reordered)
+                        }
+                    }
+                },
+            )
+            LazyColumn(
+                state = listState,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .dragContainer(dragDropState, enabled = canReorderProfiles),
+                contentPadding = PaddingValues(
+                    start = 16.dp,
+                    end = 16.dp,
+                    top = contentTopPadding(),
+                    bottom = bottomInset + 16.dp,
+                ),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                if (groups.size > 1) {
+                    item(key = "group-chips") {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(rememberScrollState())
+                                .padding(bottom = 8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+                        ) {
+                            groups.forEachIndexed { index, group ->
+                                val selected = group.id == selectedGroupId
+                                val shapes = when (index) {
+                                    0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                                    groups.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                                    else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                                }
+                                ToggleButton(
+                                    checked = selected,
+                                    onCheckedChange = hapticBooleanChange {
+                                        selectedGroupId = group.id
+                                        DataStore.selectedGroup = group.id
+                                    },
+                                    shapes = shapes,
+                                    colors = ToggleButtonDefaults.colors(
+                                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                        checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    ),
+                                ) {
+                                    val count = if (selected) profiles.size.toLong() else (groupCounts[group.id] ?: 0L)
+                                    Text(
+                                        text = group.displayName(),
+                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                        maxLines = 1,
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Surface(
+                                        shape = CircleShape,
+                                        color = if (selected) {
+                                            MaterialTheme.colorScheme.primary.copy(alpha = 0.20f)
+                                        } else {
+                                            MaterialTheme.colorScheme.surfaceContainerHighest
+                                        },
+                                    ) {
+                                        Text(
+                                            text = count.toString(),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = if (selected) {
+                                                MaterialTheme.colorScheme.onPrimaryContainer
+                                            } else {
+                                                MaterialTheme.colorScheme.onSurfaceVariant
+                                            },
+                                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                            maxLines = 1,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if (filteredProfiles.isEmpty()) {
+                    item(key = "empty-profiles") {
+                        ExpressiveEmptyState(
+                            icon = Icons.Rounded.Router,
+                            title = stringResource(R.string.no_proxies_found),
+                            subtitle = stringResource(R.string.add_profile),
+                            actionLabel = if (!selectMode) stringResource(R.string.add_profile) else null,
+                            onAction = if (!selectMode) { { showAddMenu = true } } else null,
+                            modifier = Modifier.fillParentMaxHeight(0.7f),
+                        )
+                    }
+                } else {
+                    itemsIndexed(filteredProfiles, key = { _, p -> p.id }) { index, entity ->
+                        val position = when {
+                            filteredProfiles.size == 1 -> ExpressiveGroupPosition.SINGLE
+                            index == 0 -> ExpressiveGroupPosition.TOP
+                            index == filteredProfiles.lastIndex -> ExpressiveGroupPosition.BOTTOM
+                            else -> ExpressiveGroupPosition.MIDDLE
+                        }
+                        val isSelected = entity.id == selectedProxyId
+                        DraggableItem(dragDropState = dragDropState, index = index) { _ ->
+                        ProfileExpressiveCard(
+                            entity = entity,
+                            profileName = entity.displayName(),
+                            profileAddress = entity.displayAddress(),
+                            selected = isSelected,
+                            position = position,
+                            selectMode = selectMode,
+                            onSelect = {
+                                if (selectMode) {
+                                    onProfileSelected?.invoke(entity)
+                                } else {
+                                    val oldId = DataStore.selectedProxy
+                                    DataStore.selectedProxy = entity.id
+                                    selectedProxyId = entity.id
+                                    if (DataStore.serviceState.canStop && oldId != entity.id) {
+                                        SagerNet.reloadService()
+                                    }
+                                }
+                            },
+                            onEdit = { context.startActivity(entity.settingIntent(context, false)) },
+                            onShareQr = { qrDialogData = entity.displayName() to entity.toStdLink() },
+                            onCopyLink = {
+                                SagerNet.trySetPrimaryClip(entity.toStdLink())
+                                onShowMessage(context.getString(R.string.copy_success))
+                            },
+                            onDuplicate = {
+                                runOnDefaultDispatcher {
+                                    ProfileManager.createProfile(entity.groupId, entity.requireBean())
+                                }
+                            },
+                            onDelete = {
+                                deleteConfirmEntity = entity
+                            },
+                        )
+                        }
+                    }
+                }
+            }
+        }
+
+        }
+
     }
 
     qrDialogData?.let { (title, link) ->

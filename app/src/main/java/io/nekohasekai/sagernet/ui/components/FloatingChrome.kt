@@ -10,6 +10,8 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
@@ -140,6 +142,42 @@ val FloatingTabBarMargin = 12.dp
 
 val LocalTopInset = compositionLocalOf { 0.dp }
 val LocalBottomInset = compositionLocalOf { 0.dp }
+
+/**
+ * Exact AnimeX-style blur & inset container used inside `Scaffold(topBar = { FloatingTopBar(...) })`.
+ * Because `Scaffold` measures `topBar` before laying out content in the same SubcomposeLayout pass,
+ * `pad.calculateTopPadding()` is always exact on Frame 1 — preventing any blink behind the floating bar.
+ */
+@Composable
+fun BlurContentBox(
+    pad: PaddingValues,
+    backdrop: LayerBackdrop?,
+    modifier: Modifier = Modifier,
+    contentAlignment: Alignment = Alignment.TopStart,
+    overrideBottomInset: Dp? = null,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    val bottomInset = overrideBottomInset ?: pad.calculateBottomPadding()
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .blurBackdropSource(backdrop),
+        contentAlignment = contentAlignment,
+    ) {
+        CompositionLocalProvider(
+            LocalTopInset provides pad.calculateTopPadding(),
+            LocalBottomInset provides bottomInset,
+        ) {
+            content()
+        }
+    }
+}
+
+@Composable
+fun contentTopPadding(): Dp {
+    val inset = LocalTopInset.current
+    return if (inset > 0.dp) inset + 12.dp else 8.dp
+}
 val LocalBlurBackdrop = compositionLocalOf<LayerBackdrop?> { null }
 val LocalEditorListState = compositionLocalOf<LazyListState?> { null }
 val LocalEditorContentPadding = compositionLocalOf<PaddingValues?> { null }

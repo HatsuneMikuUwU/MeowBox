@@ -348,9 +348,10 @@ class AssetsActivity : ThemedActivity() {
                     title = stringResource(R.string.route_manage_assets),
                     onBack = { finish() },
                     actions = {
+                        val motionScheme = MaterialTheme.motionScheme
                         AnimatedContent(
                             targetState = updating,
-                            transitionSpec = { AppMotion.popEnter() togetherWith AppMotion.popExit() },
+                            transitionSpec = { AppMotion.pop(motionScheme) },
                             label = "assetsUpdatingIcon",
                         ) { isUpdating ->
                             if (isUpdating) {

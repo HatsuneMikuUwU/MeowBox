@@ -5,6 +5,8 @@ import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.compose.setContent
+import android.graphics.Color as AndroidColor
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
@@ -29,6 +31,7 @@ import io.nekohasekai.sagernet.ui.background.LocalAnimatedBackgroundActive
 import io.nekohasekai.sagernet.ui.background.rememberActiveBackground
 import io.nekohasekai.sagernet.ui.components.AppMotion
 import io.nekohasekai.sagernet.ui.theme.Appearance
+import io.nekohasekai.sagernet.ui.theme.ThemeMode
 import io.nekohasekai.sagernet.ui.theme.MeowBoxTheme
 import io.nekohasekai.sagernet.ui.theme.UiScaled
 import io.nekohasekai.sagernet.R
@@ -70,7 +73,22 @@ abstract class ThemedActivity : AppCompatActivity() {
         applyPrivacyMode(DataStore.privacyMode)
         super.onCreate(savedInstanceState)
         if (!isDialog) {
-            enableEdgeToEdge()
+            val systemNight =
+                (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+                    Configuration.UI_MODE_NIGHT_YES
+            val startDark =
+                when (Appearance.settings.value.mode) {
+                    ThemeMode.SYSTEM -> systemNight
+                    ThemeMode.LIGHT -> false
+                    ThemeMode.DARK -> true
+                }
+            enableEdgeToEdge(
+                statusBarStyle = SystemBarStyle.auto(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT) { startDark },
+                navigationBarStyle = SystemBarStyle.auto(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT) { startDark },
+            )
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                window.isNavigationBarContrastEnforced = false
+            }
             if (this !is MainActivity) {
                 applySharedAxisOpenTransition()
             }

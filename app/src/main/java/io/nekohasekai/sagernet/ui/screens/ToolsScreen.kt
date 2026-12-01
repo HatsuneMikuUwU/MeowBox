@@ -31,6 +31,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -39,6 +40,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -54,7 +56,9 @@ import io.nekohasekai.sagernet.ktx.runOnDefaultDispatcher
 import io.nekohasekai.sagernet.ui.StunActivity
 import io.nekohasekai.sagernet.ui.WebDAVSettingsActivity
 import io.nekohasekai.sagernet.ui.components.ExpressiveGroupPosition
+import io.nekohasekai.sagernet.ui.components.BlurContentBox
 import io.nekohasekai.sagernet.ui.components.FloatingTopBar
+import io.nekohasekai.sagernet.ui.components.contentTopPadding
 import io.nekohasekai.sagernet.ui.components.LocalBottomInset
 import io.nekohasekai.sagernet.ui.components.floatingTopBarSpace
 import io.nekohasekai.sagernet.ui.components.rememberBlurBackdrop
@@ -127,20 +131,29 @@ fun ToolsScreen(
         }
     }
 
-    val topInset = floatingTopBarSpace()
-    val bottomInset = LocalBottomInset.current
-
+    val parentBottomInset = LocalBottomInset.current
     val topBackdrop = rememberBlurBackdrop()
-    Box(modifier = Modifier.fillMaxSize()) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .blurBackdropSource(topBackdrop),
+
+    Scaffold(
+        containerColor = Color.Transparent,
+        topBar = {
+            FloatingTopBar(
+                backdrop = topBackdrop,
+                title = stringResource(R.string.menu_tools),
+                onBack = onBack,
+            )
+        },
+    ) { pad ->
+        BlurContentBox(
+            pad = pad,
+            backdrop = topBackdrop,
+            overrideBottomInset = parentBottomInset,
         ) {
+        val bottomInset = LocalBottomInset.current
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(top = topInset + 12.dp),
+                .padding(top = contentTopPadding()),
         ) {
             val tabs = listOf(
                 stringResource(R.string.tools_network),
@@ -261,13 +274,6 @@ fun ToolsScreen(
             }
             }
         }
-         }
-
-        FloatingTopBar(
-            backdrop = topBackdrop,
-            title = stringResource(R.string.menu_tools),
-            onBack = onBack,
-            modifier = Modifier.align(Alignment.TopCenter),
-        )
+        }
     }
 }

@@ -33,6 +33,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -59,7 +60,10 @@ import io.nekohasekai.sagernet.ktx.runOnDefaultDispatcher
 import io.nekohasekai.sagernet.ui.AssetsActivity
 import io.nekohasekai.sagernet.ui.RouteSettingsActivity
 import io.nekohasekai.sagernet.ui.components.ExpressiveEmptyState
+import io.nekohasekai.sagernet.ui.components.BlurContentBox
 import io.nekohasekai.sagernet.ui.components.FloatingTopBar
+import io.nekohasekai.sagernet.ui.components.LocalTopInset
+import io.nekohasekai.sagernet.ui.components.contentTopPadding
 import io.nekohasekai.sagernet.ui.components.LocalBottomInset
 import io.nekohasekai.sagernet.ui.components.floatingTopBarSpace
 import io.nekohasekai.sagernet.ui.components.rememberBlurBackdrop
@@ -104,16 +108,40 @@ fun RouteScreen(
         onDispose { ProfileManager.removeListener(listener) }
     }
 
-    val topInset = floatingTopBarSpace()
-    val bottomInset = LocalBottomInset.current
-
+    val parentBottomInset = LocalBottomInset.current
     val topBackdrop = rememberBlurBackdrop()
-    Box(modifier = Modifier.fillMaxSize()) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .blurBackdropSource(topBackdrop),
+
+    Scaffold(
+        containerColor = Color.Transparent,
+        topBar = {
+            FloatingTopBar(
+                backdrop = topBackdrop,
+                title = null,
+                actions = {
+                    IconButton(onClick = hapticClick {
+                        context.startActivity(Intent(context, AssetsActivity::class.java))
+                    }) {
+                        Icon(Icons.Rounded.FolderZip, contentDescription = stringResource(R.string.route_manage_assets))
+                    }
+                    IconButton(onClick = hapticClick { showResetDialog = true }) {
+                        Icon(Icons.Rounded.RestartAlt, contentDescription = stringResource(R.string.route_reset))
+                    }
+                    IconButton(onClick = hapticClick {
+                        context.startActivity(Intent(context, RouteSettingsActivity::class.java))
+                    }) {
+                        Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.route_add))
+                    }
+                },
+            )
+        },
+    ) { pad ->
+        BlurContentBox(
+            pad = pad,
+            backdrop = topBackdrop,
+            overrideBottomInset = parentBottomInset,
         ) {
+        val topInset = LocalTopInset.current
+        val bottomInset = LocalBottomInset.current
         if (rules.isEmpty()) {
             ExpressiveEmptyState(
                 icon = Icons.Rounded.AccountTree,
@@ -154,7 +182,7 @@ fun RouteScreen(
                 contentPadding = PaddingValues(
                     start = 16.dp,
                     end = 16.dp,
-                    top = topInset + 12.dp,
+                    top = contentTopPadding(),
                     bottom = bottomInset + 16.dp,
                 ),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -244,29 +272,7 @@ fun RouteScreen(
                 }
             }
         }
-
         }
-
-        FloatingTopBar(
-            backdrop = topBackdrop,
-            title = null,
-            actions = {
-                IconButton(onClick = hapticClick {
-                    context.startActivity(Intent(context, AssetsActivity::class.java))
-                }) {
-                    Icon(Icons.Rounded.FolderZip, contentDescription = stringResource(R.string.route_manage_assets))
-                }
-                IconButton(onClick = hapticClick { showResetDialog = true }) {
-                    Icon(Icons.Rounded.RestartAlt, contentDescription = stringResource(R.string.route_reset))
-                }
-                IconButton(onClick = hapticClick {
-                    context.startActivity(Intent(context, RouteSettingsActivity::class.java))
-                }) {
-                    Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.route_add))
-                }
-            },
-            modifier = Modifier.align(Alignment.TopCenter),
-        )
     }
 
     if (showResetDialog) {

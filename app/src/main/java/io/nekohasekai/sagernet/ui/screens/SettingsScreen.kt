@@ -87,6 +87,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -95,6 +96,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringArrayResource
@@ -112,7 +114,9 @@ import androidx.compose.material.icons.rounded.WifiTethering
 import io.nekohasekai.sagernet.ktx.triggerFullRestart
 import io.nekohasekai.sagernet.ui.AppManagerActivity
 import io.nekohasekai.sagernet.ui.components.ExpressiveGroupPosition
+import io.nekohasekai.sagernet.ui.components.BlurContentBox
 import io.nekohasekai.sagernet.ui.components.FloatingTopBar
+import io.nekohasekai.sagernet.ui.components.contentTopPadding
 import io.nekohasekai.sagernet.ui.components.LocalBottomInset
 import io.nekohasekai.sagernet.ui.components.floatingTopBarSpace
 import io.nekohasekai.sagernet.ui.components.rememberBlurBackdrop
@@ -181,19 +185,43 @@ fun SettingsScreen(
     val rulesProvider = store.getString(Key.RULES_PROVIDER, "0").toIntOrNull() ?: 0
     val appendHttpProxy = store.getBoolean(Key.APPEND_HTTP_PROXY, false)
 
-    val topInset = floatingTopBarSpace()
-    val bottomInset = LocalBottomInset.current
-
+    val parentBottomInset = LocalBottomInset.current
     val topBackdrop = rememberBlurBackdrop()
-    Box(modifier = Modifier.fillMaxSize()) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .blurBackdropSource(topBackdrop),
+
+    Scaffold(
+        containerColor = Color.Transparent,
+        topBar = {
+            FloatingTopBar(
+                backdrop = topBackdrop,
+                title = null,
+                actions = {
+                    IconButton(onClick = hapticClick(block = onOpenTools)) {
+                        Icon(Icons.Rounded.Build, contentDescription = stringResource(R.string.menu_tools))
+                    }
+                    IconButton(onClick = hapticClick(block = onOpenLogcat)) {
+                        Icon(Icons.Rounded.Terminal, contentDescription = stringResource(R.string.menu_log))
+                    }
+                    if (clashApiEnabled) {
+                        IconButton(onClick = hapticClick(block = onOpenDashboard)) {
+                            Icon(Icons.Rounded.Dashboard, contentDescription = stringResource(R.string.menu_dashboard))
+                        }
+                    }
+                    IconButton(onClick = hapticClick(block = onOpenAbout)) {
+                        Icon(Icons.Rounded.Info, contentDescription = stringResource(R.string.menu_about))
+                    }
+                },
+            )
+        },
+    ) { pad ->
+        BlurContentBox(
+            pad = pad,
+            backdrop = topBackdrop,
+            overrideBottomInset = parentBottomInset,
         ) {
+        val bottomInset = LocalBottomInset.current
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(top = topInset + 12.dp, bottom = bottomInset + 16.dp),
+            contentPadding = PaddingValues(top = contentTopPadding(), bottom = bottomInset + 16.dp),
         ) {
             // General Settings (App, Display, Privacy & Logs)
             item {
@@ -1092,30 +1120,7 @@ fun SettingsScreen(
                 }
             }
         }
-
         }
-
-        FloatingTopBar(
-            backdrop = topBackdrop,
-            title = null,
-            actions = {
-                IconButton(onClick = hapticClick(block = onOpenTools)) {
-                    Icon(Icons.Rounded.Build, contentDescription = stringResource(R.string.menu_tools))
-                }
-                IconButton(onClick = hapticClick(block = onOpenLogcat)) {
-                    Icon(Icons.Rounded.Terminal, contentDescription = stringResource(R.string.menu_log))
-                }
-                if (clashApiEnabled) {
-                    IconButton(onClick = hapticClick(block = onOpenDashboard)) {
-                        Icon(Icons.Rounded.Dashboard, contentDescription = stringResource(R.string.menu_dashboard))
-                    }
-                }
-                IconButton(onClick = hapticClick(block = onOpenAbout)) {
-                    Icon(Icons.Rounded.Info, contentDescription = stringResource(R.string.menu_about))
-                }
-            },
-            modifier = Modifier.align(Alignment.TopCenter),
-        )
     }
 
     if (showMtuDialog) {
