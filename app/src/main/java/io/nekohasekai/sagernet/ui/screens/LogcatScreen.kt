@@ -6,6 +6,7 @@ import androidx.compose.material.icons.rounded.Terminal
 
 import io.nekohasekai.sagernet.ui.components.hapticClick
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -48,6 +49,7 @@ import io.nekohasekai.sagernet.ktx.onMainDispatcher
 import io.nekohasekai.sagernet.ktx.readableMessage
 import io.nekohasekai.sagernet.ktx.runOnDefaultDispatcher
 import io.nekohasekai.sagernet.ui.components.ExpressiveSearchField
+import io.nekohasekai.sagernet.ui.components.AppMotion
 import io.nekohasekai.sagernet.ui.components.FloatingTopBar
 import io.nekohasekai.sagernet.ui.components.LocalBottomInset
 import io.nekohasekai.sagernet.ui.components.floatingTopBarSpace
@@ -106,7 +108,7 @@ fun LogcatScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(top = topInset + 10.dp, bottom = bottomInset + 8.dp),
+                .padding(top = topInset + 12.dp, bottom = bottomInset + 12.dp),
         ) {
             ExpressiveSearchField(
                 query = filterQuery,
@@ -114,7 +116,13 @@ fun LogcatScreen(
                 placeholder = stringResource(R.string.search),
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
             )
-            if (visibleLines.isEmpty()) {
+            AnimatedContent(
+                targetState = visibleLines.isEmpty(),
+                transitionSpec = { AppMotion.fadeThrough() },
+                label = "logcatEmptyTransition",
+                modifier = Modifier.weight(1f),
+            ) { isEmpty ->
+            if (isEmpty) {
                 ExpressiveEmptyState(
                     icon = Icons.Rounded.Terminal,
                     title = stringResource(R.string.menu_log),
@@ -153,6 +161,7 @@ fun LogcatScreen(
                         }
                     }
                 }
+            }
             }
             }
         }

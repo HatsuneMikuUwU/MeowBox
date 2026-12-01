@@ -154,7 +154,7 @@ fun RouteScreen(
                 contentPadding = PaddingValues(
                     start = 16.dp,
                     end = 16.dp,
-                    top = topInset + 16.dp,
+                    top = topInset + 12.dp,
                     bottom = bottomInset + 16.dp,
                 ),
                 verticalArrangement = Arrangement.spacedBy(4.dp),

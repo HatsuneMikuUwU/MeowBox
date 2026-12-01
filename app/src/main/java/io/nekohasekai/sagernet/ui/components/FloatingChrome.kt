@@ -22,12 +22,13 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsIgnoringVisibility
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.statusBarsIgnoringVisibility
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyListState
@@ -94,6 +95,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
@@ -136,6 +138,7 @@ val FloatingBarTopPadding = 8.dp
 val FloatingTabBarHeight = 64.dp
 val FloatingTabBarMargin = 12.dp
 
+val LocalTopInset = compositionLocalOf { 0.dp }
 val LocalBottomInset = compositionLocalOf { 0.dp }
 val LocalBlurBackdrop = compositionLocalOf<LayerBackdrop?> { null }
 val LocalEditorListState = compositionLocalOf<LazyListState?> { null }
@@ -178,12 +181,57 @@ fun rememberFabExpanded(listState: LazyListState): Boolean {
 }
 
 @Composable
+fun stableStatusBarTopPadding(): Dp {
+    val density = LocalDensity.current
+    val view = LocalView.current
+    val composePx = WindowInsets.statusBarsIgnoringVisibility.getTop(density)
+    val resolvedPx = if (composePx > 0) {
+        composePx
+    } else {
+        val rootPx = ViewCompat.getRootWindowInsets(view)
+            ?.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.statusBars())
+            ?.top ?: 0
+        if (rootPx > 0) {
+            rootPx
+        } else {
+            val res = view.resources
+            val id = res.getIdentifier("status_bar_height", "dimen", "android")
+            if (id > 0) res.getDimensionPixelSize(id) else 0
+        }
+    }
+    var lastStablePx by remember { mutableIntStateOf(resolvedPx) }
+    if (resolvedPx > 0 && resolvedPx != lastStablePx) {
+        lastStablePx = resolvedPx
+    }
+    return with(density) { (if (resolvedPx > 0) resolvedPx else lastStablePx).toDp() }
+}
+
+@Composable
+fun stableNavBarBottomPadding(): Dp {
+    val density = LocalDensity.current
+    val view = LocalView.current
+    val composePx = WindowInsets.navigationBarsIgnoringVisibility.getBottom(density)
+    val resolvedPx = if (composePx > 0) {
+        composePx
+    } else {
+        ViewCompat.getRootWindowInsets(view)
+            ?.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.navigationBars())
+            ?.bottom ?: 0
+    }
+    var lastStablePx by remember { mutableIntStateOf(resolvedPx) }
+    if (resolvedPx > 0 && resolvedPx != lastStablePx) {
+        lastStablePx = resolvedPx
+    }
+    return with(density) { (if (resolvedPx > 0) resolvedPx else lastStablePx).toDp() }
+}
+
+@Composable
 fun floatingTopBarSpace(): Dp =
-    WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + FloatingBarTopPadding + FloatingBarHeight
+    stableStatusBarTopPadding() + FloatingBarTopPadding + FloatingBarHeight
 
 @Composable
 fun floatingTabBarSpace(): Dp =
-    WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + FloatingTabBarMargin + FloatingTabBarHeight
+    stableNavBarBottomPadding() + FloatingTabBarMargin + FloatingTabBarHeight
 
 @Composable
 fun rememberBlurBackdrop(
@@ -374,7 +422,8 @@ fun FloatingTopBar(
 ) {
     val cs = MaterialTheme.colorScheme
     val brush = remember(cs.background) { topScrim(cs.background) }
-    val fadeExtra = 16.dp
+    val fadeExtra = 24.dp
+    val statusTop = stableStatusBarTopPadding()
 
     Box(
         modifier = modifier
@@ -382,9 +431,8 @@ fun FloatingTopBar(
             .drawBehind {
                 drawRect(brush, size = Size(size.width, size.height + fadeExtra.toPx()))
             }
-            .statusBarsPadding()
-            .padding(horizontal = FloatingBarHorizontalPadding)
-            .padding(top = FloatingBarTopPadding),
+            .padding(top = statusTop + FloatingBarTopPadding)
+            .padding(horizontal = FloatingBarHorizontalPadding),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -457,7 +505,8 @@ fun FloatingSearchBar(
     val brush = remember(cs.background) { topScrim(cs.background) }
     val focusManager = LocalFocusManager.current
     val focusRequester = remember { FocusRequester() }
-    val fadeExtra = 16.dp
+    val fadeExtra = 24.dp
+    val statusTop = stableStatusBarTopPadding()
 
     LaunchedEffect(autoFocus) {
         if (autoFocus) focusRequester.requestFocus()
@@ -469,9 +518,8 @@ fun FloatingSearchBar(
             .drawBehind {
                 drawRect(brush, size = Size(size.width, size.height + fadeExtra.toPx()))
             }
-            .statusBarsPadding()
-            .padding(horizontal = FloatingBarHorizontalPadding)
-            .padding(top = FloatingBarTopPadding),
+            .padding(top = statusTop + FloatingBarTopPadding)
+            .padding(horizontal = FloatingBarHorizontalPadding),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),

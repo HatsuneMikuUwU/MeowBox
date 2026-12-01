@@ -120,6 +120,10 @@ import io.nekohasekai.sagernet.ui.components.FloatingTabBar
 import io.nekohasekai.sagernet.ui.components.FloatingTabBarMargin
 import io.nekohasekai.sagernet.ui.components.LocalBlurBackdrop
 import io.nekohasekai.sagernet.ui.components.LocalBottomInset
+import io.nekohasekai.sagernet.ui.components.LocalTopInset
+import io.nekohasekai.sagernet.ui.components.floatingTopBarSpace
+import io.nekohasekai.sagernet.ui.components.stableNavBarBottomPadding
+import io.nekohasekai.sagernet.ui.components.stableStatusBarTopPadding
 import io.nekohasekai.sagernet.ui.components.barGlass
 import io.nekohasekai.sagernet.ui.components.bottomScrim
 import io.nekohasekai.sagernet.ui.components.floatingTabBarSpace
@@ -269,15 +273,19 @@ class MainActivity : ThemedActivity(),
         val bottomTabs = remember { MainDestination.entries.filter { it.inBottomBar } }
         val backdrop = rememberBlurBackdrop()
         val isMaterialNav = appearance.navigationBarStyle == NavigationBarStyle.MATERIAL
-        val navBarInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-        val bottomInset = if (!isSettingsSubScreen) {
-            if (isMaterialNav) navBarInset + 80.dp + 90.dp else floatingTabBarSpace() + 86.dp
+        val statusBarInset = stableStatusBarTopPadding()
+        val navBarInset = stableNavBarBottomPadding()
+        val topBarInset = floatingTopBarSpace()
+        val mainBottomInset = if (isMaterialNav) {
+            navBarInset + 80.dp + 10.dp + 76.dp
         } else {
-            navBarInset
+            floatingTabBarSpace() + 10.dp + 76.dp
         }
+        val bottomInset = if (!isSettingsSubScreen) mainBottomInset else navBarInset
 
         CompositionLocalProvider(
-            LocalBottomInset provides bottomInset,
+            LocalTopInset provides topBarInset,
+            LocalBottomInset provides mainBottomInset,
             LocalBlurBackdrop provides backdrop,
             LocalAnimatedBackgroundActive provides backgroundActive,
         ) {
@@ -345,19 +353,27 @@ class MainActivity : ThemedActivity(),
                                 showComposeSnackbar(msg, actionLabel = actionLabel, onAction = onAction)
                             },
                         )
-                        MainDestination.TRAFFIC -> WebviewScreen(onBack = backToSettings)
-                        MainDestination.TOOLS -> ToolsScreen(
-                            onBack = backToSettings,
-                            onShowMessage = { showComposeSnackbar(it) },
-                        )
-                        MainDestination.LOGCAT -> LogcatScreen(
-                            onBack = backToSettings,
-                            onShowMessage = { showComposeSnackbar(it) },
-                        )
-                        MainDestination.ABOUT -> AboutScreen(
-                            onBack = backToSettings,
-                            onShowMessage = { showComposeSnackbar(it) },
-                        )
+                        MainDestination.TRAFFIC -> CompositionLocalProvider(LocalBottomInset provides navBarInset) {
+                            WebviewScreen(onBack = backToSettings)
+                        }
+                        MainDestination.TOOLS -> CompositionLocalProvider(LocalBottomInset provides navBarInset) {
+                            ToolsScreen(
+                                onBack = backToSettings,
+                                onShowMessage = { showComposeSnackbar(it) },
+                            )
+                        }
+                        MainDestination.LOGCAT -> CompositionLocalProvider(LocalBottomInset provides navBarInset) {
+                            LogcatScreen(
+                                onBack = backToSettings,
+                                onShowMessage = { showComposeSnackbar(it) },
+                            )
+                        }
+                        MainDestination.ABOUT -> CompositionLocalProvider(LocalBottomInset provides navBarInset) {
+                            AboutScreen(
+                                onBack = backToSettings,
+                                onShowMessage = { showComposeSnackbar(it) },
+                            )
+                        }
                     }
                 }
             }
@@ -397,8 +413,7 @@ class MainActivity : ThemedActivity(),
                                 Modifier
                             } else {
                                 Modifier
-                                    .navigationBarsPadding()
-                                    .padding(bottom = FloatingTabBarMargin)
+                                    .padding(bottom = navBarInset + FloatingTabBarMargin)
                             },
                         ),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -488,8 +503,7 @@ class MainActivity : ThemedActivity(),
                 exit = AppMotion.fadeExit(),
                 modifier = Modifier
                     .align(Alignment.TopStart)
-                    .statusBarsPadding()
-                    .padding(start = FloatingBarHorizontalPadding, top = FloatingBarTopPadding),
+                    .padding(start = FloatingBarHorizontalPadding, top = statusBarInset + FloatingBarTopPadding),
             ) {
                 FloatingGlassButton(
                     contentDescription = stringResource(R.string.ui_customization),

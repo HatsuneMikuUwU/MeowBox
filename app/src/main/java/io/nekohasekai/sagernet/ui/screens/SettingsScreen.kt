@@ -193,7 +193,7 @@ fun SettingsScreen(
         ) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(top = topInset + 6.dp, bottom = bottomInset + 8.dp),
+            contentPadding = PaddingValues(top = topInset + 12.dp, bottom = bottomInset + 16.dp),
         ) {
             // General Settings (App, Display, Privacy & Logs)
             item {

@@ -140,7 +140,7 @@ fun ToolsScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(top = topInset + 8.dp, bottom = bottomInset),
+                .padding(top = topInset + 12.dp),
         ) {
             val tabs = listOf(
                 stringResource(R.string.tools_network),
@@ -173,7 +173,7 @@ fun ToolsScreen(
             ) { currentTab ->
                 if (currentTab == 0) {
                     LazyColumn(
-                        contentPadding = PaddingValues(vertical = 8.dp),
+                        contentPadding = PaddingValues(top = 8.dp, bottom = bottomInset + 16.dp),
                     ) {
                         item {
                             PrefCategory(titleRes = R.string.tools_network) {
@@ -191,7 +191,7 @@ fun ToolsScreen(
                     }
                 } else {
                     LazyColumn(
-                        contentPadding = PaddingValues(vertical = 8.dp),
+                        contentPadding = PaddingValues(top = 8.dp, bottom = bottomInset + 16.dp),
                     ) {
                     item {
                         PrefCategory(titleRes = R.string.backup_summary) {
