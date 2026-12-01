@@ -9,7 +9,7 @@ PARAMS=()
 for arg in "$@"; do
   if [ -z "$EXEC" ]; then
     TARGET="$TARGET/$arg"
-    if [ -x "${TARGET}.sh" ]; then
+    if [ -f "${TARGET}.sh" ]; then
       EXEC="${TARGET}.sh"
     fi
   else
@@ -18,9 +18,9 @@ for arg in "$@"; do
 done
 
 if [ -z "$EXEC" ]; then
-  echo "Error: no executable build script matched arguments: $*" >&2
+  echo "Error: no build script matched arguments: $*" >&2
   exit 1
 fi
 
 echo ">> ${EXEC#"$SCRIPT_ROOT/"}" "${PARAMS[@]}"
-exec "$EXEC" "${PARAMS[@]}"
+exec bash "$EXEC" "${PARAMS[@]}"

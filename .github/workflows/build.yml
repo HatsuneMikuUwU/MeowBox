@@ -48,9 +48,9 @@ jobs:
       - name: Native Build
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
-          ./buildScript/lib/core.sh init
-          ./buildScript/lib/core.sh test
-          ./buildScript/lib/core.sh build
+          bash buildScript/lib/core.sh init
+          bash buildScript/lib/core.sh test
+          bash buildScript/lib/core.sh build
       - name: Upload LibCore Artifact
         uses: actions/upload-artifact@v7
         with:
@@ -104,7 +104,7 @@ jobs:
         run: |
           echo "sdk.dir=${ANDROID_HOME}" > local.properties
           export LOCAL_PROPERTIES="${{ secrets.LOCAL_PROPERTIES }}"
-          ./run init action gradle
+          bash run init action gradle
           KEYSTORE_PASS="${{ secrets.KEYSTORE_PASS }}" ALIAS_NAME="${{ secrets.ALIAS_NAME }}" ALIAS_PASS="${{ secrets.ALIAS_PASS }}" ./gradlew app:assembleOssRelease
           VERSION_NAME=$(grep -E '^VERSION_NAME=' nb4a.properties | cut -d'=' -f2- | tr -d '\r')
           ARTIFACT_VERSION="v${VERSION_NAME#v}"

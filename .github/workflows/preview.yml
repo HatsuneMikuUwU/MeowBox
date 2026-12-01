@@ -51,7 +51,7 @@ jobs:
           test -f "${ndk_dir}/source.properties"
       - name: Native Build
         if: steps.cache.outputs.cache-hit != 'true'
-        run: ./run lib core
+        run: bash buildScript/lib/core.sh
       - name: Upload LibCore Artifact
         uses: actions/upload-artifact@v7
         with:
@@ -110,7 +110,7 @@ jobs:
         run: |
           echo "sdk.dir=${ANDROID_HOME}" > local.properties
           export LOCAL_PROPERTIES="${{ secrets.LOCAL_PROPERTIES }}"
-          ./run init action gradle
+          bash run init action gradle
           KEYSTORE_PASS="${{ secrets.KEYSTORE_PASS }}" ALIAS_NAME="${{ secrets.ALIAS_NAME }}" ALIAS_PASS="${{ secrets.ALIAS_PASS }}" ./gradlew app:assemblePreviewRelease
           RELEASE_TAG="$INPUT_TAG"
           if [ -z "$RELEASE_TAG" ]; then
