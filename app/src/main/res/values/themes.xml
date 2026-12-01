@@ -7,6 +7,14 @@
         <item name="android:windowLightNavigationBar" tools:targetApi="O_MR1">true</item>
         <item name="android:enforceNavigationBarContrast" tools:targetApi="Q">false</item>
         <item name="android:forceDarkAllowed" tools:targetApi="Q">false</item>
+        <item name="android:windowAnimationStyle">@style/MeowBoxActivityAnimation</item>
+    </style>
+
+    <style name="MeowBoxActivityAnimation" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/shared_axis_x_enter</item>
+        <item name="android:activityOpenExitAnimation">@anim/shared_axis_x_exit</item>
+        <item name="android:activityCloseEnterAnimation">@anim/shared_axis_x_pop_enter</item>
+        <item name="android:activityCloseExitAnimation">@anim/shared_axis_x_pop_exit</item>
     </style>
 
     <style name="Theme.MeowBox.Dialog" parent="Theme.AppCompat.DayNight.Dialog.Alert">

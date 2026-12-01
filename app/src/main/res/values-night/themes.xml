@@ -7,5 +7,6 @@
         <item name="android:windowLightNavigationBar" tools:targetApi="O_MR1">false</item>
         <item name="android:enforceNavigationBarContrast" tools:targetApi="Q">false</item>
         <item name="android:forceDarkAllowed" tools:targetApi="Q">false</item>
+        <item name="android:windowAnimationStyle">@style/MeowBoxActivityAnimation</item>
     </style>
 </resources>
