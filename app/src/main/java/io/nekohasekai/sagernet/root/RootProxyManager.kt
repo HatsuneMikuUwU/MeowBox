@@ -44,14 +44,21 @@ object RootProxyManager {
 
     private val lock = Any()
 
+    // Intranet & reserved CIDRs aligned with box_for_magisk (includes 100.64.0.0/10 carrier CGNAT)
     private val bypassCidrs = listOf(
-        "0.0.0.0/8", "10.0.0.0/8", "127.0.0.0/8", "169.254.0.0/16",
-        "172.16.0.0/12", "192.168.0.0/16", "224.0.0.0/4", "240.0.0.0/4"
+        "0.0.0.0/8", "10.0.0.0/8", "100.64.0.0/10", "127.0.0.0/8",
+        "169.254.0.0/16", "172.16.0.0/12", "192.0.0.0/24", "192.0.2.0/24",
+        "192.88.99.0/24", "192.168.0.0/16", "198.51.100.0/24", "203.0.113.0/24",
+        "224.0.0.0/4", "240.0.0.0/4", "255.255.255.255/32"
     )
 
     private val bypassCidrsV6 = listOf(
-        "::1/128", "fe80::/10", "fc00::/7", "ff00::/8"
+        "::/128", "::1/128", "::ffff:0:0/96", "100::/64",
+        "fe80::/10", "fc00::/7", "ff00::/8"
     )
+
+    // Hotspot / LAN tethering interface prefixes (same default allow-list as box_for_magisk ap.list.cfg)
+    private val lanInterfaces = listOf("ap+", "wlan+", "rndis+", "swlan+", "ncm+", "eth+")
 
     fun start(context: Context): Boolean = synchronized(lock) {
         val port = DataStore.mixedPort
@@ -328,8 +335,14 @@ object RootProxyManager {
             if (!lanShare) appendLine("$cmd -t mangle -A $CHAIN -m owner --uid-owner $DNS_TETHER_UID -j RETURN")
             appendLine("$cmd -t mangle -A $CHAIN -p udp --dport 53 -j MARK --set-xmark $MARK_SPEC")
             appendLine("$cmd -t mangle -A $CHAIN -p tcp --dport 53 -j MARK --set-xmark $MARK_SPEC")
+            appendLine("$cmd -t mangle -A $CHAIN -m addrtype --dst-type LOCAL -j RETURN 2>/dev/null || true")
             val cidrs = if (isV6) bypassCidrsV6 else bypassCidrs
             cidrs.forEach { appendLine("$cmd -t mangle -A $CHAIN -d $it -j RETURN") }
+            if (isV6) {
+                appendLine("for ip6 in \$(ip -6 addr show scope global 2>/dev/null | awk '/inet6/{print \$2}' | cut -d/ -f1); do $cmd -t mangle -A $CHAIN -d \"\$ip6\" -j RETURN 2>/dev/null || true; done")
+            } else {
+                appendLine("for ip4 in \$(ip -4 addr show 2>/dev/null | awk '/inet /{print \$2}' | cut -d/ -f1); do $cmd -t mangle -A $CHAIN -d \"\$ip4\" -j RETURN 2>/dev/null || true; done")
+            }
             if (allowMode) {
                 selectedUids.forEach { appendLine("$cmd -t mangle -A $CHAIN -m owner --uid-owner $it -j MARK --set-xmark $MARK_SPEC") }
             } else {
@@ -408,8 +421,10 @@ object RootProxyManager {
             appendLine("\$IPT -t mangle -A FORWARD -o $TUN -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss 1350")
             appendLine("\$IPT -t nat -N $DNS_CHAIN 2>/dev/null || true")
             appendLine("\$IPT -t nat -F $DNS_CHAIN")
-            lanCidrs.forEach {
-                appendLine("\$IPT -t nat -A $DNS_CHAIN ! -i $TUN -d $it -p udp --dport 53 -j DNAT --to $dns")
+            lanInterfaces.forEach { iface ->
+                lanCidrs.forEach { cidr ->
+                    appendLine("\$IPT -t nat -A $DNS_CHAIN -i $iface -d $cidr -p udp --dport 53 -j DNAT --to $dns")
+                }
             }
             appendLine("while \$IPT -t nat -D PREROUTING -j $DNS_CHAIN 2>/dev/null; do :; done")
             appendLine("\$IPT -t nat -A PREROUTING -j $DNS_CHAIN")
@@ -438,10 +453,14 @@ object RootProxyManager {
                 appendLine("\$IP6T -A $V6_FWD_CHAIN -o $TUN -j ACCEPT")
                 appendLine("\$IP6T -t mangle -N $V6_PRE_CHAIN 2>/dev/null || true")
                 appendLine("\$IP6T -t mangle -F $V6_PRE_CHAIN")
-                appendLine("\$IP6T -t mangle -A $V6_PRE_CHAIN ! -i $TUN -p udp --dport 53 -j MARK --set-xmark $MARK_SPEC")
-                appendLine("\$IP6T -t mangle -A $V6_PRE_CHAIN ! -i $TUN -p tcp --dport 53 -j MARK --set-xmark $MARK_SPEC")
-                bypassCidrsV6.forEach { appendLine("\$IP6T -t mangle -A $V6_PRE_CHAIN ! -i $TUN -d $it -j RETURN") }
-                appendLine("\$IP6T -t mangle -A $V6_PRE_CHAIN ! -i $TUN -j MARK --set-xmark $MARK_SPEC")
+                lanInterfaces.forEach { iface ->
+                    appendLine("\$IP6T -t mangle -A $V6_PRE_CHAIN -i $iface -p udp --dport 53 -j MARK --set-xmark $MARK_SPEC")
+                    appendLine("\$IP6T -t mangle -A $V6_PRE_CHAIN -i $iface -p tcp --dport 53 -j MARK --set-xmark $MARK_SPEC")
+                    bypassCidrsV6.forEach { cidr ->
+                        appendLine("\$IP6T -t mangle -A $V6_PRE_CHAIN -i $iface -d $cidr -j RETURN")
+                    }
+                    appendLine("\$IP6T -t mangle -A $V6_PRE_CHAIN -i $iface -j MARK --set-xmark $MARK_SPEC")
+                }
                 appendLine("while \$IP6T -t mangle -D PREROUTING -j $V6_PRE_CHAIN 2>/dev/null; do :; done")
                 appendLine("\$IP6T -t mangle -A PREROUTING -j $V6_PRE_CHAIN")
                 appendLine("\$IP6T -A $V6_FWD_CHAIN -j REJECT --reject-with icmp6-no-route")
