@@ -320,49 +320,20 @@ fun SettingsScreen(
                     )
                     StoreSwitchPref(
                         store = store,
+                        key = Key.ACQUIRE_WAKE_LOCK,
+                        icon = Icons.Rounded.BatteryChargingFull,
+                        titleRes = R.string.acquire_wake_lock,
+                        summaryRes = R.string.acquire_wake_lock_summary,
+                        onChanged = { notifyNeedReload(); true },
+                    )
+                    StoreSwitchPref(
+                        store = store,
                         key = Key.SECURITY_ADVISORY,
-                        icon = Icons.Rounded.VerifiedUser,
+                        icon = Icons.Rounded.Warning,
                         titleRes = R.string.security_advisory,
                         summaryRes = R.string.security_advisory_summary,
                         defaultValue = true,
-                    )
-                    StoreListPref(
-                        store = store,
-                        key = Key.LOG_LEVEL,
-                        titleRes = R.string.log_level,
-                        entriesRes = R.array.log_level,
-                        entryValuesRes = R.array.int_array_5,
-                        defaultValue = "0",
-                        icon = Icons.Rounded.BugReport,
-                        onLongClick = { showLogBufDialog = true },
-                        onChanged = { notifyNeedRestart() },
-                    )
-                    StoreEditTextPref(
-                        store = store,
-                        key = Key.LOG_MAX_LINE,
-                        icon = Icons.Rounded.Storage,
-                        titleRes = R.string.log_max_line,
-                        defaultValue = "64",
-                        isNumber = true,
-                    )
-
-                    PrefActionRow(
-                        title = stringResource(R.string.custom_config),
-                        summary = if (store.getString(Key.GLOBAL_CUSTOM_CONFIG).isBlank()) {
-                            stringResource(R.string.not_set)
-                        } else {
-                            stringResource(R.string.lines, store.getString(Key.GLOBAL_CUSTOM_CONFIG).lines().size)
-                        },
-                        icon = Icons.Rounded.Layers,
                         position = ExpressiveGroupPosition.BOTTOM,
-                        onClick = {
-                            context.startActivity(
-                                Intent(context, ConfigEditActivity::class.java).apply {
-                                    putExtra("key", Key.GLOBAL_CUSTOM_CONFIG)
-                                    putExtra("useConfigStore", true)
-                                }
-                            )
-                        },
                     )
                 }
             }
@@ -840,14 +811,6 @@ fun SettingsScreen(
                             summaryRes = R.string.metered_summary,
                         )
                     }
-                    StoreSwitchPref(
-                        store = store,
-                        key = Key.ACQUIRE_WAKE_LOCK,
-                        icon = Icons.Rounded.BatteryChargingFull,
-                        titleRes = R.string.acquire_wake_lock,
-                        summaryRes = R.string.acquire_wake_lock_summary,
-                        onChanged = { notifyNeedReload(); true },
-                    )
                     PrefActionRow(
                         title = stringResource(R.string.local_proxy_settings),
                         summary = "$host:${DataStore.mixedPort}",
@@ -913,7 +876,7 @@ fun SettingsScreen(
                 }
             }
 
-            // Misc Settings (Connection Test, API, Keep-Alive, NTP & Maintenance)
+            // Plugin
             item {
                 val installedPluginsSummary = remember {
                     val installed = io.nekohasekai.sagernet.ui.components.loadCachedInstalledPluginOptions()
@@ -921,7 +884,7 @@ fun SettingsScreen(
                 } ?: stringResource(R.string.no_plugin_found)
                 PrefCategory(titleRes = R.string.plugin) {
                     PrefActionRow(
-                        title = stringResource(R.string.plugin),
+                        title = stringResource(R.string.installed_plugins),
                         summary = installedPluginsSummary,
                         icon = Icons.Rounded.Extension,
                         position = ExpressiveGroupPosition.TOP,
@@ -960,10 +923,9 @@ fun SettingsScreen(
                 }
             }
 
+            // Connection & IP Test
             item {
-                val ntpEnabled = store.getBoolean(Key.NTP_ENABLE, false)
-                val coreCacheEnabled = store.getBoolean(Key.CORE_CACHE_FILE, false)
-                PrefCategory(titleRes = R.string.cag_misc) {
+                PrefCategory(titleRes = R.string.cag_connection_test) {
                     val testUrlSummary = store.getString(Key.CONNECTION_TEST_URL, DataStore.connectionTestURL).ifBlank { DataStore.connectionTestURL }
                     val testConcSummary = store.getInt(Key.CONNECTION_TEST_CONCURRENT, DataStore.connectionTestConcurrent)
                     val testTimeoutSummary = store.getInt(Key.CONNECTION_TEST_TIMEOUT, DataStore.connectionTestTimeout)
@@ -1003,6 +965,52 @@ fun SettingsScreen(
                         icon = Icons.Rounded.TravelExplore,
                         titleRes = R.string.auto_detect_ip,
                         summaryRes = R.string.auto_detect_ip_summary,
+                        position = ExpressiveGroupPosition.BOTTOM,
+                    )
+                }
+            }
+
+            // Core & Debug
+            item {
+                val ntpEnabled = store.getBoolean(Key.NTP_ENABLE, false)
+                val coreCacheEnabled = store.getBoolean(Key.CORE_CACHE_FILE, false)
+                PrefCategory(titleRes = R.string.cag_core_debug) {
+                    StoreListPref(
+                        store = store,
+                        key = Key.LOG_LEVEL,
+                        titleRes = R.string.log_level,
+                        entriesRes = R.array.log_level,
+                        entryValuesRes = R.array.int_array_5,
+                        defaultValue = "0",
+                        icon = Icons.Rounded.BugReport,
+                        position = ExpressiveGroupPosition.TOP,
+                        onLongClick = { showLogBufDialog = true },
+                        onChanged = { notifyNeedRestart() },
+                    )
+                    StoreEditTextPref(
+                        store = store,
+                        key = Key.LOG_MAX_LINE,
+                        icon = Icons.Rounded.Storage,
+                        titleRes = R.string.log_max_line,
+                        defaultValue = "64",
+                        isNumber = true,
+                    )
+                    PrefActionRow(
+                        title = stringResource(R.string.custom_config),
+                        summary = if (store.getString(Key.GLOBAL_CUSTOM_CONFIG).isBlank()) {
+                            stringResource(R.string.not_set)
+                        } else {
+                            stringResource(R.string.lines, store.getString(Key.GLOBAL_CUSTOM_CONFIG).lines().size)
+                        },
+                        icon = Icons.Rounded.Layers,
+                        onClick = {
+                            context.startActivity(
+                                Intent(context, ConfigEditActivity::class.java).apply {
+                                    putExtra("key", Key.GLOBAL_CUSTOM_CONFIG)
+                                    putExtra("useConfigStore", true)
+                                }
+                            )
+                        },
                     )
                     StoreSwitchPref(
                         store = store,
@@ -1119,12 +1127,20 @@ fun SettingsScreen(
                         titleRes = R.string.default_download_speed,
                         defaultValue = "0",
                         isNumber = true,
+                        position = ExpressiveGroupPosition.BOTTOM,
                         onChanged = { notifyNeedReload() },
                     )
+                }
+            }
+
+            // Maintenance
+            item {
+                PrefCategory(titleRes = R.string.cag_maintenance) {
                     PrefActionRow(
                         title = stringResource(R.string.reset_settings),
                         summary = stringResource(R.string.reset_settings_summary),
                         icon = Icons.Rounded.Restore,
+                        position = ExpressiveGroupPosition.TOP,
                         onClick = { showResetConfirm = true },
                     )
                     PrefActionRow(

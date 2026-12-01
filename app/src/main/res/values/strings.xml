@@ -1685,4 +1685,8 @@
     <string name="dns_reverse_mapping_summary">Store IP-to-domain reverse mapping for logging and Clash API</string>
     <string name="dns_client_subnet">DNS Client Subnet (EDNS0)</string>
     <string name="dns_client_subnet_help">Global EDNS0 client subnet CIDR (e.g. 1.2.3.0/24; leave empty to disable)</string>
+    <string name="installed_plugins">Installed Plugins</string>
+    <string name="cag_connection_test">Connection &amp; IP Test</string>
+    <string name="cag_core_debug">Core &amp; Debug</string>
+    <string name="cag_maintenance">Maintenance</string>
 </resources>

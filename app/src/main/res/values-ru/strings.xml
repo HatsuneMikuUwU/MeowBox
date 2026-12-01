@@ -1542,4 +1542,8 @@
     <string name="dns_reverse_mapping_summary">Сохранять соответствие IP и доменов для логов и Clash API</string>
     <string name="dns_client_subnet">DNS Client Subnet (EDNS0)</string>
     <string name="dns_client_subnet_help">Глобальный CIDR подсети клиента EDNS0 (например, 1.2.3.0/24; пусто — отключено)</string>
+    <string name="installed_plugins">Установленные плагины</string>
+    <string name="cag_connection_test">Проверка подключения и IP</string>
+    <string name="cag_core_debug">Ядро и отладка</string>
+    <string name="cag_maintenance">Обслуживание</string>
 </resources>

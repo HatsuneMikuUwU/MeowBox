@@ -1533,4 +1533,8 @@
     <string name="dns_reverse_mapping_summary">Simpan pemetaan balik IP ke domain untuk log dan Clash API</string>
     <string name="dns_client_subnet">Client Subnet DNS (EDNS0)</string>
     <string name="dns_client_subnet_help">CIDR client subnet EDNS0 global (mis. 1.2.3.0/24; kosongkan untuk menonaktifkan)</string>
+    <string name="installed_plugins">Plugin Terpasang</string>
+    <string name="cag_connection_test">Tes Koneksi &amp; IP</string>
+    <string name="cag_core_debug">Core &amp; Debug</string>
+    <string name="cag_maintenance">Pemeliharaan</string>
 </resources>
