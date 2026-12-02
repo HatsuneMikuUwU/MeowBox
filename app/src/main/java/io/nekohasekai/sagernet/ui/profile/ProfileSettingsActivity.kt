@@ -276,7 +276,7 @@ abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
                                             proxyEntity?.let { ent ->
                                                 runOnDefaultDispatcher {
                                                     try {
-                                                        val json = buildConfig(ent).config
+                                                        val json = buildConfig(ent, forExport = true).config
                                                         onMainDispatcher {
                                                             SagerNet.trySetPrimaryClip(json)
                                                             showComposeSnackbar(getString(R.string.copy_success))
@@ -296,7 +296,7 @@ abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
                                             proxyEntity?.let { ent ->
                                                 runOnDefaultDispatcher {
                                                     try {
-                                                        val json = buildConfig(ent).config
+                                                        val json = buildConfig(ent, forExport = true).config
                                                         onMainDispatcher {
                                                             pendingExportConfig = json
                                                             exportConfigLauncher.launch("${ent.displayName()}.json")
