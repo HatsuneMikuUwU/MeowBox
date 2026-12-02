@@ -14,10 +14,15 @@ import android.os.PowerManager
 import android.os.StrictMode
 import android.os.UserManager
 import androidx.annotation.RequiresApi
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
 import go.Seq
+import io.nekohasekai.sagernet.bg.BaseService
+import io.nekohasekai.sagernet.bg.ProxyService
 import io.nekohasekai.sagernet.bg.SagerConnection
+import io.nekohasekai.sagernet.bg.ServiceNotification
+import io.nekohasekai.sagernet.bg.VpnService
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.ktx.Logs
 import io.nekohasekai.sagernet.ktx.isOss
@@ -68,6 +73,7 @@ class SagerNet : Application(),
                 externalAssets.absolutePath + "/",
                 DataStore.logBufSize,
                 true,
+                BuildConfig.DEBUG,
                 nativeInterface, nativeInterface, LocalResolverImpl
             )
 
@@ -81,6 +87,7 @@ class SagerNet : Application(),
         }
 
         if (isMainProcess) {
+            clearStaleServiceIfNeeded()
             Appearance.init(this)
             Onboarding.init(this)
             Theme.apply(this)
@@ -106,6 +113,20 @@ class SagerNet : Application(),
                     .build()
             )
         }
+    }
+
+    private fun clearStaleServiceIfNeeded() {
+        val activeState = DataStore.baseService?.data?.state
+        if (activeState != null && activeState != BaseService.State.Stopped) return
+
+        val hasStaleNotification = getSystemService<NotificationManager>()
+            ?.activeNotifications
+            ?.any { it.id == ServiceNotification.notificationId } == true
+        if (!hasStaleNotification) return
+
+        stopService(Intent(this, VpnService::class.java))
+        stopService(Intent(this, ProxyService::class.java))
+        NotificationManagerCompat.from(this).cancel(ServiceNotification.notificationId)
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {

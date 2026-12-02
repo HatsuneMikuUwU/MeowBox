@@ -39,6 +39,8 @@ use_major_platform_dir() {
 
 use_major_platform_dir
 
+rm -f libcore.aar libcore-sources.jar
+
 gomobile bind -v \
   -target="$CORE_TARGET" \
   -androidapi="$ANDROID_MIN_API" \
@@ -52,3 +54,8 @@ gomobile bind -v \
 mkdir -p ../app/libs
 cp -f libcore.aar ../app/libs/
 echo ">> install app/libs/libcore.aar"
+if command -v sha256sum >/dev/null 2>&1; then
+  sha256sum ../app/libs/libcore.aar
+elif command -v shasum >/dev/null 2>&1; then
+  shasum -a 256 ../app/libs/libcore.aar
+fi

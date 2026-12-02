@@ -5,6 +5,7 @@ import (
 	"libcore/internal/masterdnsvpnbridge"
 	"os"
 	"path/filepath"
+	"runtime"
 	"runtime/debug"
 	"strings"
 	_ "unsafe"
@@ -14,6 +15,11 @@ import (
 	"github.com/sagernet/sing-box/nekoutils"
 	"github.com/sagernet/sing-box/option"
 )
+
+func init() {
+	debug.SetTraceback("all")
+	debug.SetPanicOnFault(true)
+}
 
 //go:linkname resourcePaths github.com/sagernet/sing-box/constant.resourcePaths
 var resourcePaths []string
@@ -31,7 +37,7 @@ func ForceGc() {
 }
 
 func InitCore(process, cachePath, internalAssets, externalAssets string,
-	maxLogSizeKb int32, logEnable bool,
+	maxLogSizeKb int32, logEnable bool, debugMode bool,
 	if1 NB4AInterface, if2 BoxPlatformInterface, if3 LocalDNSTransport,
 ) {
 	defer device.DeferPanicToError("InitCore", func(err error) { log.Println(err) })
@@ -57,6 +63,11 @@ func InitCore(process, cachePath, internalAssets, externalAssets string,
 		maxLogSizeKb = 50
 	}
 	setupCoreLog(int(maxLogSizeKb)*1024, filepath.Join(cachePath, "neko.log"), !logEnable, isBgProcess)
+
+	if debugMode {
+		runtime.SetMutexProfileFraction(1)
+		runtime.SetBlockProfileRate(1)
+	}
 
 	// nekoutils & plugin bridges
 	nekoutils.Selector_OnProxySelected = intfNB4A.Selector_OnProxySelected

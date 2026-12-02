@@ -21,7 +21,25 @@ import (
 
 var boxPlatformInterfaceInstance adapter.PlatformInterface = &boxPlatformInterfaceWrapper{}
 
-type boxPlatformInterfaceWrapper struct{ platformStub }
+type boxPlatformInterfaceWrapper struct {
+	platformStub
+	myTunAddress []netip.Addr
+}
+
+func myTunAddress(options *tun.Options) []netip.Addr {
+	addresses := make([]netip.Addr, 0, len(options.Inet4Address)+len(options.Inet6Address))
+	for _, prefix := range options.Inet4Address {
+		addresses = append(addresses, prefix.Addr())
+	}
+	for _, prefix := range options.Inet6Address {
+		addresses = append(addresses, prefix.Addr())
+	}
+	return addresses
+}
+
+func (w *boxPlatformInterfaceWrapper) MyInterfaceAddress() []netip.Addr {
+	return w.myTunAddress
+}
 
 func (w *boxPlatformInterfaceWrapper) ReadWIFIState(ctx context.Context) adapter.WIFIState {
 	state := strings.Split(intfBox.WIFIState(), ",")
@@ -56,13 +74,18 @@ func (w *boxPlatformInterfaceWrapper) OpenInterface(options *tun.Options, platfo
 	if err != nil {
 		return nil, fmt.Errorf("intfBox.OpenTun: %v", err)
 	}
-	// Do you want to close it?
+	if name, nameErr := tunnelName(int32(tunFd)); nameErr == nil && name != "" {
+		options.Name = name
+		if options.InterfaceMonitor != nil {
+			options.InterfaceMonitor.RegisterMyInterface(name)
+		}
+	}
 	tunFd, err = syscall.Dup(tunFd)
 	if err != nil {
 		return nil, fmt.Errorf("syscall.Dup: %v", err)
 	}
-	//
 	options.FileDescriptor = int(tunFd)
+	w.myTunAddress = myTunAddress(options)
 	return tun.New(*options)
 }
 
