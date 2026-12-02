@@ -59,6 +59,7 @@ func DetectIP(i *BoxInstance, rawEndpoints string, timeout int32) (result string
 		timeout = 5000
 	}
 	client := boxapi.CreateProxyHttpClient(inst, connectionTracker)
+	defer client.CloseIdleConnections()
 
 	for _, endpoint := range endpoints {
 		ctx, cancel := context.WithTimeout(context.Background(), time.Duration(timeout)*time.Millisecond)

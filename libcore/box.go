@@ -248,6 +248,7 @@ func UrlTestWithMode(i *BoxInstance, link string, timeout int32, unified bool) (
 		inst = cur.instance
 	}
 	client := boxapi.CreateProxyHttpClient(inst, connectionTracker)
+	defer client.CloseIdleConnections()
 	if unified {
 		// Warm up connection & TLS handshake first, then measure steady-state RTT
 		if _, err = httpUrlTest(client, link, timeout); err != nil {
@@ -257,9 +258,14 @@ func UrlTestWithMode(i *BoxInstance, link string, timeout int32, unified bool) (
 	return httpUrlTest(client, link, timeout)
 }
 
-var protectCloser io.Closer
+var (
+	protectMu     sync.Mutex
+	protectCloser io.Closer
+)
 
 func goServeProtect(start bool) error {
+	protectMu.Lock()
+	defer protectMu.Unlock()
 	if protectCloser != nil {
 		protectCloser.Close()
 		protectCloser = nil

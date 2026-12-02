@@ -1,14 +1,17 @@
 package libcore
 
 import (
+	"sync"
+
 	tun "github.com/sagernet/sing-tun"
 	"github.com/sagernet/sing/common/control"
 	"github.com/sagernet/sing/common/x/list"
 )
 
-// wtf
-
-type interfaceMonitorStub struct{}
+type interfaceMonitorStub struct {
+	access      sync.RWMutex
+	myInterface string
+}
 
 func (s *interfaceMonitorStub) Start() error {
 	return nil
@@ -38,8 +41,17 @@ func (s *interfaceMonitorStub) UnregisterCallback(element *list.Element[tun.Defa
 }
 
 func (s *interfaceMonitorStub) RegisterMyInterface(interfaceName string) {
+	s.access.Lock()
+	s.myInterface = interfaceName
+	s.access.Unlock()
 }
 
 func (s *interfaceMonitorStub) MyInterfaces() []string {
-	return nil
+	s.access.RLock()
+	name := s.myInterface
+	s.access.RUnlock()
+	if name == "" {
+		return nil
+	}
+	return []string{name}
 }
