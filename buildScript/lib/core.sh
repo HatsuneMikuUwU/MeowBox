@@ -8,7 +8,7 @@ case "${1:-all}" in
   test)
     shift
     source buildScript/lib/core/get_source_env.sh
-    (cd libcore && go test -tags="${CORE_TAGS//,with_naive_outbound/}" "$@" ./...)
+    (cd libcore && go test -ldflags="-checklinkname=0" -tags="${CORE_TAGS//,with_naive_outbound/}" "$@" ./...)
     ;;
   build)
     shift
