@@ -501,6 +501,9 @@
     <string name="group_not_subscription">Tipe grup bukan langganan</string>
     <string name="allow_insecure_on_request_sum">Matikan pengecekan sertifikat saat memperbarui langganan</string>
     <string name="global_allow_insecure">Selalu izinkan tidak aman</string>
+    <string name="default_utls_fingerprint">Fingerprint uTLS bawaan</string>
+    <string name="global_tls_certificate_sha256">Pin SHA-256 sertifikat TLS global</string>
+    <string name="global_tls_certificate_sha256_help">Hash SHA-256 Base64 opsional dari sertifikat server lengkap (32 byte per hash). Masukkan satu per baris atau pisahkan dengan koma. Pin khusus profil tetap diutamakan.</string>
     <string name="backup_local">Cadangan Lokal</string>
     <string name="backup_webdav">Cadangan WebDAV</string>
     <string name="webdav_settings">Pengaturan WebDAV</string>

@@ -501,6 +501,9 @@
     <string name="group_not_subscription">Эта группа не является подпиской</string>
     <string name="allow_insecure_on_request_sum">Отключить проверку сертификатов при обновлении подписок</string>
     <string name="global_allow_insecure">Всегда разрешать небезопасные соединения</string>
+    <string name="default_utls_fingerprint">Отпечаток uTLS по умолчанию</string>
+    <string name="global_tls_certificate_sha256">Глобальные SHA-256-хеши сертификатов TLS</string>
+    <string name="global_tls_certificate_sha256_help">Необязательные SHA-256-хеши в Base64 для полных сертификатов сервера (32 байта на хеш). Укажите по одному хешу в строке или разделите их запятыми. Настройки профиля имеют приоритет.</string>
     <string name="backup_local">Локальная резервная копия</string>
     <string name="backup_webdav">Резервная копия WebDAV</string>
     <string name="webdav_settings">Настройки WebDAV</string>

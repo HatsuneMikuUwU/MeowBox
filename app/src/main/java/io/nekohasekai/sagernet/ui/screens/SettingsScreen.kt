@@ -437,7 +437,7 @@ fun SettingsScreen(
                 }
             }
 
-            // TLS & Certificates Settings (per-profile TLS options like fragment, fingerprint & cert SHA-256 live in profile edit)
+            // TLS & Certificates Settings (global defaults; profile TLS options can override these)
             item {
                 PrefCategory(titleRes = R.string.tls_settings) {
                     StoreListPref(
@@ -457,6 +457,24 @@ fun SettingsScreen(
                         entryValuesRes = R.array.cert_provider_values,
                         defaultValue = "mozilla",
                         icon = Icons.Rounded.VerifiedUser,
+                        onChanged = { notifyNeedReload() },
+                    )
+                    StoreListPref(
+                        store = store,
+                        key = Key.DEFAULT_FINGERPRINT,
+                        titleRes = R.string.default_utls_fingerprint,
+                        entriesRes = R.array.utls_fingerprint_entry,
+                        defaultValue = "",
+                        icon = Icons.Rounded.VerifiedUser,
+                        onChanged = { notifyNeedReload() },
+                    )
+                    StoreEditTextPref(
+                        store = store,
+                        key = Key.PREVIEW_TLS_CERT_SHA256,
+                        titleRes = R.string.global_tls_certificate_sha256,
+                        dialogMessageRes = R.string.global_tls_certificate_sha256_help,
+                        icon = Icons.Rounded.Shield,
+                        multiline = true,
                         onChanged = { notifyNeedReload() },
                     )
                     StoreSwitchPref(

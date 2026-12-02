@@ -325,8 +325,6 @@ public class SingBoxOptions {
 
         public Boolean reverse_mapping;
 
-        public DNSFakeIPOptions fakeip;
-
         // Generate note: nested type DNSClientOptions
         public String strategy;
 
@@ -431,6 +429,11 @@ public class SingBoxOptions {
         public String buffer_size;
 
         public String flush_interval;
+
+        // Deprecated in sing-box 1.15; accepted only for cache migration.
+        public Boolean store_rdrc;
+
+        public String rdrc_timeout;
 
     }
 
@@ -3030,7 +3033,13 @@ public class SingBoxOptions {
 
         public String interface_name;
 
+        public String netns;
+
         public Integer mtu;
+
+        public Integer iproute2_table_index;
+
+        public Integer iproute2_rule_index;
 
         // Generate note: Listable
         public List<String> inet4_address;
@@ -3039,6 +3048,20 @@ public class SingBoxOptions {
         public List<String> inet6_address;
 
         public Boolean auto_route;
+
+        public Boolean auto_redirect;
+
+        public String auto_redirect_input_mark;
+
+        public String auto_redirect_output_mark;
+
+        public String auto_redirect_reset_mark;
+
+        public Integer auto_redirect_nfqueue;
+
+        public Integer auto_redirect_iproute2_fallback_rule_index;
+
+        public Boolean exclude_mptcp;
 
         public Boolean strict_route;
 
@@ -3065,6 +3088,12 @@ public class SingBoxOptions {
 
         // Generate note: Listable
         public List<String> exclude_uid_range;
+
+        // Generate note: Listable
+        public List<String> include_mac_address;
+
+        // Generate note: Listable
+        public List<String> exclude_mac_address;
 
         // Generate note: Listable
         public List<Integer> include_android_user;
@@ -3102,7 +3131,7 @@ public class SingBoxOptions {
 
         public Boolean gso;
 
-        public Boolean udp_mapping;
+        public String udp_mapping;
 
         public String udp_filtering;
 
@@ -3114,6 +3143,11 @@ public class SingBoxOptions {
 
         public List<String> route_exclude_address;
 
+        // Deprecated in sing-box 1.15; merged into route_exclude_address.
+        public List<String> inet4_route_exclude_address;
+
+        public List<String> inet6_route_exclude_address;
+
         public List<String> route_address_set;
 
         public List<String> route_exclude_address_set;
@@ -3121,8 +3155,6 @@ public class SingBoxOptions {
         public List<String> loopback_address;
 
         public Boolean multi_queue;
-
-        public Boolean auto_redirect;
 
     }
 

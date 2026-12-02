@@ -1409,13 +1409,13 @@ fun buildConfig(
                     systemHosts = DataStore.dnsSystemHosts
                     bootstrap = DataStore.bootstrapDns.trim()
                     tunDnsMode = DataStore.tunDnsMode.trim()
-                    fingerprint = ""
+                    fingerprint = DataStore.defaultFingerprint.trim()
                     cacheFile = DataStore.coreCacheFile && !forExport
                     cachePath = java.io.File(SagerNet.application.filesDir, "sing-box-cache.db").absolutePath
                     cacheId = "profile-${proxy.id}"
                     cacheBufferSize = DataStore.coreCacheBufferSize.trim()
                     cacheFlushInterval = DataStore.coreCacheFlushInterval.trim()
-                    tlsCertSha256 = ""
+                    tlsCertSha256 = DataStore.previewTlsCertSha256.trim()
                 },
             )
         } else {
