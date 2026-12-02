@@ -91,7 +91,7 @@ public final class AdvancedOptions {
                 for (JsonElement element : servers) {
                     JsonObject server = element.getAsJsonObject();
                     if (server.has("tag") && "dns-direct".equals(server.get("tag").getAsString())) {
-                        server.addProperty("address_resolver", "meowbox-bootstrap");
+                        server.addProperty("domain_resolver", "meowbox-bootstrap");
                     }
                 }
             }
