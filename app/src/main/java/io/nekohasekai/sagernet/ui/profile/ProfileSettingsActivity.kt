@@ -276,7 +276,7 @@ abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
                                             proxyEntity?.let { ent ->
                                                 runOnDefaultDispatcher {
                                                     try {
-                                                        val json = buildConfig(ent).config
+                                                        val (json, _) = ent.exportConfig()
                                                         onMainDispatcher {
                                                             SagerNet.trySetPrimaryClip(json)
                                                             showComposeSnackbar(getString(R.string.copy_success))
@@ -296,10 +296,10 @@ abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
                                             proxyEntity?.let { ent ->
                                                 runOnDefaultDispatcher {
                                                     try {
-                                                        val json = buildConfig(ent).config
+                                                        val (json, fileName) = ent.exportConfig()
                                                         onMainDispatcher {
                                                             pendingExportConfig = json
-                                                            exportConfigLauncher.launch("${ent.displayName()}.json")
+                                                            exportConfigLauncher.launch(fileName)
                                                         }
                                                     } catch (e: Exception) {
                                                         onMainDispatcher { showComposeSnackbar(e.readableMessage) }
