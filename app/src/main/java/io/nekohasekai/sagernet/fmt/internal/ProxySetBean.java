@@ -18,6 +18,7 @@ public class ProxySetBean extends InternalBean {
 
     public static final int MANAGEMENT_SELECTOR = 0;
     public static final int MANAGEMENT_URLTEST = 1;
+    public static final int MANAGEMENT_BALANCER = 2;
 
     public static final int TYPE_LIST = 0;
     public static final int TYPE_GROUP = 1;
@@ -44,12 +45,18 @@ public class ProxySetBean extends InternalBean {
         if (management != null && management == MANAGEMENT_URLTEST) {
             return "URLTest " + hash;
         }
+        if (management != null && management == MANAGEMENT_BALANCER) {
+            return "Balancer " + hash;
+        }
         return "Selector " + hash;
     }
 
     public String displayType() {
         if (management != null && management == MANAGEMENT_URLTEST) {
             return "URLTest";
+        }
+        if (management != null && management == MANAGEMENT_BALANCER) {
+            return "Balancer";
         }
         return "Selector";
     }
@@ -58,7 +65,7 @@ public class ProxySetBean extends InternalBean {
     public void initializeDefaultValues() {
         super.initializeDefaultValues();
         if (name == null) name = "";
-        if (management == null || (management != MANAGEMENT_SELECTOR && management != MANAGEMENT_URLTEST)) {
+        if (management == null || (management != MANAGEMENT_SELECTOR && management != MANAGEMENT_URLTEST && management != MANAGEMENT_BALANCER)) {
             management = MANAGEMENT_SELECTOR;
         }
         if (type == null || (type != TYPE_LIST && type != TYPE_GROUP)) {

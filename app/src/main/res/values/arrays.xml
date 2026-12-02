@@ -688,6 +688,7 @@
     <string-array name="proxy_set_management_entries">
         <item>Selector</item>
         <item>URLTest</item>
+        <item>Balancer</item>
     </string-array>
     <string-array name="proxy_set_type_entries">
         <item>Manual Profiles</item>

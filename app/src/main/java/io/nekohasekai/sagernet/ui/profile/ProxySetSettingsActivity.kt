@@ -122,6 +122,7 @@ class ProxySetSettingsActivity : ProfileSettingsActivity<ProxySetBean>() {
         val management = store.getString(Key.PROXY_SET_MANAGEMENT, "0").toIntOrNull() ?: ProxySetBean.MANAGEMENT_SELECTOR
         val sourceType = store.getString(Key.PROXY_SET_TYPE, "0").toIntOrNull() ?: ProxySetBean.TYPE_LIST
         val isUrlTest = management == ProxySetBean.MANAGEMENT_URLTEST
+        val isBalancer = management == ProxySetBean.MANAGEMENT_BALANCER
         val isGroupSource = sourceType == ProxySetBean.TYPE_GROUP
 
         var proxyIds by remember {
@@ -187,7 +188,7 @@ class ProxySetSettingsActivity : ProfileSettingsActivity<ProxySetBean>() {
                         key = Key.PROXY_SET_MANAGEMENT,
                         titleRes = R.string.proxy_set_management,
                         entriesRes = R.array.proxy_set_management_entries,
-                        entryValuesRes = R.array.int_array_2,
+                        entryValuesRes = R.array.int_array_3,
                         defaultValue = "0",
                         icon = Icons.Rounded.Tune,
                     )
@@ -200,14 +201,26 @@ class ProxySetSettingsActivity : ProfileSettingsActivity<ProxySetBean>() {
                         defaultValue = "0",
                         icon = Icons.Rounded.Layers,
                     )
-                    StoreSwitchPref(
-                        store = store,
-                        key = Key.PROXY_SET_INTERRUPT,
-                        titleRes = R.string.proxy_set_interrupt,
-                        summaryRes = R.string.proxy_set_interrupt_summary,
-                        icon = Icons.Rounded.PowerSettingsNew,
-                        position = if (!isUrlTest && !isGroupSource) ExpressiveGroupPosition.BOTTOM else ExpressiveGroupPosition.MIDDLE,
-                    )
+                    if (!isBalancer) {
+                        StoreSwitchPref(
+                            store = store,
+                            key = Key.PROXY_SET_INTERRUPT,
+                            titleRes = R.string.proxy_set_interrupt,
+                            summaryRes = R.string.proxy_set_interrupt_summary,
+                            icon = Icons.Rounded.PowerSettingsNew,
+                            position = if (!isUrlTest && !isGroupSource) ExpressiveGroupPosition.BOTTOM else ExpressiveGroupPosition.MIDDLE,
+                        )
+                    }
+                    if (isBalancer) {
+                        StoreEditTextPref(
+                            store = store,
+                            key = Key.PROXY_SET_INTERVAL,
+                            titleRes = R.string.proxy_set_interval,
+                            defaultValue = "3m",
+                            icon = Icons.Rounded.Timer,
+                            position = if (!isGroupSource) ExpressiveGroupPosition.BOTTOM else ExpressiveGroupPosition.MIDDLE,
+                        )
+                    }
                     if (isUrlTest) {
                         StoreEditTextPref(
                             store = store,
