@@ -108,7 +108,7 @@ object DataStore : OnPreferenceDataStoreChangeListener {
 
     var mtu by configurationStore.stringToInt(Key.MTU) { 9000 }
 
-    var bypassLan by configurationStore.boolean(Key.BYPASS_LAN)
+    var bypassLan by configurationStore.boolean(Key.BYPASS_LAN) { true }
     var bypassLanInCore by configurationStore.boolean(Key.BYPASS_LAN_IN_CORE)
     var concurrentDial by configurationStore.boolean(Key.CONCURRENT_DIAL)
 
@@ -394,7 +394,7 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var enableMdns by configurationStore.boolean(Key.ENABLE_MDNS) { false }
     var dnsReverseMapping by configurationStore.boolean(Key.DNS_REVERSE_MAPPING) { false }
     var dnsClientSubnet by configurationStore.string(Key.DNS_CLIENT_SUBNET) { "" }
-    var certProvider by configurationStore.string(Key.CERT_PROVIDER) { "system" }
+    var certProvider by configurationStore.string(Key.CERT_PROVIDER) { "mozilla" }
     var connectionTestUnifiedDelay by configurationStore.boolean(Key.CONNECTION_TEST_UNIFIED_DELAY) { false }
     var connectionTestIgnoreHandshakeTime by configurationStore.boolean(Key.CONNECTION_TEST_IGNORE_HANDSHAKE_TIME) { false }
     var ipTestServers by configurationStore.string(Key.IP_TEST_SERVERS) { "https://api.ip.sb/geoip\nhttps://ipwho.is/\nhttps://ipinfo.io/json\nhttps://api.ipify.org" }

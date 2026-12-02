@@ -370,6 +370,7 @@ fun SettingsScreen(
                     StoreSwitchPref(
                         store = store,
                         key = Key.BYPASS_LAN,
+                        defaultValue = true,
                         icon = Icons.Rounded.Lan,
                         titleRes = R.string.route_opt_bypass_lan,
                         summaryRes = R.string.route_opt_bypass_lan_summary,
@@ -454,7 +455,7 @@ fun SettingsScreen(
                         titleRes = R.string.cert_provider,
                         entriesRes = R.array.cert_provider_entries,
                         entryValuesRes = R.array.cert_provider_values,
-                        defaultValue = "system",
+                        defaultValue = "mozilla",
                         icon = Icons.Rounded.VerifiedUser,
                         onChanged = { notifyNeedReload() },
                     )
