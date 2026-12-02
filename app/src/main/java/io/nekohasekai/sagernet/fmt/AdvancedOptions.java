@@ -4,8 +4,13 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.google.gson.stream.JsonWriter;
 
+import moe.matsuri.nb4a.utils.JavaUtil;
+
+import java.io.StringWriter;
 import java.net.InetAddress;
+import java.util.Map;
 import java.util.Arrays;
 
 /** sing-box 1.14/1.15 advanced DNS, inbound, TLS, and cache_file options applied before core migration. */
@@ -200,7 +205,50 @@ public final class AdvancedOptions {
             root.add("experimental", experimental);
         }
 
-        return root.toString();
+        return formatPrettyJson(root);
+    }
+
+    private static final String[] TOP_LEVEL_KEY_ORDER = new String[]{
+            "$schema",
+            "log",
+            "dns",
+            "ntp",
+            "certificate",
+            "http_clients",
+            "inbounds",
+            "outbounds",
+            "endpoints",
+            "route",
+            "services",
+            "experimental"
+    };
+
+    private static String formatPrettyJson(JsonObject root) {
+        JsonObject ordered = new JsonObject();
+        if (!root.has("$schema")) {
+            ordered.addProperty("$schema", "https://sing-box.sagernet.org/schema.json");
+        }
+        for (String key : TOP_LEVEL_KEY_ORDER) {
+            if (root.has(key) && !ordered.has(key)) {
+                ordered.add(key, root.get(key));
+            }
+        }
+        for (Map.Entry<String, JsonElement> entry : root.entrySet()) {
+            if (!ordered.has(entry.getKey())) {
+                ordered.add(entry.getKey(), entry.getValue());
+            }
+        }
+        try {
+            StringWriter sw = new StringWriter();
+            JsonWriter writer = new JsonWriter(sw);
+            writer.setIndent("    ");
+            writer.setHtmlSafe(false);
+            JavaUtil.gson.toJson(ordered, writer);
+            writer.flush();
+            return sw.toString();
+        } catch (Exception ignored) {
+            return JavaUtil.gson.toJson(ordered);
+        }
     }
 
     private static JsonArray array(JsonObject root, String key) {
