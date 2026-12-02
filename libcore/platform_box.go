@@ -8,6 +8,7 @@ import (
 	"libcore/internal/protect"
 	"net/netip"
 	"strings"
+	"sync"
 	"syscall"
 
 	"github.com/sagernet/sing-box/adapter"
@@ -23,7 +24,8 @@ var boxPlatformInterfaceInstance adapter.PlatformInterface = &boxPlatformInterfa
 
 type boxPlatformInterfaceWrapper struct {
 	platformStub
-	myTunAddress []netip.Addr
+	myTunAddressAccess sync.RWMutex
+	myTunAddress       []netip.Addr
 }
 
 func myTunAddress(options *tun.Options) []netip.Addr {
@@ -38,6 +40,8 @@ func myTunAddress(options *tun.Options) []netip.Addr {
 }
 
 func (w *boxPlatformInterfaceWrapper) MyInterfaceAddress() []netip.Addr {
+	w.myTunAddressAccess.RLock()
+	defer w.myTunAddressAccess.RUnlock()
 	return w.myTunAddress
 }
 
@@ -85,7 +89,9 @@ func (w *boxPlatformInterfaceWrapper) OpenInterface(options *tun.Options, platfo
 		return nil, fmt.Errorf("syscall.Dup: %v", err)
 	}
 	options.FileDescriptor = int(tunFd)
+	w.myTunAddressAccess.Lock()
 	w.myTunAddress = myTunAddress(options)
+	w.myTunAddressAccess.Unlock()
 	return tun.New(*options)
 }
 
@@ -153,7 +159,7 @@ func (w *boxPlatformInterfaceWrapper) FindConnectionOwner(r *adapter.FindConnect
 	if err != nil {
 		return nil, err
 	}
-	info, err := w.FindProcessInfo(context.Background(), network, netip.AddrPortFrom(source, uint16(r.SourcePort)), netip.AddrPortFrom(destination, uint16(r.DestinationPort)))
+	info, err := w.FindProcessInfo(context.Background(), network, netip.AddrPortFrom(source.Unmap(), uint16(r.SourcePort)), netip.AddrPortFrom(destination.Unmap(), uint16(r.DestinationPort)))
 	if err != nil {
 		return nil, err
 	}

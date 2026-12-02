@@ -6,6 +6,7 @@ import android.net.DnsResolver
 import android.os.Build
 import android.os.CancellationSignal
 import android.system.ErrnoException
+import android.system.OsConstants
 import androidx.annotation.RequiresApi
 import io.nekohasekai.sagernet.SagerNet
 import io.nekohasekai.sagernet.ktx.Logs
@@ -14,6 +15,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.asExecutor
 import libcore.ExchangeContext
 import libcore.LocalDNSTransport
+import java.net.Inet4Address
+import java.net.Inet6Address
 import java.net.InetAddress
 import java.net.UnknownHostException
 
@@ -56,7 +59,7 @@ object LocalResolverImpl : LocalDNSTransport {
                     }
                 } catch (e: Exception) {
                     Logs.w(e)
-                    ctx.errnoCode(114514)
+                    ctx.errnoCode(OsConstants.EIO)
                 }
             }
 
@@ -67,11 +70,11 @@ object LocalResolverImpl : LocalDNSTransport {
                         ctx.errnoCode(cause.errno)
                     } else {
                         Logs.w(error)
-                        ctx.errnoCode(114514)
+                        ctx.errnoCode(OsConstants.EIO)
                     }
                 } catch (e: Exception) {
                     Logs.w(e)
-                    ctx.errnoCode(114514)
+                    ctx.errnoCode(OsConstants.EIO)
                 }
             }
         }
@@ -101,7 +104,7 @@ object LocalResolverImpl : LocalDNSTransport {
                         }
                     } catch (e: Exception) {
                         Logs.w(e)
-                        ctx.errnoCode(114514)
+                        ctx.errnoCode(OsConstants.EIO)
                     }
                 }
 
@@ -112,11 +115,11 @@ object LocalResolverImpl : LocalDNSTransport {
                             ctx.errnoCode(cause.errno)
                         } else {
                             Logs.w(error)
-                            ctx.errnoCode(114514)
+                            ctx.errnoCode(OsConstants.EIO)
                         }
                     } catch (e: Exception) {
                         Logs.w(e)
-                        ctx.errnoCode(114514)
+                        ctx.errnoCode(OsConstants.EIO)
                     }
                 }
             }
@@ -157,15 +160,20 @@ object LocalResolverImpl : LocalDNSTransport {
                         null
                     } ?: InetAddress.getAllByName(domain)
                     if (answer != null) {
-                        ctx.success(answer.mapNotNull { it.hostAddress }.joinToString("\n"))
+                        val filtered = when {
+                            network.endsWith("4") -> answer.filterIsInstance<Inet4Address>()
+                            network.endsWith("6") -> answer.filterIsInstance<Inet6Address>()
+                            else -> answer.toList()
+                        }
+                        ctx.success(filtered.mapNotNull { it.hostAddress }.joinToString("\n"))
                     } else {
-                        ctx.errnoCode(114514)
+                        ctx.errnoCode(OsConstants.EIO)
                     }
                 } catch (e: UnknownHostException) {
                     ctx.errorCode(RCODE_NXDOMAIN)
                 } catch (e: Exception) {
                     Logs.w(e)
-                    ctx.errnoCode(114514)
+                    ctx.errnoCode(OsConstants.EIO)
                 }
             }
         }

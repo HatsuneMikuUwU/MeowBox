@@ -29,6 +29,7 @@ import (
 	"context"
 	"errors"
 	"os"
+	"time"
 	"unsafe"
 
 	"golang.org/x/sys/unix"
@@ -88,9 +89,22 @@ func init() {
 			return nil, unix.Errno(-fd)
 		}
 
-		// wait for response (timeout 5000 ms)
+		// wait for response (timeout 5000 ms), retrying on EINTR
 		pfds := []unix.PollFd{{Fd: int32(fd), Events: unix.POLLIN | unix.POLLERR}}
-		nReady, err := unix.Poll(pfds, 5000)
+		deadline := time.Now().Add(5 * time.Second)
+		var nReady int
+		for {
+			remaining := time.Until(deadline)
+			if remaining <= 0 {
+				unix.Close(fd)
+				return nil, context.DeadlineExceeded
+			}
+			nReady, err = unix.Poll(pfds, int(remaining.Milliseconds())+1)
+			if errors.Is(err, unix.EINTR) {
+				continue
+			}
+			break
+		}
 		if err != nil {
 			unix.Close(fd)
 			return nil, err

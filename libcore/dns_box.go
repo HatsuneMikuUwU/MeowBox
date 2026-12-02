@@ -4,6 +4,7 @@ package libcore
 
 import (
 	"context"
+	"errors"
 	"net/netip"
 	"strings"
 	"sync"
@@ -58,7 +59,7 @@ func (p *platformLocalDNSTransport) Exchange(ctx context.Context, message *mDNS.
 	if p.raw && rawQueryFunc != nil {
 		// Raw - Android 10 及以上才有
 
-		messageBytes, err := message.Pack()
+		messageBytes, err := message.Copy().Pack()
 		if err != nil {
 			return nil, err
 		}
@@ -92,10 +93,12 @@ func (p *platformLocalDNSTransport) Exchange(ctx context.Context, message *mDNS.
 		done := make(chan struct{})
 		response := &ExchangeContext{
 			context: ctx,
+			doneCh:  done,
 			done: sync.OnceFunc(func() {
 				close(done)
 			}),
 		}
+		defer response.done()
 
 		var responseAddrs []netip.Addr
 		var group task.Group
@@ -107,7 +110,7 @@ func (p *platformLocalDNSTransport) Exchange(ctx context.Context, message *mDNS.
 			select {
 			case <-done:
 			case <-ctx.Done():
-				return context.Canceled
+				return ctx.Err()
 			}
 			if response.error != nil {
 				return response.error
@@ -117,6 +120,10 @@ func (p *platformLocalDNSTransport) Exchange(ctx context.Context, message *mDNS.
 		})
 		err := group.Run(ctx)
 		if err != nil {
+			var rcode dns.RcodeError
+			if errors.As(err, &rcode) {
+				return dns.FixedResponseStatus(message, int(rcode)), nil
+			}
 			return nil, err
 		}
 		return dns.FixedResponse(message.Id, question, responseAddrs, constant.DefaultDNSTTL), nil
@@ -132,13 +139,17 @@ type ExchangeContext struct {
 	message   mDNS.Msg
 	addresses []netip.Addr
 	error     error
+	doneCh    <-chan struct{}
 	done      func()
 }
 
 func (c *ExchangeContext) OnCancel(callback Func) {
 	go func() {
-		<-c.context.Done()
-		callback.Invoke()
+		select {
+		case <-c.doneCh:
+		case <-c.context.Done():
+			_ = callback.Invoke()
+		}
 	}()
 }
 
