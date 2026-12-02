@@ -1338,7 +1338,7 @@ fun buildConfig(
             }
             // Ensure outbounds carry modern domain_resolver instead of deprecated outbound:"any" DNS rule
             outbounds.forEach { out ->
-                val outType = out.type
+                val outType = (out as? Outbound)?.type ?: (out._hack_config_map["type"] as? String)
                 if (outType != "selector" && outType != "urltest" && outType != "balancer" && outType != "block") {
                     if (!out._hack_config_map.containsKey("domain_resolver")) {
                         out._hack_config_map["domain_resolver"] = mapOf("server" to "dns-direct")
