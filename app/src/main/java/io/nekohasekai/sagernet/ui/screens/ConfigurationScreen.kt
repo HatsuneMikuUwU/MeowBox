@@ -138,6 +138,9 @@ import moe.matsuri.nb4a.proxy.byedpi.ByeDPISettingsActivity
 import moe.matsuri.nb4a.proxy.config.ConfigSettingActivity
 import moe.matsuri.nb4a.proxy.shadowtls.ShadowTLSSettingsActivity
 import java.net.InetSocketAddress
+import java.net.InetAddress
+import java.net.Inet6Address
+import io.nekohasekai.sagernet.bg.proto.TestInstance
 import java.net.Socket
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Bolt
@@ -283,12 +286,14 @@ fun ConfigurationScreen(
         }
     }
 
-    fun runPingAll() {
+    // mode: 0 = ICMPing, 1 = TCPing, 2 = URL Test
+    fun runConnectionTest(mode: Int) {
         if (isTestingAll || profiles.isEmpty()) return
         isTestingAll = true
         val snapshot = profiles.toList()
         val concurrency = DataStore.connectionTestConcurrent.coerceIn(1, 64)
         val timeoutMs = DataStore.connectionTestTimeout.coerceIn(500, 30000)
+        val testUrl = DataStore.connectionTestURL.trim().ifBlank { "http://www.gstatic.com/generate_204" }
         runOnDefaultDispatcher {
             val sem = Semaphore(concurrency)
             coroutineScope {
@@ -296,17 +301,56 @@ fun ConfigurationScreen(
                     async {
                         sem.withPermit {
                             val bean = entity.requireBean()
-                            val rtt = runCatching {
-                                val start = SystemClock.elapsedRealtime()
-                                Socket().use { sock ->
-                                    sock.connect(InetSocketAddress(bean.serverAddress, bean.serverPort), timeoutMs)
+                            var errMsg: String? = null
+                            val rtt = when (mode) {
+                                0 -> {
+                                    runCatching {
+                                        val addr = InetAddress.getByName(bean.serverAddress)
+                                        val hostIp = addr.hostAddress ?: bean.serverAddress
+                                        val pingBin = if (addr is Inet6Address) "ping6" else "ping"
+                                        val timeoutSec = ((timeoutMs + 999) / 1000).coerceAtLeast(1)
+                                        val proc = ProcessBuilder(pingBin, "-c", "1", "-W", timeoutSec.toString(), hostIp)
+                                            .redirectErrorStream(true)
+                                            .start()
+                                        val out = proc.inputStream.bufferedReader().use { it.readText() }
+                                        val exitCode = proc.waitFor()
+                                        if (exitCode == 0) {
+                                            val m = Regex("time=([0-9.]+)").find(out)
+                                            m?.groupValues?.getOrNull(1)?.toDoubleOrNull()?.toInt()?.coerceAtLeast(1) ?: 1
+                                        } else {
+                                            errMsg = context.getString(R.string.connection_test_icmp_ping_unavailable)
+                                            -1
+                                        }
+                                    }.getOrElse { e ->
+                                        errMsg = e.readableMessage
+                                        -1
+                                    }
                                 }
-                                (SystemClock.elapsedRealtime() - start).toInt().coerceAtLeast(1)
-                            }.getOrDefault(-1)
+                                1 -> {
+                                    runCatching {
+                                        val start = SystemClock.elapsedRealtime()
+                                        Socket().use { sock ->
+                                            sock.connect(InetSocketAddress(bean.serverAddress, bean.serverPort), timeoutMs)
+                                        }
+                                        (SystemClock.elapsedRealtime() - start).toInt().coerceAtLeast(1)
+                                    }.getOrElse { e ->
+                                        errMsg = e.readableMessage
+                                        -1
+                                    }
+                                }
+                                else -> {
+                                    runCatching {
+                                        TestInstance(entity, testUrl, timeoutMs).doTest().coerceAtLeast(1)
+                                    }.getOrElse { e ->
+                                        errMsg = e.readableMessage
+                                        -1
+                                    }
+                                }
+                            }
                             val updated = if (rtt >= 0) {
                                 entity.copy(status = 1, ping = rtt, error = null)
                             } else {
-                                entity.copy(status = 2, ping = 0, error = "timeout")
+                                entity.copy(status = 2, ping = 0, error = errMsg ?: "timeout")
                             }
                             val currentLive = liveTrafficById[updated.id]
                             val toSave = if (currentLive != null && (currentLive.first > updated.tx || currentLive.second > updated.rx)) {
@@ -716,14 +760,19 @@ fun ConfigurationScreen(
                                 DropdownMenu(expanded = showMoreMenu, onDismissRequest = { showMoreMenu = false }) {
                                     if (profiles.isNotEmpty() && !isTestingAll) {
                                         DropdownMenuItem(
-                                            text = { Text(stringResource(R.string.connection_test)) },
-                                            leadingIcon = { Icon(Icons.Rounded.NetworkCheck, null) },
-                                            onClick = hapticClick { showMoreMenu = false; runPingAll() },
-                                        )
-                                        DropdownMenuItem(
                                             text = { Text(stringResource(R.string.connection_test_icmp_ping)) },
                                             leadingIcon = { Icon(Icons.Rounded.NetworkPing, null) },
-                                            onClick = hapticClick { showMoreMenu = false; runPingAll() },
+                                            onClick = hapticClick { showMoreMenu = false; runConnectionTest(0) },
+                                        )
+                                        DropdownMenuItem(
+                                            text = { Text(stringResource(R.string.connection_test_tcp_ping)) },
+                                            leadingIcon = { Icon(Icons.Rounded.Speed, null) },
+                                            onClick = hapticClick { showMoreMenu = false; runConnectionTest(1) },
+                                        )
+                                        DropdownMenuItem(
+                                            text = { Text(stringResource(R.string.connection_test_url_test)) },
+                                            leadingIcon = { Icon(Icons.Rounded.NetworkCheck, null) },
+                                            onClick = hapticClick { showMoreMenu = false; runConnectionTest(2) },
                                         )
                                     }
                                     DropdownMenuItem(
