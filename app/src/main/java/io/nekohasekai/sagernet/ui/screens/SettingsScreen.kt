@@ -437,7 +437,7 @@ fun SettingsScreen(
                 }
             }
 
-            // TLS & Certificates Settings (global defaults; profile TLS options can override these)
+            // TLS & Certificates Settings (per-profile TLS options like fragment, fingerprint & cert SHA-256 live in profile edit)
             item {
                 PrefCategory(titleRes = R.string.tls_settings) {
                     StoreListPref(
@@ -457,24 +457,6 @@ fun SettingsScreen(
                         entryValuesRes = R.array.cert_provider_values,
                         defaultValue = "mozilla",
                         icon = Icons.Rounded.VerifiedUser,
-                        onChanged = { notifyNeedReload() },
-                    )
-                    StoreListPref(
-                        store = store,
-                        key = Key.DEFAULT_FINGERPRINT,
-                        titleRes = R.string.default_utls_fingerprint,
-                        entriesRes = R.array.utls_fingerprint_entry,
-                        defaultValue = "",
-                        icon = Icons.Rounded.VerifiedUser,
-                        onChanged = { notifyNeedReload() },
-                    )
-                    StoreEditTextPref(
-                        store = store,
-                        key = Key.PREVIEW_TLS_CERT_SHA256,
-                        titleRes = R.string.global_tls_certificate_sha256,
-                        dialogMessageRes = R.string.global_tls_certificate_sha256_help,
-                        icon = Icons.Rounded.Shield,
-                        multiline = true,
                         onChanged = { notifyNeedReload() },
                     )
                     StoreSwitchPref(
@@ -505,7 +487,7 @@ fun SettingsScreen(
                         store = store,
                         key = Key.REMOTE_DNS,
                         titleRes = R.string.remote_dns,
-                        defaultValue = "tcp://dns.google",
+                        defaultValue = "https://dns.google/dns-query",
                         icon = Icons.Rounded.CloudQueue,
                         position = ExpressiveGroupPosition.TOP,
                         onChanged = { notifyNeedReload() },
@@ -515,7 +497,7 @@ fun SettingsScreen(
                         store = store,
                         key = Key.DIRECT_DNS,
                         titleRes = R.string.direct_dns,
-                        defaultValue = "local",
+                        defaultValue = "https://223.5.5.5/dns-query",
                         icon = Icons.Rounded.Dns,
                         onChanged = { notifyNeedReload() },
                     )
@@ -561,7 +543,7 @@ fun SettingsScreen(
                             key = Key.FAKE_DNS_RANGE_4,
                             icon = Icons.Rounded.Dns,
                             titleRes = R.string.fakedns_range_4,
-                            defaultValue = "198.51.100.0/24",
+                            defaultValue = "198.18.0.0/15",
                             onChanged = { notifyNeedReload() },
                         )
                         StoreEditTextPref(
@@ -569,7 +551,7 @@ fun SettingsScreen(
                             key = Key.FAKE_DNS_RANGE_6,
                             icon = Icons.Rounded.Dns,
                             titleRes = R.string.fakedns_range_6,
-                            defaultValue = "2001:2::/48",
+                            defaultValue = "fc00::/18",
                             onChanged = { notifyNeedReload() },
                         )
                     }
@@ -889,7 +871,7 @@ fun SettingsScreen(
                         icon = Icons.Rounded.Timer,
                         titleRes = R.string.udp_timeout_title,
                         dialogMessageRes = R.string.udp_timeout_help,
-                        defaultValue = "300",
+                        defaultValue = "0",
                         isNumber = true,
                         position = ExpressiveGroupPosition.BOTTOM,
                         onChanged = { notifyNeedReload() },

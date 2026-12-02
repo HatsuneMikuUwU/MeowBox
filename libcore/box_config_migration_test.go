@@ -16,7 +16,7 @@ import (
 	"github.com/miekg/dns"
 	box "github.com/sagernet/sing-box"
 	"github.com/sagernet/sing-box/adapter"
-	"github.com/sagernet/sing-box/experimental/v2rayapi"
+	"github.com/sagernet/sing-box/boxapi"
 	"github.com/sagernet/sing-box/option"
 	"github.com/sagernet/sing/service"
 )
@@ -141,8 +141,8 @@ func TestMigratedCoreProxyTraffic(t *testing.T) {
 	if err = b.Start(); err != nil {
 		t.Fatal(err)
 	}
-	stats := v2rayapi.NewStatsService(option.V2RayStatsServiceOptions{Enabled: true, Outbounds: []string{"proxy"}})
-	b.Router().AppendTracker(stats)
+	stats := boxapi.NewSbV2rayServer(option.V2RayStatsServiceOptions{Enabled: true, Outbounds: []string{"proxy"}})
+	b.Router().AppendTracker(stats.StatsService())
 	// Exercise a real HTTP CONNECT/mixed inbound, routing and outbound path.
 	proxyURL := "http://127.0.0.1:" + fmt.Sprint(port)
 	transport := http.DefaultTransport.(*http.Transport).Clone()
@@ -159,10 +159,7 @@ func TestMigratedCoreProxyTraffic(t *testing.T) {
 		t.Fatalf("unexpected response %q %v", body, err)
 	}
 	time.Sleep(50 * time.Millisecond)
-	statsResult, statsErr := stats.QueryStats(context.Background(), &v2rayapi.QueryStatsRequest{
-		Patterns: []string{"outbound>>>proxy>>>traffic>>>downlink"},
-	})
-	if statsErr != nil || statsResult == nil || len(statsResult.Stat) == 0 || statsResult.Stat[0].Value <= 0 {
+	if stats.QueryStats("outbound>>>proxy>>>traffic>>>downlink") <= 0 {
 		t.Fatal("traffic stats were not recorded")
 	}
 }

@@ -66,7 +66,7 @@ func arcaenboxAndroidOutboundRegistry() *outbound.Registry {
 
 	block.RegisterOutbound(registry)
 
-	registerAppSelector(registry)
+	group.RegisterSelector(registry)
 	group.RegisterURLTest(registry)
 
 	socks.RegisterOutbound(registry)

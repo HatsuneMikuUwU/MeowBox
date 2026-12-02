@@ -14,7 +14,8 @@ import (
 	"sync"
 
 	"github.com/sagernet/sing-box/adapter"
-	"github.com/sagernet/sing-box/experimental/v2rayapi"
+	"github.com/sagernet/sing-box/boxapi"
+	"github.com/sagernet/sing-box/protocol/group"
 
 	box "github.com/sagernet/sing-box"
 	"github.com/sagernet/sing-box/common/dialer"
@@ -81,8 +82,8 @@ type BoxInstance struct {
 	cancel   context.CancelFunc
 	state    int
 
-	v2api        *v2rayapi.StatsService
-	selector     *appSelector
+	v2api        *boxapi.SbV2rayServer
+	selector     *group.Selector
 	pauseManager pause.Manager
 }
 
@@ -128,7 +129,7 @@ func NewSingBoxInstance(config string, localTransport LocalDNSTransport) (b *Box
 
 	// selector
 	if proxy, ok := b.instance.Outbound().Outbound("proxy"); ok {
-		if selector, ok := proxy.(*appSelector); ok {
+		if selector, ok := proxy.(*group.Selector); ok {
 			b.selector = selector
 		}
 	}
@@ -210,24 +211,18 @@ func (b *BoxInstance) SetV2rayStats(outbounds string) {
 		log.Println("duplicate call of SetV2rayStats")
 		return
 	}
-	b.v2api = v2rayapi.NewStatsService(option.V2RayStatsServiceOptions{
+	b.v2api = boxapi.NewSbV2rayServer(option.V2RayStatsServiceOptions{
 		Enabled:   true,
 		Outbounds: strings.Split(outbounds, "\n"),
 	})
-	b.instance.Router().AppendTracker(b.v2api)
+	b.instance.Router().AppendTracker(b.v2api.StatsService())
 }
 
 func (b *BoxInstance) QueryStats(tag, direct string) int64 {
 	if b.v2api == nil {
 		return 0
 	}
-	response, err := b.v2api.QueryStats(context.Background(), &v2rayapi.QueryStatsRequest{
-		Patterns: []string{fmt.Sprintf("outbound>>>%s>>>traffic>>>%s", tag, direct)},
-	})
-	if err != nil || response == nil || len(response.Stat) == 0 || response.Stat[0] == nil {
-		return 0
-	}
-	return response.Stat[0].Value
+	return b.v2api.QueryStats(fmt.Sprintf("outbound>>>%s>>>traffic>>>%s", tag, direct))
 }
 
 func (b *BoxInstance) SelectOutbound(tag string) bool {
@@ -239,13 +234,20 @@ func (b *BoxInstance) SelectOutbound(tag string) bool {
 
 func UrlTestWithMode(i *BoxInstance, link string, timeout int32, unified bool) (latency int32, err error) {
 	defer device.DeferPanicToError("box.UrlTest", func(err_ error) { err = err_ })
+	var connectionTracker adapter.ConnectionTracker
 	var inst *box.Box
 	if i != nil {
+		if i.v2api != nil {
+			connectionTracker = i.v2api.StatsService()
+		}
 		inst = i.instance
 	} else if cur := getMainInstance(); cur != nil {
+		if cur.v2api != nil {
+			connectionTracker = cur.v2api.StatsService()
+		}
 		inst = cur.instance
 	}
-	client := newProxyHTTPClient(inst)
+	client := boxapi.CreateProxyHttpClient(inst, connectionTracker)
 	defer client.CloseIdleConnections()
 	if unified {
 		// Warm up connection & TLS handshake first, then measure steady-state RTT

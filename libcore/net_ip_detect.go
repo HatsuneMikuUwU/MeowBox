@@ -10,7 +10,9 @@ import (
 
 	"libcore/internal/device"
 
+	"github.com/sagernet/sing-box/adapter"
 	box "github.com/sagernet/sing-box"
+	"github.com/sagernet/sing-box/boxapi"
 )
 
 var defaultIPDetectEndpoints = []string{
@@ -22,10 +24,17 @@ var defaultIPDetectEndpoints = []string{
 
 func DetectIP(i *BoxInstance, rawEndpoints string, timeout int32) (result string, err error) {
 	defer device.DeferPanicToError("box.DetectIP", func(err_ error) { err = err_ })
+	var connectionTracker adapter.ConnectionTracker
 	var inst *box.Box
 	if i != nil {
+		if i.v2api != nil {
+			connectionTracker = i.v2api.StatsService()
+		}
 		inst = i.instance
 	} else if cur := getMainInstance(); cur != nil {
+		if cur.v2api != nil {
+			connectionTracker = cur.v2api.StatsService()
+		}
 		inst = cur.instance
 	}
 	if inst == nil {
@@ -49,7 +58,7 @@ func DetectIP(i *BoxInstance, rawEndpoints string, timeout int32) (result string
 	if timeout < 1500 {
 		timeout = 5000
 	}
-	client := newProxyHTTPClient(inst)
+	client := boxapi.CreateProxyHttpClient(inst, connectionTracker)
 	defer client.CloseIdleConnections()
 
 	for _, endpoint := range endpoints {

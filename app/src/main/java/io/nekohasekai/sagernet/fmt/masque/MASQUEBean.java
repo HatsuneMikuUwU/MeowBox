@@ -67,7 +67,7 @@ public class MASQUEBean extends AbstractBean {
         if (enableECH == null) enableECH = false;
         if (echQueryServerName == null) echQueryServerName = "";
         if (tlsFragment == null) tlsFragment = false;
-        if (tlsFragmentFallbackDelay == null || tlsFragmentFallbackDelay.isEmpty()) tlsFragmentFallbackDelay = "500ms";
+        if (tlsFragmentFallbackDelay == null) tlsFragmentFallbackDelay = "";
         if (tlsRecordFragment == null) tlsRecordFragment = false;
         if (tlsSpoof == null) tlsSpoof = "";
         if (tlsSpoofMethod == null) tlsSpoofMethod = "";

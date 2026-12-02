@@ -519,9 +519,6 @@
     <string name="group_not_subscription">组类型不是订阅</string>
     <string name="allow_insecure_on_request_sum">更新订阅的时候允许不安全的连接</string>
     <string name="global_allow_insecure">总是跳过 TLS 证书验证</string>
-    <string name="default_utls_fingerprint">默认 uTLS 指纹</string>
-    <string name="global_tls_certificate_sha256">全局 TLS 证书 SHA-256 固定值</string>
-    <string name="global_tls_certificate_sha256_help">可选的服务器完整证书 SHA-256 Base64 哈希（每个哈希 32 字节）。每行输入一个，或用逗号分隔。配置文件专属固定值优先。</string>
     <string name="custom_rules_provider">自定义</string>
     <string name="backup_webdav">WebDAV</string>
     <string name="webdav_settings">WebDAV 设置</string>

@@ -12,6 +12,7 @@ import (
 
 	"log"
 
+	"github.com/sagernet/sing-box/nekoutils"
 	"github.com/sagernet/sing-box/option"
 )
 
@@ -68,7 +69,8 @@ func InitCore(process, cachePath, internalAssets, externalAssets string,
 		runtime.SetBlockProfileRate(1)
 	}
 
-	// Plugin bridges
+	// nekoutils & plugin bridges
+	nekoutils.Selector_OnProxySelected = intfNB4A.Selector_OnProxySelected
 	masterdnsvpnbridge.SetReporter(intfNB4A.MasterDnsVPN_OnResolverProgress)
 	masterdnsvpnbridge.SetFailureReporter(intfNB4A.MasterDnsVPN_OnFailure)
 

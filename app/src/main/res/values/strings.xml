@@ -608,9 +608,6 @@
     <string name="allow_insecure_on_request_sum">Disable certificate checking when updating
         subscriptions</string>
     <string name="global_allow_insecure">Always allow insecure</string>
-    <string name="default_utls_fingerprint">Default uTLS fingerprint</string>
-    <string name="global_tls_certificate_sha256">Global TLS certificate SHA-256 pins</string>
-    <string name="global_tls_certificate_sha256_help">Optional Base64 SHA-256 hashes of full server certificates (32 bytes per hash). Enter one per line or comma-separated. Profile-specific pins take precedence.</string>
 
     <string name="backup_local">Local Backup</string>
     <string name="backup_webdav">WebDAV Backup</string>

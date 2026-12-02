@@ -55,7 +55,7 @@ public class TuicBean extends AbstractBean {
         if (token == null) token = "";
         if (caText == null) caText = "";
         if (udpRelayMode == null) udpRelayMode = "native";
-        if (congestionController == null || congestionController.isEmpty()) congestionController = "bbr";
+        if (congestionController == null) congestionController = "cubic";
         if (alpn == null) alpn = "";
         if (disableSNI == null) disableSNI = false;
         if (reduceRTT == null) reduceRTT = false;
@@ -81,7 +81,7 @@ public class TuicBean extends AbstractBean {
         if (streamReceiveWindow == null) streamReceiveWindow = 0;
         if (connectionReceiveWindow == null) connectionReceiveWindow = 0;
         if (udpOverStream == null) udpOverStream = false;
-        if (heartbeat == null || heartbeat.isEmpty()) heartbeat = "10s";
+        if (heartbeat == null) heartbeat = "";
     }
 
     @Override

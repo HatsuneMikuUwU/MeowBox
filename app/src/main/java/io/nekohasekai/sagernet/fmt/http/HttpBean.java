@@ -22,7 +22,7 @@ public class HttpBean extends StandardV2RayBean {
         super.initializeDefaultValues();
         if (username == null) username = "";
         if (password == null) password = "";
-        if (httpVersion == null) httpVersion = 1;
+        if (httpVersion == null) httpVersion = 0;
         if (disableVersionFallback == null) disableVersionFallback = false;
     }
 
