@@ -67,7 +67,7 @@ class SagerNet : Application(),
                 filesDir.absolutePath + "/",
                 externalAssets.absolutePath + "/",
                 DataStore.logBufSize,
-                DataStore.logLevel > 0,
+                true,
                 nativeInterface, nativeInterface, LocalResolverImpl
             )
 

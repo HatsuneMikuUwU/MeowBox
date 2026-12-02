@@ -39,6 +39,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.nekohasekai.sagernet.R
+import androidx.compose.runtime.mutableIntStateOf
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.ktx.onMainDispatcher
 import io.nekohasekai.sagernet.ktx.readableMessage
@@ -58,6 +59,42 @@ import kotlinx.coroutines.withContext
 import libcore.Libcore
 import moe.matsuri.nb4a.utils.SendLog
 
+private data class ParsedLogLine(
+    val text: String,
+    val level: Int,
+)
+
+private val LOG_LEVEL_REGEX = Regex(
+    """(?:\[(Panic|Fatal|Error|Warning|Warn|Info|Debug|Trace)\]|\b(PANIC|FATAL|ERROR|WARN|WARNING|INFO|DEBUG|TRACE)(?:\[|\s|:))""",
+    RegexOption.IGNORE_CASE,
+)
+
+private fun detectLogLevel(line: String): Int? {
+    val m = LOG_LEVEL_REGEX.find(line) ?: return null
+    val token = (m.groupValues[1].ifEmpty { m.groupValues[2] }).lowercase()
+    return when (token) {
+        "panic" -> 0
+        "fatal" -> 1
+        "error" -> 2
+        "warn", "warning" -> 3
+        "info" -> 4
+        "debug" -> 5
+        "trace" -> 6
+        else -> null
+    }
+}
+
+private fun parseLogLines(lines: List<String>): List<ParsedLogLine> {
+    var currentLevel = 4 // INFO default for untagged lines
+    return lines.map { line ->
+        val detected = detectLogLevel(line)
+        if (detected != null) {
+            currentLevel = detected
+        }
+        ParsedLogLine(text = line, level = currentLevel)
+    }
+}
+
 @Composable
 fun LogcatScreen(
     onBack: () -> Unit,
@@ -67,30 +104,38 @@ fun LogcatScreen(
     val scope = rememberCoroutineScope()
     val listState = rememberLazyListState()
 
-    var logLines by remember { mutableStateOf<List<String>>(emptyList()) }
+    var logLines by remember { mutableStateOf<List<ParsedLogLine>>(emptyList()) }
+    var activeLogLevel by remember { mutableIntStateOf(DataStore.logLevel.coerceIn(0, 6)) }
     var searchActive by remember { mutableStateOf(false) }
     var filterQuery by remember { mutableStateOf("") }
 
     fun reloadLogs() {
+        activeLogLevel = DataStore.logLevel.coerceIn(0, 6)
         scope.launch {
             val maxLines = DataStore.logMaxLine.coerceIn(64, 50000)
             val maxBytes = (maxLines * 256).coerceIn(50 * 1024, 2 * 1024 * 1024)
             val raw = withContext(Dispatchers.IO) {
                 runCatching { String(SendLog.getNekoLog(maxBytes.toLong())) }.getOrDefault("")
             }
-            val parsed = raw.lines().filter { it.isNotBlank() }
-            logLines = if (parsed.size > maxLines) parsed.takeLast(maxLines) else parsed
-            if (logLines.isNotEmpty()) {
-                listState.scrollToItem(logLines.lastIndex)
-            }
+            val nonBlank = raw.lines().filter { it.isNotBlank() }
+            val trimmed = if (nonBlank.size > maxLines) nonBlank.takeLast(maxLines) else nonBlank
+            logLines = parseLogLines(trimmed)
         }
     }
 
     LaunchedEffect(Unit) { reloadLogs() }
 
-    val visibleLines = remember(logLines, filterQuery) {
-        if (filterQuery.isBlank()) logLines
-        else logLines.filter { it.contains(filterQuery, ignoreCase = true) }
+    val visibleLines = remember(logLines, activeLogLevel, filterQuery) {
+        logLines.filter { entry ->
+            entry.level <= activeLogLevel &&
+                (filterQuery.isBlank() || entry.text.contains(filterQuery, ignoreCase = true))
+        }
+    }
+
+    LaunchedEffect(visibleLines.size) {
+        if (visibleLines.isNotEmpty()) {
+            listState.scrollToItem(visibleLines.lastIndex)
+        }
     }
 
     BackHandler(enabled = searchActive) {
@@ -194,15 +239,15 @@ fun LogcatScreen(
                                 contentPadding = PaddingValues(14.dp),
                                 verticalArrangement = Arrangement.spacedBy(2.dp),
                             ) {
-                                items(visibleLines) { line ->
-                                    val lineColor = when {
-                                        line.contains("ERROR[") || line.contains(" [Error]") -> Color(0xFFEF5350)
-                                        line.contains("WARN[") || line.contains(" [Warning]") -> Color(0xFFFFA726)
-                                        line.contains("INFO[") || line.contains(" [Info]") -> Color(0xFF66BB6A)
+                                items(visibleLines) { entry ->
+                                    val lineColor = when (entry.level) {
+                                        0, 1, 2 -> Color(0xFFEF5350)
+                                        3 -> Color(0xFFFFA726)
+                                        4 -> Color(0xFF66BB6A)
                                         else -> MaterialTheme.colorScheme.onSurfaceVariant
                                     }
                                     Text(
-                                        text = line,
+                                        text = entry.text,
                                         fontFamily = FontFamily.Monospace,
                                         fontSize = 11.5.sp,
                                         lineHeight = 16.sp,
