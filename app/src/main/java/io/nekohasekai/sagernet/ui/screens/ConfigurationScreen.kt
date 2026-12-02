@@ -304,7 +304,14 @@ fun ConfigurationScreen(
                             var errMsg: String? = null
                             val rtt = when (mode) {
                                 0 -> {
-                                    runCatching {
+                                    if (bean.serverAddress.isBlank() ||
+                                        entity.type == ProxyEntity.TYPE_CHAIN ||
+                                        entity.type == ProxyEntity.TYPE_PROXY_SET ||
+                                        entity.type == ProxyEntity.TYPE_CONFIG
+                                    ) {
+                                        errMsg = context.getString(R.string.connection_test_icmp_ping_unavailable)
+                                        -1
+                                    } else runCatching {
                                         val addr = InetAddress.getByName(bean.serverAddress)
                                         val hostIp = addr.hostAddress ?: bean.serverAddress
                                         val pingBin = if (addr is Inet6Address) "ping6" else "ping"
@@ -327,7 +334,15 @@ fun ConfigurationScreen(
                                     }
                                 }
                                 1 -> {
-                                    runCatching {
+                                    if (bean.serverAddress.isBlank() ||
+                                        bean.serverPort <= 0 ||
+                                        entity.type == ProxyEntity.TYPE_CHAIN ||
+                                        entity.type == ProxyEntity.TYPE_PROXY_SET ||
+                                        entity.type == ProxyEntity.TYPE_CONFIG
+                                    ) {
+                                        errMsg = context.getString(R.string.connection_test_tcp_ping_unavailable)
+                                        -1
+                                    } else runCatching {
                                         val start = SystemClock.elapsedRealtime()
                                         Socket().use { sock ->
                                             sock.connect(InetSocketAddress(bean.serverAddress, bean.serverPort), timeoutMs)

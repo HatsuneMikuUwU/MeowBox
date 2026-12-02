@@ -301,7 +301,7 @@ abstract class BoxInstance(
                                 "--config",
                                 configFile.absolutePath,
                                 "--log-level",
-                                if (DataStore.logLevel > 0) "trace" else "warn",
+                                when { DataStore.logLevel >= 6 -> "trace"; DataStore.logLevel == 5 -> "debug"; DataStore.logLevel == 4 -> "info"; else -> "warn" },
                                 "client",
                             )
                         }
