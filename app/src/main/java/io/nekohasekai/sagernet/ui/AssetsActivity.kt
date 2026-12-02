@@ -124,6 +124,11 @@ class AssetsActivity : ThemedActivity() {
             if (DataStore.serviceState.started) {
                 trySocks5(DataStore.mixedPort)
             }
+            keepAlive()
+            when (DataStore.appTLSVersion) {
+                "1.3" -> restrictedTLS()
+                "1.2" -> modernTLS()
+            }
         }
         try {
             val req = client.newRequest().apply {
@@ -161,6 +166,11 @@ class AssetsActivity : ThemedActivity() {
         val client = Libcore.newHttpClient().apply {
             if (DataStore.serviceState.started) {
                 trySocks5(DataStore.mixedPort)
+            }
+            keepAlive()
+            when (DataStore.appTLSVersion) {
+                "1.3" -> restrictedTLS()
+                "1.2" -> modernTLS()
             }
         }
         try {

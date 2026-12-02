@@ -7,7 +7,9 @@ import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.Process
 import androidx.annotation.RequiresApi
+import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.SagerNet
+import io.nekohasekai.sagernet.bg.BaseService
 import io.nekohasekai.sagernet.bg.ServiceNotification
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.database.SagerDatabase
@@ -128,6 +130,34 @@ class NativeInterface : BoxPlatformInterface, NB4AInterface {
                 }
             }
         }
+    }
+
+    override fun masterDnsVPN_OnResolverProgress(found: Int, total: Int, ready: Boolean) {
+        DataStore.baseService?.apply {
+            runOnDefaultDispatcher {
+                if (data.state != BaseService.State.Connecting && data.state != BaseService.State.Connected) {
+                    return@runOnDefaultDispatcher
+                }
+                val profileName = data.proxy?.displayProfileName.orEmpty()
+                if (!ready) {
+                    val progressTitle = app.getString(R.string.masterdnsvpn_checking_resolvers, found, total)
+                    data.notification?.postNotificationTitle(progressTitle)
+                } else if (profileName.isNotBlank()) {
+                    data.notification?.postNotificationTitle(profileName)
+                    Logs.i(app.getString(R.string.masterdnsvpn_profile_connected, profileName))
+                }
+            }
+        }
+    }
+
+    override fun masterDnsVPN_OnFailure(noWorkingDNS: Boolean, message: String) {
+        val errorText = if (noWorkingDNS || message.isBlank()) {
+            app.getString(R.string.masterdnsvpn_no_working_dns)
+        } else {
+            message
+        }
+        Logs.w("MasterDnsVPN: $errorText")
+        DataStore.baseService?.stopRunner(false, errorText)
     }
 
 }

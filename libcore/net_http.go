@@ -1,6 +1,7 @@
 package libcore
 
 import (
+	"bytes"
 	"context"
 	"crypto/tls"
 	"errors"
@@ -29,22 +30,31 @@ var errFailConnectSocks5 = errors.New("fail connect socks5")
 
 type HTTPClient interface {
 	RestrictedTLS()
+	ModernTLS()
 	TrySocks5(port int32)
 	TryH3Direct()
+	KeepAlive()
 	NewRequest() HTTPRequest
 	Close()
 }
 
 type HTTPRequest interface {
 	SetURL(link string) error
+	SetMethod(method string)
 	SetHeader(key string, value string)
+	SetContent(content []byte)
+	SetContentString(content string)
 	SetUserAgent(userAgent string)
 	AllowInsecure()
 	Execute() (HTTPResponse, error)
+	ExecuteRaw() (HTTPResponse, error)
 }
 
 type HTTPResponse interface {
+	GetStatusCode() int32
+	GetStatus() string
 	GetHeader(string) *StringBox
+	GetContent() ([]byte, error)
 	GetContentString() (*StringBox, error)
 	WriteTo(path string) error
 }
@@ -69,6 +79,10 @@ func NewHttpClient() HTTPClient {
 	client.h1h2Transport.TLSClientConfig = &client.tls
 	client.h1h2Transport.DisableKeepAlives = true
 	return client
+}
+
+func (c *httpClient) ModernTLS() {
+	c.tls.MinVersion = tls.VersionTLS12
 }
 
 func (c *httpClient) RestrictedTLS() {
@@ -102,6 +116,11 @@ func (c *httpClient) TrySocks5(port int32) {
 
 func (c *httpClient) TryH3Direct() {
 	c.tryH3Direct = true
+}
+
+func (c *httpClient) KeepAlive() {
+	c.h1h2Transport.ForceAttemptHTTP2 = true
+	c.h1h2Transport.DisableKeepAlives = false
 }
 
 func (c *httpClient) NewRequest() HTTPRequest {
@@ -139,6 +158,10 @@ func (r *httpRequest) SetURL(link string) (err error) {
 	return
 }
 
+func (r *httpRequest) SetMethod(method string) {
+	r.request.Method = method
+}
+
 func (r *httpRequest) SetHeader(key string, value string) {
 	r.request.Header.Set(key, value)
 }
@@ -147,7 +170,26 @@ func (r *httpRequest) SetUserAgent(userAgent string) {
 	r.request.Header.Set("User-Agent", userAgent)
 }
 
+func (r *httpRequest) SetContent(content []byte) {
+	buffer := bytes.Buffer{}
+	buffer.Write(content)
+	r.request.Body = io.NopCloser(bytes.NewReader(buffer.Bytes()))
+	r.request.ContentLength = int64(len(content))
+}
+
+func (r *httpRequest) SetContentString(content string) {
+	r.SetContent([]byte(content))
+}
+
 func (r *httpRequest) Execute() (HTTPResponse, error) {
+	return r.execute(false)
+}
+
+func (r *httpRequest) ExecuteRaw() (HTTPResponse, error) {
+	return r.execute(true)
+}
+
+func (r *httpRequest) execute(allowNonOK bool) (HTTPResponse, error) {
 	defer device.DeferPanicToError("http execute", func(err error) { log.Println(err) })
 	// full direct
 	if r.tryH3Direct && !r.trySocks5 {
@@ -162,7 +204,7 @@ func (r *httpRequest) Execute() (HTTPResponse, error) {
 		return nil, err
 	}
 	httpResp := &httpResponse{Response: response}
-	if response.StatusCode != http.StatusOK {
+	if !allowNonOK && response.StatusCode != http.StatusOK {
 		return nil, errors.New(httpResp.errorString())
 	}
 	return httpResp, nil
@@ -302,11 +344,19 @@ func (h *httpResponse) errorString() string {
 	return fmt.Sprint("HTTP ", h.Status, ": ", content)
 }
 
+func (h *httpResponse) GetStatusCode() int32 {
+	return int32(h.StatusCode)
+}
+
+func (h *httpResponse) GetStatus() string {
+	return h.Status
+}
+
 func (h *httpResponse) GetHeader(key string) *StringBox {
 	return wrapString(h.Header.Get(key))
 }
 
-func (h *httpResponse) getContent() ([]byte, error) {
+func (h *httpResponse) GetContent() ([]byte, error) {
 	h.getContentOnce.Do(func() {
 		defer h.Body.Close()
 		h.content, h.contentError = io.ReadAll(h.Body)
@@ -323,7 +373,7 @@ func (h *httpResponse) GetContentString() (*StringBox, error) {
 }
 
 func (h *httpResponse) getContentString() (string, error) {
-	content, err := h.getContent()
+	content, err := h.GetContent()
 	if err != nil {
 		return "", err
 	}

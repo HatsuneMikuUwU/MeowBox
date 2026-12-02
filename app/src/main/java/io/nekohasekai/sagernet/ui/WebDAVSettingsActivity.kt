@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.nekohasekai.sagernet.R
+import io.nekohasekai.sagernet.database.BackupManager
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.ktx.onMainDispatcher
 import io.nekohasekai.sagernet.ktx.readableMessage
@@ -37,10 +38,6 @@ import io.nekohasekai.sagernet.ui.components.PrefActionRow
 import io.nekohasekai.sagernet.ui.components.PrefCategory
 import io.nekohasekai.sagernet.ui.components.StoreEditTextPref
 import io.nekohasekai.sagernet.ui.components.rememberComposePreferenceStore
-import okhttp3.Credentials
-import okhttp3.OkHttpClient
-import okhttp3.Request
-import java.util.concurrent.TimeUnit
 
 class WebDAVSettingsActivity : ThemedActivity() {
 
@@ -108,28 +105,26 @@ class WebDAVSettingsActivity : ThemedActivity() {
                                         return@PrefActionRow
                                     }
                                     runOnDefaultDispatcher {
+                                        val client = BackupManager.newWebDavClient()
                                         try {
-                                            val client = OkHttpClient.Builder()
-                                                .connectTimeout(10, TimeUnit.SECONDS)
-                                                .build()
-                                            val req = Request.Builder()
-                                                .url(server)
-                                                .method("OPTIONS", null)
-                                                .apply {
-                                                    if (user.isNotBlank()) {
-                                                        header("Authorization", Credentials.basic(user, pass))
-                                                    }
-                                                }
-                                                .build()
-                                            client.newCall(req).execute().use { resp ->
-                                                onMainDispatcher {
-                                                    showComposeSnackbar("HTTP ${resp.code} ${resp.message}")
-                                                }
+                                            val auth = BackupManager.webDavAuthHeader(user, pass)
+                                            val resp = client.newRequest().apply {
+                                                if (DataStore.allowInsecureOnRequest) allowInsecure()
+                                                setURL(server)
+                                                setMethod("OPTIONS")
+                                                setUserAgent("MeowBox")
+                                                if (auth != null) setHeader("Authorization", auth)
+                                            }.executeRaw()
+                                            runCatching { resp.content }
+                                            onMainDispatcher {
+                                                showComposeSnackbar("HTTP ${resp.status}")
                                             }
                                         } catch (e: Exception) {
                                             onMainDispatcher {
                                                 showComposeSnackbar(e.readableMessage)
                                             }
+                                        } finally {
+                                            client.close()
                                         }
                                     }
                                 },

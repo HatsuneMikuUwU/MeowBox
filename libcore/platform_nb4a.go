@@ -2,6 +2,7 @@ package libcore
 
 import (
 	"libcore/internal/device"
+	"libcore/internal/masterdnsvpnbridge"
 	"os"
 	"path/filepath"
 	"runtime/debug"
@@ -57,8 +58,10 @@ func InitCore(process, cachePath, internalAssets, externalAssets string,
 	}
 	setupCoreLog(int(maxLogSizeKb)*1024, filepath.Join(cachePath, "neko.log"), !logEnable, isBgProcess)
 
-	// nekoutils
+	// nekoutils & plugin bridges
 	nekoutils.Selector_OnProxySelected = intfNB4A.Selector_OnProxySelected
+	masterdnsvpnbridge.SetReporter(intfNB4A.MasterDnsVPN_OnResolverProgress)
+	masterdnsvpnbridge.SetFailureReporter(intfNB4A.MasterDnsVPN_OnFailure)
 
 	// Set up some component
 	go func() {

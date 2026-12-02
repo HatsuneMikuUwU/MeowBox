@@ -8,11 +8,9 @@ import io.nekohasekai.sagernet.database.preference.PublicDatabase
 import io.nekohasekai.sagernet.fmt.KryoConverters
 import io.nekohasekai.sagernet.ktx.unmarshall
 import io.nekohasekai.sagernet.ui.theme.Appearance
-import okhttp3.Credentials
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.OkHttpClient
-import okhttp3.Request
-import okhttp3.RequestBody.Companion.toRequestBody
+import libcore.HTTPClient
+import libcore.Libcore
+import moe.matsuri.nb4a.utils.Util
 import org.json.JSONArray
 import org.json.JSONObject
 import org.xmlpull.v1.XmlPullParser
@@ -22,7 +20,6 @@ import java.net.URLDecoder
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import java.util.concurrent.TimeUnit
 
 object BackupManager {
 
@@ -259,14 +256,23 @@ object BackupManager {
 
     // --- WebDAV Operations (matching husi-dev PROPFIND / MKCOL / PUT / GET / DELETE) ---
 
-    private fun webDavClient(): OkHttpClient = OkHttpClient.Builder()
-        .connectTimeout(15, TimeUnit.SECONDS)
-        .readTimeout(30, TimeUnit.SECONDS)
-        .writeTimeout(30, TimeUnit.SECONDS)
-        .build()
+    internal fun newWebDavClient(): HTTPClient = Libcore.newHttpClient().apply {
+        if (DataStore.serviceState.started) {
+            trySocks5(DataStore.mixedPort)
+        }
+        keepAlive()
+        when (DataStore.appTLSVersion) {
+            "1.3" -> restrictedTLS()
+            "1.2" -> modernTLS()
+        }
+    }
 
-    private fun authHeader(user: String, pass: String): String? =
-        if (user.isNotBlank()) Credentials.basic(user, pass) else null
+    internal fun webDavAuthHeader(user: String, pass: String): String? =
+        if (user.isNotBlank()) {
+            "Basic " + Base64.encodeToString("$user:$pass".toByteArray(Charsets.UTF_8), Base64.NO_WRAP)
+        } else {
+            null
+        }
 
     fun webDavUpload(
         dirUrl: String,
@@ -275,24 +281,34 @@ object BackupManager {
         fileName: String,
         jsonContent: String,
     ) {
-        val client = webDavClient()
-        val auth = authHeader(user, pass)
+        val client = newWebDavClient()
+        val auth = webDavAuthHeader(user, pass)
         val cleanDir = dirUrl.trimEnd('/')
+        try {
+            runCatching {
+                val mkcolResp = client.newRequest().apply {
+                    if (DataStore.allowInsecureOnRequest) allowInsecure()
+                    setURL("$cleanDir/")
+                    setMethod("MKCOL")
+                    setUserAgent("MeowBox")
+                    if (auth != null) setHeader("Authorization", auth)
+                }.executeRaw()
+                runCatching { mkcolResp.content }
+            }
 
-        val mkcol = Request.Builder()
-            .url("$cleanDir/")
-            .method("MKCOL", null)
-            .apply { if (auth != null) header("Authorization", auth) }
-            .build()
-        runCatching { client.newCall(mkcol).execute().close() }
-
-        val put = Request.Builder()
-            .url("$cleanDir/$fileName")
-            .put(jsonContent.toRequestBody("application/json; charset=utf-8".toMediaType()))
-            .apply { if (auth != null) header("Authorization", auth) }
-            .build()
-        client.newCall(put).execute().use { resp ->
-            if (!resp.isSuccessful) error("HTTP ${resp.code} ${resp.message}")
+            val putResp = client.newRequest().apply {
+                if (DataStore.allowInsecureOnRequest) allowInsecure()
+                setURL("$cleanDir/$fileName")
+                setMethod("PUT")
+                setUserAgent("MeowBox")
+                setHeader("Content-Type", "application/json; charset=utf-8")
+                if (auth != null) setHeader("Authorization", auth)
+                setContent(jsonContent.toByteArray(Charsets.UTF_8))
+            }.executeRaw()
+            runCatching { putResp.content }
+            if (putResp.statusCode !in 200..299) error("HTTP ${putResp.status}")
+        } finally {
+            client.close()
         }
     }
 
@@ -301,23 +317,30 @@ object BackupManager {
         user: String,
         pass: String,
     ): List<WebDAVEntry> {
-        val client = webDavClient()
-        val auth = authHeader(user, pass)
+        val client = newWebDavClient()
+        val auth = webDavAuthHeader(user, pass)
         val cleanDir = dirUrl.trimEnd('/')
         val propfindBody =
             """<?xml version="1.0" encoding="utf-8"?><d:propfind xmlns:d="DAV:"><d:prop><d:getcontentlength/><d:getlastmodified/><d:resourcetype/></d:prop></d:propfind>"""
-        val req = Request.Builder()
-            .url("$cleanDir/")
-            .method("PROPFIND", propfindBody.toRequestBody("application/xml; charset=utf-8".toMediaType()))
-            .header("Depth", "1")
-            .apply { if (auth != null) header("Authorization", auth) }
-            .build()
-        val xml = client.newCall(req).execute().use { resp ->
-            if (resp.code == 404) return emptyList()
-            if (!resp.isSuccessful && resp.code != 207) error("HTTP ${resp.code} ${resp.message}")
-            resp.body.string()
+        try {
+            val resp = client.newRequest().apply {
+                if (DataStore.allowInsecureOnRequest) allowInsecure()
+                setURL("$cleanDir/")
+                setMethod("PROPFIND")
+                setUserAgent("MeowBox")
+                setHeader("Depth", "1")
+                setHeader("Content-Type", "application/xml; charset=utf-8")
+                if (auth != null) setHeader("Authorization", auth)
+                setContentString(propfindBody)
+            }.executeRaw()
+            val bodyBytes = resp.content
+            if (resp.statusCode == 404) return emptyList()
+            if (resp.statusCode !in 200..299 && resp.statusCode != 207) error("HTTP ${resp.status}")
+            val xml = bodyBytes?.toString(Charsets.UTF_8).orEmpty()
+            return parsePropfindBackups(xml)
+        } finally {
+            client.close()
         }
-        return parsePropfindBackups(xml)
     }
 
     fun webDavDownload(
@@ -326,17 +349,22 @@ object BackupManager {
         pass: String,
         fileName: String,
     ): String {
-        val client = webDavClient()
-        val auth = authHeader(user, pass)
+        val client = newWebDavClient()
+        val auth = webDavAuthHeader(user, pass)
         val cleanDir = dirUrl.trimEnd('/')
-        val req = Request.Builder()
-            .url("$cleanDir/$fileName")
-            .get()
-            .apply { if (auth != null) header("Authorization", auth) }
-            .build()
-        return client.newCall(req).execute().use { resp ->
-            if (!resp.isSuccessful) error("HTTP ${resp.code} ${resp.message}")
-            resp.body.string()
+        try {
+            val resp = client.newRequest().apply {
+                if (DataStore.allowInsecureOnRequest) allowInsecure()
+                setURL("$cleanDir/$fileName")
+                setMethod("GET")
+                setUserAgent("MeowBox")
+                if (auth != null) setHeader("Authorization", auth)
+            }.executeRaw()
+            val body = Util.getStringBox(resp.contentString)
+            if (resp.statusCode !in 200..299) error("HTTP ${resp.status}")
+            return body
+        } finally {
+            client.close()
         }
     }
 
@@ -346,16 +374,21 @@ object BackupManager {
         pass: String,
         fileName: String,
     ) {
-        val client = webDavClient()
-        val auth = authHeader(user, pass)
+        val client = newWebDavClient()
+        val auth = webDavAuthHeader(user, pass)
         val cleanDir = dirUrl.trimEnd('/')
-        val req = Request.Builder()
-            .url("$cleanDir/$fileName")
-            .delete()
-            .apply { if (auth != null) header("Authorization", auth) }
-            .build()
-        client.newCall(req).execute().use { resp ->
-            if (!resp.isSuccessful && resp.code != 404) error("HTTP ${resp.code} ${resp.message}")
+        try {
+            val resp = client.newRequest().apply {
+                if (DataStore.allowInsecureOnRequest) allowInsecure()
+                setURL("$cleanDir/$fileName")
+                setMethod("DELETE")
+                setUserAgent("MeowBox")
+                if (auth != null) setHeader("Authorization", auth)
+            }.executeRaw()
+            runCatching { resp.content }
+            if (resp.statusCode !in 200..299 && resp.statusCode != 404) error("HTTP ${resp.status}")
+        } finally {
+            client.close()
         }
     }
 
