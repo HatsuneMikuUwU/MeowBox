@@ -56,18 +56,30 @@ Get the latest builds from **[GitHub Releases](https://github.com/HatsuneMikuUwU
 git clone --recursive https://github.com/HatsuneMikuUwU/MeowBox.git
 cd MeowBox
 
-# Build native libcore (all ABIs)
+# Check toolchain (Go, NDK, gomobile) and source status
+./buildScript/lib/core.sh doctor
+
+# Fast local build: libcore for arm64 only (DEV_TARGET=android/amd64 for emulators)
+./buildScript/lib/core.sh dev
+
+# Full build: libcore for all ABIs
 ./buildScript/lib/core.sh
 
-# Fast local dev build (arm64 only) / unit tests / environment check
-./buildScript/lib/core.sh dev
-./buildScript/lib/core.sh test
-./buildScript/lib/core.sh doctor
+# Unit tests (extra args go to go test)
+./buildScript/lib/core.sh test -run TestName
 
 # Download assets and build APK
 bash buildScript/lib/assets.sh
 ./gradlew app:assembleOssRelease
 ```
+
+### Core builder
+
+`buildScript/lib/core.sh` is the only entry point. It clones sing-box, sing-juicity and sing-trusttunnel next to the repository, applies the patches in `buildScript/lib/core/`, then builds `app/libs/libcore.aar`.
+
+- Versions and tags live in `buildScript/lib/core/get_source_env.sh`. `CORE_VERSION=1.15.0-alpha.17 ./buildScript/lib/core.sh dev` tries another sing-box version without editing files.
+- Sources are fetched and patched only when versions, patches or patch scripts change. Local edits in the cloned sources survive normal builds; `--force` resets them.
+- `./buildScript/lib/core.sh clean` removes the built aar, `clean --sources` also removes the clones it created.
 
 ## Disclaimer
 

@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+cd "$(dirname "${BASH_SOURCE[0]}")"
+
 source ../buildScript/init/env_ndk.sh
 source ../buildScript/lib/core/get_source_env.sh
 
@@ -10,29 +12,36 @@ export CGO_ENABLED=1
 export GO386=softfloat
 export CGO_LDFLAGS="${CGO_LDFLAGS:-} -Wl,-z,max-page-size=16384"
 
-# Ensure gomobile sees a major android-<N> platform even on SDKs with minor folders (e.g. android-37.2)
 SHADOW_SDK=""
-trap '[ -n "$SHADOW_SDK" ] && rm -rf "$SHADOW_SDK"' EXIT
-if [ -n "${ANDROID_HOME:-}" ] && [ -d "${ANDROID_HOME}/platforms" ]; then
-  best_dir=""
-  for d in "$ANDROID_HOME"/platforms/android-*; do
-    [ -f "$d/android.jar" ] || continue
-    v="${d##*/android-}"
-    [[ "$v" =~ ^[0-9]+(\.[0-9]+)?$ ]] && [ "${v%%.*}" -ge "${ANDROID_MIN_API:-24}" ] && best_dir="$d"
+trap '[ -z "$SHADOW_SDK" ] || rm -rf "$SHADOW_SDK"' EXIT
+
+use_major_platform_dir() {
+  [ -n "${ANDROID_HOME:-}" ] && [ -d "$ANDROID_HOME/platforms" ] || return 0
+  local best="" dir ver entry
+  for dir in "$ANDROID_HOME"/platforms/android-*; do
+    [ -f "$dir/android.jar" ] || continue
+    ver="${dir##*/android-}"
+    if [[ "$ver" =~ ^[0-9]+(\.[0-9]+)?$ ]] && [ "${ver%%.*}" -ge "$ANDROID_MIN_API" ]; then
+      best="$dir"
+    fi
   done
-  if [ -n "$best_dir" ] && [[ "${best_dir##*/android-}" == *.* ]]; then
-    SHADOW_SDK="$(mktemp -d)"
-    for e in "$ANDROID_HOME"/*; do [ "${e##*/}" = "platforms" ] || ln -s "$e" "$SHADOW_SDK/${e##*/}"; done
-    mkdir "$SHADOW_SDK/platforms"
-    ln -s "$best_dir" "$SHADOW_SDK/platforms/android-${best_dir##*/android-}"
-    mv "$SHADOW_SDK/platforms/android-${best_dir##*/android-}" "$SHADOW_SDK/platforms/android-$(basename "$best_dir" | sed -E 's/^android-([0-9]+).*/\1/')"
-    export ANDROID_HOME="$SHADOW_SDK"
-  fi
-fi
+  [[ "${best##*/android-}" == *.* ]] || return 0
+
+  SHADOW_SDK="$(mktemp -d)"
+  for entry in "$ANDROID_HOME"/*; do
+    [ "${entry##*/}" = "platforms" ] || ln -s "$entry" "$SHADOW_SDK/${entry##*/}"
+  done
+  mkdir "$SHADOW_SDK/platforms"
+  ver="${best##*/android-}"
+  ln -s "$best" "$SHADOW_SDK/platforms/android-${ver%%.*}"
+  export ANDROID_HOME="$SHADOW_SDK"
+}
+
+use_major_platform_dir
 
 gomobile bind -v \
-  -target="${CORE_TARGET:-android}" \
-  -androidapi="${ANDROID_MIN_API:-24}" \
+  -target="$CORE_TARGET" \
+  -androidapi="$ANDROID_MIN_API" \
   -o libcore.aar \
   -trimpath \
   -buildvcs=false \
@@ -40,7 +49,6 @@ gomobile bind -v \
   -tags="$CORE_TAGS" \
   .
 
-proj=../app/libs
-mkdir -p "$proj"
-cp -f libcore.aar "$proj"
-echo ">> install $(realpath "$proj")/libcore.aar"
+mkdir -p ../app/libs
+cp -f libcore.aar ../app/libs/
+echo ">> install app/libs/libcore.aar"
