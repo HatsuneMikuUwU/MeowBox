@@ -238,7 +238,7 @@ fun buildConfig(
         tag = serverTag
         val trimmed = rawAddress.trim()
         if (trimmed.equals("local", ignoreCase = true) || trimmed.isEmpty()) {
-            _hack_config_map["type"] = "local"
+            type = "local"
             return@apply
         }
         val scheme = trimmed.substringBefore("://", "").lowercase()
@@ -257,11 +257,11 @@ fun buildConfig(
         val port = parsed?.port ?: -1
         val path = parsed?.rawPath?.takeIf { it.isNotEmpty() && it != "/dns-query" }
 
-        _hack_config_map["type"] = type
+        this.type = type
         if (!detourTag.isNullOrBlank() && detourTag != TAG_DIRECT && detourTag != TAG_BYPASS) {
-            _hack_config_map["detour"] = detourTag
+            detour = detourTag
         }
-        _hack_config_map["server"] = host
+        server = host
         if (port > 0) {
             val defaultPort = when (type) {
                 "https", "h3" -> 443
@@ -269,14 +269,14 @@ fun buildConfig(
                 else -> 53
             }
             if (port != defaultPort) {
-                _hack_config_map["server_port"] = port
+                server_port = port
             }
         }
         if ((type == "https" || type == "h3") && path != null) {
-            _hack_config_map["path"] = path
+            this.path = path
         }
         if (!resolverTag.isNullOrBlank() && host.isNotBlank() && !host.isIpAddress()) {
-            _hack_config_map["domain_resolver"] = resolverTag
+            domain_resolver = resolverTag
         }
     }
 
@@ -307,7 +307,7 @@ fun buildConfig(
                 }
             }
             DataStore.certProvider.trim().takeIf { it.isNotEmpty() && it != "system" }?.let { store ->
-                _hack_config_map["certificate"] = mapOf("store" to store)
+                certificate = mapOf("store" to store)
             }
             if (DataStore.ntpEnable) {
                 val ntpHost = DataStore.ntpAddress.trim().ifEmpty { "time.apple.com" }
@@ -375,7 +375,7 @@ fun buildConfig(
                     auto_route = true
                     strict_route = DataStore.strictRoute
                 } else {
-                    _hack_config_map["dns_mode"] = "hijack"
+                    dns_mode = "hijack"
                 }
                 DataStore.tunUdpMapping.trim().takeIf { it.isNotEmpty() }?.let {
                     _hack_config_map["udp_mapping"] = it
@@ -427,7 +427,7 @@ fun buildConfig(
             if (!forExport) {
                 override_android_vpn = true
             }
-            _hack_config_map["default_domain_resolver"] = mapOf("server" to "dns-direct")
+            default_domain_resolver = mapOf("server" to "dns-direct")
             rules = mutableListOf()
             rule_set = mutableListOf()
         }
@@ -991,8 +991,8 @@ fun buildConfig(
                         -2L -> {
                             if (shouldAddDnsRule) {
                                 userDNSRuleList += makeDnsRuleObj().apply {
-                                    _hack_config_map["action"] = "predefined"
-                                    _hack_config_map["rcode"] = "NOERROR"
+                                    action = "predefined"
+                                    rcode = "NOERROR"
                                     disable_cache = true
                                 }
                             }
@@ -1003,8 +1003,8 @@ fun buildConfig(
                                     if (tag.startsWith("ruleset-") && tagInfo != null && !tagInfo.second) {
                                         userDNSRuleList += DNSRule_DefaultOptions().apply {
                                             rule_set = mutableListOf(tag)
-                                            _hack_config_map["action"] = "predefined"
-                                            _hack_config_map["rcode"] = "NOERROR"
+                                            action = "predefined"
+                                            rcode = "NOERROR"
                                             disable_cache = true
                                         }
                                     }
@@ -1303,10 +1303,10 @@ fun buildConfig(
             // FakeDNS server (modern sing-box 1.12+/1.15 format matching husi-dev)
             if (useFakeDns) {
                 dns.servers.add(DNSServerOptions().apply {
+                    type = "fakeip"
                     tag = "dns-fake"
-                    _hack_config_map["type"] = "fakeip"
-                    _hack_config_map["inet4_range"] = DataStore.fakeDnsRange4.trim().ifEmpty { "198.51.100.0/24" }
-                    _hack_config_map["inet6_range"] = DataStore.fakeDnsRange6.trim().ifEmpty { "2001:2::/48" }
+                    inet4_range = DataStore.fakeDnsRange4.trim().ifEmpty { "198.51.100.0/24" }
+                    inet6_range = DataStore.fakeDnsRange6.trim().ifEmpty { "2001:2::/48" }
                 })
                 val fakeRule = DNSRule_DefaultOptions().apply {
                     inbound = listOf(deviceInboundTag)
@@ -1322,8 +1322,8 @@ fun buildConfig(
             }
             if (DataStore.enableMdns || DataStore.mdnsInterfaces.isNotBlank()) {
                 dns.servers.add(DNSServerOptions().apply {
+                    type = "mdns"
                     tag = "dns-mdns"
-                    _hack_config_map["type"] = "mdns"
                 })
                 dns.rules.add(0, DNSRule_DefaultOptions().apply {
                     domain_suffix = listOf(".local")
@@ -1333,7 +1333,7 @@ fun buildConfig(
             if (dnsHosts.isNotEmpty()) {
                 dns.rules.add(0, DNSRule_DefaultOptions().apply {
                     server = TAG_DNS_HOSTS
-                    _hack_config_map["ip_accept_any"] = true
+                    ip_accept_any = true
                 })
             }
             // Ensure outbounds carry modern domain_resolver instead of deprecated outbound:"any" DNS rule
@@ -1377,13 +1377,13 @@ fun buildConfig(
             endpoints = endpointsList
         }
         if (forExport) {
-            _hack_config_map["http_clients"] = listOf(
+            http_clients = listOf(
                 mapOf(
                     "tag" to "http-default",
                     "detour" to mainProxyTag,
                 ),
             )
-            route._hack_config_map["default_http_client"] = "http-default"
+            route.default_http_client = "http-default"
         }
         if (!forTest) _hack_custom_config = DataStore.globalCustomConfig
     }.let {

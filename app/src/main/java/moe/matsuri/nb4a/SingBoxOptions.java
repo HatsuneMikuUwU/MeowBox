@@ -112,6 +112,12 @@ public class SingBoxOptions {
 
         public NTPOptions ntp;
 
+        public Map<String, Object> certificate;
+
+        public List<Map<String, Object>> certificate_providers;
+
+        public List<Map<String, Object>> http_clients;
+
         public List<Inbound> inbounds;
 
         public List<SingBoxOption> outbounds;
@@ -119,6 +125,8 @@ public class SingBoxOptions {
         public List<SingBoxOption> endpoints;
 
         public RouteOptions route;
+
+        public List<Map<String, Object>> services;
 
         public ExperimentalOptions experimental;
 
@@ -342,7 +350,23 @@ public class SingBoxOptions {
 
     public static class DNSServerOptions extends SingBoxOption {
 
+        public String type;
+
         public String tag;
+
+        public String server;
+
+        public Integer server_port;
+
+        public String path;
+
+        public Object domain_resolver;
+
+        public String inet4_range;
+
+        public String inet6_range;
+
+        public Map<String, Object> predefined;
 
         public String address;
 
@@ -398,9 +422,15 @@ public class SingBoxOptions {
 
         public Boolean store_fakeip;
 
+        public Boolean store_dns;
+
         public String path;
 
         public String cache_id;
+
+        public String buffer_size;
+
+        public String flush_interval;
 
     }
 
@@ -5075,6 +5105,14 @@ public class SingBoxOptions {
 
         public Integer rewrite_ttl;
 
+
+        public String action;
+
+        public String rcode;
+
+        public List<String> preferred_by;
+
+        public Boolean ip_accept_any;
     }
 
     public static class V2RayTransportOptions_HTTPOptions extends V2RayTransportOptions {
