@@ -241,9 +241,6 @@ Options:
   -f, --force     redo sync even when sources are up to date
 
 Environment:
-  CORE_VERSION    sing-box version, e.g. CORE_VERSION=1.15.0-alpha.17
-  CORE_TAGS       Go build tags
-  CORE_TARGET     gomobile target used by build
   DEV_TARGET      gomobile target used by dev, e.g. android/amd64
 USAGE
 }

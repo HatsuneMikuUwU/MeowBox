@@ -77,7 +77,7 @@ bash buildScript/lib/assets.sh
 
 `buildScript/lib/core.sh` is the only entry point. It clones sing-box, sing-juicity and sing-trusttunnel next to the repository, applies the patches in `buildScript/lib/core/`, then builds `app/libs/libcore.aar`.
 
-- Versions and tags live in `buildScript/lib/core/get_source_env.sh`. `CORE_VERSION=1.15.0-alpha.17 ./buildScript/lib/core.sh dev` tries another sing-box version without editing files.
+- Versions and tags live in `buildScript/lib/core/get_source_env.sh`; edit `CORE_VERSION` there to change the sing-box version.
 - Sources are fetched and patched only when versions, patches or patch scripts change. Local edits in the cloned sources survive normal builds; `--force` resets them.
 - `./buildScript/lib/core.sh clean` removes the built aar, `clean --sources` also removes the clones it created.
 
