@@ -232,10 +232,6 @@ func (b *BoxInstance) SelectOutbound(tag string) bool {
 	return false
 }
 
-func UrlTest(i *BoxInstance, link string, timeout int32) (latency int32, err error) {
-	return UrlTestWithMode(i, link, timeout, false)
-}
-
 func UrlTestWithMode(i *BoxInstance, link string, timeout int32, unified bool) (latency int32, err error) {
 	defer device.DeferPanicToError("box.UrlTest", func(err_ error) { err = err_ })
 	var connectionTracker adapter.ConnectionTracker

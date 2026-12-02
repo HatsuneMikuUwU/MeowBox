@@ -1,12 +1,8 @@
 package libcore
 
 import (
-	"bytes"
 	"context"
-	"crypto/sha256"
 	"crypto/tls"
-	"crypto/x509"
-	"encoding/hex"
 	"errors"
 	"fmt"
 	"io"
@@ -33,22 +29,15 @@ var errFailConnectSocks5 = errors.New("fail connect socks5")
 
 type HTTPClient interface {
 	RestrictedTLS()
-	ModernTLS()
-	PinnedTLS12()
-	PinnedSHA256(sumHex string)
 	TrySocks5(port int32)
 	TryH3Direct()
-	KeepAlive()
 	NewRequest() HTTPRequest
 	Close()
 }
 
 type HTTPRequest interface {
 	SetURL(link string) error
-	SetMethod(method string)
 	SetHeader(key string, value string)
-	SetContent(content []byte)
-	SetContentString(content string)
 	SetUserAgent(userAgent string)
 	AllowInsecure()
 	Execute() (HTTPResponse, error)
@@ -56,7 +45,6 @@ type HTTPRequest interface {
 
 type HTTPResponse interface {
 	GetHeader(string) *StringBox
-	GetContent() ([]byte, error)
 	GetContentString() (*StringBox, error)
 	WriteTo(path string) error
 }
@@ -83,35 +71,8 @@ func NewHttpClient() HTTPClient {
 	return client
 }
 
-func (c *httpClient) ModernTLS() {
-	c.tls.MinVersion = tls.VersionTLS12
-	// c.tls.CipherSuites = nekoutils.Map(tls.CipherSuites(), func(it *tls.CipherSuite) uint16 { return it.ID })
-}
-
 func (c *httpClient) RestrictedTLS() {
 	c.tls.MinVersion = tls.VersionTLS13
-	// c.tls.CipherSuites = nekoutils.Map(nekoutils.Filter(tls.CipherSuites(), func(it *tls.CipherSuite) bool {
-	// 	return nekoutils.Contains(it.SupportedVersions, uint16(tls.VersionTLS13))
-	// }), func(it *tls.CipherSuite) uint16 {
-	// 	return it.ID
-	// })
-}
-
-func (c *httpClient) PinnedTLS12() {
-	c.tls.MinVersion = tls.VersionTLS12
-	c.tls.MaxVersion = tls.VersionTLS12
-}
-
-func (c *httpClient) PinnedSHA256(sumHex string) {
-	c.tls.VerifyPeerCertificate = func(rawCerts [][]byte, verifiedChains [][]*x509.Certificate) error {
-		for _, rawCert := range rawCerts {
-			certSum := sha256.Sum256(rawCert)
-			if sumHex == hex.EncodeToString(certSum[:]) {
-				return nil
-			}
-		}
-		return errors.New("pinned sha256 sum mismatch")
-	}
 }
 
 func (c *httpClient) TrySocks5(port int32) {
@@ -141,11 +102,6 @@ func (c *httpClient) TrySocks5(port int32) {
 
 func (c *httpClient) TryH3Direct() {
 	c.tryH3Direct = true
-}
-
-func (c *httpClient) KeepAlive() {
-	c.h1h2Transport.ForceAttemptHTTP2 = true
-	c.h1h2Transport.DisableKeepAlives = false
 }
 
 func (c *httpClient) NewRequest() HTTPRequest {
@@ -183,27 +139,12 @@ func (r *httpRequest) SetURL(link string) (err error) {
 	return
 }
 
-func (r *httpRequest) SetMethod(method string) {
-	r.request.Method = method
-}
-
 func (r *httpRequest) SetHeader(key string, value string) {
 	r.request.Header.Set(key, value)
 }
 
 func (r *httpRequest) SetUserAgent(userAgent string) {
 	r.request.Header.Set("User-Agent", userAgent)
-}
-
-func (r *httpRequest) SetContent(content []byte) {
-	buffer := bytes.Buffer{}
-	buffer.Write(content)
-	r.request.Body = io.NopCloser(bytes.NewReader(buffer.Bytes()))
-	r.request.ContentLength = int64(len(content))
-}
-
-func (r *httpRequest) SetContentString(content string) {
-	r.SetContent([]byte(content))
 }
 
 func (r *httpRequest) Execute() (HTTPResponse, error) {
@@ -365,7 +306,7 @@ func (h *httpResponse) GetHeader(key string) *StringBox {
 	return wrapString(h.Header.Get(key))
 }
 
-func (h *httpResponse) GetContent() ([]byte, error) {
+func (h *httpResponse) getContent() ([]byte, error) {
 	h.getContentOnce.Do(func() {
 		defer h.Body.Close()
 		h.content, h.contentError = io.ReadAll(h.Body)
@@ -382,7 +323,7 @@ func (h *httpResponse) GetContentString() (*StringBox, error) {
 }
 
 func (h *httpResponse) getContentString() (string, error) {
-	content, err := h.GetContent()
+	content, err := h.getContent()
 	if err != nil {
 		return "", err
 	}

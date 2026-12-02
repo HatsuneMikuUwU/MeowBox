@@ -19,6 +19,3 @@ func updateRootCACerts(pem []byte) {
 	systemRoots = roots
 	log.Println("external ca.pem was loaded")
 }
-
-//go:linkname initSystemRoots crypto/x509.initSystemRoots
-func initSystemRoots()

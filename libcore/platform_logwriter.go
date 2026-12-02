@@ -13,7 +13,6 @@ import (
 type coreLogWriterType struct {
 	mu       sync.Mutex
 	file     *os.File
-	path     string
 	maxBytes int64
 	disabled bool
 }
@@ -28,7 +27,6 @@ func setupCoreLog(maxBytes int, path string, disable bool, truncateOnStart bool)
 		_ = coreLogWriter.file.Close()
 		coreLogWriter.file = nil
 	}
-	coreLogWriter.path = path
 	coreLogWriter.maxBytes = int64(maxBytes)
 	coreLogWriter.disabled = disable
 

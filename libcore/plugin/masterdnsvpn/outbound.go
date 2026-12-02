@@ -2,7 +2,6 @@ package masterdnsvpn
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"net"
 	"os"
@@ -10,7 +9,6 @@ import (
 	"strings"
 	"sync"
 
-	"libcore/internal/masterdnsvpnbridge"
 	native "masterdnsvpn-go/pkg/nativeclient"
 
 	"github.com/sagernet/sing-box/adapter"
@@ -63,10 +61,7 @@ func (o *Outbound) Start(stage adapter.StartStage, scope *adapter.Scope) error {
 	if stage != adapter.StartStateStart {
 		return nil
 	}
-	client, err := o.getClient()
-	if err == nil && client != nil {
-		masterdnsvpnbridge.Report(0, int32(client.TotalResolverCount()), false)
-	}
+	_, err := o.getClient()
 	return err
 }
 
@@ -122,12 +117,6 @@ func (o *Outbound) getClient() (*native.Client, error) {
 			},
 			DisableLocalProxy: true,
 			LogWriter:         masterDnsVPNSingBoxLogWriter{logger: o.logger},
-			ResolverProgress: func(found int, total int, ready bool) {
-				masterdnsvpnbridge.Report(int32(found), int32(total), ready)
-			},
-			FatalError: func(err error) {
-				masterdnsvpnbridge.ReportFailure(errors.Is(err, native.ErrNoWorkingDNS), err.Error())
-			},
 		})
 		if o.err == nil && o.client != nil && o.client.ActiveSocksPort() != 0 {
 			port := o.client.ActiveSocksPort()

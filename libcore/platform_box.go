@@ -3,11 +3,9 @@ package libcore
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"libcore/internal/procfs"
 	"libcore/internal/protect"
-	"log"
 	"net/netip"
 	"strings"
 	"syscall"
@@ -34,14 +32,6 @@ func (w *boxPlatformInterfaceWrapper) ReadWIFIState(ctx context.Context) adapter
 		SSID:  state[0],
 		BSSID: state[1],
 	}
-}
-
-func (w *boxPlatformInterfaceWrapper) Initialize(n adapter.NetworkManager) error {
-	return nil
-}
-
-func (w *boxPlatformInterfaceWrapper) UsePlatformAutoDetectInterfaceControl() bool {
-	return true
 }
 
 func (w *boxPlatformInterfaceWrapper) AutoDetectInterfaceControl(fd int) error {
@@ -76,45 +66,8 @@ func (w *boxPlatformInterfaceWrapper) OpenInterface(options *tun.Options, platfo
 	return tun.New(*options)
 }
 
-func (w *boxPlatformInterfaceWrapper) CloseTun() error {
-	return nil
-}
-
-func (w *boxPlatformInterfaceWrapper) UsePlatformDefaultInterfaceMonitor() bool {
-	return true
-}
-
 func (w *boxPlatformInterfaceWrapper) CreateDefaultInterfaceMonitor(l logger.Logger) tun.DefaultInterfaceMonitor {
 	return &interfaceMonitorStub{}
-}
-
-func (w *boxPlatformInterfaceWrapper) UsePlatformNetworkInterfaces() bool {
-	return false
-}
-
-func (w *boxPlatformInterfaceWrapper) NetworkInterfaces() ([]adapter.NetworkInterface, error) {
-	return nil, errors.New("wtf")
-}
-
-func (w *boxPlatformInterfaceWrapper) NetworkExtensionIncludeAllNetworks() bool {
-	return false
-}
-
-func (w *boxPlatformInterfaceWrapper) SendNotification(notification *adapter.Notification) error {
-	return nil
-}
-
-func (s *boxPlatformInterfaceWrapper) SystemCertificates() []string {
-	return nil
-}
-
-// Android not using
-
-func (w *boxPlatformInterfaceWrapper) UnderNetworkExtension() bool {
-	return false
-}
-
-func (w *boxPlatformInterfaceWrapper) ClearDNSCache() {
 }
 
 // process.Searcher
@@ -144,18 +97,6 @@ func (w *boxPlatformInterfaceWrapper) FindProcessInfo(ctx context.Context, netwo
 	}
 	packageName, _ := intfBox.PackageNameByUid(uid)
 	return connectionOwner(uid, packageName), nil
-}
-
-// io.Writer
-
-var disableSingBoxLog = false
-
-func (w *boxPlatformInterfaceWrapper) Write(p []byte) (n int, err error) {
-	// use neko_log
-	if !disableSingBoxLog {
-		log.Print(string(p))
-	}
-	return len(p), nil
 }
 
 // 日志
