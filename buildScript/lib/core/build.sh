@@ -6,4 +6,4 @@ export CGO_ENABLED=1
 export GO386=softfloat
 
 cd libcore
-./build.sh "$@"
+bash ./build.sh "$@"
