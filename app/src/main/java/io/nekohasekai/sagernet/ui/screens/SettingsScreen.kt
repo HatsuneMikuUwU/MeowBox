@@ -487,7 +487,7 @@ fun SettingsScreen(
                         store = store,
                         key = Key.REMOTE_DNS,
                         titleRes = R.string.remote_dns,
-                        defaultValue = "https://dns.google/dns-query",
+                        defaultValue = "tcp://dns.google",
                         icon = Icons.Rounded.CloudQueue,
                         position = ExpressiveGroupPosition.TOP,
                         onChanged = { notifyNeedReload() },
@@ -497,7 +497,7 @@ fun SettingsScreen(
                         store = store,
                         key = Key.DIRECT_DNS,
                         titleRes = R.string.direct_dns,
-                        defaultValue = "https://223.5.5.5/dns-query",
+                        defaultValue = "local",
                         icon = Icons.Rounded.Dns,
                         onChanged = { notifyNeedReload() },
                     )
@@ -543,7 +543,7 @@ fun SettingsScreen(
                             key = Key.FAKE_DNS_RANGE_4,
                             icon = Icons.Rounded.Dns,
                             titleRes = R.string.fakedns_range_4,
-                            defaultValue = "198.18.0.0/15",
+                            defaultValue = "198.51.100.0/24",
                             onChanged = { notifyNeedReload() },
                         )
                         StoreEditTextPref(
@@ -551,7 +551,7 @@ fun SettingsScreen(
                             key = Key.FAKE_DNS_RANGE_6,
                             icon = Icons.Rounded.Dns,
                             titleRes = R.string.fakedns_range_6,
-                            defaultValue = "fc00::/18",
+                            defaultValue = "2001:2::/48",
                             onChanged = { notifyNeedReload() },
                         )
                     }
@@ -871,7 +871,7 @@ fun SettingsScreen(
                         icon = Icons.Rounded.Timer,
                         titleRes = R.string.udp_timeout_title,
                         dialogMessageRes = R.string.udp_timeout_help,
-                        defaultValue = "0",
+                        defaultValue = "300",
                         isNumber = true,
                         position = ExpressiveGroupPosition.BOTTOM,
                         onChanged = { notifyNeedReload() },

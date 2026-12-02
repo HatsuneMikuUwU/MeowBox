@@ -124,8 +124,8 @@ object DataStore : OnPreferenceDataStoreChangeListener {
 
     var globalCustomConfig by configurationStore.string(Key.GLOBAL_CUSTOM_CONFIG) { "" }
 
-    var remoteDns by configurationStore.string(Key.REMOTE_DNS) { "https://dns.google/dns-query" }
-    var directDns by configurationStore.string(Key.DIRECT_DNS) { "https://223.5.5.5/dns-query" }
+    var remoteDns by configurationStore.string(Key.REMOTE_DNS) { "tcp://dns.google" }
+    var directDns by configurationStore.string(Key.DIRECT_DNS) { "local" }
     var enableDnsRouting by configurationStore.boolean(Key.ENABLE_DNS_ROUTING) { true }
     var enableFakeDns by configurationStore.boolean(Key.ENABLE_FAKEDNS) { true }
 
@@ -204,7 +204,7 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var dnsBlockHttps by configurationStore.boolean(Key.DNS_BLOCK_HTTPS) { false }
     var dnsSystemHosts by configurationStore.boolean(Key.DNS_SYSTEM_HOSTS) { false }
     var bootstrapDns by configurationStore.string(Key.BOOTSTRAP_DNS) { "" }
-    var udpTimeout by configurationStore.stringToInt(Key.UDP_TIMEOUT) { 0 }
+    var udpTimeout by configurationStore.stringToInt(Key.UDP_TIMEOUT) { 300 }
     var coreTlsFragmentMode by configurationStore.string(Key.CORE_TLS_FRAGMENT_MODE) { "off" }
     var coreTlsFragmentDelay by configurationStore.stringToInt(Key.CORE_TLS_FRAGMENT_DELAY) { 500 }
     var defaultFingerprint by configurationStore.string(Key.DEFAULT_FINGERPRINT) { "" }
@@ -358,8 +358,8 @@ object DataStore : OnPreferenceDataStoreChangeListener {
 
     // husi-dev ported sing-box settings
     var fakeDnsForAll by configurationStore.boolean(Key.FAKE_DNS_FOR_ALL) { false }
-    var fakeDnsRange4 by configurationStore.string(Key.FAKE_DNS_RANGE_4) { "198.18.0.0/15" }
-    var fakeDnsRange6 by configurationStore.string(Key.FAKE_DNS_RANGE_6) { "fc00::/18" }
+    var fakeDnsRange4 by configurationStore.string(Key.FAKE_DNS_RANGE_4) { "198.51.100.0/24" }
+    var fakeDnsRange6 by configurationStore.string(Key.FAKE_DNS_RANGE_6) { "2001:2::/48" }
     var domainStrategyForDirect by configurationStore.string(Key.DOMAIN_STRATEGY_FOR_DIRECT) { "" }
     var localDnsPort by configurationStore.stringToInt(Key.LOCAL_DNS_PORT) { 0 }
     var networkStrategy by configurationStore.string(Key.NETWORK_STRATEGY) { "" }
@@ -369,8 +369,8 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var ntpPort by configurationStore.stringToInt(Key.NTP_PORT) { 123 }
     var ntpInterval by configurationStore.string(Key.NTP_INTERVAL) { "30m" }
     var disableTcpKeepAlive by configurationStore.boolean(Key.DISABLE_TCP_KEEP_ALIVE) { false }
-    var tcpKeepAliveIdle by configurationStore.string(Key.TCP_KEEP_ALIVE_IDLE) { "" }
-    var tcpKeepAliveInterval by configurationStore.string(Key.TCP_KEEP_ALIVE_INTERVAL) { "" }
+    var tcpKeepAliveIdle by configurationStore.string(Key.TCP_KEEP_ALIVE_IDLE) { "5m" }
+    var tcpKeepAliveInterval by configurationStore.string(Key.TCP_KEEP_ALIVE_INTERVAL) { "75s" }
     var debugListen by configurationStore.string(Key.DEBUG_LISTEN) { "" }
     var allowAppsBypassVpn by configurationStore.boolean(Key.ALLOW_APPS_BYPASS_VPN) { false }
     var vpnSessionName by configurationStore.string(Key.VPN_SESSION_NAME) { "" }

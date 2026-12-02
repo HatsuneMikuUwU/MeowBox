@@ -65,8 +65,8 @@ public class AnyTLSBean extends AbstractBean {
         if (echConfig == null) echConfig = "";
         if (realityPubKey == null) realityPubKey = "";
         if (realityShortId == null) realityShortId = "";
-        if (idleSessionCheckInterval == null) idleSessionCheckInterval = "";
-        if (idleSessionTimeout == null) idleSessionTimeout = "";
+        if (idleSessionCheckInterval == null || idleSessionCheckInterval.isEmpty()) idleSessionCheckInterval = "30s";
+        if (idleSessionTimeout == null || idleSessionTimeout.isEmpty()) idleSessionTimeout = "30s";
         if (minIdleSession == null) minIdleSession = 0;
         if (disableSNI == null) disableSNI = false;
         if (clientCert == null) clientCert = "";
@@ -75,7 +75,7 @@ public class AnyTLSBean extends AbstractBean {
         if (certificateSha256 == null) certificateSha256 = "";
         if (echQueryServerName == null) echQueryServerName = "";
         if (tlsFragment == null) tlsFragment = false;
-        if (tlsFragmentFallbackDelay == null) tlsFragmentFallbackDelay = "";
+        if (tlsFragmentFallbackDelay == null || tlsFragmentFallbackDelay.isEmpty()) tlsFragmentFallbackDelay = "500ms";
         if (tlsRecordFragment == null) tlsRecordFragment = false;
         if (tlsSpoof == null) tlsSpoof = "";
         if (tlsSpoofMethod == null) tlsSpoofMethod = "";

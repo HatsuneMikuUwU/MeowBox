@@ -38,7 +38,6 @@ import (
 	"github.com/sagernet/sing-box/protocol/vless"
 	"github.com/sagernet/sing-box/protocol/vmess"
 	"github.com/sagernet/sing-box/protocol/wireguard"
-	"github.com/sagernet/sing-box/service/api"
 	"github.com/sagernet/sing-box/service/oomkiller"
 
 	_ "github.com/sagernet/sing-box/experimental/clashapi"
@@ -128,7 +127,6 @@ func arcaenboxAndroidDNSTransportRegistry(localTransport LocalDNSTransport) *dns
 func arcaenboxAndroidServiceRegistry() *service.Registry {
 	registry := service.NewRegistry()
 
-	api.RegisterService(registry)
 	oomkiller.RegisterService(registry)
 
 	return registry

@@ -144,7 +144,7 @@ public abstract class StandardV2RayBean extends AbstractBean {
         if (certPublicKeySha256 == null) certPublicKeySha256 = "";
         if (certificateSha256 == null) certificateSha256 = "";
         if (tlsFragment == null) tlsFragment = false;
-        if (tlsFragmentFallbackDelay == null) tlsFragmentFallbackDelay = "";
+        if (tlsFragmentFallbackDelay == null || tlsFragmentFallbackDelay.isEmpty()) tlsFragmentFallbackDelay = "500ms";
         if (tlsRecordFragment == null) tlsRecordFragment = false;
         if (tlsSpoof == null) tlsSpoof = "";
         if (tlsSpoofMethod == null) tlsSpoofMethod = "";

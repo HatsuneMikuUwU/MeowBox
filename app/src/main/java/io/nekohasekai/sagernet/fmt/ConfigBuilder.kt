@@ -291,10 +291,12 @@ fun buildConfig(
                     // }
                 }
                 
-                if (!forExport && DataStore.enableClashAPI) {
+                if (DataStore.enableClashAPI) {
                     clash_api = ClashAPIOptions().apply {
                         external_controller = "127.0.0.1:9090"
-                        external_ui = "../files/metacubexd"
+                        if (!forExport) {
+                            external_ui = "../files/metacubexd"
+                        }
                         external_ui_download_url = "https://github.com/MetaCubeX/metacubexd/archive/refs/heads/gh-pages.zip"
                     }
                 }
@@ -1303,8 +1305,8 @@ fun buildConfig(
                 dns.servers.add(DNSServerOptions().apply {
                     tag = "dns-fake"
                     _hack_config_map["type"] = "fakeip"
-                    _hack_config_map["inet4_range"] = DataStore.fakeDnsRange4.trim().ifEmpty { "198.18.0.0/15" }
-                    _hack_config_map["inet6_range"] = DataStore.fakeDnsRange6.trim().ifEmpty { "fc00::/18" }
+                    _hack_config_map["inet4_range"] = DataStore.fakeDnsRange4.trim().ifEmpty { "198.51.100.0/24" }
+                    _hack_config_map["inet6_range"] = DataStore.fakeDnsRange6.trim().ifEmpty { "2001:2::/48" }
                 })
                 val fakeRule = DNSRule_DefaultOptions().apply {
                     inbound = listOf(deviceInboundTag)
@@ -1382,17 +1384,6 @@ fun buildConfig(
                 ),
             )
             route._hack_config_map["default_http_client"] = "http-default"
-            _hack_config_map["services"] = listOf(
-                mapOf(
-                    "type" to "api",
-                    "listen" to LOCALHOST,
-                    "listen_port" to 9090,
-                    "dashboard" to mapOf(
-                        "enabled" to true,
-                        "download_url" to "https://github.com/MetaCubeX/metacubexd/archive/refs/heads/gh-pages.zip",
-                    ),
-                ),
-            )
         }
         if (!forTest) _hack_custom_config = DataStore.globalCustomConfig
     }.let {
