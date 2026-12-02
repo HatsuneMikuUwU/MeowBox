@@ -5,9 +5,7 @@ import android.annotation.SuppressLint
 import android.app.Service
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.IpPrefix
 import android.net.ProxyInfo
-import java.net.InetAddress
 import android.os.Build
 import android.os.ParcelFileDescriptor
 import android.os.PowerManager
@@ -125,48 +123,25 @@ class VpnService : BaseVpnService(),
 
         // route
         if (DataStore.bypassLan) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                builder.addRoute("0.0.0.0", 0)
-                listOf(
-                    "10.0.0.0" to 8,
-                    "127.0.0.0" to 8,
-                    "169.254.0.0" to 16,
-                    "172.16.0.0" to 12,
-                    "192.168.0.0" to 16,
-                    "224.0.0.0" to 4,
-                    "240.0.0.0" to 4,
-                ).forEach { (addr, prefix) ->
-                    builder.excludeRoute(IpPrefix(InetAddress.getByName(addr), prefix))
-                }
-                if (!(DataStore.enableHevTun && DataStore.enableFakeDns)) {
-                    builder.excludeRoute(IpPrefix(InetAddress.getByName("100.64.0.0"), 10))
-                }
-                builder.addRoute(PRIVATE_VLAN4_ROUTER, 32)
-                builder.addRoute(FAKEDNS_VLAN4_CLIENT, 15)
-                if (ipv6Mode != IPv6Mode.DISABLE) {
-                    builder.addRoute("::", 0)
-                    listOf(
-                        "::1" to 128,
-                        "fc00::" to 7,
-                        "fe80::" to 10,
-                        "ff00::" to 8,
-                    ).forEach { (addr, prefix) ->
-                        builder.excludeRoute(IpPrefix(InetAddress.getByName(addr), prefix))
-                    }
-                }
+            resources.getStringArray(R.array.bypass_private_route).forEach {
+                val subnet = Subnet.fromString(it)!!
+                builder.addRoute(subnet.address.hostAddress!!, subnet.prefixSize)
+            }
+            builder.addRoute(PRIVATE_VLAN4_ROUTER, 32)
+            val fakeDns4 = DataStore.fakeDnsRange4.trim().takeIf { it.isNotEmpty() }?.let { Subnet.fromString(it) }
+            if (fakeDns4 != null) {
+                builder.addRoute(fakeDns4.address.hostAddress!!, fakeDns4.prefixSize)
             } else {
-                resources.getStringArray(R.array.bypass_private_route).forEach {
-                    val subnet = Subnet.fromString(it)!!
-                    builder.addRoute(subnet.address.hostAddress!!, subnet.prefixSize)
-                }
-                builder.addRoute(PRIVATE_VLAN4_ROUTER, 32)
                 builder.addRoute(FAKEDNS_VLAN4_CLIENT, 15)
-                if (DataStore.enableHevTun && DataStore.enableFakeDns) {
-                    builder.addRoute(HEV_MAPDNS_VLAN4, 10)
-                }
-                // https://issuetracker.google.com/issues/149636790
-                if (ipv6Mode != IPv6Mode.DISABLE) {
-                    builder.addRoute("2000::", 3)
+            }
+            if (DataStore.enableHevTun && DataStore.enableFakeDns) {
+                builder.addRoute(HEV_MAPDNS_VLAN4, 10)
+            }
+            // https://issuetracker.google.com/issues/149636790
+            if (ipv6Mode != IPv6Mode.DISABLE) {
+                builder.addRoute("2000::", 3)
+                DataStore.fakeDnsRange6.trim().takeIf { it.isNotEmpty() }?.let { Subnet.fromString(it) }?.let { fakeDns6 ->
+                    builder.addRoute(fakeDns6.address.hostAddress!!, fakeDns6.prefixSize)
                 }
             }
         } else {
