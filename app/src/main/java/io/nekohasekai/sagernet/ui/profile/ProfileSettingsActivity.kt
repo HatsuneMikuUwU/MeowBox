@@ -1,9 +1,5 @@
 package io.nekohasekai.sagernet.ui.profile
 
-import io.nekohasekai.sagernet.ui.background.screenContainerColor
-
-import io.nekohasekai.sagernet.ui.components.hapticClick
-
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
@@ -88,10 +84,13 @@ import io.nekohasekai.sagernet.ui.components.DialogCancelButton
 import io.nekohasekai.sagernet.ui.components.DialogConfirmButton
 import io.nekohasekai.sagernet.ui.components.DialogDestructiveButton
 import io.nekohasekai.sagernet.ui.components.DialogOptionRow
+import io.nekohasekai.sagernet.ui.background.screenContainerColor
+import io.nekohasekai.sagernet.ui.components.hapticClick
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.FileDownload
 import androidx.compose.material.icons.rounded.QrCode2
 import io.nekohasekai.sagernet.fmt.buildConfig
+import libcore.Libcore
 import io.nekohasekai.sagernet.ktx.readableMessage
 import io.nekohasekai.sagernet.ui.components.QrCodeDialog
 
@@ -276,7 +275,7 @@ abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
                                             proxyEntity?.let { ent ->
                                                 runOnDefaultDispatcher {
                                                     try {
-                                                        val json = buildConfig(ent, forExport = true).config
+                                                        val json = Libcore.migrateConfig(buildConfig(ent, forExport = true).config)
                                                         onMainDispatcher {
                                                             SagerNet.trySetPrimaryClip(json)
                                                             showComposeSnackbar(getString(R.string.copy_success))
@@ -296,7 +295,7 @@ abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
                                             proxyEntity?.let { ent ->
                                                 runOnDefaultDispatcher {
                                                     try {
-                                                        val json = buildConfig(ent, forExport = true).config
+                                                        val json = Libcore.migrateConfig(buildConfig(ent, forExport = true).config)
                                                         onMainDispatcher {
                                                             pendingExportConfig = json
                                                             exportConfigLauncher.launch("${ent.displayName()}.json")

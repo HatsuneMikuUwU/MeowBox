@@ -261,3 +261,27 @@ func TestDomainStrategyMergesWithExistingDomainResolverAndStripsVLESSEncryption(
 		t.Fatalf("domain_strategy was not merged into existing domain_resolver: %v", out["domain_resolver"])
 	}
 }
+
+func TestRejectUnsupportedVLESSEncryption(t *testing.T) {
+	_, err := migrateConfig(`{"outbounds":[{"type":"vless","tag":"v","server":"example.com","server_port":443,"uuid":"bf000d23-0752-40b4-affe-68f7707a9661","encryption":"mlkem768x25519plus.native.0rtt.example"}]}`)
+	if err == nil || !strings.Contains(err.Error(), "encryption") {
+		t.Fatalf("expected unsupported VLESS encryption error, got %v", err)
+	}
+}
+
+func TestMigrateConfigExport(t *testing.T) {
+	out, err := MigrateConfig(oldConfig)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var m configObject
+	if err = json.Unmarshal([]byte(out), &m); err != nil {
+		t.Fatalf("exported config is not valid JSON: %v", err)
+	}
+	if object(m["dns"])["fakeip"] != nil {
+		t.Fatal("legacy dns.fakeip must not be present in exported config")
+	}
+	if !strings.Contains(out, "\n    ") {
+		t.Fatal("exported config should be indented")
+	}
+}

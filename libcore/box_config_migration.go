@@ -1,6 +1,7 @@
 package libcore
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"net"
@@ -268,7 +269,12 @@ func migrateConfig(input string) ([]byte, error) {
 			continue
 		}
 		if out["type"] == "vless" {
-			delete(out, "encryption") // Not supported in sing-box 1.15 VLESSOutboundOptions.
+			// sing-box 1.15 VLESSOutboundOptions has no encryption field. "none" is a no-op and
+			// safe to drop; anything else (e.g. ML-KEM) would silently produce an unencrypted,
+			// non-working profile, so fail loudly instead.
+			if enc := str(take(out, "encryption")); enc != "" && enc != "none" {
+				return nil, fmt.Errorf("VLESS outbound %q uses encryption %q, which sing-box 1.15 does not support", str(out["tag"]), enc)
+			}
 		}
 		applyLegacyDomainStrategy(out, route, dns)
 		outbounds = append(outbounds, out)
@@ -303,6 +309,22 @@ func migrateConfig(input string) ([]byte, error) {
 		}
 	}
 	return json.Marshal(root)
+}
+
+// MigrateConfig converts a legacy configuration, as produced by the Kotlin ConfigBuilder, into
+// the format accepted by sing-box 1.15 and returns it indented. It lets the app export a config
+// that matches what the core actually runs. The result may still reference Android-only paths
+// (local rule-sets, cache file, clash UI) and needs adjusting before use on another device.
+func MigrateConfig(config string) (string, error) {
+	content, err := migrateConfig(config)
+	if err != nil {
+		return "", err
+	}
+	var out bytes.Buffer
+	if err = json.Indent(&out, content, "", "    "); err != nil {
+		return "", err
+	}
+	return out.String(), nil
 }
 
 func migrateDNSRule(rule configObject, strategies map[string]string, rcodes map[string]string, fakeTags []string) {

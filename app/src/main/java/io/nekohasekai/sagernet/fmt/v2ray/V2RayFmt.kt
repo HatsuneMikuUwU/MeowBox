@@ -260,6 +260,9 @@ fun StandardV2RayBean.parseDuckSoft(url: HttpUrl) {
     // VLESS encryption (ML-KEM-768)
     url.queryParameter("encryption")?.let {
         if (isVLESS && it != "none") {
+            // sing-box 1.15 has no VLESS encryption; importing it would silently
+            // create a profile without encryption that cannot connect.
+            throw IllegalStateException("VLESS encryption ($it) is not supported")
         }
     }
 
