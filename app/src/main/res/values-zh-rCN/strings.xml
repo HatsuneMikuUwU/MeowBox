@@ -1593,4 +1593,5 @@
     <string name="cag_connection_test">连接与 IP 测试</string>
     <string name="cag_core_debug">核心与调试</string>
     <string name="cag_maintenance">维护</string>
+    <string name="proxy_set_rotate_interval">轮换间隔</string>
 </resources>

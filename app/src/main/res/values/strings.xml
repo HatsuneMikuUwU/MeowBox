@@ -1687,4 +1687,5 @@
     <string name="cag_connection_test">Connection &amp; IP Test</string>
     <string name="cag_core_debug">Core &amp; Debug</string>
     <string name="cag_maintenance">Maintenance</string>
+    <string name="proxy_set_rotate_interval">Rotate Interval</string>
 </resources>

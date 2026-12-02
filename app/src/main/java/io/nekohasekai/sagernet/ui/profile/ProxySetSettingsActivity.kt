@@ -215,7 +215,7 @@ class ProxySetSettingsActivity : ProfileSettingsActivity<ProxySetBean>() {
                         StoreEditTextPref(
                             store = store,
                             key = Key.PROXY_SET_INTERVAL,
-                            titleRes = R.string.proxy_set_interval,
+                            titleRes = R.string.proxy_set_rotate_interval,
                             defaultValue = "3m",
                             icon = Icons.Rounded.Timer,
                             position = if (!isGroupSource) ExpressiveGroupPosition.BOTTOM else ExpressiveGroupPosition.MIDDLE,

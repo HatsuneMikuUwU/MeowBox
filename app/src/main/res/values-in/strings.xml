@@ -1535,4 +1535,5 @@
     <string name="cag_connection_test">Tes Koneksi &amp; IP</string>
     <string name="cag_core_debug">Core &amp; Debug</string>
     <string name="cag_maintenance">Pemeliharaan</string>
+    <string name="proxy_set_rotate_interval">Interval Rotasi</string>
 </resources>
