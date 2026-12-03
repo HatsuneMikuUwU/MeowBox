@@ -19,3 +19,8 @@ jniLibs/
 # submodules
 /external
 .hev-build/
+
+# Signing keystores
+release.keystore
+*.keystore
+*.jks

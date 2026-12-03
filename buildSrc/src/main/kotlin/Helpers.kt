@@ -98,18 +98,28 @@ fun Project.setupAppCommon() {
     setupCommon()
 
     val lp = requireLocalProperties()
+    val keystoreBase64 = lp.getProperty("KEYSTORE_BASE64") ?: System.getenv("KEYSTORE_BASE64")
     val keystorePwd = lp.getProperty("KEYSTORE_PASS") ?: System.getenv("KEYSTORE_PASS")
     val alias = lp.getProperty("ALIAS_NAME") ?: System.getenv("ALIAS_NAME")
     val pwd = lp.getProperty("ALIAS_PASS") ?: System.getenv("ALIAS_PASS")
 
+    val keystoreFile = rootProject.file("release.keystore")
+    if (!keystoreBase64.isNullOrBlank()) {
+        val cleaned = keystoreBase64.replace(Regex("\s+"), "")
+        keystoreFile.writeBytes(Base64.getDecoder().decode(cleaned))
+    }
+
     android.apply {
-        if (keystorePwd != null) {
+        if (!keystorePwd.isNullOrBlank() && keystoreFile.exists()) {
             signingConfigs {
                 create("release") {
-                    storeFile = rootProject.file("release.keystore")
+                    storeFile = keystoreFile
                     storePassword = keystorePwd
                     keyAlias = alias
                     keyPassword = pwd
+                    enableV1Signing = true
+                    enableV2Signing = true
+                    enableV3Signing = true
                 }
             }
         }
