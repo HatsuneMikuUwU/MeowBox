@@ -122,7 +122,9 @@ import io.nekohasekai.sagernet.ui.components.FloatingBarHeight
 import io.nekohasekai.sagernet.ui.components.FloatingBarHorizontalPadding
 import io.nekohasekai.sagernet.ui.components.FloatingBarTopPadding
 import io.nekohasekai.sagernet.ui.components.FloatingGlassButton
+import io.nekohasekai.sagernet.ui.components.FloatingBulletinHost
 import io.nekohasekai.sagernet.ui.components.FloatingTabBar
+import io.nekohasekai.sagernet.ui.components.RollingNumberText
 import io.nekohasekai.sagernet.ui.components.FloatingTabBarMargin
 import io.nekohasekai.sagernet.ui.components.LocalBlurBackdrop
 import io.nekohasekai.sagernet.ui.components.LocalBottomInset
@@ -532,8 +534,9 @@ class MainActivity : ThemedActivity(),
                 onDismiss = { showAppearanceSheet = false },
             )
 
-            SnackbarHost(
+            FloatingBulletinHost(
                 hostState = composeSnackbarHostState,
+                backdrop = backdrop,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(bottom = bottomInset + 12.dp),
@@ -778,16 +781,14 @@ class MainActivity : ThemedActivity(),
                     } else {
                         "↑ $txStr/s  •  ↓ $rxStr/s"
                     }
-                    Text(
+                    RollingNumberText(
                         text = trafficLine,
-                        style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+                        style = MaterialTheme.typography.labelMedium,
                         color = if (isConnected) {
                             MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.82f)
                         } else {
                             MaterialTheme.colorScheme.onSurfaceVariant
                         },
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
                     )
                 }
 

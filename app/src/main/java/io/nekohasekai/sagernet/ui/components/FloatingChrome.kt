@@ -27,6 +27,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.shadow.Shadow
@@ -1005,6 +1012,9 @@ fun FloatingGlassMenu(
                 )
                 .width(IntrinsicSize.Max)
                 .widthIn(min = 148.dp, max = 280.dp)
+                .animateContentSize(
+                    animationSpec = tween(320, easing = AppMotion.EaseOutQuint),
+                )
                 .barGlass(
                     backdrop = backdrop,
                     shape = menuShape,
@@ -1082,6 +1092,193 @@ fun FloatingGlassMenuDivider(modifier: Modifier = Modifier) {
         modifier = modifier.padding(horizontal = 14.dp, vertical = 4.dp),
         color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f),
     )
+}
+
+/**
+ * Aoigram PillBulletinLayout / Bulletin style floating glass toast replacement for SnackbarHost.
+ * Supports spring pop-in, horizontal swipe-to-dismiss, optional action pill, and reuses MeowBox's
+ * existing barGlass surface.
+ */
+@Composable
+fun FloatingBulletinHost(
+    hostState: SnackbarHostState,
+    modifier: Modifier = Modifier,
+    backdrop: LayerBackdrop? = LocalBlurBackdrop.current,
+) {
+    val cs = MaterialTheme.colorScheme
+    val isDark = cs.background.luminance() < 0.5f
+    val density = LocalDensity.current
+    val scope = rememberCoroutineScope()
+    val bulletinShape = remember { RoundedCornerShape(26.dp) }
+
+    SnackbarHost(
+        hostState = hostState,
+        modifier = modifier,
+    ) { data ->
+        val enterAnim = remember(data) { Animatable(0f) }
+        val swipeOffsetX = remember(data) { Animatable(0f) }
+        val dismissThresholdPx = remember(density) { with(density) { 96.dp.toPx() } }
+
+        LaunchedEffect(data) {
+            enterAnim.animateTo(
+                targetValue = 1f,
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioLowBouncy,
+                    stiffness = 460f,
+                ),
+            )
+        }
+
+        val progress = enterAnim.value
+        val dragAlpha = (1f - abs(swipeOffsetX.value) / (dismissThresholdPx * 2f)).coerceIn(0f, 1f)
+
+        Row(
+            modifier = Modifier
+                .padding(horizontal = 16.dp)
+                .widthIn(max = 420.dp)
+                .graphicsLayer {
+                    val scale = 0.88f + 0.12f * progress
+                    scaleX = scale
+                    scaleY = scale
+                    translationY = (1f - progress) * with(density) { 20.dp.toPx() }
+                    translationX = swipeOffsetX.value
+                    alpha = (progress.coerceIn(0f, 1f)) * dragAlpha
+                }
+                .draggable(
+                    orientation = Orientation.Horizontal,
+                    state = rememberDraggableState { delta ->
+                        scope.launch { swipeOffsetX.snapTo(swipeOffsetX.value + delta) }
+                    },
+                    onDragStopped = { velocity ->
+                        if (abs(swipeOffsetX.value) > dismissThresholdPx || abs(velocity) > 900f) {
+                            data.dismiss()
+                        } else {
+                            scope.launch {
+                                swipeOffsetX.animateTo(
+                                    0f,
+                                    spring(Spring.DampingRatioLowBouncy, Spring.StiffnessMedium),
+                                )
+                            }
+                        }
+                    },
+                )
+                .dropShadow(
+                    shape = bulletinShape,
+                    shadow = Shadow(
+                        radius = 16.dp,
+                        color = Color.Black,
+                        alpha = if (isDark) 0.28f else 0.14f,
+                    ),
+                )
+                .barGlass(
+                    backdrop = backdrop,
+                    shape = bulletinShape,
+                    containerColor = cs.surfaceContainerHigh,
+                    strokeCornerRadius = 26.dp,
+                )
+                .clip(bulletinShape)
+                .padding(start = 12.dp, end = if (data.visuals.actionLabel != null) 8.dp else 16.dp, top = 10.dp, bottom = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(28.dp)
+                    .clip(CircleShape)
+                    .background(cs.primary.copy(alpha = 0.14f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Info,
+                    contentDescription = null,
+                    tint = cs.primary,
+                    modifier = Modifier.size(16.dp),
+                )
+            }
+            Text(
+                text = data.visuals.message,
+                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                color = cs.onSurface,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false),
+            )
+            data.visuals.actionLabel?.let { actionLabel ->
+                Box(
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(cs.primary.copy(alpha = 0.16f))
+                        .clickable(role = Role.Button, onClick = hapticClick { data.performAction() })
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = actionLabel,
+                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                        color = cs.primary,
+                        maxLines = 1,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Aoigram AnimatedTextView-style rolling number text that animates changing digits smoothly
+ * with tabular numerals (tnum) to avoid horizontal layout jitter.
+ */
+@Composable
+fun RollingNumberText(
+    text: String,
+    modifier: Modifier = Modifier,
+    style: TextStyle = MaterialTheme.typography.labelMedium,
+    color: Color = LocalContentColor.current,
+    fontWeight: FontWeight? = null,
+) {
+    val resolvedStyle = remember(style, fontWeight) {
+        style.copy(
+            fontFeatureSettings = "tnum",
+            fontWeight = fontWeight ?: style.fontWeight,
+        )
+    }
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        text.forEachIndexed { index, ch ->
+            if (ch.isDigit()) {
+                AnimatedContent(
+                    targetState = ch,
+                    transitionSpec = {
+                        (slideInVertically(tween(220, easing = AppMotion.EaseOutQuint)) { it / 2 } +
+                            fadeIn(tween(180, easing = AppMotion.EaseOutQuint)))
+                            .togetherWith(
+                                slideOutVertically(tween(200, easing = AppMotion.EaseOutQuint)) { -it / 2 } +
+                                    fadeOut(tween(140, easing = AppMotion.EaseOutQuint)),
+                            )
+                    },
+                    label = "rollingDigit_$index",
+                ) { digit ->
+                    Text(
+                        text = digit.toString(),
+                        style = resolvedStyle,
+                        color = color,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                }
+            } else {
+                Text(
+                    text = ch.toString(),
+                    style = resolvedStyle,
+                    color = color,
+                    maxLines = 1,
+                    softWrap = false,
+                )
+            }
+        }
+    }
 }
 
 @Composable

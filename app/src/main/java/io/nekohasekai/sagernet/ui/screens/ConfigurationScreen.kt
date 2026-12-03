@@ -121,6 +121,10 @@ import io.nekohasekai.sagernet.ui.components.FloatingGlassMenuDivider
 import io.nekohasekai.sagernet.ui.components.FloatingGlassMenuItem
 import io.nekohasekai.sagernet.ui.components.FloatingMorphTopBar
 import io.nekohasekai.sagernet.ui.components.FloatingTopBar
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import io.nekohasekai.sagernet.ui.components.RollingNumberText
 import io.nekohasekai.sagernet.ui.components.LocalTopInset
 import io.nekohasekai.sagernet.ui.components.contentTopPadding
 import io.nekohasekai.sagernet.ui.components.LocalBottomInset
@@ -540,10 +544,43 @@ fun ConfigurationScreen(
                         }
                         if (!selectMode) {
                             Box {
-                                IconButton(onClick = hapticClick { showAddMenu = true }) {
+                                IconButton(onClick = hapticClick {
+                                    showManualMenu = false
+                                    showAddMenu = true
+                                }) {
                                     Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.add_profile))
                                 }
-                                FloatingGlassMenu(expanded = showAddMenu, onDismissRequest = { showAddMenu = false }, backdrop = topBackdrop) {
+                                FloatingGlassMenu(
+                                    expanded = showAddMenu,
+                                    onDismissRequest = {
+                                        showAddMenu = false
+                                        showManualMenu = false
+                                    },
+                                    backdrop = topBackdrop,
+                                ) {
+                                    AnimatedContent(
+                                        targetState = showManualMenu,
+                                        transitionSpec = {
+                                            if (targetState) {
+                                                (slideInHorizontally(tween(300, easing = AppMotion.EaseOutQuint)) { it / 2 } +
+                                                    fadeIn(tween(220, easing = AppMotion.EaseOutQuint)))
+                                                    .togetherWith(
+                                                        slideOutHorizontally(tween(260, easing = AppMotion.EaseOutQuint)) { -it / 3 } +
+                                                            fadeOut(tween(150, easing = AppMotion.EaseOutQuint)),
+                                                    )
+                                            } else {
+                                                (slideInHorizontally(tween(300, easing = AppMotion.EaseOutQuint)) { -it / 2 } +
+                                                    fadeIn(tween(220, easing = AppMotion.EaseOutQuint)))
+                                                    .togetherWith(
+                                                        slideOutHorizontally(tween(260, easing = AppMotion.EaseOutQuint)) { it / 3 } +
+                                                            fadeOut(tween(150, easing = AppMotion.EaseOutQuint)),
+                                                    )
+                                            }
+                                        },
+                                        label = "addMenuSubmenuSlide",
+                                    ) { isManualPage ->
+                                        Column {
+                                            if (!isManualPage) {
                                     FloatingGlassMenuItem(
                                         text = { Text(stringResource(R.string.add_profile_methods_scan_qr_code)) },
                                         leadingIcon = { Icon(Icons.Rounded.QrCodeScanner, null) },
@@ -594,12 +631,10 @@ fun ConfigurationScreen(
                                         leadingIcon = { Icon(Icons.Rounded.Tune, null) },
                                         trailingIcon = { Icon(Icons.Rounded.ChevronRight, null) },
                                         onClick = hapticClick {
-                                            showAddMenu = false
                                             showManualMenu = true
                                         },
                                     )
-                                }
-                                FloatingGlassMenu(expanded = showManualMenu, onDismissRequest = { showManualMenu = false }, backdrop = topBackdrop) {
+                                            } else {
                                     FloatingGlassMenuItem(
                                         text = {
                                             Text(
@@ -610,7 +645,6 @@ fun ConfigurationScreen(
                                         leadingIcon = { Icon(Icons.AutoMirrored.Rounded.ArrowBack, null) },
                                         onClick = hapticClick {
                                             showManualMenu = false
-                                            showAddMenu = true
                                         },
                                     )
                                     FloatingGlassMenuDivider()
@@ -721,10 +755,14 @@ fun ConfigurationScreen(
                                             text = { Text(label) },
                                             leadingIcon = { Icon(icon, null) },
                                             onClick = hapticClick {
+                                                showAddMenu = false
                                                 showManualMenu = false
                                                 action()
                                             },
                                         )
+                                    }
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -1183,11 +1221,18 @@ private fun ProfileExpressiveCard(
                             entity.ping < 500 -> Color(0xFFEF6C00)
                             else -> MaterialTheme.colorScheme.error
                         }
-                        ExpressivePillBadge(
-                            text = "${entity.ping} ms",
-                            containerColor = pingColor.copy(alpha = 0.14f),
-                            contentColor = pingColor,
-                        )
+                        Surface(
+                            shape = CircleShape,
+                            color = pingColor.copy(alpha = 0.14f),
+                        ) {
+                            RollingNumberText(
+                                text = "${entity.ping} ms",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = pingColor,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                            )
+                        }
                     } else if (entity.status == 2 || entity.status == 3) {
                         ExpressivePillBadge(
                             text = entity.error?.take(16) ?: "Error",
