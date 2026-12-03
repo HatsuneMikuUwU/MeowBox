@@ -1004,7 +1004,8 @@ fun FloatingGlassMenu(
                         alpha = if (isDark) 0.30f else 0.14f,
                     ),
                 )
-                .widthIn(min = 200.dp, max = 280.dp)
+                .width(IntrinsicSize.Max)
+                .widthIn(min = 148.dp, max = 280.dp)
                 .barGlass(
                     backdrop = backdrop,
                     shape = menuShape,
