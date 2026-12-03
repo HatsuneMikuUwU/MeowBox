@@ -442,7 +442,9 @@ class BaseService {
         }
 
         suspend fun startProcesses() {
-            data.proxy!!.launch()
+            withContext(Dispatchers.IO) {
+                data.proxy!!.launch()
+            }
         }
 
         fun startRunner() {

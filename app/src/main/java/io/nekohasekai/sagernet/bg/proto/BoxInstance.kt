@@ -320,9 +320,7 @@ abstract class BoxInstance(
             }
         }
 
-        withContext(Dispatchers.IO) {
-            box.start()
-        }
+        box.start()
     }
 
     @Suppress("EXPERIMENTAL_API_USAGE")
