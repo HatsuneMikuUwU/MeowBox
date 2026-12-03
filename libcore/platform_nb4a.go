@@ -29,6 +29,7 @@ func NekoLogPrintln(s string) {
 }
 
 func NekoLogClear() {
+	resetCoreLogEntries()
 	coreLogWriter.Truncate()
 }
 

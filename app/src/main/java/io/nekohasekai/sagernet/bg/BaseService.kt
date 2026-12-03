@@ -11,6 +11,7 @@ import io.nekohasekai.sagernet.Action
 import io.nekohasekai.sagernet.BootReceiver
 import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.SagerNet
+import io.nekohasekai.sagernet.aidl.ILogCallback
 import io.nekohasekai.sagernet.aidl.ISagerNetService
 import android.content.pm.PackageManager
 import androidx.core.content.ContextCompat
@@ -34,6 +35,9 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import libcore.Libcore
+import libcore.LogBatch
+import libcore.LogStreamListener
+import libcore.LogStreamSubscription
 import moe.matsuri.nb4a.Protocols
 import moe.matsuri.nb4a.utils.Util
 import java.net.UnknownHostException
@@ -177,6 +181,64 @@ class BaseService {
             return runCatching {
                 Libcore.detectIP(box, DataStore.ipTestServers, DataStore.connectionTestTimeout) ?: ""
             }.getOrDefault("")
+        }
+
+        private val logCallbacks = RemoteCallbackList<ILogCallback>()
+        private val logLock = Any()
+        private var logSubscription: LogStreamSubscription? = null
+
+        private fun dispatchLogs(reset: Boolean, batch: LogBatch?) {
+            val count = batch?.len() ?: 0
+            val levels = IntArray(count) { i -> batch!!.level(i) }
+            val messages = Array(count) { i -> batch!!.message(i) }
+            val n = logCallbacks.beginBroadcast()
+            try {
+                for (i in 0 until n) {
+                    try {
+                        logCallbacks.getBroadcastItem(i).onLogs(reset, levels, messages)
+                    } catch (_: RemoteException) {
+                    }
+                }
+            } finally {
+                logCallbacks.finishBroadcast()
+            }
+        }
+
+        override fun registerLogCallback(cb: ILogCallback) {
+            synchronized(logLock) {
+                logCallbacks.register(cb)
+                if (logSubscription == null) {
+                    Libcore.setLogMaxLines(DataStore.logMaxLine.coerceIn(64, 50000))
+                    logSubscription = Libcore.subscribeLogs(object : LogStreamListener {
+                        override fun onLogs(reset: Boolean, batch: LogBatch?) {
+                            dispatchLogs(reset, batch)
+                        }
+                    })
+                } else {
+                    val saved = Libcore.savedLogs()
+                    val count = saved?.len() ?: 0
+                    val levels = IntArray(count) { i -> saved!!.level(i) }
+                    val messages = Array(count) { i -> saved!!.message(i) }
+                    try {
+                        cb.onLogs(true, levels, messages)
+                    } catch (_: RemoteException) {
+                    }
+                }
+            }
+        }
+
+        override fun unregisterLogCallback(cb: ILogCallback) {
+            synchronized(logLock) {
+                logCallbacks.unregister(cb)
+                if (logCallbacks.registeredCallbackCount == 0) {
+                    logSubscription?.close()
+                    logSubscription = null
+                }
+            }
+        }
+
+        override fun clearLogs() {
+            Libcore.nekoLogClear()
         }
 
         private val speedTestMutex = Mutex()
@@ -324,6 +386,11 @@ class BaseService {
         }
 
         override fun close() {
+            synchronized(logLock) {
+                runCatching { logSubscription?.close() }
+                logSubscription = null
+                logCallbacks.kill()
+            }
             runCatching { speedTestSession?.close() }
             speedTestSession = null
             callbacks.kill()

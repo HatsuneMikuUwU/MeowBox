@@ -37,6 +37,7 @@ class SagerConnection(
         const val CONNECTION_ID_RESTART_BG = 4
         const val CONNECTION_ID_SPEED_TEST = 5
         const val CONNECTION_ID_NETWORK_INTERFACES = 6
+        const val CONNECTION_ID_LOGCAT = 7
 
         var restartingApp = false
     }

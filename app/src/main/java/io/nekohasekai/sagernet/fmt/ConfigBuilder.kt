@@ -352,10 +352,10 @@ fun buildConfig(
                     _hack_config_map["udp_nat_max"] = DataStore.tunUdpNatMax
                 }
                 _hack_config_map["address"] = when (ipv6Mode) {
-                    IPv6Mode.DISABLE -> listOf(VpnService.PRIVATE_VLAN4_CLIENT + "/28")
+                    IPv6Mode.DISABLE -> listOf(VpnService.PRIVATE_VLAN4_CLIENT + "/30")
                     IPv6Mode.ONLY -> listOf(VpnService.PRIVATE_VLAN6_CLIENT + "/126")
                     else -> listOf(
-                        VpnService.PRIVATE_VLAN4_CLIENT + "/28",
+                        VpnService.PRIVATE_VLAN4_CLIENT + "/30",
                         VpnService.PRIVATE_VLAN6_CLIENT + "/126",
                     )
                 }

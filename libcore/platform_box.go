@@ -138,6 +138,7 @@ var boxPlatformLogWriter sblog.PlatformWriter = &boxPlatformLogWriterWrapper{}
 func (w *boxPlatformLogWriterWrapper) DisableColors() bool { return true }
 
 func (w *boxPlatformLogWriterWrapper) WriteMessage(level uint8, message string) {
+	pushCoreLogEntry(level, message)
 	if !strings.HasSuffix(message, "\n") {
 		message += "\n"
 	}

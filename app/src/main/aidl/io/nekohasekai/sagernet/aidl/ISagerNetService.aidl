@@ -1,5 +1,6 @@
 package io.nekohasekai.sagernet.aidl;
 
+import io.nekohasekai.sagernet.aidl.ILogCallback;
 import io.nekohasekai.sagernet.aidl.ISagerNetServiceCallback;
 import io.nekohasekai.sagernet.aidl.SpeedTestData;
 
@@ -21,4 +22,8 @@ interface ISagerNetService {
   String activeProxyListeners();
   boolean isNetworkSharingConfigurable();
   boolean setNetworkSharingEnabled(boolean enabled);
+
+  void registerLogCallback(in ILogCallback cb);
+  oneway void unregisterLogCallback(in ILogCallback cb);
+  oneway void clearLogs();
 }

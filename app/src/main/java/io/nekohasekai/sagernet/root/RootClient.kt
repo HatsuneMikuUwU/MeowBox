@@ -18,6 +18,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import java.io.IOException
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
@@ -42,17 +43,11 @@ object RootClient {
     private var connection: ServiceConnection? = null
     private val connectionMutex = Mutex()
 
-    suspend fun checkRootAvailable(): Boolean {
+    suspend fun checkRootAvailable(): Boolean = withContext(Dispatchers.IO) {
         Shell.getCachedShell()?.close()
-        return suspendCancellableCoroutine { continuation ->
-            Shell.getShell { shell ->
-                val available = shell.isRoot
-                _rootAvailable.value = available
-                if (continuation.isActive) {
-                    continuation.resume(available)
-                }
-            }
-        }
+        val available = Shell.getShell().isRoot
+        _rootAvailable.value = available
+        available
     }
 
     suspend fun bindService(): IRootService = connectionMutex.withLock {
@@ -62,8 +57,9 @@ object RootClient {
             throw IOException("permission denied")
         }
 
-        return withContext(Dispatchers.Main) {
-            suspendCancellableCoroutine { continuation ->
+        return withTimeout(15_000L) {
+            withContext(Dispatchers.Main) {
+                suspendCancellableCoroutine { continuation ->
                 val conn = object : ServiceConnection {
                     override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
                         val svc = IRootService.Stub.asInterface(binder)
@@ -114,6 +110,7 @@ object RootClient {
                 continuation.invokeOnCancellation {
                     RootService.unbind(conn)
                 }
+            }
             }
         }
     }

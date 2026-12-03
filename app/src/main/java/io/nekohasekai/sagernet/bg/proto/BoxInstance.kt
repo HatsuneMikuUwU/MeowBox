@@ -30,6 +30,8 @@ import io.nekohasekai.sagernet.fmt.trojan_go.buildTrojanGoConfig
 import io.nekohasekai.sagernet.ktx.*
 import io.nekohasekai.sagernet.plugin.PluginManager
 import kotlinx.coroutines.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import libcore.BoxInstance
 import libcore.Libcore
 import moe.matsuri.nb4a.net.LocalResolverImpl
@@ -61,7 +63,9 @@ abstract class BoxInstance(
     }
 
     protected open suspend fun loadConfig() {
-        box = Libcore.newSingBoxInstance(config.config, LocalResolverImpl)
+        box = withContext(Dispatchers.IO) {
+            Libcore.newSingBoxInstance(config.config, LocalResolverImpl)
+        }
     }
 
     open suspend fun init() {
@@ -316,7 +320,9 @@ abstract class BoxInstance(
             }
         }
 
-        box.start()
+        withContext(Dispatchers.IO) {
+            box.start()
+        }
     }
 
     @Suppress("EXPERIMENTAL_API_USAGE")

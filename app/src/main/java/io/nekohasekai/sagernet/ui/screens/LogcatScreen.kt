@@ -25,8 +25,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -39,11 +41,15 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.nekohasekai.sagernet.R
-import androidx.compose.runtime.mutableIntStateOf
+import io.nekohasekai.sagernet.aidl.ILogCallback
+import io.nekohasekai.sagernet.aidl.ISagerNetService
+import io.nekohasekai.sagernet.bg.BaseService
+import io.nekohasekai.sagernet.bg.SagerConnection
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.ktx.onMainDispatcher
 import io.nekohasekai.sagernet.ktx.readableMessage
 import io.nekohasekai.sagernet.ktx.runOnDefaultDispatcher
+import io.nekohasekai.sagernet.ktx.runOnMainDispatcher
 import io.nekohasekai.sagernet.ui.components.AppMotion
 import io.nekohasekai.sagernet.ui.components.BlurContentBox
 import io.nekohasekai.sagernet.ui.components.ExpressiveEmptyState
@@ -84,8 +90,8 @@ private fun detectLogLevel(line: String): Int? {
     }
 }
 
-private fun parseLogLines(lines: List<String>): List<ParsedLogLine> {
-    var currentLevel = 4 // INFO default for untagged lines
+private fun parseFallbackLogLines(lines: List<String>): List<ParsedLogLine> {
+    var currentLevel = 4
     return lines.map { line ->
         val detected = detectLogLevel(line)
         if (detected != null) {
@@ -108,9 +114,38 @@ fun LogcatScreen(
     var activeLogLevel by remember { mutableIntStateOf(DataStore.logLevel.coerceIn(0, 6)) }
     var searchActive by remember { mutableStateOf(false) }
     var filterQuery by remember { mutableStateOf("") }
+    var boundService by remember { mutableStateOf<ISagerNetService?>(null) }
 
-    fun reloadLogs() {
-        activeLogLevel = DataStore.logLevel.coerceIn(0, 6)
+    val logCallback = remember {
+        object : ILogCallback.Stub() {
+            override fun onLogs(reset: Boolean, levels: IntArray?, messages: Array<out String>?) {
+                val lvls = levels ?: IntArray(0)
+                val msgs = messages ?: emptyArray()
+                val incoming = ArrayList<ParsedLogLine>(minOf(lvls.size, msgs.size))
+                for (i in 0 until minOf(lvls.size, msgs.size)) {
+                    val msg = msgs[i]
+                    if (msg.isNotBlank()) {
+                        incoming.add(ParsedLogLine(text = msg, level = lvls[i]))
+                    }
+                }
+                val maxLines = DataStore.logMaxLine.coerceIn(64, 50000)
+                runOnMainDispatcher {
+                    logLines = if (reset) {
+                        if (incoming.size > maxLines) incoming.takeLast(maxLines) else incoming
+                    } else if (incoming.isEmpty()) {
+                        logLines
+                    } else {
+                        val merged = ArrayList<ParsedLogLine>(logLines.size + incoming.size)
+                        merged.addAll(logLines)
+                        merged.addAll(incoming)
+                        if (merged.size > maxLines) merged.takeLast(maxLines) else merged
+                    }
+                }
+            }
+        }
+    }
+
+    fun loadFallbackFileLogs() {
         scope.launch {
             val maxLines = DataStore.logMaxLine.coerceIn(64, 50000)
             val maxBytes = (maxLines * 256).coerceIn(50 * 1024, 2 * 1024 * 1024)
@@ -119,11 +154,50 @@ fun LogcatScreen(
             }
             val nonBlank = raw.lines().filter { it.isNotBlank() }
             val trimmed = if (nonBlank.size > maxLines) nonBlank.takeLast(maxLines) else nonBlank
-            logLines = parseLogLines(trimmed)
+            logLines = parseFallbackLogLines(trimmed)
         }
     }
 
-    LaunchedEffect(Unit) { reloadLogs() }
+    fun reloadLogs() {
+        activeLogLevel = DataStore.logLevel.coerceIn(0, 6)
+        val svc = boundService
+        if (svc != null) {
+            runCatching {
+                svc.unregisterLogCallback(logCallback)
+                svc.registerLogCallback(logCallback)
+            }.onFailure {
+                loadFallbackFileLogs()
+            }
+        } else {
+            loadFallbackFileLogs()
+        }
+    }
+
+    // Subscribe to live sing-box logRing stream via SagerConnection (falls back to neko.log when stopped)
+    DisposableEffect(context) {
+        val connection = SagerConnection(SagerConnection.CONNECTION_ID_LOGCAT, listenForDeath = false)
+        connection.connect(
+            context,
+            object : SagerConnection.Callback {
+                override fun stateChanged(state: BaseService.State, profileName: String?, msg: String?) {}
+
+                override fun onServiceConnected(service: ISagerNetService) {
+                    boundService = service
+                    runCatching { service.registerLogCallback(logCallback) }
+                        .onFailure { loadFallbackFileLogs() }
+                }
+
+                override fun onServiceDisconnected() {
+                    boundService = null
+                }
+            },
+        )
+        onDispose {
+            runCatching { boundService?.unregisterLogCallback(logCallback) }
+            boundService = null
+            connection.disconnect(context)
+        }
+    }
 
     val visibleLines = remember(logLines, activeLogLevel, filterQuery) {
         logLines.filter { entry ->
@@ -188,8 +262,9 @@ fun LogcatScreen(
                             IconButton(onClick = hapticClick {
                                 runOnDefaultDispatcher {
                                     try {
+                                        boundService?.clearLogs()
                                         Libcore.nekoLogClear()
-                                        Runtime.getRuntime().exec("/system/bin/logcat -c")
+                                        runCatching { Runtime.getRuntime().exec("/system/bin/logcat -c") }
                                         onMainDispatcher { logLines = emptyList() }
                                     } catch (e: Exception) {
                                         onMainDispatcher { onShowMessage(e.readableMessage) }
