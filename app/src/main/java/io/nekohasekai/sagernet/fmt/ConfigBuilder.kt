@@ -232,12 +232,14 @@ fun buildConfig(
     return MyOptions().apply {
 	if (!forTest) {
             experimental = ExperimentalOptions().apply {
-                cache_file = CacheFile().apply {
-                    enabled = true
-                    path = "../cache/cache.db"
-                    // if (DataStore.enableClashAPI) {
-                    store_fakeip = true
-                    // }
+                if (!forExport) {
+                    cache_file = CacheFile().apply {
+                        enabled = true
+                        path = "../cache/cache.db"
+                        // if (DataStore.enableClashAPI) {
+                        store_fakeip = true
+                        // }
+                    }
                 }
                 
                 if (DataStore.enableClashAPI) {
@@ -253,6 +255,25 @@ fun buildConfig(
             }
             DataStore.certProvider.trim().takeIf { it.isNotEmpty() && it != "system" }?.let { store ->
                 _hack_config_map["certificate"] = mapOf("store" to store)
+            }
+            if (!forExport && DataStore.coreOomKiller) {
+                val oom = linkedMapOf<String, Any>(
+                    "type" to "oom-killer",
+                    "tag" to "oom-killer",
+                )
+                DataStore.coreOomKillerMemoryLimit.trim().takeIf { it.isNotEmpty() }?.let {
+                    oom["memory_limit"] = it
+                }
+                DataStore.coreOomKillerSafetyMargin.trim().takeIf { it.isNotEmpty() }?.let {
+                    oom["safety_margin"] = it
+                }
+                DataStore.coreOomKillerMinInterval.trim().takeIf { it.isNotEmpty() }?.let {
+                    oom["min_interval"] = it
+                }
+                DataStore.coreOomKillerMaxInterval.trim().takeIf { it.isNotEmpty() }?.let {
+                    oom["max_interval"] = it
+                }
+                _hack_config_map["services"] = listOf(oom)
             }
             if (DataStore.ntpEnable) {
                 val ntpHost = DataStore.ntpAddress.trim().ifEmpty { "time.apple.com" }
@@ -1334,22 +1355,17 @@ fun buildConfig(
                     systemHosts = DataStore.dnsSystemHosts
                     bootstrap = DataStore.bootstrapDns.trim()
                     tunDnsMode = DataStore.tunDnsMode.trim()
-                    fingerprint = ""
                     cacheFile = DataStore.coreCacheFile && !forExport
                     cachePath = java.io.File(SagerNet.application.filesDir, "sing-box-cache.db").absolutePath
                     cacheId = "profile-${proxy.id}"
                     cacheBufferSize = DataStore.coreCacheBufferSize.trim()
                     cacheFlushInterval = DataStore.coreCacheFlushInterval.trim()
-                    tlsCertSha256 = ""
                 },
             )
         } else {
             AdvancedOptions.apply(
                 tunedJson,
-                AdvancedOptions.Settings().apply {
-                    fingerprint = ""
-                    tlsCertSha256 = ""
-                },
+                AdvancedOptions.Settings(),
             )
         }
         ConfigBuildResult(

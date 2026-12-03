@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"strconv"
 	"strings"
+	"time"
 )
 
 type configObject = map[string]any
@@ -158,10 +159,22 @@ func migrateConfig(input string) ([]byte, error) {
 					}
 				}
 			}
+			stripLegacyTLSFields(s)
 			servers = append(servers, s)
 		}
 		dns["servers"] = servers
 		var rules []any
+		hasUntaggedEvaluate := false
+		evalServer := str(dns["final"])
+		if evalServer == "" {
+			for _, rawServer := range servers {
+				s := object(rawServer)
+				if s != nil && str(s["type"]) != "fakeip" && str(s["tag"]) != "" {
+					evalServer = str(s["tag"])
+					break
+				}
+			}
+		}
 		for _, raw := range array(dns["rules"]) {
 			rule := object(raw)
 			if rule == nil {
@@ -178,6 +191,19 @@ func migrateConfig(input string) ([]byte, error) {
 				return nil, fmt.Errorf("legacy outbound DNS rule requires a domain_resolver on the outbound")
 			}
 			migrateDNSRule(rule, dnsStrategies, rcodeServers, fakeTags)
+			if str(rule["action"]) == "evaluate" && str(rule["tag"]) == "" {
+				hasUntaggedEvaluate = true
+			}
+			if needsDNSResponseEvaluate(rule) && !hasUntaggedEvaluate {
+				targetServer := evalServer
+				if targetServer == "" {
+					targetServer = str(rule["server"])
+				}
+				if targetServer != "" {
+					rules = append(rules, configObject{"action": "evaluate", "server": targetServer})
+					hasUntaggedEvaluate = true
+				}
+			}
 			if blocked := dnsStrategyRule(rule); blocked != nil {
 				rules = append(rules, blocked)
 			}
@@ -244,8 +270,10 @@ func migrateConfig(input string) ([]byte, error) {
 			delete(in, "endpoint_independent_nat")
 			delete(in, "gso")
 		}
+		stripLegacyTLSFields(in)
 	}
 	special := map[string]string{}
+	directOverrides := map[string]configObject{}
 	var outbounds []any
 	for _, raw := range array(root["outbounds"]) {
 		out := object(raw)
@@ -263,6 +291,20 @@ func migrateConfig(input string) ([]byte, error) {
 			} // Still supported as a selector target.
 			continue
 		}
+		if out["type"] == "direct" {
+			addr := take(out, "override_address")
+			port := take(out, "override_port")
+			if addr != nil || port != nil {
+				ov := configObject{}
+				if addr != nil {
+					ov["override_address"] = addr
+				}
+				if port != nil {
+					ov["override_port"] = port
+				}
+				directOverrides[str(out["tag"])] = ov
+			}
+		}
 		if out["type"] == "wireguard" {
 			endpoint := migrateWireguard(out)
 			root["endpoints"] = append(array(root["endpoints"]), endpoint)
@@ -276,6 +318,7 @@ func migrateConfig(input string) ([]byte, error) {
 				return nil, fmt.Errorf("VLESS outbound %q uses encryption %q, which sing-box 1.15 does not support", str(out["tag"]), enc)
 			}
 		}
+		stripLegacyTLSFields(out)
 		applyLegacyDomainStrategy(out, route, dns)
 		outbounds = append(outbounds, out)
 	}
@@ -287,14 +330,26 @@ func migrateConfig(input string) ([]byte, error) {
 		if ep == nil {
 			continue
 		}
+		stripLegacyTLSFields(ep)
 		applyLegacyDomainStrategy(ep, route, dns)
 	}
+	for _, raw := range array(root["http_clients"]) {
+		stripLegacyTLSFields(object(raw))
+	}
+	migrateRuleSetDownloadDetour(root, route)
 	rules := array(route["rules"])
 	for _, r := range rules {
-		migrateRouteRule(object(r), special)
+		migrateRouteRule(object(r), special, directOverrides)
 	}
 	if action := special[str(route["final"])]; action != "" {
 		rules = append(rules, configObject{"action": action})
+		delete(route, "final")
+	} else if ov := directOverrides[str(route["final"])]; len(ov) > 0 {
+		finalRule := configObject{"action": "route", "outbound": str(route["final"])}
+		for k, v := range ov {
+			finalRule[k] = v
+		}
+		rules = append(rules, finalRule)
 		delete(route, "final")
 	}
 	if len(before) > 0 || len(rules) > 0 {
@@ -328,8 +383,16 @@ func MigrateConfig(config string) (string, error) {
 }
 
 func migrateDNSRule(rule configObject, strategies map[string]string, rcodes map[string]string, fakeTags []string) {
+	if rule == nil {
+		return
+	}
+	delete(rule, "rule_set_ip_cidr_accept_empty")
 	for _, child := range array(rule["rules"]) {
 		migrateDNSRule(object(child), strategies, rcodes, fakeTags)
+	}
+	if (rule["ip_cidr"] != nil || rule["ip_is_private"] == true || rule["ip_accept_any"] == true) &&
+		rule["match_response"] == nil && str(rule["action"]) != "evaluate" {
+		rule["match_response"] = true
 	}
 	server := str(rule["server"])
 	if code, ok := rcodes[server]; ok {
@@ -347,6 +410,21 @@ func migrateDNSRule(rule configObject, strategies map[string]string, rcodes map[
 			rule["query_type"] = []any{"A", "AAAA"}
 		}
 	}
+}
+
+func needsDNSResponseEvaluate(rule configObject) bool {
+	if rule == nil {
+		return false
+	}
+	if rule["match_response"] == true {
+		return true
+	}
+	for _, child := range array(rule["rules"]) {
+		if needsDNSResponseEvaluate(object(child)) {
+			return true
+		}
+	}
+	return false
 }
 
 func dnsResolver(server string, strategies map[string]string) any {
@@ -385,13 +463,77 @@ func dnsStrategyRule(rule configObject) configObject {
 	return configObject{"type": "logical", "mode": "and", "rules": []any{match, configObject{"query_type": []any{excluded}}}, "action": "predefined", "rcode": "NOERROR"}
 }
 
-func migrateRouteRule(rule configObject, special map[string]string) {
+func migrateRouteRule(rule configObject, special map[string]string, directOverrides map[string]configObject) {
+	if rule == nil {
+		return
+	}
 	for _, child := range array(rule["rules"]) {
-		migrateRouteRule(object(child), special)
+		migrateRouteRule(object(child), special, directOverrides)
+	}
+	if delay, ok := rule["fallback_delay"].(float64); ok && delay >= 0 {
+		rule["fallback_delay"] = time.Duration(int64(delay)).String()
+	}
+	if ov := directOverrides[str(rule["outbound"])]; len(ov) > 0 {
+		for k, v := range ov {
+			if rule[k] == nil {
+				rule[k] = v
+			}
+		}
 	}
 	if action := special[str(rule["outbound"])]; action != "" {
 		delete(rule, "outbound")
 		rule["action"] = action
+	}
+}
+
+func stripLegacyTLSFields(target configObject) {
+	if target == nil {
+		return
+	}
+	tls := object(target["tls"])
+	if tls == nil {
+		return
+	}
+	if ech := object(tls["ech"]); ech != nil {
+		delete(ech, "pq_signature_schemes_enabled")
+		delete(ech, "dynamic_record_sizing_disabled")
+	}
+}
+
+func migrateRuleSetDownloadDetour(root configObject, route configObject) {
+	clients := array(root["http_clients"])
+	clientTags := map[string]bool{}
+	for _, raw := range clients {
+		if c := object(raw); c != nil && str(c["tag"]) != "" {
+			clientTags[str(c["tag"])] = true
+		}
+	}
+	detourClient := map[string]string{}
+	added := false
+	for _, raw := range array(route["rule_set"]) {
+		rs := object(raw)
+		if rs == nil {
+			continue
+		}
+		detour := str(take(rs, "download_detour"))
+		if detour == "" || rs["http_client"] != nil {
+			continue
+		}
+		tag, ok := detourClient[detour]
+		if !ok {
+			tag = "meowbox-http-" + detour
+			for idx := 1; clientTags[tag]; idx++ {
+				tag = fmt.Sprintf("meowbox-http-%s-%d", detour, idx)
+			}
+			clientTags[tag] = true
+			detourClient[detour] = tag
+			clients = append(clients, configObject{"tag": tag, "detour": detour})
+			added = true
+		}
+		rs["http_client"] = tag
+	}
+	if added {
+		root["http_clients"] = clients
 	}
 }
 func migrateWireguard(out configObject) configObject {

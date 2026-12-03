@@ -995,6 +995,7 @@ fun SettingsScreen(
             item {
                 val ntpEnabled = store.getBoolean(Key.NTP_ENABLE, false)
                 val coreCacheEnabled = store.getBoolean(Key.CORE_CACHE_FILE, false)
+                val oomKillerEnabled = store.getBoolean(Key.CORE_OOM_KILLER, false)
                 PrefCategory(titleRes = R.string.cag_core_debug) {
                     StoreListPref(
                         store = store,
@@ -1093,6 +1094,52 @@ fun SettingsScreen(
                             icon = Icons.Rounded.Timer,
                             titleRes = R.string.advanced_core_cache_flush_interval,
                             dialogMessageRes = R.string.advanced_core_cache_flush_interval_help,
+                            defaultValue = "",
+                            onChanged = { notifyNeedReload() },
+                        )
+                    }
+                    StoreSwitchPref(
+                        store = store,
+                        key = Key.CORE_OOM_KILLER,
+                        icon = Icons.Rounded.Memory,
+                        titleRes = R.string.advanced_oom_killer,
+                        summaryRes = R.string.advanced_oom_killer_help,
+                        onChanged = { notifyNeedReload(); true },
+                    )
+                    if (oomKillerEnabled) {
+                        StoreEditTextPref(
+                            store = store,
+                            key = Key.CORE_OOM_KILLER_MEMORY_LIMIT,
+                            icon = Icons.Rounded.Memory,
+                            titleRes = R.string.advanced_oom_killer_memory_limit,
+                            dialogMessageRes = R.string.advanced_oom_killer_memory_limit_help,
+                            defaultValue = "",
+                            onChanged = { notifyNeedReload() },
+                        )
+                        StoreEditTextPref(
+                            store = store,
+                            key = Key.CORE_OOM_KILLER_SAFETY_MARGIN,
+                            icon = Icons.Rounded.Memory,
+                            titleRes = R.string.advanced_oom_killer_safety_margin,
+                            dialogMessageRes = R.string.advanced_oom_killer_safety_margin_help,
+                            defaultValue = "",
+                            onChanged = { notifyNeedReload() },
+                        )
+                        StoreEditTextPref(
+                            store = store,
+                            key = Key.CORE_OOM_KILLER_MIN_INTERVAL,
+                            icon = Icons.Rounded.Timer,
+                            titleRes = R.string.advanced_oom_killer_min_interval,
+                            dialogMessageRes = R.string.advanced_oom_killer_min_interval_help,
+                            defaultValue = "",
+                            onChanged = { notifyNeedReload() },
+                        )
+                        StoreEditTextPref(
+                            store = store,
+                            key = Key.CORE_OOM_KILLER_MAX_INTERVAL,
+                            icon = Icons.Rounded.Timer,
+                            titleRes = R.string.advanced_oom_killer_max_interval,
+                            dialogMessageRes = R.string.advanced_oom_killer_max_interval_help,
                             defaultValue = "",
                             onChanged = { notifyNeedReload() },
                         )

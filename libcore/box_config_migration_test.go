@@ -285,3 +285,77 @@ func TestMigrateConfigExport(t *testing.T) {
 		t.Fatal("exported config should be indented")
 	}
 }
+
+
+func TestMigrateLegacyECHDirectOverrideFallbackDelayAndRuleSetDetour(t *testing.T) {
+	_, _, m := parseMigrated(t, `{
+		"dns": {
+			"servers": [
+				{"type": "udp", "tag": "dns-direct", "server": "1.1.1.1"},
+				{"type": "udp", "tag": "dns-remote", "server": "8.8.8.8"}
+			],
+			"rules": [
+				{"ip_cidr": ["10.0.0.0/8"], "rule_set_ip_cidr_accept_empty": true, "action": "route", "server": "dns-direct"}
+			],
+			"final": "dns-remote"
+		},
+		"outbounds": [
+			{"type": "direct", "tag": "direct-ov", "override_address": "1.1.1.1", "override_port": 443},
+			{"type": "vless", "tag": "proxy", "server": "example.com", "server_port": 443, "uuid": "bf000d23-0752-40b4-affe-68f7707a9661", "tls": {"enabled": true, "ech": {"enabled": true, "pq_signature_schemes_enabled": true, "dynamic_record_sizing_disabled": true}}}
+		],
+		"route": {
+			"rule_set": [
+				{"type": "remote", "tag": "ads", "format": "binary", "url": "https://example.com/ads.srs", "download_detour": "proxy"}
+			],
+			"rules": [
+				{"domain": ["override.example"], "outbound": "direct-ov"},
+				{"domain": ["fallback.example"], "action": "route-options", "fallback_delay": 300000000}
+			],
+			"final": "proxy"
+		}
+	}`)
+
+	// Legacy ECH fields stripped
+	proxyOut := object(array(m["outbounds"])[1])
+	ech := object(object(proxyOut["tls"])["ech"])
+	if ech["pq_signature_schemes_enabled"] != nil || ech["dynamic_record_sizing_disabled"] != nil {
+		t.Fatalf("legacy ECH fields were not stripped: %v", ech)
+	}
+
+	// Direct outbound override moved to route rule
+	directOut := object(array(m["outbounds"])[0])
+	if directOut["override_address"] != nil || directOut["override_port"] != nil {
+		t.Fatalf("direct outbound override fields were not stripped: %v", directOut)
+	}
+	routeRules := array(object(m["route"])["rules"])
+	ovRule := object(routeRules[0])
+	if ovRule["override_address"] != "1.1.1.1" || ovRule["override_port"] != float64(443) {
+		t.Fatalf("direct outbound override was not copied to route rule: %v", ovRule)
+	}
+
+	// Numeric fallback_delay converted to duration string
+	fbRule := object(routeRules[1])
+	if fbRule["fallback_delay"] != "300ms" {
+		t.Fatalf("numeric fallback_delay was not converted to duration string: %v", fbRule["fallback_delay"])
+	}
+
+	// Remote rule_set download_detour migrated to http_clients + http_client
+	rs := object(array(object(m["route"])["rule_set"])[0])
+	if rs["download_detour"] != nil || rs["http_client"] != "meowbox-http-proxy" {
+		t.Fatalf("rule_set download_detour was not migrated: %v", rs)
+	}
+	clients := array(m["http_clients"])
+	if len(clients) != 1 || object(clients[0])["detour"] != "proxy" {
+		t.Fatalf("expected generated http_client for download_detour: %v", clients)
+	}
+
+	// Legacy DNS address filter migrated to evaluate + match_response
+	dnsRules := array(object(m["dns"])["rules"])
+	if len(dnsRules) < 2 || object(dnsRules[0])["action"] != "evaluate" || object(dnsRules[0])["server"] != "dns-remote" {
+		t.Fatalf("expected preceding evaluate DNS rule: %v", dnsRules)
+	}
+	addrRule := object(dnsRules[1])
+	if addrRule["match_response"] != true || addrRule["rule_set_ip_cidr_accept_empty"] != nil {
+		t.Fatalf("legacy DNS address filter rule was not migrated: %v", addrRule)
+	}
+}

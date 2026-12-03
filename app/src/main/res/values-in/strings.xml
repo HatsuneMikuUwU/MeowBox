@@ -1517,6 +1517,16 @@
     <string name="advanced_core_cache_buffer_size_help">Ukuran buffer tulis file cache (mis. 1M, 4M; kosongkan untuk bawaan)</string>
     <string name="advanced_core_cache_flush_interval">Interval Flush Cache</string>
     <string name="advanced_core_cache_flush_interval_help">Interval penyimpanan berkala file cache (mis. 10s, 1m; kosongkan untuk bawaan)</string>
+    <string name="advanced_oom_killer">Layanan OOM Killer</string>
+    <string name="advanced_oom_killer_help">Pantau penggunaan RAM core dan bersihkan otomatis sebelum proses VPN dihentikan sistem</string>
+    <string name="advanced_oom_killer_memory_limit">Batas Memori</string>
+    <string name="advanced_oom_killer_memory_limit_help">Batas penggunaan memori untuk OOM killer (mis. 64M, 128M; kosongkan untuk bawaan)</string>
+    <string name="advanced_oom_killer_safety_margin">Margin Keamanan</string>
+    <string name="advanced_oom_killer_safety_margin_help">Cadangan memori di bawah batas memori (mis. 8M, 16M; kosongkan untuk bawaan)</string>
+    <string name="advanced_oom_killer_min_interval">Interval Cek Minimum</string>
+    <string name="advanced_oom_killer_min_interval_help">Jeda minimum antar pengecekan memori (mis. 500ms, 1s; kosongkan untuk bawaan)</string>
+    <string name="advanced_oom_killer_max_interval">Interval Cek Maksimum</string>
+    <string name="advanced_oom_killer_max_interval_help">Jeda maksimum antar pengecekan memori (mis. 5s, 10s; kosongkan untuk bawaan)</string>
     <string name="route_dns_server_address">Alamat Server DNS</string>
     <string name="route_dns_search_domain">Domain Pencarian DNS</string>
     <string name="pref_help_route_dns_server_address">Cocokkan alamat server DNS dari sistem, DHCP, atau VPN. Satu per baris: tag=cidr1,cidr2</string>

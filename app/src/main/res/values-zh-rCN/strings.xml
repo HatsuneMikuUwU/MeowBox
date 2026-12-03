@@ -1575,6 +1575,16 @@
     <string name="advanced_core_cache_buffer_size_help">缓存文件写入缓冲区大小（如 1M、4M；留空使用默认值）</string>
     <string name="advanced_core_cache_flush_interval">缓存刷新间隔</string>
     <string name="advanced_core_cache_flush_interval_help">缓存文件定期刷盘间隔（如 10s、1m；留空使用默认值）</string>
+    <string name="advanced_oom_killer">OOM 内存保护服务</string>
+    <string name="advanced_oom_killer_help">监控核心内存占用并在系统强杀 VPN 进程前主动清理</string>
+    <string name="advanced_oom_killer_memory_limit">内存上限</string>
+    <string name="advanced_oom_killer_memory_limit_help">OOM 保护触发的内存阈值（如 64M、128M；留空使用默认值）</string>
+    <string name="advanced_oom_killer_safety_margin">安全余量</string>
+    <string name="advanced_oom_killer_safety_margin_help">低于内存上限的预留空间（如 8M、16M；留空使用默认值）</string>
+    <string name="advanced_oom_killer_min_interval">最小检查间隔</string>
+    <string name="advanced_oom_killer_min_interval_help">内存检查的最短间隔（如 500ms、1s；留空使用默认值）</string>
+    <string name="advanced_oom_killer_max_interval">最大检查间隔</string>
+    <string name="advanced_oom_killer_max_interval_help">内存检查的最长间隔（如 5s、10s；留空使用默认值）</string>
     <string name="route_dns_server_address">DNS 服务器地址</string>
     <string name="route_dns_search_domain">DNS 搜索域</string>
     <string name="pref_help_route_dns_server_address">匹配来自系统、DHCP 或 VPN 的 DNS 服务器地址。每行一条：tag=cidr1,cidr2</string>

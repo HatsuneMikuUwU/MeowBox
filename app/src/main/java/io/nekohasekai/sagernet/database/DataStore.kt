@@ -211,6 +211,11 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var coreCacheFile by configurationStore.boolean(Key.CORE_CACHE_FILE) { false }
     var coreCacheBufferSize by configurationStore.string(Key.CORE_CACHE_BUFFER_SIZE) { "" }
     var coreCacheFlushInterval by configurationStore.string(Key.CORE_CACHE_FLUSH_INTERVAL) { "" }
+    var coreOomKiller by configurationStore.boolean(Key.CORE_OOM_KILLER) { false }
+    var coreOomKillerMemoryLimit by configurationStore.string(Key.CORE_OOM_KILLER_MEMORY_LIMIT) { "" }
+    var coreOomKillerSafetyMargin by configurationStore.string(Key.CORE_OOM_KILLER_SAFETY_MARGIN) { "" }
+    var coreOomKillerMinInterval by configurationStore.string(Key.CORE_OOM_KILLER_MIN_INTERVAL) { "" }
+    var coreOomKillerMaxInterval by configurationStore.string(Key.CORE_OOM_KILLER_MAX_INTERVAL) { "" }
     var tunDnsMode by configurationStore.string(Key.TUN_DNS_MODE) { "" }
     var tunUdpMapping by configurationStore.string(Key.TUN_UDP_MAPPING) { "" }
     var tunUdpFiltering by configurationStore.string(Key.TUN_UDP_FILTERING) { "" }

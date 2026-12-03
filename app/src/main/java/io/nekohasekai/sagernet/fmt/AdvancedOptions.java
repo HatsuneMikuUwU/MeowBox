@@ -11,9 +11,8 @@ import moe.matsuri.nb4a.utils.JavaUtil;
 import java.io.StringWriter;
 import java.net.InetAddress;
 import java.util.Map;
-import java.util.Arrays;
 
-/** sing-box 1.14/1.15 advanced DNS, inbound, TLS, and cache_file options applied before core migration. */
+/** sing-box 1.14/1.15 advanced DNS, inbound, and cache_file options applied before core migration. */
 public final class AdvancedOptions {
 
     private AdvancedOptions() {}
@@ -32,9 +31,7 @@ public final class AdvancedOptions {
         public String cacheId = "";
         public String cacheBufferSize = "";
         public String cacheFlushInterval = "";
-        public String fingerprint = "";
         public String tunDnsMode = "";
-        public String tlsCertSha256 = "";
         public String optimisticTimeout = "";
     }
 
@@ -141,41 +138,6 @@ public final class AdvancedOptions {
                 JsonObject inbound = item.getAsJsonObject();
                 if (inbound.has("type") && "tun".equals(inbound.get("type").getAsString())) {
                     inbound.addProperty("dns_mode", dnsMode);
-                }
-            }
-        }
-
-        // Default uTLS fingerprint & sing-box 1.15-alpha TLS leaf certificate SHA-256 pinning
-        boolean hasFingerprint = options.fingerprint != null && !options.fingerprint.isBlank();
-        boolean hasCertPin = options.tlsCertSha256 != null && !options.tlsCertSha256.isBlank();
-        if ((hasFingerprint || hasCertPin) && root.has("outbounds")) {
-            for (JsonElement element : root.getAsJsonArray("outbounds")) {
-                JsonObject out = element.getAsJsonObject();
-                if (!out.has("type") || !out.has("tls")) continue;
-                String type = out.get("type").getAsString();
-                if (!Arrays.asList("vmess", "vless", "trojan", "anytls", "http", "hysteria2", "tuic").contains(type)) {
-                    continue;
-                }
-                JsonObject tls = out.getAsJsonObject("tls");
-                if (!tls.has("enabled") || !tls.get("enabled").getAsBoolean()) continue;
-                if (hasFingerprint && !tls.has("utls")
-                        && Arrays.asList("vmess", "vless", "trojan", "anytls", "http").contains(type)) {
-                    JsonObject utls = new JsonObject();
-                    utls.addProperty("enabled", true);
-                    utls.addProperty("fingerprint", options.fingerprint.trim());
-                    tls.add("utls", utls);
-                }
-                if (hasCertPin && !tls.has("certificate_sha256")) {
-                    JsonArray pins = new JsonArray();
-                    for (String part : options.tlsCertSha256.split("[,\r\n]+")) {
-                        String trimmed = part.trim();
-                        if (!trimmed.isEmpty()) {
-                            pins.add(trimmed);
-                        }
-                    }
-                    if (pins.size() > 0) {
-                        tls.add("certificate_sha256", pins);
-                    }
                 }
             }
         }
