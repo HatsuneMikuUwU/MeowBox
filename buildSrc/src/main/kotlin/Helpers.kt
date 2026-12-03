@@ -105,7 +105,7 @@ fun Project.setupAppCommon() {
 
     val keystoreFile = rootProject.file("release.keystore")
     if (!keystoreBase64.isNullOrBlank()) {
-        val cleaned = keystoreBase64.replace(Regex("\s+"), "")
+        val cleaned = keystoreBase64.filterNot { it.isWhitespace() }
         keystoreFile.writeBytes(Base64.getDecoder().decode(cleaned))
     }
 
