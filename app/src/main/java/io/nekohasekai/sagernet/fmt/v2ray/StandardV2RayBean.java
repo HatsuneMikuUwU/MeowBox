@@ -276,31 +276,6 @@ public abstract class StandardV2RayBean extends AbstractBean {
                 path = input.readString();
                 break;
             }
-            case "xhttp": {
-                if (version >= 4 && version < 12) {
-                    host = input.readString();
-                    path = input.readString();
-                    input.readString(); // legacy xhttpMode
-                    input.readString(); // legacy xhttpExtra
-                }
-                type = "tcp";
-                break;
-            }
-            case "kcp": {
-                if (version >= 6 && version < 12) {
-                    input.readString(); // legacy mKcpSeed
-                    input.readString(); // legacy headerType
-                    if (version >= 9) {
-                        input.readInt(); // legacy kcpMtu
-                        input.readInt(); // legacy kcpTti
-                        if (version >= 10) {
-                            input.readInt(); // legacy kcpCwndMultiplier
-                        }
-                    }
-                }
-                type = "tcp";
-                break;
-            }
         }
 
         security = input.readString();
