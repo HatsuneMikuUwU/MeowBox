@@ -726,21 +726,23 @@ fun SettingsScreen(
                             icon = Icons.Rounded.AltRoute,
                             onChanged = { enabled ->
                                 if (enabled) {
+                                    // Persist only once root is confirmed, so the switch never flickers on.
                                     rootScope.launch {
                                         val hasRoot = withContext(Dispatchers.IO) {
                                             RootClient.checkRootAvailable()
                                         }
-                                        if (!hasRoot) {
-                                            store.putBoolean(Key.AUTO_REDIRECT, false)
-                                            Toast.makeText(context, R.string.toast_root_required, Toast.LENGTH_SHORT).show()
-                                        } else {
+                                        if (hasRoot) {
+                                            store.putBoolean(Key.AUTO_REDIRECT, true)
                                             notifyNeedReload()
+                                        } else {
+                                            Toast.makeText(context, R.string.toast_root_required, Toast.LENGTH_SHORT).show()
                                         }
                                     }
+                                    false
                                 } else {
                                     notifyNeedReload()
+                                    true
                                 }
-                                true
                             },
                         )
                         StoreListPref(

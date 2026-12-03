@@ -5,7 +5,6 @@ import android.os.IBinder
 import android.os.RemoteException
 import android.util.Log
 import com.topjohnwu.superuser.ipc.RootService
-import go.Seq
 import libcore.AutoRedirectHandler
 import libcore.AutoRedirectSession
 import libcore.Libcore
@@ -20,11 +19,6 @@ class RootServer : RootService() {
     // is still running when the client dies must be registered before onDestroy
     // sweeps the set.
     private val autoRedirectLifecycle = Any()
-
-    override fun onCreate() {
-        super.onCreate()
-        Seq.setContext(this)
-    }
 
     private val binder = object : IRootService.Stub() {
         override fun destroy() {

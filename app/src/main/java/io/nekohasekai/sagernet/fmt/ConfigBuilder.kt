@@ -337,9 +337,6 @@ fun buildConfig(
                 mtu = DataStore.mtu
                 domain_strategy = genDomainStrategy(DataStore.resolveDestination)
                 auto_route = true
-                if (DataStore.autoRedirect) {
-                    auto_redirect = true
-                }
                 strict_route = DataStore.strictRoute
                 sniff = needSniff
                 DataStore.tunUdpMapping.trim().takeIf { it.isNotEmpty() }?.let {

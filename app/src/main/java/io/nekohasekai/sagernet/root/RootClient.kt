@@ -43,11 +43,17 @@ object RootClient {
     private var connection: ServiceConnection? = null
     private val connectionMutex = Mutex()
 
-    suspend fun checkRootAvailable(): Boolean = withContext(Dispatchers.IO) {
+    suspend fun checkRootAvailable(): Boolean {
         Shell.getCachedShell()?.close()
-        val available = Shell.getShell().isRoot
-        _rootAvailable.value = available
-        available
+        return suspendCancellableCoroutine { continuation ->
+            Shell.getShell { shell ->
+                val available = shell.isRoot
+                _rootAvailable.value = available
+                if (continuation.isActive) {
+                    continuation.resume(available)
+                }
+            }
+        }
     }
 
     suspend fun bindService(): IRootService = connectionMutex.withLock {

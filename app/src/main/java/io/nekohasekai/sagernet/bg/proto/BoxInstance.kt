@@ -34,6 +34,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import libcore.BoxInstance
 import libcore.Libcore
+import libcore.OverrideOptions
 import moe.matsuri.nb4a.net.LocalResolverImpl
 import java.io.File
 
@@ -64,7 +65,13 @@ abstract class BoxInstance(
 
     protected open suspend fun loadConfig() {
         box = withContext(Dispatchers.IO) {
-            Libcore.newSingBoxInstance(config.config, LocalResolverImpl)
+            Libcore.newSingBoxInstanceWithOverride(
+                config.config,
+                LocalResolverImpl,
+                OverrideOptions().apply {
+                    autoRedirect = DataStore.autoRedirect
+                },
+            )
         }
     }
 

@@ -88,6 +88,15 @@ type BoxInstance struct {
 }
 
 func NewSingBoxInstance(config string, localTransport LocalDNSTransport) (b *BoxInstance, err error) {
+	return newSingBoxInstance(config, localTransport, nil)
+}
+
+// NewSingBoxInstanceWithOverride creates an instance and applies runtime overrides on the parsed options.
+func NewSingBoxInstanceWithOverride(config string, localTransport LocalDNSTransport, override *OverrideOptions) (b *BoxInstance, err error) {
+	return newSingBoxInstance(config, localTransport, override)
+}
+
+func newSingBoxInstance(config string, localTransport LocalDNSTransport, override *OverrideOptions) (b *BoxInstance, err error) {
 	defer device.DeferPanicToError("NewSingBoxInstance", func(err_ error) { err = err_ })
 
 	// create box context
@@ -109,6 +118,8 @@ func NewSingBoxInstance(config string, localTransport LocalDNSTransport) (b *Box
 		cancel()
 		return nil, fmt.Errorf("decode config: %v", err)
 	}
+
+	override.apply(&options)
 
 	// create box
 	instance, err := box.New(box.Options{
