@@ -3,7 +3,37 @@ package io.nekohasekai.sagernet.ui.components
 import android.os.Build
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.EaseOut
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.ui.draw.dropShadow
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.shadow.Shadow
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.lerp
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupProperties
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -437,13 +467,32 @@ fun FloatingGlassButton(
     content: @Composable () -> Unit,
 ) {
     val onHapticClick = hapticClick(block = onClick)
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val pressScale by animateFloatAsState(
+        targetValue = if (pressed) 0.92f else 1f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMedium,
+        ),
+        label = "floatingGlassButtonScale",
+    )
     Box(
         modifier = modifier
             .size(size)
+            .graphicsLayer {
+                scaleX = pressScale
+                scaleY = pressScale
+            }
             .barGlass(backdrop = backdrop, shape = CircleShape, containerColor = MaterialTheme.colorScheme.surfaceContainer)
             .clip(CircleShape)
             .semantics { this.contentDescription = contentDescription }
-            .clickable(role = Role.Button, onClick = onHapticClick),
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                role = Role.Button,
+                onClick = onHapticClick,
+            ),
         contentAlignment = Alignment.Center,
     ) {
         CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
@@ -501,11 +550,24 @@ fun FloatingTopBar(
                 ) {
                     CompositionLocalProvider(LocalContentColor provides cs.onSurface) {
                         ProvideTextStyle(MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)) {
-                            Text(
-                                text = title,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
+                            AnimatedContent(
+                                targetState = title,
+                                transitionSpec = {
+                                    (fadeIn(tween(320, easing = AppMotion.EaseOutQuint)) +
+                                        slideInVertically(tween(320, easing = AppMotion.EaseOutQuint)) { it / 3 })
+                                        .togetherWith(
+                                            fadeOut(tween(180, easing = AppMotion.EaseOutQuint)) +
+                                                slideOutVertically(tween(240, easing = AppMotion.EaseOutQuint)) { -it / 3 },
+                                        )
+                                },
+                                label = "floatingTopBarTitle",
+                            ) { animatedTitle ->
+                                Text(
+                                    text = animatedTitle,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
                         }
                     }
                 }
@@ -518,6 +580,12 @@ fun FloatingTopBar(
                 Row(
                     modifier = Modifier
                         .height(FloatingBarHeight)
+                        .animateContentSize(
+                            animationSpec = tween(
+                                durationMillis = AppMotion.AOIGRAM_TOOLBAR_MS,
+                                easing = AppMotion.EaseOutQuint,
+                            ),
+                        )
                         .barGlass(backdrop = backdrop, shape = CircleShape, containerColor = cs.surfaceContainer)
                         .padding(horizontal = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -629,7 +697,13 @@ fun FloatingSearchBar(
                             .focusRequester(focusRequester),
                     )
                 }
-                if (query.isNotEmpty()) {
+                AnimatedVisibility(
+                    visible = query.isNotEmpty(),
+                    enter = fadeIn(tween(AppMotion.AOIGRAM_CLEAR_MS, easing = AppMotion.EaseOutQuint)) +
+                        scaleIn(tween(AppMotion.AOIGRAM_CLEAR_MS, easing = AppMotion.EaseOutQuint), initialScale = 0.6f),
+                    exit = fadeOut(tween(180, easing = AppMotion.EaseOutQuint)) +
+                        scaleOut(tween(180, easing = AppMotion.EaseOutQuint), targetScale = 0.6f),
+                ) {
                     IconButton(onClick = hapticClick { onQueryChange("") }) {
                         Icon(
                             imageVector = Icons.Rounded.Close,
@@ -657,6 +731,359 @@ fun FloatingSearchBar(
     }
 }
 
+/**
+ * Floating top bar whose trailing actions pill morphs in-place into a search field
+ * (Aoigram SimpleActionBar style, 380ms EaseOutQuint) while preserving MeowBox's
+ * title glass pill and blur/liquid glass surface unchanged.
+ */
+@Composable
+fun FloatingMorphTopBar(
+    searchActive: Boolean,
+    searchQuery: String,
+    onSearchQueryChange: (String) -> Unit,
+    searchPlaceholder: String,
+    onSearchClose: () -> Unit,
+    modifier: Modifier = Modifier,
+    title: String? = null,
+    backdrop: LayerBackdrop? = LocalBlurBackdrop.current,
+    onBack: (() -> Unit)? = null,
+    actions: (@Composable RowScope.() -> Unit)? = null,
+) {
+    val cs = MaterialTheme.colorScheme
+    val brush = remember(cs.background) { topScrim(cs.background) }
+    val focusManager = LocalFocusManager.current
+    val focusRequester = remember { FocusRequester() }
+    val fadeExtra = 24.dp
+    val statusTop = stableStatusBarTopPadding()
+
+    LaunchedEffect(searchActive) {
+        if (searchActive) focusRequester.requestFocus()
+    }
+
+    val showBack = searchActive || onBack != null
+    val backAction: () -> Unit = {
+        if (searchActive) {
+            focusManager.clearFocus()
+            onSearchClose()
+        } else {
+            onBack?.invoke()
+        }
+    }
+
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .drawBehind {
+                drawRect(brush, size = Size(size.width, size.height + fadeExtra.toPx()))
+            }
+            .padding(top = statusTop + FloatingBarTopPadding)
+            .padding(horizontal = FloatingBarHorizontalPadding),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            AnimatedVisibility(
+                visible = showBack,
+                enter = fadeIn(tween(AppMotion.AOIGRAM_TOOLBAR_MS, easing = AppMotion.EaseOutQuint)) +
+                    scaleIn(tween(AppMotion.AOIGRAM_TOOLBAR_MS, easing = AppMotion.EaseOutQuint), initialScale = 0.72f) +
+                    expandHorizontally(
+                        animationSpec = tween(AppMotion.AOIGRAM_TOOLBAR_MS, easing = AppMotion.EaseOutQuint),
+                        expandFrom = Alignment.Start,
+                    ),
+                exit = fadeOut(tween(200, easing = AppMotion.EaseOutQuint)) +
+                    scaleOut(tween(220, easing = AppMotion.EaseOutQuint), targetScale = 0.72f) +
+                    shrinkHorizontally(
+                        animationSpec = tween(AppMotion.AOIGRAM_TOOLBAR_MS, easing = AppMotion.EaseOutQuint),
+                        shrinkTowards = Alignment.Start,
+                    ),
+            ) {
+                FloatingGlassButton(
+                    contentDescription = "Back",
+                    onClick = backAction,
+                    backdrop = backdrop,
+                    size = FloatingBarHeight,
+                ) {
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null, tint = cs.onSurface)
+                }
+            }
+
+            if (!searchActive) {
+                if (!title.isNullOrBlank()) {
+                    Row(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(FloatingBarHeight)
+                            .barGlass(backdrop = backdrop, shape = CircleShape, containerColor = cs.surfaceContainer)
+                            .padding(horizontal = 20.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        CompositionLocalProvider(LocalContentColor provides cs.onSurface) {
+                            ProvideTextStyle(MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)) {
+                                Text(
+                                    text = title,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                    }
+                } else {
+                    Spacer(modifier = Modifier.weight(1f))
+                }
+            }
+
+            Row(
+                modifier = Modifier
+                    .then(if (searchActive) Modifier.weight(1f) else Modifier)
+                    .height(FloatingBarHeight)
+                    .animateContentSize(
+                        animationSpec = tween(
+                            durationMillis = AppMotion.AOIGRAM_TOOLBAR_MS,
+                            easing = AppMotion.EaseOutQuint,
+                        ),
+                    )
+                    .barGlass(backdrop = backdrop, shape = CircleShape, containerColor = cs.surfaceContainer)
+                    .padding(
+                        start = if (searchActive) 16.dp else 4.dp,
+                        end = if (searchActive) 6.dp else 4.dp,
+                    ),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (searchActive) {
+                    Icon(
+                        imageVector = Icons.Rounded.Search,
+                        contentDescription = null,
+                        tint = cs.onSurfaceVariant,
+                        modifier = Modifier.size(22.dp),
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Box(
+                        modifier = Modifier.weight(1f),
+                        contentAlignment = Alignment.CenterStart,
+                    ) {
+                        if (searchQuery.isEmpty()) {
+                            Text(
+                                text = searchPlaceholder,
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = cs.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        val textFieldState = rememberTextFieldState(initialText = searchQuery)
+                        LaunchedEffect(textFieldState) {
+                            snapshotFlow { textFieldState.text.toString() }.collect { current ->
+                                if (current != searchQuery) onSearchQueryChange(current)
+                            }
+                        }
+                        LaunchedEffect(searchQuery) {
+                            if (textFieldState.text.toString() != searchQuery) {
+                                textFieldState.setTextAndPlaceCursorAtEnd(searchQuery)
+                            }
+                        }
+                        BasicTextField(
+                            state = textFieldState,
+                            lineLimits = TextFieldLineLimits.SingleLine,
+                            textStyle = MaterialTheme.typography.bodyLarge.copy(color = cs.onSurface),
+                            cursorBrush = SolidColor(cs.primary),
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                            onKeyboardAction = { focusManager.clearFocus() },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .focusRequester(focusRequester),
+                        )
+                    }
+                    AnimatedVisibility(
+                        visible = searchQuery.isNotEmpty(),
+                        enter = fadeIn(tween(AppMotion.AOIGRAM_CLEAR_MS, easing = AppMotion.EaseOutQuint)) +
+                            scaleIn(tween(AppMotion.AOIGRAM_CLEAR_MS, easing = AppMotion.EaseOutQuint), initialScale = 0.6f),
+                        exit = fadeOut(tween(180, easing = AppMotion.EaseOutQuint)) +
+                            scaleOut(tween(180, easing = AppMotion.EaseOutQuint), targetScale = 0.6f),
+                    ) {
+                        IconButton(onClick = hapticClick { onSearchQueryChange("") }) {
+                            Icon(
+                                imageVector = Icons.Rounded.Close,
+                                contentDescription = "Clear",
+                                tint = cs.onSurfaceVariant,
+                            )
+                        }
+                    }
+                } else if (actions != null) {
+                    CompositionLocalProvider(LocalContentColor provides cs.onSurface) {
+                        actions()
+                    }
+                }
+            }
+        }
+    }
+}
+
+private val FloatingGlassMenuRadius = 23.dp
+
+/**
+ * Aoigram SimpleActionBarMenuOverlay-style floating pill menu that grows out of the
+ * toolbar anchor pill with a 23dp rounded surface, low-bouncy spring scale, and smooth
+ * dismiss animation while reusing MeowBox's existing barGlass rendering.
+ */
+@Composable
+fun FloatingGlassMenu(
+    expanded: Boolean,
+    onDismissRequest: () -> Unit,
+    modifier: Modifier = Modifier,
+    backdrop: LayerBackdrop? = LocalBlurBackdrop.current,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val scaleAnim = remember { Animatable(0.35f) }
+    val alphaAnim = remember { Animatable(0f) }
+    var visibleInPopup by remember { mutableStateOf(expanded) }
+
+    LaunchedEffect(expanded) {
+        if (expanded) {
+            visibleInPopup = true
+            launch {
+                alphaAnim.animateTo(
+                    targetValue = 1f,
+                    animationSpec = tween(180, easing = AppMotion.EaseOutQuint),
+                )
+            }
+            scaleAnim.animateTo(
+                targetValue = 1f,
+                animationSpec = spring(
+                    dampingRatio = 0.78f,
+                    stiffness = 480f,
+                ),
+            )
+        } else if (visibleInPopup) {
+            launch {
+                scaleAnim.animateTo(
+                    targetValue = 0.82f,
+                    animationSpec = tween(160, easing = AppMotion.EaseOutQuint),
+                )
+            }
+            alphaAnim.animateTo(
+                targetValue = 0f,
+                animationSpec = tween(150, easing = AppMotion.EaseOutQuint),
+            )
+            scaleAnim.snapTo(0.35f)
+            visibleInPopup = false
+        }
+    }
+
+    if (!visibleInPopup) return
+
+    val cs = MaterialTheme.colorScheme
+    val isDark = cs.background.luminance() < 0.5f
+    val isLtr = LocalLayoutDirection.current == LayoutDirection.Ltr
+    val density = LocalDensity.current
+    val menuShape = remember { RoundedCornerShape(FloatingGlassMenuRadius) }
+    val popupOffsetY = remember(density) { with(density) { 6.dp.roundToPx() } }
+
+    Popup(
+        alignment = Alignment.TopEnd,
+        offset = IntOffset(0, popupOffsetY),
+        onDismissRequest = onDismissRequest,
+        properties = PopupProperties(focusable = true),
+    ) {
+        val scale = scaleAnim.value
+        val alpha = alphaAnim.value
+        Column(
+            modifier = modifier
+                .graphicsLayer {
+                    transformOrigin = TransformOrigin(if (isLtr) 1f else 0f, 0f)
+                    scaleX = scale
+                    scaleY = scale
+                    this.alpha = alpha
+                }
+                .dropShadow(
+                    shape = menuShape,
+                    shadow = Shadow(
+                        radius = 18.dp,
+                        color = Color.Black,
+                        alpha = if (isDark) 0.30f else 0.14f,
+                    ),
+                )
+                .widthIn(min = 200.dp, max = 280.dp)
+                .barGlass(
+                    backdrop = backdrop,
+                    shape = menuShape,
+                    containerColor = cs.surfaceContainerHigh,
+                    strokeCornerRadius = FloatingGlassMenuRadius,
+                )
+                .clip(menuShape)
+                .verticalScroll(rememberScrollState())
+                .padding(vertical = 6.dp),
+            content = content,
+        )
+    }
+}
+
+@Composable
+fun FloatingGlassMenuItem(
+    text: @Composable () -> Unit,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    leadingIcon: (@Composable () -> Unit)? = null,
+    trailingIcon: (@Composable () -> Unit)? = null,
+    enabled: Boolean = true,
+    isDestructive: Boolean = false,
+) {
+    val cs = MaterialTheme.colorScheme
+    val contentColor = when {
+        !enabled -> cs.onSurface.copy(alpha = 0.38f)
+        isDestructive -> cs.error
+        else -> cs.onSurface
+    }
+    val iconColor = when {
+        !enabled -> cs.onSurface.copy(alpha = 0.38f)
+        isDestructive -> cs.error
+        else -> cs.onSurfaceVariant
+    }
+
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 6.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .defaultMinSize(minHeight = 44.dp)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        if (leadingIcon != null) {
+            CompositionLocalProvider(LocalContentColor provides iconColor) {
+                Box(modifier = Modifier.size(20.dp), contentAlignment = Alignment.Center) {
+                    leadingIcon()
+                }
+            }
+        }
+        Box(modifier = Modifier.weight(1f)) {
+            CompositionLocalProvider(LocalContentColor provides contentColor) {
+                ProvideTextStyle(MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium)) {
+                    text()
+                }
+            }
+        }
+        if (trailingIcon != null) {
+            CompositionLocalProvider(LocalContentColor provides iconColor) {
+                Box(modifier = Modifier.size(18.dp), contentAlignment = Alignment.Center) {
+                    trailingIcon()
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun FloatingGlassMenuDivider(modifier: Modifier = Modifier) {
+    HorizontalDivider(
+        modifier = modifier.padding(horizontal = 14.dp, vertical = 4.dp),
+        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f),
+    )
+}
+
 @Composable
 fun <T> FloatingTabBar(
     items: List<T>,
@@ -669,6 +1096,7 @@ fun <T> FloatingTabBar(
     contentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     activeContentColor: Color = indicatorColor,
     tabMinWidth: Dp = 76.dp,
+    compact: Boolean = false,
     iconContent: @Composable (item: T, index: Int) -> Unit,
     labelContent: @Composable (item: T, index: Int) -> Unit,
 ) {
@@ -686,6 +1114,7 @@ fun <T> FloatingTabBar(
             contentColor = contentColor,
             activeContentColor = activeContentColor,
             tabMinWidth = tabMinWidth,
+            compact = compact,
             iconContent = iconContent,
             labelContent = labelContent,
         )
@@ -701,6 +1130,21 @@ fun <T> FloatingTabBar(
 
     var tabWidthPx by remember { mutableFloatStateOf(0f) }
     var totalWidthPx by remember { mutableFloatStateOf(0f) }
+    var isPressed by remember { mutableStateOf(false) }
+
+    val compactProgress by animateFloatAsState(
+        targetValue = if (compact) 1f else 0f,
+        animationSpec = tween(320, easing = AppMotion.EaseOutQuint),
+        label = "floatingTabBarCompact",
+    )
+    val barHeight = lerp(FloatingTabBarHeight, 50.dp, compactProgress)
+    val effectiveTabMinWidth = lerp(tabMinWidth, 56.dp, compactProgress)
+    val labelAlpha = (1f - compactProgress * 1.5f).coerceIn(0f, 1f)
+    val pillPressScale by animateFloatAsState(
+        targetValue = if (isPressed) 1.019f else 1f,
+        animationSpec = tween(AppMotion.AOIGRAM_TAB_SCALE_MS, easing = AppMotion.EaseOutQuint),
+        label = "floatingTabBarPressScale",
+    )
 
     val offsetAnimation = remember { Animatable(0f) }
     val rubberBandPx = with(density) { 4.dp.toPx() }
@@ -720,8 +1164,15 @@ fun <T> FloatingTabBar(
     val onSelectedUpdated by rememberUpdatedState(onSelected)
 
     val valueAnimation = remember { Animatable(currentIndex.toFloat()) }
-    val valueSpec = remember { spring<Float>(1f, 1000f, 0.001f) }
-    val settleSpec = remember { spring<Float>(1f, 300f, 0.5f) }
+    // Aoigram MainTabsLayout spring: low-bouncy glide on tab indicator
+    val valueSpec = remember {
+        spring<Float>(
+            dampingRatio = Spring.DampingRatioLowBouncy,
+            stiffness = 550f,
+            visibilityThreshold = 0.001f,
+        )
+    }
+    val settleSpec = remember { spring<Float>(Spring.DampingRatioLowBouncy, 360f, 0.5f) }
 
     fun indexAt(positionX: Float): Int {
         if (tabWidthPx == 0f) return currentIndex
@@ -756,9 +1207,11 @@ fun <T> FloatingTabBar(
     val dragModifier = Modifier.pointerInput(tabsCount, isLtr) {
         inspectDragGestures(
             onDragStart = { down ->
+                isPressed = true
                 scope.launch { valueAnimation.animateTo(indexAt(down.position.x).toFloat(), valueSpec) }
             },
             onDragEnd = {
+                isPressed = false
                 val target = valueAnimation.targetValue.roundToInt().coerceIn(0, tabsCount - 1)
                 if (currentIndex != target) {
                     performHaptic()
@@ -769,6 +1222,7 @@ fun <T> FloatingTabBar(
                 settleOffset()
             },
             onDragCancel = {
+                isPressed = false
                 scope.launch { valueAnimation.animateTo(currentIndex.toFloat(), valueSpec) }
                 settleOffset()
             },
@@ -786,11 +1240,17 @@ fun <T> FloatingTabBar(
     val tabsContent: @Composable RowScope.(Color) -> Unit = { color ->
         CompositionLocalProvider(LocalContentColor provides color) {
             items.forEachIndexed { index, item ->
+                val isSelected = index == currentIndex
+                val tabScale by animateFloatAsState(
+                    targetValue = if (isSelected) 1.04f else 1f,
+                    animationSpec = tween(320, easing = AppMotion.EaseOutQuint),
+                    label = "floatingTabItemScale",
+                )
                 Column(
                     modifier = Modifier
-                        .defaultMinSize(minWidth = tabMinWidth)
+                        .defaultMinSize(minWidth = effectiveTabMinWidth)
                         .semantics(mergeDescendants = true) {
-                            selected = index == currentIndex
+                            selected = isSelected
                             role = Role.Tab
                             onClick {
                                 activateTab(index)
@@ -798,19 +1258,37 @@ fun <T> FloatingTabBar(
                             }
                         }
                         .fillMaxHeight()
-                        .weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(1.dp, Alignment.CenterVertically),
+                        .weight(1f)
+                        .graphicsLayer {
+                            scaleX = tabScale
+                            scaleY = tabScale
+                        },
+                    verticalArrangement = Arrangement.spacedBy(lerp(1.dp, 0.dp, compactProgress), Alignment.CenterVertically),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     iconContent(item, index)
-                    labelContent(item, index)
+                    if (labelAlpha > 0.01f) {
+                        Box(
+                            modifier = Modifier
+                                .height(lerp(16.dp, 0.dp, compactProgress))
+                                .graphicsLayer { alpha = labelAlpha },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            labelContent(item, index)
+                        }
+                    }
                 }
             }
         }
     }
 
     Box(
-        modifier = modifier.width(IntrinsicSize.Min),
+        modifier = modifier
+            .width(IntrinsicSize.Min)
+            .graphicsLayer {
+                scaleX = pillPressScale
+                scaleY = pillPressScale
+            },
         contentAlignment = Alignment.CenterStart,
     ) {
         Row(
@@ -823,7 +1301,7 @@ fun <T> FloatingTabBar(
                 .graphicsLayer { translationX = panelOffset }
                 .barGlass(backdrop = backdrop, shape = pillShape, containerColor = containerColor, style = resolveGlassStyle(backdrop, BarEffect.BLUR))
                 .then(dragModifier)
-                .height(FloatingTabBarHeight)
+                .height(barHeight)
                 .padding(4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -841,7 +1319,7 @@ fun <T> FloatingTabBar(
                     }
                     .clip(pillShape)
                     .background(indicatorColor.copy(alpha = 0.15f), pillShape)
-                    .height(FloatingTabBarHeight - 8.dp)
+                    .height(barHeight - 8.dp)
                     .width(tabWidthDp),
                 contentAlignment = Alignment.CenterStart,
             ) {
@@ -850,7 +1328,7 @@ fun <T> FloatingTabBar(
                         .clearAndSetSemantics {}
                         .wrapContentWidth(align = Alignment.Start, unbounded = true)
                         .requiredWidth(with(density) { (totalWidthPx - 8.dp.toPx()).toDp() })
-                        .height(FloatingTabBarHeight - 8.dp)
+                        .height(barHeight - 8.dp)
                         .graphicsLayer {
                             val progressOffset = valueAnimation.value * tabWidthPx
                             translationX = if (isLtr) -progressOffset else progressOffset

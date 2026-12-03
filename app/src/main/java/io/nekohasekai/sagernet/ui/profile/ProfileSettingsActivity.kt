@@ -65,6 +65,8 @@ import io.nekohasekai.sagernet.ktx.applyDefaultValues
 import io.nekohasekai.sagernet.ktx.onMainDispatcher
 import io.nekohasekai.sagernet.ktx.runOnDefaultDispatcher
 import io.nekohasekai.sagernet.ui.ThemedActivity
+import io.nekohasekai.sagernet.ui.components.FloatingGlassMenu
+import io.nekohasekai.sagernet.ui.components.FloatingGlassMenuItem
 import io.nekohasekai.sagernet.ui.components.FloatingTopBar
 import io.nekohasekai.sagernet.ui.components.LocalEditorContentPadding
 import io.nekohasekai.sagernet.ui.components.LocalEditorListState
@@ -234,9 +236,9 @@ abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
                             IconButton(onClick = hapticClick { moreMenuOpen = true }) {
                                 Icon(Icons.Rounded.MoreVert, contentDescription = "More")
                             }
-                            DropdownMenu(expanded = moreMenuOpen, onDismissRequest = { moreMenuOpen = false }) {
+                            FloatingGlassMenu(expanded = moreMenuOpen, onDismissRequest = { moreMenuOpen = false }, backdrop = backdrop) {
                                 if (editingId != 0L && moveCandidateGroups.isNotEmpty()) {
-                                    DropdownMenuItem(
+                                    FloatingGlassMenuItem(
                                         text = { Text(stringResource(R.string.move)) },
                                         leadingIcon = { Icon(Icons.AutoMirrored.Rounded.DriveFileMove, null) },
                                         onClick = hapticClick {
@@ -246,7 +248,7 @@ abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
                                     )
                                 }
                                 if (editingId != 0L) {
-                                    DropdownMenuItem(
+                                    FloatingGlassMenuItem(
                                         text = { Text(stringResource(R.string.share_qr_nfc)) },
                                         leadingIcon = { Icon(Icons.Rounded.QrCode2, null) },
                                         onClick = hapticClick {
@@ -256,7 +258,7 @@ abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
                                             }
                                         },
                                     )
-                                    DropdownMenuItem(
+                                    FloatingGlassMenuItem(
                                         text = { Text(stringResource(R.string.action_export_clipboard)) },
                                         leadingIcon = { Icon(Icons.Rounded.ContentCopy, null) },
                                         onClick = hapticClick {
@@ -267,7 +269,7 @@ abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
                                             }
                                         },
                                     )
-                                    DropdownMenuItem(
+                                    FloatingGlassMenuItem(
                                         text = { Text(stringResource(R.string.menu_configuration)) },
                                         leadingIcon = { Icon(Icons.Rounded.DataObject, null) },
                                         onClick = hapticClick {
@@ -287,7 +289,7 @@ abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
                                             }
                                         },
                                     )
-                                    DropdownMenuItem(
+                                    FloatingGlassMenuItem(
                                         text = { Text(stringResource(R.string.action_export_file)) },
                                         leadingIcon = { Icon(Icons.Rounded.FileDownload, null) },
                                         onClick = hapticClick {
@@ -309,7 +311,7 @@ abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
                                     )
                                 }
                                 if (Build.VERSION.SDK_INT >= 26 && editingId != 0L) {
-                                    DropdownMenuItem(
+                                    FloatingGlassMenuItem(
                                         text = { Text(stringResource(R.string.create_shortcut)) },
                                         leadingIcon = { Icon(Icons.AutoMirrored.Rounded.AddToHomeScreen, null) },
                                         onClick = hapticClick {
@@ -334,7 +336,7 @@ abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
                                         },
                                     )
                                 }
-                                DropdownMenuItem(
+                                FloatingGlassMenuItem(
                                     text = { Text(stringResource(R.string.custom_outbound_json)) },
                                     leadingIcon = { Icon(Icons.Rounded.Code, null) },
                                     onClick = hapticClick {
@@ -349,7 +351,7 @@ abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
                                         }
                                     },
                                 )
-                                DropdownMenuItem(
+                                FloatingGlassMenuItem(
                                     text = { Text(stringResource(R.string.custom_config_json)) },
                                     leadingIcon = { Icon(Icons.Rounded.DataObject, null) },
                                     onClick = hapticClick {

@@ -116,6 +116,10 @@ import io.nekohasekai.sagernet.ui.components.ExpressiveGroupPosition
 import io.nekohasekai.sagernet.ui.components.ExpressivePillBadge
 import io.nekohasekai.sagernet.ui.components.FloatingSearchBar
 import io.nekohasekai.sagernet.ui.components.BlurContentBox
+import io.nekohasekai.sagernet.ui.components.FloatingGlassMenu
+import io.nekohasekai.sagernet.ui.components.FloatingGlassMenuDivider
+import io.nekohasekai.sagernet.ui.components.FloatingGlassMenuItem
+import io.nekohasekai.sagernet.ui.components.FloatingMorphTopBar
 import io.nekohasekai.sagernet.ui.components.FloatingTopBar
 import io.nekohasekai.sagernet.ui.components.LocalTopInset
 import io.nekohasekai.sagernet.ui.components.contentTopPadding
@@ -518,29 +522,19 @@ fun ConfigurationScreen(
             searchQuery = ""
         }
 
-        AnimatedContent(
-            targetState = searchActive,
-            transitionSpec = { AppMotion.fadeThrough() },
-            label = "configTopBarMode",
-        ) { searching ->
-            if (searching) {
-                FloatingSearchBar(
-                    backdrop = topBackdrop,
-                    query = searchQuery,
-                    onQueryChange = { searchQuery = it },
-                    placeholder = stringResource(R.string.search),
-                    autoFocus = true,
-                    onBack = {
-                        searchActive = false
-                        searchQuery = ""
-                    },
-                )
-            } else {
-                FloatingTopBar(
-                    backdrop = topBackdrop,
-                    title = if (selectMode) stringResource(R.string.select_profile) else null,
-                    onBack = if (selectMode) onBack else null,
-                    actions = {
+        FloatingMorphTopBar(
+            searchActive = searchActive,
+            searchQuery = searchQuery,
+            onSearchQueryChange = { searchQuery = it },
+            searchPlaceholder = stringResource(R.string.search),
+            onSearchClose = {
+                searchActive = false
+                searchQuery = ""
+            },
+            backdrop = topBackdrop,
+            title = if (selectMode) stringResource(R.string.select_profile) else null,
+            onBack = if (selectMode) onBack else null,
+            actions = {
                         IconButton(onClick = hapticClick { searchActive = true }) {
                             Icon(Icons.Rounded.Search, contentDescription = stringResource(R.string.search))
                         }
@@ -549,11 +543,8 @@ fun ConfigurationScreen(
                                 IconButton(onClick = hapticClick { showAddMenu = true }) {
                                     Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.add_profile))
                                 }
-                                DropdownMenu(
-                                    expanded = showAddMenu,
-                                    onDismissRequest = { showAddMenu = false },
-                                ) {
-                                    DropdownMenuItem(
+                                FloatingGlassMenu(expanded = showAddMenu, onDismissRequest = { showAddMenu = false }, backdrop = topBackdrop) {
+                                    FloatingGlassMenuItem(
                                         text = { Text(stringResource(R.string.add_profile_methods_scan_qr_code)) },
                                         leadingIcon = { Icon(Icons.Rounded.QrCodeScanner, null) },
                                         onClick = hapticClick {
@@ -561,7 +552,7 @@ fun ConfigurationScreen(
                                             context.startActivity(Intent(context, ScannerActivity::class.java))
                                         },
                                     )
-                                    DropdownMenuItem(
+                                    FloatingGlassMenuItem(
                                         text = { Text(stringResource(R.string.action_import)) },
                                         leadingIcon = { Icon(Icons.Rounded.ContentPaste, null) },
                                         onClick = hapticClick {
@@ -589,7 +580,7 @@ fun ConfigurationScreen(
                                             }
                                         },
                                     )
-                                    DropdownMenuItem(
+                                    FloatingGlassMenuItem(
                                         text = { Text(stringResource(R.string.action_import_file)) },
                                         leadingIcon = { Icon(Icons.Rounded.FileOpen, null) },
                                         onClick = hapticClick {
@@ -597,8 +588,8 @@ fun ConfigurationScreen(
                                             importFileLauncher.launch("*/*")
                                         },
                                     )
-                                    HorizontalDivider()
-                                    DropdownMenuItem(
+                                    FloatingGlassMenuDivider()
+                                    FloatingGlassMenuItem(
                                         text = { Text(stringResource(R.string.add_profile_methods_manual_settings)) },
                                         leadingIcon = { Icon(Icons.Rounded.Tune, null) },
                                         trailingIcon = { Icon(Icons.Rounded.ChevronRight, null) },
@@ -608,11 +599,8 @@ fun ConfigurationScreen(
                                         },
                                     )
                                 }
-                                DropdownMenu(
-                                    expanded = showManualMenu,
-                                    onDismissRequest = { showManualMenu = false },
-                                ) {
-                                    DropdownMenuItem(
+                                FloatingGlassMenu(expanded = showManualMenu, onDismissRequest = { showManualMenu = false }, backdrop = topBackdrop) {
+                                    FloatingGlassMenuItem(
                                         text = {
                                             Text(
                                                 text = stringResource(R.string.add_profile_methods_manual_settings),
@@ -625,7 +613,7 @@ fun ConfigurationScreen(
                                             showAddMenu = true
                                         },
                                     )
-                                    HorizontalDivider()
+                                    FloatingGlassMenuDivider()
                                     val manualProtocols: List<Triple<String, androidx.compose.ui.graphics.vector.ImageVector, () -> Unit>> = listOf(
                                         Triple(stringResource(R.string.action_socks), Icons.Rounded.Router) {
                                             context.startActivity(Intent(context, SocksSettingsActivity::class.java))
@@ -729,7 +717,7 @@ fun ConfigurationScreen(
                                         },
                                     )
                                     manualProtocols.forEach { (label, icon, action) ->
-                                        DropdownMenuItem(
+                                        FloatingGlassMenuItem(
                                             text = { Text(label) },
                                             leadingIcon = { Icon(icon, null) },
                                             onClick = hapticClick {
@@ -744,14 +732,14 @@ fun ConfigurationScreen(
                                 IconButton(onClick = hapticClick { showSortMenu = true }) {
                                     Icon(Icons.AutoMirrored.Rounded.Sort, contentDescription = stringResource(R.string.group_order))
                                 }
-                                DropdownMenu(expanded = showSortMenu, onDismissRequest = { showSortMenu = false }) {
+                                FloatingGlassMenu(expanded = showSortMenu, onDismissRequest = { showSortMenu = false }, backdrop = topBackdrop) {
                                     val currentGroup = groups.firstOrNull { it.id == selectedGroupId }
                                     listOf(
                                         Triple(GroupOrder.ORIGIN, R.string.group_order_origin, Icons.Rounded.FormatListNumbered),
                                         Triple(GroupOrder.BY_NAME, R.string.group_order_by_name, Icons.Rounded.SortByAlpha),
                                         Triple(GroupOrder.BY_DELAY, R.string.group_order_by_delay, Icons.Rounded.Speed),
                                     ).forEach { (order, labelRes, orderIcon) ->
-                                        DropdownMenuItem(
+                                        FloatingGlassMenuItem(
                                             text = { Text(stringResource(labelRes)) },
                                             leadingIcon = { Icon(orderIcon, null) },
                                             onClick = hapticClick {
@@ -772,25 +760,25 @@ fun ConfigurationScreen(
                                 IconButton(onClick = hapticClick { showMoreMenu = true }) {
                                     Icon(Icons.Rounded.MoreVert, contentDescription = "More")
                                 }
-                                DropdownMenu(expanded = showMoreMenu, onDismissRequest = { showMoreMenu = false }) {
+                                FloatingGlassMenu(expanded = showMoreMenu, onDismissRequest = { showMoreMenu = false }, backdrop = topBackdrop) {
                                     if (profiles.isNotEmpty() && !isTestingAll) {
-                                        DropdownMenuItem(
+                                        FloatingGlassMenuItem(
                                             text = { Text(stringResource(R.string.connection_test_icmp_ping)) },
                                             leadingIcon = { Icon(Icons.Rounded.NetworkPing, null) },
                                             onClick = hapticClick { showMoreMenu = false; runConnectionTest(0) },
                                         )
-                                        DropdownMenuItem(
+                                        FloatingGlassMenuItem(
                                             text = { Text(stringResource(R.string.connection_test_tcp_ping)) },
                                             leadingIcon = { Icon(Icons.Rounded.Speed, null) },
                                             onClick = hapticClick { showMoreMenu = false; runConnectionTest(1) },
                                         )
-                                        DropdownMenuItem(
+                                        FloatingGlassMenuItem(
                                             text = { Text(stringResource(R.string.connection_test_url_test)) },
                                             leadingIcon = { Icon(Icons.Rounded.NetworkCheck, null) },
                                             onClick = hapticClick { showMoreMenu = false; runConnectionTest(2) },
                                         )
                                     }
-                                    DropdownMenuItem(
+                                    FloatingGlassMenuItem(
                                         text = { Text(stringResource(R.string.connection_test_clear_results)) },
                                         leadingIcon = { Icon(Icons.Rounded.ClearAll, null) },
                                         onClick = hapticClick {
@@ -802,7 +790,7 @@ fun ConfigurationScreen(
                                             }
                                         },
                                     )
-                                    DropdownMenuItem(
+                                    FloatingGlassMenuItem(
                                         text = { Text(stringResource(R.string.connection_test_delete_unavailable)) },
                                         leadingIcon = { Icon(Icons.Rounded.DeleteSweep, null) },
                                         onClick = hapticClick {
@@ -816,7 +804,7 @@ fun ConfigurationScreen(
                                             }
                                         },
                                     )
-                                    DropdownMenuItem(
+                                    FloatingGlassMenuItem(
                                         text = { Text(stringResource(R.string.clear_traffic_statistics)) },
                                         leadingIcon = { Icon(Icons.Rounded.CleaningServices, null) },
                                         onClick = hapticClick {
@@ -831,7 +819,7 @@ fun ConfigurationScreen(
                                     )
                                     val activeGroup = groups.firstOrNull { it.id == selectedGroupId }
                                     if (activeGroup?.type == GroupType.SUBSCRIPTION) {
-                                        DropdownMenuItem(
+                                        FloatingGlassMenuItem(
                                             text = { Text(stringResource(R.string.update_current_subscription)) },
                                             leadingIcon = { Icon(Icons.Rounded.CloudSync, null) },
                                             onClick = hapticClick {
@@ -841,7 +829,7 @@ fun ConfigurationScreen(
                                         )
                                     }
                                     if (profiles.size > 1) {
-                                        DropdownMenuItem(
+                                        FloatingGlassMenuItem(
                                             text = { Text(stringResource(R.string.remove_duplicate)) },
                                             leadingIcon = { Icon(Icons.Rounded.LayersClear, null) },
                                             onClick = hapticClick {
@@ -861,8 +849,8 @@ fun ConfigurationScreen(
                                             },
                                         )
                                     }
-                                    HorizontalDivider()
-                                    DropdownMenuItem(
+                                    FloatingGlassMenuDivider()
+                                    FloatingGlassMenuItem(
                                         text = { Text(stringResource(R.string.global_mode)) },
                                         leadingIcon = { Icon(Icons.Rounded.Public, null) },
                                         trailingIcon = if (globalMode) {
@@ -882,9 +870,7 @@ fun ConfigurationScreen(
                             }
                         }
                     },
-                )
-            }
-        }
+        )
         },
     ) { pad ->
         BlurContentBox(

@@ -111,7 +111,11 @@ import io.nekohasekai.sagernet.ktx.onMainDispatcher
 import io.nekohasekai.sagernet.ktx.parseProxies
 import io.nekohasekai.sagernet.ktx.readableMessage
 import io.nekohasekai.sagernet.ktx.runOnDefaultDispatcher
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import io.nekohasekai.sagernet.ui.components.FloatingBarHeight
 import io.nekohasekai.sagernet.ui.components.FloatingBarHorizontalPadding
 import io.nekohasekai.sagernet.ui.components.FloatingBarTopPadding
@@ -296,9 +300,36 @@ class MainActivity : ThemedActivity(),
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background),
         ) {
+            var tabBarCompact by remember { mutableStateOf(false) }
+            LaunchedEffect(destination) {
+                tabBarCompact = false
+            }
+            val tabBarCompactNestedScroll = remember {
+                object : NestedScrollConnection {
+                    private var accumulatedDy = 0f
+                    override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                        val dy = available.y
+                        if (dy != 0f) {
+                            if ((dy < 0f && accumulatedDy > 0f) || (dy > 0f && accumulatedDy < 0f)) {
+                                accumulatedDy = 0f
+                            }
+                            accumulatedDy += dy
+                            if (accumulatedDy < -24f) {
+                                tabBarCompact = true
+                                accumulatedDy = 0f
+                            } else if (accumulatedDy > 24f) {
+                                tabBarCompact = false
+                                accumulatedDy = 0f
+                            }
+                        }
+                        return Offset.Zero
+                    }
+                }
+            }
             Box(
                 modifier = Modifier
                     .fillMaxSize()
+                    .nestedScroll(tabBarCompactNestedScroll)
                     .blurBackdropSource(backdrop),
             ) {
                 AnimatedVisibility(
@@ -476,6 +507,7 @@ class MainActivity : ThemedActivity(),
                             items = bottomTabs,
                             selectedIndex = { bottomTabs.indexOf(destination).coerceAtLeast(0) },
                             onSelected = { idx -> currentDestination.value = bottomTabs[idx] },
+                            compact = tabBarCompact,
                             iconContent = { dest, _ ->
                                 AnimatedNavIcon(
                                     selected = destination == dest,

@@ -54,6 +54,7 @@ import io.nekohasekai.sagernet.ui.components.AppMotion
 import io.nekohasekai.sagernet.ui.components.BlurContentBox
 import io.nekohasekai.sagernet.ui.components.ExpressiveEmptyState
 import io.nekohasekai.sagernet.ui.components.FloatingSearchBar
+import io.nekohasekai.sagernet.ui.components.FloatingMorphTopBar
 import io.nekohasekai.sagernet.ui.components.FloatingTopBar
 import io.nekohasekai.sagernet.ui.components.LocalBottomInset
 import io.nekohasekai.sagernet.ui.components.contentTopPadding
@@ -223,29 +224,19 @@ fun LogcatScreen(
     Scaffold(
         containerColor = Color.Transparent,
         topBar = {
-            AnimatedContent(
-                targetState = searchActive,
-                transitionSpec = { AppMotion.fadeThrough() },
-                label = "logcatTopBarMode",
-            ) { searching ->
-                if (searching) {
-                    FloatingSearchBar(
-                        backdrop = topBackdrop,
-                        query = filterQuery,
-                        onQueryChange = { filterQuery = it },
-                        placeholder = stringResource(R.string.search),
-                        autoFocus = true,
-                        onBack = {
-                            searchActive = false
-                            filterQuery = ""
-                        },
-                    )
-                } else {
-                    FloatingTopBar(
-                        backdrop = topBackdrop,
-                        title = null,
-                        onBack = onBack,
-                        actions = {
+            FloatingMorphTopBar(
+                searchActive = searchActive,
+                searchQuery = filterQuery,
+                onSearchQueryChange = { filterQuery = it },
+                searchPlaceholder = stringResource(R.string.search),
+                onSearchClose = {
+                    searchActive = false
+                    filterQuery = ""
+                },
+                backdrop = topBackdrop,
+                title = null,
+                onBack = onBack,
+                actions = {
                             IconButton(onClick = hapticClick { searchActive = true }) {
                                 Icon(Icons.Rounded.Search, contentDescription = stringResource(R.string.search))
                             }
@@ -274,9 +265,7 @@ fun LogcatScreen(
                                 Icon(Icons.Rounded.DeleteSweep, contentDescription = "Clear")
                             }
                         },
-                    )
-                }
-            }
+            )
         },
     ) { pad ->
         BlurContentBox(

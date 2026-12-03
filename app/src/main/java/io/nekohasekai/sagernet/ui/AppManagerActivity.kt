@@ -66,6 +66,9 @@ import io.nekohasekai.sagernet.ui.components.ExpressiveEmptyState
 import io.nekohasekai.sagernet.ui.components.ExpressiveGroupPosition
 import io.nekohasekai.sagernet.ui.components.ExpressiveSurfaceItem
 import io.nekohasekai.sagernet.ui.components.FloatingSearchBar
+import io.nekohasekai.sagernet.ui.components.FloatingGlassMenu
+import io.nekohasekai.sagernet.ui.components.FloatingGlassMenuItem
+import io.nekohasekai.sagernet.ui.components.FloatingMorphTopBar
 import io.nekohasekai.sagernet.ui.components.FloatingTopBar
 import io.nekohasekai.sagernet.ui.components.LocalBottomInset
 import io.nekohasekai.sagernet.ui.components.LocalTopInset
@@ -167,29 +170,19 @@ class AppManagerActivity : ThemedActivity() {
             Scaffold(
                 containerColor = screenContainerColor(),
                 topBar = {
-                    AnimatedContent(
-                        targetState = searchActive,
-                        transitionSpec = { AppMotion.fadeThrough() },
-                        label = "appManagerTopBarMode",
-                    ) { searching ->
-                        if (searching) {
-                            FloatingSearchBar(
-                                backdrop = backdrop,
-                                query = query,
-                                onQueryChange = { query = it },
-                                placeholder = stringResource(R.string.search),
-                                autoFocus = true,
-                                onBack = {
-                                    searchActive = false
-                                    query = ""
-                                },
-                            )
-                        } else {
-                            FloatingTopBar(
-                                title = stringResource(R.string.proxied_apps),
-                                onBack = { finish() },
-                                backdrop = backdrop,
-                                actions = {
+                    FloatingMorphTopBar(
+                        searchActive = searchActive,
+                        searchQuery = query,
+                        onSearchQueryChange = { query = it },
+                        searchPlaceholder = stringResource(R.string.search),
+                        onSearchClose = {
+                            searchActive = false
+                            query = ""
+                        },
+                        title = stringResource(R.string.proxied_apps),
+                        onBack = { finish() },
+                        backdrop = backdrop,
+                        actions = {
                                     IconButton(onClick = hapticClick { searchActive = true }) {
                                         Icon(Icons.Rounded.Search, contentDescription = stringResource(R.string.search))
                                     }
@@ -197,8 +190,8 @@ class AppManagerActivity : ThemedActivity() {
                                         IconButton(onClick = hapticClick { menuOpen = true }) {
                                             Icon(Icons.Rounded.MoreVert, contentDescription = "More")
                                         }
-                                        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                                            DropdownMenuItem(
+                                        FloatingGlassMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }, backdrop = backdrop) {
+                                            FloatingGlassMenuItem(
                                                 text = { Text(stringResource(R.string.action_invert_selections)) },
                                                 leadingIcon = { Icon(Icons.Rounded.SwapHoriz, null) },
                                                 onClick = hapticClick {
@@ -208,7 +201,7 @@ class AppManagerActivity : ThemedActivity() {
                                                     persist(next)
                                                 },
                                             )
-                                            DropdownMenuItem(
+                                            FloatingGlassMenuItem(
                                                 text = { Text(stringResource(R.string.clear_selections)) },
                                                 leadingIcon = { Icon(Icons.Rounded.Deselect, null) },
                                                 onClick = hapticClick {
@@ -216,7 +209,7 @@ class AppManagerActivity : ThemedActivity() {
                                                     persist(emptySet())
                                                 },
                                             )
-                                            DropdownMenuItem(
+                                            FloatingGlassMenuItem(
                                                 text = { Text(stringResource(R.string.action_copy)) },
                                                 leadingIcon = { Icon(Icons.Rounded.ContentCopy, null) },
                                                 onClick = hapticClick {
@@ -228,9 +221,7 @@ class AppManagerActivity : ThemedActivity() {
                                         }
                                     }
                                 },
-                            )
-                        }
-                    }
+                    )
                 },
             ) { pad ->
                 BlurContentBox(pad = pad, backdrop = backdrop) {

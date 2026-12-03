@@ -38,6 +38,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import io.nekohasekai.sagernet.ui.components.FloatingGlassMenu
+import io.nekohasekai.sagernet.ui.components.FloatingGlassMenuItem
 import io.nekohasekai.sagernet.ui.components.FloatingTopBar
 import io.nekohasekai.sagernet.ui.components.blurBackdropSource
 import io.nekohasekai.sagernet.ui.components.floatingTopBarSpace
@@ -258,8 +260,8 @@ class AppListActivity : ThemedActivity() {
                                 IconButton(onClick = hapticClick { moreOpen = true }) {
                                     Icon(Icons.Rounded.MoreVert, contentDescription = "More")
                                 }
-                                DropdownMenu(expanded = moreOpen, onDismissRequest = { moreOpen = false }) {
-                                    DropdownMenuItem(
+                                FloatingGlassMenu(expanded = moreOpen, onDismissRequest = { moreOpen = false }, backdrop = backdrop) {
+                                    FloatingGlassMenuItem(
                                         text = { Text(stringResource(R.string.action_invert_selections)) },
                                         leadingIcon = { Icon(Icons.Rounded.SwapHoriz, null) },
                                         onClick = hapticClick {
@@ -268,7 +270,7 @@ class AppListActivity : ThemedActivity() {
                                             selectedPackages = (selectedPackages - allVisible) + (allVisible - selectedPackages)
                                         },
                                     )
-                                    DropdownMenuItem(
+                                    FloatingGlassMenuItem(
                                         text = { Text(stringResource(R.string.clear_selections)) },
                                         leadingIcon = { Icon(Icons.Rounded.ClearAll, null) },
                                         onClick = hapticClick {
@@ -276,7 +278,7 @@ class AppListActivity : ThemedActivity() {
                                             selectedPackages = emptySet()
                                         },
                                     )
-                                    DropdownMenuItem(
+                                    FloatingGlassMenuItem(
                                         text = { Text(stringResource(R.string.action_export_clipboard)) },
                                         leadingIcon = { Icon(Icons.Rounded.ContentCopy, null) },
                                         onClick = hapticClick {
@@ -285,7 +287,7 @@ class AppListActivity : ThemedActivity() {
                                             showComposeSnackbar(getString(R.string.copy_success))
                                         },
                                     )
-                                    DropdownMenuItem(
+                                    FloatingGlassMenuItem(
                                         text = { Text(stringResource(R.string.action_import)) },
                                         leadingIcon = { Icon(Icons.Rounded.ContentPaste, null) },
                                         onClick = hapticClick {
