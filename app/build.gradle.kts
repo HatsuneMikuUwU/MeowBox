@@ -105,6 +105,10 @@ dependencies {
     implementation("com.google.guava:guava:31.0.1-android")
     implementation("org.ini4j:ini4j:0.5.4")
 
+    val libsuVersion = "6.0.0"
+    implementation("com.github.topjohnwu.libsu:core:$libsuVersion")
+    implementation("com.github.topjohnwu.libsu:service:$libsuVersion")
+
     val roomVersion = "2.8.5"
     implementation("androidx.room:room-runtime:$roomVersion")
     ksp("androidx.room:room-compiler:$roomVersion")

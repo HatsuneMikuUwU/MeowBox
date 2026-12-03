@@ -1180,6 +1180,8 @@
     <string name="title_root_lan_sharing">Раздача VPN по LAN / на подключённые устройства (Root)</string>
     <string name="summary_root_lan_sharing">Маршрутизировать трафик с точки доступа Wi-Fi и устройств с USB-модемом через прокси с правами Root.</string>
     <string name="toast_root_required">Для этой функции требуются права Root</string>
+    <string name="auto_redirect">Автоматическое перенаправление</string>
+    <string name="auto_redirect_summary">Использовать встроенный auto-redirect sing-box (требуются права Root)</string>
     <string name="pref_help_profile_name">Отображаемое имя для идентификации этого профиля в списке.</string>
     <string name="pref_help_group_name">Отображаемое имя для этой группы профилей или вкладки подписки.</string>
     <string name="pref_help_group_outbound_dns">Пользовательский DNS-сервер, используемый специально для разрешения доменов исходящих серверов в этой группе.</string>

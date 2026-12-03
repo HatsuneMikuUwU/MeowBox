@@ -5,6 +5,9 @@ import android.net.ConnectivityManager
 import android.net.wifi.WifiInfo
 import android.net.wifi.WifiManager
 import android.os.Build
+import android.os.DeadObjectException
+import android.os.IBinder
+import android.os.ParcelFileDescriptor
 import android.os.Process
 import androidx.annotation.RequiresApi
 import io.nekohasekai.sagernet.R
@@ -16,7 +19,14 @@ import io.nekohasekai.sagernet.database.SagerDatabase
 import io.nekohasekai.sagernet.ktx.Logs
 import io.nekohasekai.sagernet.ktx.app
 import io.nekohasekai.sagernet.ktx.runOnDefaultDispatcher
+import io.nekohasekai.sagernet.root.IAutoRedirectHandler
+import io.nekohasekai.sagernet.root.IAutoRedirectSession
+import io.nekohasekai.sagernet.root.RootClient
 import io.nekohasekai.sagernet.utils.PackageCache
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
+import libcore.AutoRedirectHandler
+import libcore.AutoRedirectSession
 import libcore.BoxPlatformInterface
 import libcore.Libcore
 import libcore.NB4AInterface
@@ -99,6 +109,81 @@ class NativeInterface : BoxPlatformInterface, NB4AInterface {
         }
         val bssid = connectionInfo.bssid.orEmpty()
         return "$ssid,$bssid"
+    }
+
+    override fun usePlatformAutoRedirect(): Boolean =
+        RootClient.rootAvailable.value ?: runBlocking(Dispatchers.IO) {
+            RootClient.checkRootAvailable()
+        }
+
+    override fun createAutoRedirect(
+        options: ByteArray?,
+        handler: AutoRedirectHandler?,
+    ): AutoRedirectSession {
+        val encodedOptions = requireNotNull(options)
+        val redirectHandler = requireNotNull(handler)
+        val binderHandler = object : IAutoRedirectHandler.Stub() {
+            override fun writeLog(level: Int, message: String?) {
+                redirectHandler.writeLog(level, message)
+            }
+
+            // Binder only marshals a handful of exception types; a Go error escaping here
+            // reaches the root service as a bare failure without the message, so it is
+            // converted to IllegalStateException.
+            override fun getJudgeFlow(): ParcelFileDescriptor = try {
+                ParcelFileDescriptor.adoptFd(redirectHandler.judgeFlowFileDescriptor())
+            } catch (e: Exception) {
+                throw IllegalStateException(e.message ?: e.toString())
+            }
+
+            override fun getRedirectListener(): ParcelFileDescriptor = try {
+                ParcelFileDescriptor.adoptFd(redirectHandler.redirectListenerFileDescriptor())
+            } catch (e: Exception) {
+                throw IllegalStateException(e.message ?: e.toString())
+            }
+
+            override fun getRouteAddressSet(): ParcelFileDescriptor = try {
+                ParcelFileDescriptor.adoptFd(redirectHandler.routeAddressSetFileDescriptor())
+            } catch (e: Exception) {
+                throw IllegalStateException(e.message ?: e.toString())
+            }
+        }
+        val session = runBlocking(Dispatchers.IO) {
+            RootClient.startAutoRedirect(encodedOptions, binderHandler)
+        }
+        return RootAutoRedirectSessionWrapper(session)
+    }
+
+    // Without a bypass flag on the queue rules, a root process dying while the
+    // VPN is up leaves every new flow of VPN apps dropped in the kernel, so the
+    // service is stopped instead of running with a dead network.
+    private class RootAutoRedirectSessionWrapper(
+        private val session: IAutoRedirectSession,
+    ) : AutoRedirectSession,
+        IBinder.DeathRecipient {
+        init {
+            session.asBinder().linkToDeath(this, 0)
+        }
+
+        override fun binderDied() {
+            Logs.e("NativeInterface: auto-redirect root service died, stopping service")
+            SagerNet.stopService()
+        }
+
+        override fun close() {
+            try {
+                session.asBinder().unlinkToDeath(this, 0)
+            } catch (_: NoSuchElementException) {
+            }
+            try {
+                session.close()
+            } catch (_: DeadObjectException) {
+            }
+        }
+
+        override fun updateRouteAddressSet() {
+            session.updateRouteAddressSet()
+        }
     }
 
     // nb4a interface

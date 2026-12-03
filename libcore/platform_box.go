@@ -165,3 +165,10 @@ func (w *boxPlatformInterfaceWrapper) FindConnectionOwner(r *adapter.FindConnect
 	}
 	return info, nil
 }
+
+func (w *boxPlatformInterfaceWrapper) UsePlatformAutoRedirect() bool {
+	if intfBox == nil {
+		return false
+	}
+	return intfBox.UsePlatformAutoRedirect()
+}

@@ -1235,6 +1235,8 @@
     <string name="title_root_lan_sharing">与局域网 / 热点设备共享 VPN（Root）</string>
     <string name="summary_root_lan_sharing">使用 Root 权限将 Wi-Fi 热点和 USB 网络共享设备的流量通过代理转发。</string>
     <string name="toast_root_required">此功能需要 Root 权限</string>
+    <string name="auto_redirect">自动重定向</string>
+    <string name="auto_redirect_summary">使用 sing-box 内置自动重定向（需要 Root 权限）</string>
 
     <string name="pref_help_profile_name">用于在配置列表中识别此配置的显示名称。</string>
     <string name="pref_help_group_name">此配置分组或订阅标签页的显示名称。</string>

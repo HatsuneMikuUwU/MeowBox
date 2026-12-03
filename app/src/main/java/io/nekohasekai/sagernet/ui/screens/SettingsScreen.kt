@@ -110,9 +110,13 @@ import io.nekohasekai.sagernet.Key
 import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.SagerNet
 import io.nekohasekai.sagernet.database.DataStore
+import io.nekohasekai.sagernet.root.RootClient
 import io.nekohasekai.sagernet.root.RootManager
 import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import androidx.compose.material.icons.rounded.AltRoute
 import androidx.compose.material.icons.rounded.WifiTethering
 import io.nekohasekai.sagernet.ktx.triggerFullRestart
 import io.nekohasekai.sagernet.ui.AppManagerActivity
@@ -714,6 +718,31 @@ fun SettingsScreen(
                         },
                     )
                     if (!enableHevTun) {
+                        StoreSwitchPref(
+                            store = store,
+                            key = Key.AUTO_REDIRECT,
+                            titleRes = R.string.auto_redirect,
+                            summaryRes = R.string.auto_redirect_summary,
+                            icon = Icons.Rounded.AltRoute,
+                            onChanged = { enabled ->
+                                if (enabled) {
+                                    rootScope.launch {
+                                        val hasRoot = withContext(Dispatchers.IO) {
+                                            RootClient.checkRootAvailable()
+                                        }
+                                        if (!hasRoot) {
+                                            store.putBoolean(Key.AUTO_REDIRECT, false)
+                                            Toast.makeText(context, R.string.toast_root_required, Toast.LENGTH_SHORT).show()
+                                        } else {
+                                            notifyNeedReload()
+                                        }
+                                    }
+                                } else {
+                                    notifyNeedReload()
+                                }
+                                true
+                            },
+                        )
                         StoreListPref(
                             store = store,
                             key = Key.TUN_IMPLEMENTATION,

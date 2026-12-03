@@ -13,6 +13,18 @@ type NB4AInterface interface {
 	MasterDnsVPN_OnFailure(noWorkingDNS bool, message string)
 }
 
+type AutoRedirectHandler interface {
+	WriteLog(level int32, message string)
+	JudgeFlowFileDescriptor() (int32, error)
+	RedirectListenerFileDescriptor() (int32, error)
+	RouteAddressSetFileDescriptor() (int32, error)
+}
+
+type AutoRedirectSession interface {
+	Close() error
+	UpdateRouteAddressSet() error
+}
+
 type BoxPlatformInterface interface {
 	AutoDetectInterfaceControl(fd int32) error
 	OpenTun(singTunOptionsJson, tunPlatformOptionsJson string) (int, error)
@@ -21,4 +33,6 @@ type BoxPlatformInterface interface {
 	PackageNameByUid(uid int32) (string, error)
 	UIDByPackageName(packageName string) (int32, error)
 	WIFIState() string
+	UsePlatformAutoRedirect() bool
+	CreateAutoRedirect(options []byte, handler AutoRedirectHandler) (AutoRedirectSession, error)
 }

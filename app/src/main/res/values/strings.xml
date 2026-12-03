@@ -1322,6 +1322,8 @@
     <string name="title_root_lan_sharing">Share VPN with LAN / tethered devices (root)</string>
     <string name="summary_root_lan_sharing">Route traffic from Wi-Fi hotspot and USB-tethered devices through the proxy using root.</string>
     <string name="toast_root_required">Root access is required for this feature</string>
+    <string name="auto_redirect">Auto Redirect</string>
+    <string name="auto_redirect_summary">Use sing-box built-in auto-redirect (ROOT permission required)</string>
 
     <string name="pref_help_profile_name">Display name used to identify this profile in the profile list.</string>
     <string name="pref_help_group_name">Display name for this profile group or subscription tab.</string>

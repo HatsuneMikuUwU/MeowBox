@@ -2879,6 +2879,8 @@ public static class RedirectInboundOptions extends SingBoxOption {
 
         public Boolean auto_route;
 
+        public Boolean auto_redirect;
+
         public Boolean strict_route;
 
         // Generate note: Listable

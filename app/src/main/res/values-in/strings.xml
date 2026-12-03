@@ -1180,6 +1180,8 @@
     <string name="title_root_lan_sharing">Bagikan VPN ke LAN / perangkat tethering (Root)</string>
     <string name="summary_root_lan_sharing">Arahkan trafik dari hotspot Wi-Fi dan tethering USB lewat proxy menggunakan akses Root.</string>
     <string name="toast_root_required">Fitur ini butuh akses Root</string>
+    <string name="auto_redirect">Auto Redirect</string>
+    <string name="auto_redirect_summary">Pakai auto-redirect bawaan sing-box (butuh akses Root)</string>
     <string name="pref_help_profile_name">Nama tampilan buat menandai profil ini di daftar profil.</string>
     <string name="pref_help_group_name">Nama tampilan untuk grup profil atau tab langganan ini.</string>
     <string name="pref_help_group_outbound_dns">Server DNS kustom khusus untuk me-resolve domain server outbound di grup ini.</string>
