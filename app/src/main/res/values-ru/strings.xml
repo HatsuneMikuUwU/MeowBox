@@ -121,10 +121,7 @@
     <string name="ws_path">Путь WebSocket</string>
     <string name="http_host">Хост HTTP</string>
     <string name="http_path">Путь HTTP</string>
-    <string name="kcp_seed">Seed mKCP</string>
     <string name="kcp_header_type">Тип заголовка</string>
-    <string name="kcp_mtu">MTU mKCP</string>
-    <string name="kcp_tti">TTI mKCP</string>
     <string name="kcp_cwnd_multiplier">Множитель CWND</string>
     <string name="grpc_service_name">ServiceName gRPC</string>
     <string name="tls">Использовать TLS</string>
@@ -553,11 +550,6 @@
     <string name="reset_settings">Сбросить настройки по умолчанию</string>
     <string name="reset_settings_message">Настройки будут сброшены по умолчанию, но узлы и группы сохранятся. Для полной очистки удалите данные приложения в системных настройках.</string>
     <string name="minimize">Свернуть</string>
-    <string name="xhttp_host">Хост XHTTP</string>
-    <string name="xhttp_path">Путь XHTTP</string>
-    <string name="xhttp_mode">Режим XHTTP</string>
-    <string name="xhttp_extra">Дополнительно XHTTP</string>
-    <string name="xhttp_settings">Настройки XHTTP</string>
     <string name="vless_encryption">Шифрование</string>
     <string name="vless_encryption_hint">mlkem768x25519plus.native.0rtt.KEY1.KEY2...</string>
     <string name="app_list_permission_denied">Не удалось получить список установленных приложений.\nОбычно это связано с ограничением разрешений системой.\nПредоставьте разрешение в системных настройках.</string>
@@ -571,8 +563,6 @@
     <string name="snell_obfs_host">Хост обфускации</string>
     <string name="snell_mode">Режим</string>
     <string name="snell_reuse">Повторное использование</string>
-    <string name="snell_quic_proxy">Режим QUIC-прокси</string>
-    <string name="snell_quic_proxy_summary">Только для v6: совместимость с устаревшим QUIC-прокси v5</string>
     <string name="snell_reuse_summary">Только для v4–v6</string>
     <string name="ui_theme_system">Системная</string>
     <string name="ui_theme_light">Светлая</string>
@@ -1270,7 +1260,7 @@
     <string name="pref_help_vless_encryption">Строка параметра шифрования VLESS (оставьте пустым или «none», если сервер не использует шифрование VLESS).</string>
     <string name="pref_help_sni">Server Name Indication (SNI), отправляемый при рукопожатии TLS для соответствия сертификату сервера.</string>
     <string name="pref_help_alpn">Значения ALPN (Application-Layer Protocol Negotiation), передаваемые при рукопожатии TLS (по одному на строку, например: h2, http/1.1, h3).</string>
-    <string name="pref_help_host">Заголовок HTTP Host или транспортный домен для WebSocket, HTTPUpgrade, gRPC или XHTTP.</string>
+    <string name="pref_help_host">Заголовок HTTP Host или транспортный домен для WebSocket, HTTPUpgrade или gRPC.</string>
     <string name="pref_help_path">Путь HTTP-запроса, URI-путь WebSocket или имя службы gRPC.</string>
     <string name="pref_help_headers">Дополнительные пользовательские HTTP-заголовки (формат: Key: Value, по одному на строку).</string>
     <string name="pref_help_certificates">Пользовательские сертификаты CA в формате PEM для проверки сервера.</string>
@@ -1284,10 +1274,6 @@
     <string name="pref_help_reality_short_id">Шестнадцатеричный Short ID, общий с сервером Reality (до 16 hex-символов).</string>
     <string name="pref_help_ws_max_early_data">Максимум байт ранних данных, встроенных в запрос обновления WebSocket (0 — отключить).</string>
     <string name="pref_help_early_data_header_name">Имя HTTP-заголовка для передачи ранних данных WebSocket (обычно Sec-WebSocket-Protocol).</string>
-    <string name="pref_help_xhttp_extra">Необработанный JSON-объект для расширенных параметров транспорта XHTTP/SplitHTTP.</string>
-    <string name="pref_help_mkcp_seed">Необязательная строка seed для обфускации транспорта mKCP.</string>
-    <string name="pref_help_kcp_mtu">Максимальный размер передаваемого блока (MTU) в байтах для пакетов mKCP.</string>
-    <string name="pref_help_kcp_tti">Интервал передачи (TTI) в миллисекундах для планирования mKCP.</string>
     <string name="pref_help_obfs">Пароль обфускации или строка параметров плагина, требуемая сервером.</string>
     <string name="pref_help_mtu">Максимальный размер передаваемого блока (MTU) в байтах для пакетов туннеля.</string>
     <string name="pref_help_mux_concurrency">Максимальное количество одновременных потоков, мультиплексируемых в одном соединении.</string>

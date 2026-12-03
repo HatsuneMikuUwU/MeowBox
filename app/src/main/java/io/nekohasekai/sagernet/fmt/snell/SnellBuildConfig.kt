@@ -23,10 +23,9 @@ fun buildSingBoxOutboundSnellBean(bean: SnellBean): SingBoxOptions.Outbound_Snel
             if (!bean.mode.isNullOrBlank() && bean.mode != "default") {
                 mode = bean.mode
             }
-            // quic_proxy_mode is not a field in upstream sing-box 1.15 SnellOutboundOptions
         } else if (bean.obfsMode != null && bean.obfsMode.isNotBlank()) {
-            obfs_mode = if (bean.obfsMode == "tls") "" else bean.obfsMode
-            if (obfs_mode.isNotBlank() && bean.obfsHost != null && bean.obfsHost.isNotBlank()) {
+            obfs_mode = bean.obfsMode
+            if (obfs_mode != "none" && bean.obfsHost != null && bean.obfsHost.isNotBlank()) {
                 obfs_host = bean.obfsHost
             }
         }

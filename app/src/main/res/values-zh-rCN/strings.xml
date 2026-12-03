@@ -200,8 +200,6 @@
     <string name="http_host">HTTP 主机</string>
     <string name="http_path">HTTP 路径</string>
     <string name="kcp_header_type">伪装头类型</string>
-    <string name="kcp_mtu">mKCP MTU</string>
-    <string name="kcp_tti">mKCP TTI</string>
     <string name="kcp_cwnd_multiplier">拥塞窗口倍数</string>
     <string name="utls_fingerprint">uTLS 指纹</string>
     <string name="grpc_service_name">gRPC 服务名称</string>
@@ -577,11 +575,6 @@
     <string name="reset_settings">恢复默认设置</string>
     <string name="reset_settings_message">恢复默认设置，但节点、分组等数据将保留。如需完全清除数据，请在系统设置中直接清除应用数据。</string>
     <string name="minimize">最小化</string>
-    <string name="xhttp_host">XHTTP 主机</string>
-    <string name="xhttp_path">XHTTP 路径</string>
-    <string name="xhttp_mode">XHTTP 模式</string>
-    <string name="xhttp_extra">XHTTP Extra</string>
-    <string name="xhttp_settings">XHTTP 设置</string>
     <string name="vless_encryption">加密方式</string>
     <string name="vless_encryption_hint">mlkem768x25519plus.native.0rtt.KEY1.KEY2...</string>
     <string name="app_list_permission_denied">无法读取已安装的应用。\n这通常是由于系统限制了应用的读取权限（例如某些中国厂商系统）。\n请在系统设置中授予权限。</string>
@@ -597,12 +590,9 @@
     <string name="snell_obfs_host">Obfs 主机</string>
     <string name="snell_mode">模式</string>
     <string name="snell_reuse">复用</string>
-    <string name="snell_quic_proxy">QUIC Proxy 模式</string>
-    <string name="snell_quic_proxy_summary">仅 v6：旧版 v5 QUIC Proxy 兼容</string>
     <string name="snell_reuse_summary">仅适用于 v4-v6</string>
 
     <!-- Missing Simplified Chinese translations -->
-    <string name="kcp_seed">mKCP 种子</string>
     <string name="rules_geosite_url">geosite 链接</string>
     <string name="rules_geoip_url">geoip 链接</string>
     <string name="mux_preference">多路复用</string>
@@ -1326,7 +1316,7 @@
     <string name="pref_help_vless_encryption">VLESS 加密参数字符串（除非服务器启用 VLESS 加密，否则留空或填 none）。</string>
     <string name="pref_help_sni">TLS 握手中发送的服务器名称指示（SNI），用于匹配服务器证书。</string>
     <string name="pref_help_alpn">TLS 握手期间通告的 ALPN 协议列表（每行一个，如 h2、http/1.1、h3）。</string>
-    <string name="pref_help_host">通过 WebSocket、HTTPUpgrade、gRPC 或 XHTTP 发送的 Host 域名。</string>
+    <string name="pref_help_host">通过 WebSocket、HTTPUpgrade 或 gRPC 发送的 Host 域名。</string>
     <string name="pref_help_path">HTTP 请求路径、WebSocket 路径或 gRPC 服务名。</string>
     <string name="pref_help_headers">附加的自定义 HTTP 请求头（格式：Key: Value，每行一条）。</string>
     <string name="pref_help_certificates">用于验证服务器身份的自定义 PEM 格式 CA 证书。</string>
@@ -1340,10 +1330,6 @@
     <string name="pref_help_reality_short_id">与 Reality 服务器共享的十六进制 Short ID（最多 16 位）。</string>
     <string name="pref_help_ws_max_early_data">嵌入 WebSocket 升级请求中的最大早期数据字节数（0 为禁用）。</string>
     <string name="pref_help_early_data_header_name">承载 WebSocket 早期数据的 HTTP 请求头名称（通常为 Sec-WebSocket-Protocol）。</string>
-    <string name="pref_help_xhttp_extra">用于 XHTTP/SplitHTTP 高级传输选项的原始 JSON 对象。</string>
-    <string name="pref_help_mkcp_seed">mKCP 传输层的可选混淆种子字符串。</string>
-    <string name="pref_help_kcp_mtu">mKCP 数据包的最大传输单元（MTU，字节）。</string>
-    <string name="pref_help_kcp_tti">mKCP 调度的传输时间间隔（TTI，毫秒）。</string>
     <string name="pref_help_obfs">服务器所需的混淆密钥或插件参数字符串。</string>
     <string name="pref_help_mtu">隧道数据包的最大传输单元（MTU，字节）。</string>
     <string name="pref_help_mux_concurrency">单条连接上复用的最大并发流数量。</string>

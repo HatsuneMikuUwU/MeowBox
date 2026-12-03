@@ -67,9 +67,6 @@ object Key {
     const val DNS_SYSTEM_HOSTS = "dnsSystemHosts"
     const val BOOTSTRAP_DNS = "bootstrapDns"
     const val UDP_TIMEOUT = "udpTimeout"
-    const val CORE_TLS_FRAGMENT_MODE = "coreTlsFragmentMode"
-    const val CORE_TLS_FRAGMENT_DELAY = "coreTlsFragmentDelay"
-    const val DEFAULT_FINGERPRINT = "defaultFingerprint"
     const val CORE_CACHE_FILE = "coreCacheFile"
     const val CORE_CACHE_BUFFER_SIZE = "coreCacheBufferSize"
     const val CORE_CACHE_FLUSH_INTERVAL = "coreCacheFlushInterval"
@@ -82,7 +79,6 @@ object Key {
     const val TUN_UDP_MAPPING = "tunUdpMapping"
     const val TUN_UDP_FILTERING = "tunUdpFiltering"
     const val TUN_UDP_NAT_MAX = "tunUdpNatMax"
-    const val PREVIEW_TLS_CERT_SHA256 = "previewTlsCertSha256"
     const val STRICT_ROUTE = "strictRoute"
 
     const val CONNECTION_TEST_URL = "connectionTestURL"

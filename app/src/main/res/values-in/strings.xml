@@ -121,10 +121,7 @@
     <string name="ws_path">Path WebSocket</string>
     <string name="http_host">Host HTTP</string>
     <string name="http_path">Path HTTP</string>
-    <string name="kcp_seed">Seed mKCP</string>
     <string name="kcp_header_type">Tipe Header</string>
-    <string name="kcp_mtu">MTU mKCP</string>
-    <string name="kcp_tti">TTI mKCP</string>
     <string name="kcp_cwnd_multiplier">Pengali CWND</string>
     <string name="grpc_service_name">ServiceName gRPC</string>
     <string name="tls">Pakai TLS</string>
@@ -553,11 +550,6 @@
     <string name="reset_settings">Kembalikan pengaturan bawaan</string>
     <string name="reset_settings_message">Kembalikan ke pengaturan bawaan, tapi data seperti node dan grup tetap aman. Kalau mau hapus total, bersihkan data aplikasi langsung di pengaturan sistem.</string>
     <string name="minimize">Perkecil</string>
-    <string name="xhttp_host">Host XHTTP</string>
-    <string name="xhttp_path">Path XHTTP</string>
-    <string name="xhttp_mode">Mode XHTTP</string>
-    <string name="xhttp_extra">Ekstra XHTTP</string>
-    <string name="xhttp_settings">Pengaturan XHTTP</string>
     <string name="vless_encryption">Enkripsi</string>
     <string name="vless_encryption_hint">mlkem768x25519plus.native.0rtt.KEY1.KEY2...</string>
     <string name="app_list_permission_denied">Tidak bisa membaca aplikasi terpasang.\nBiasanya karena sistem membatasi izin baca aplikasi.\nBerikan izinnya di pengaturan sistem ya.</string>
@@ -571,8 +563,6 @@
     <string name="snell_obfs_host">Host Obfs</string>
     <string name="snell_mode">Mode</string>
     <string name="snell_reuse">Reuse</string>
-    <string name="snell_quic_proxy">Mode Proxy QUIC</string>
-    <string name="snell_quic_proxy_summary">Khusus v6: kompatibilitas QUIC Proxy v5 lama</string>
     <string name="snell_reuse_summary">Khusus v4-v6</string>
     <string name="ui_theme_system">Sistem</string>
     <string name="ui_theme_light">Terang</string>
@@ -1270,7 +1260,7 @@
     <string name="pref_help_vless_encryption">String parameter enkripsi VLESS (kosongkan atau isi none kecuali server pakai enkripsi VLESS).</string>
     <string name="pref_help_sni">Server Name Indication (SNI) yang dikirim saat handshake TLS agar cocok dengan sertifikat server.</string>
     <string name="pref_help_alpn">Nilai ALPN yang diumumkan saat handshake TLS (satu per baris, mis. h2, http/1.1, h3).</string>
-    <string name="pref_help_host">Header HTTP Host atau domain transport yang dikirim lewat WebSocket, HTTPUpgrade, gRPC, atau XHTTP.</string>
+    <string name="pref_help_host">Header HTTP Host atau domain transport yang dikirim lewat WebSocket, HTTPUpgrade, atau gRPC.</string>
     <string name="pref_help_path">Path permintaan HTTP, path URI WebSocket, atau nama layanan gRPC.</string>
     <string name="pref_help_headers">Header HTTP kustom tambahan (format: Key: Value, satu per baris).</string>
     <string name="pref_help_certificates">Sertifikat CA kustom berformat PEM untuk memverifikasi server.</string>
@@ -1284,10 +1274,6 @@
     <string name="pref_help_reality_short_id">Short ID heksadesimal yang dibagikan dengan server Reality (maks 16 karakter hex).</string>
     <string name="pref_help_ws_max_early_data">Maksimal byte data awal yang disisipkan di permintaan upgrade WebSocket (0 untuk menonaktifkan).</string>
     <string name="pref_help_early_data_header_name">Nama header HTTP pembawa data awal WebSocket (biasanya Sec-WebSocket-Protocol).</string>
-    <string name="pref_help_xhttp_extra">Objek JSON mentah untuk opsi lanjutan transport XHTTP/SplitHTTP.</string>
-    <string name="pref_help_mkcp_seed">String seed obfuskasi opsional untuk transport mKCP.</string>
-    <string name="pref_help_kcp_mtu">Maximum Transmission Unit (MTU) dalam byte untuk paket mKCP.</string>
-    <string name="pref_help_kcp_tti">Transmission Time Interval (TTI) dalam milidetik untuk penjadwalan mKCP.</string>
     <string name="pref_help_obfs">Kata sandi obfuskasi atau string opsi plugin yang diminta server.</string>
     <string name="pref_help_mtu">Maximum Transmission Unit (MTU) dalam byte untuk paket tunnel.</string>
     <string name="pref_help_mux_concurrency">Jumlah maksimal stream paralel yang dimultipleks dalam satu koneksi.</string>

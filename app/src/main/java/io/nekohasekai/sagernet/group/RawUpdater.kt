@@ -444,7 +444,6 @@ object RawUpdater : GroupUpdater() {
                                         when (opt.value) {
                                             "h2", "http" -> bean.type = "http"
                                             "ws", "grpc" -> bean.type = opt.value as String
-                                            "xhttp" -> if (bean.isVLESS) bean.type = "xhttp"
                                         }
                                     }
 

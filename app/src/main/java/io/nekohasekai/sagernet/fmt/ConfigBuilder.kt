@@ -1338,8 +1338,6 @@ fun buildConfig(
         var tunedJson = ConnectionOptions.apply(
             gson.toJson(configMap),
             DataStore.udpTimeout,
-            "off",
-            0,
         )
         tunedJson = if (!forTest) {
             AdvancedOptions.apply(

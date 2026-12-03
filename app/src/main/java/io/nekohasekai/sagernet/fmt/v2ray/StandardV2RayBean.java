@@ -11,7 +11,6 @@ public abstract class StandardV2RayBean extends AbstractBean {
 
     public String uuid;
     public String encryption; // or VLESS flow
-    public String vlessEncryption; // VLESS ncryption
 
     //////// End of VMess & VLESS ////////
 
@@ -48,19 +47,6 @@ public abstract class StandardV2RayBean extends AbstractBean {
     public String earlyDataHeaderName;
 
     public String certificates;
-
-    // --------------------------------------- xhttp
-
-    public String xhttpMode;
-    public String xhttpExtra;
-
-    // --------------------------------------- kcp
-
-    public String mKcpSeed;
-    public String headerType;
-    public Integer kcpMtu;
-    public Integer kcpTti;
-    public Integer kcpCwndMultiplier;
 
     // --------------------------------------- ech
 
@@ -105,7 +91,6 @@ public abstract class StandardV2RayBean extends AbstractBean {
         if (JavaUtil.isNullOrBlank(uuid)) uuid = "";
 
         if (JavaUtil.isNullOrBlank(encryption)) encryption = "";
-        if (JavaUtil.isNullOrBlank(vlessEncryption)) vlessEncryption = "";
 
         if (JavaUtil.isNullOrBlank(type)) type = "tcp";
         else if ("h2".equals(type)) type = "http";
@@ -162,21 +147,14 @@ public abstract class StandardV2RayBean extends AbstractBean {
         if (muxBrutalUpMbps == null) muxBrutalUpMbps = 100;
         if (muxBrutalDownMbps == null) muxBrutalDownMbps = 100;
 
-        if (JavaUtil.isNullOrBlank(xhttpMode)) xhttpMode = "auto";
-        if (JavaUtil.isNullOrBlank(xhttpExtra)) xhttpExtra = "";
-
-        if (JavaUtil.isNullOrBlank(mKcpSeed)) mKcpSeed = "";
-        if (JavaUtil.isNullOrBlank(headerType)) headerType = "none";
-        // kcpMtu、kcpTti 和 kcpCwndMultiplier 保持 null，不设置默认值
     }
 
     @Override
     public void serialize(ByteBufferOutput output) {
-        output.writeInt(11);
+        output.writeInt(12);
         super.serialize(output);
         output.writeString(uuid);
         output.writeString(encryption);
-        output.writeString(vlessEncryption);
         if (this instanceof VMessBean) {
             output.writeInt(((VMessBean) this).alterId);
         }
@@ -206,21 +184,6 @@ public abstract class StandardV2RayBean extends AbstractBean {
             case "httpupgrade": {
                 output.writeString(host);
                 output.writeString(path);
-                break;
-            }
-            case "xhttp": {
-                output.writeString(host);
-                output.writeString(path);
-                output.writeString(xhttpMode);
-                output.writeString(xhttpExtra);
-                break;
-            }
-            case "kcp": {
-                output.writeString(mKcpSeed);
-                output.writeString(headerType);
-                output.writeInt(kcpMtu == null ? 0 : kcpMtu);
-                output.writeInt(kcpTti == null ? 0 : kcpTti);
-                output.writeInt(kcpCwndMultiplier == null ? 0 : kcpCwndMultiplier);
                 break;
             }
         }
@@ -274,8 +237,8 @@ public abstract class StandardV2RayBean extends AbstractBean {
         super.deserialize(input);
         uuid = input.readString();
         encryption = input.readString();
-        if (version >= 5) {
-            vlessEncryption = input.readString();
+        if (version >= 5 && version < 12) {
+            input.readString(); // legacy vlessEncryption
         }
         if (this instanceof VMessBean) {
             ((VMessBean) this).alterId = input.readInt();
@@ -314,29 +277,28 @@ public abstract class StandardV2RayBean extends AbstractBean {
                 break;
             }
             case "xhttp": {
-                if (version >= 4) {
+                if (version >= 4 && version < 12) {
                     host = input.readString();
                     path = input.readString();
-                    xhttpMode = input.readString();
-                    xhttpExtra = input.readString();
+                    input.readString(); // legacy xhttpMode
+                    input.readString(); // legacy xhttpExtra
                 }
+                type = "tcp";
                 break;
             }
             case "kcp": {
-                if (version >= 6) {
-                    mKcpSeed = input.readString();
-                    headerType = input.readString();
+                if (version >= 6 && version < 12) {
+                    input.readString(); // legacy mKcpSeed
+                    input.readString(); // legacy headerType
                     if (version >= 9) {
-                        int mtu = input.readInt();
-                        int tti = input.readInt();
-                        kcpMtu = mtu == 0 ? null : mtu;
-                        kcpTti = tti == 0 ? null : tti;
+                        input.readInt(); // legacy kcpMtu
+                        input.readInt(); // legacy kcpTti
                         if (version >= 10) {
-                            int cwnd = input.readInt();
-                            kcpCwndMultiplier = cwnd == 0 ? null : cwnd;
+                            input.readInt(); // legacy kcpCwndMultiplier
                         }
                     }
                 }
+                type = "tcp";
                 break;
             }
         }

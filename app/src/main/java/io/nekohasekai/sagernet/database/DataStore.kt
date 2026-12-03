@@ -205,9 +205,6 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var dnsSystemHosts by configurationStore.boolean(Key.DNS_SYSTEM_HOSTS) { false }
     var bootstrapDns by configurationStore.string(Key.BOOTSTRAP_DNS) { "" }
     var udpTimeout by configurationStore.stringToInt(Key.UDP_TIMEOUT) { 0 }
-    var coreTlsFragmentMode by configurationStore.string(Key.CORE_TLS_FRAGMENT_MODE) { "off" }
-    var coreTlsFragmentDelay by configurationStore.stringToInt(Key.CORE_TLS_FRAGMENT_DELAY) { 500 }
-    var defaultFingerprint by configurationStore.string(Key.DEFAULT_FINGERPRINT) { "" }
     var coreCacheFile by configurationStore.boolean(Key.CORE_CACHE_FILE) { false }
     var coreCacheBufferSize by configurationStore.string(Key.CORE_CACHE_BUFFER_SIZE) { "" }
     var coreCacheFlushInterval by configurationStore.string(Key.CORE_CACHE_FLUSH_INTERVAL) { "" }
@@ -220,7 +217,6 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var tunUdpMapping by configurationStore.string(Key.TUN_UDP_MAPPING) { "" }
     var tunUdpFiltering by configurationStore.string(Key.TUN_UDP_FILTERING) { "" }
     var tunUdpNatMax by configurationStore.stringToInt(Key.TUN_UDP_NAT_MAX) { 0 }
-    var previewTlsCertSha256 by configurationStore.string(Key.PREVIEW_TLS_CERT_SHA256) { "" }
     var strictRoute by configurationStore.boolean(Key.STRICT_ROUTE) { true }
     var connectionTestURL by configurationStore.string(Key.CONNECTION_TEST_URL) { CONNECTION_TEST_URL }
     var connectionTestConcurrent by configurationStore.int(Key.CONNECTION_TEST_CONCURRENT) { 5 }

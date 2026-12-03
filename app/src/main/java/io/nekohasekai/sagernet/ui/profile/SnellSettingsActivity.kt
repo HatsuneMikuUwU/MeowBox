@@ -41,23 +41,15 @@ class SnellSettingsActivity : ProfileSettingsActivity<SnellBean>() {
     override val passwordKeys: Set<String> = setOf("psk", "userKey")
 
     override fun isPreferenceVisible(key: String, store: ComposePreferenceStore): Boolean {
-        val ver = store.getString("version", "4").toIntOrNull() ?: 4
-        val isV6 = ver == 6
+        val isV6 = (store.getString("version", "4").toIntOrNull() ?: 4) == 6
         val obfsMode = store.getString("obfsMode", "")
         return when (key) {
-            "userKey", "reuse" -> ver >= 4
+            "mode" -> isV6
             "obfsMode" -> !isV6
-            "obfsHost" -> !isV6 && obfsMode.isNotBlank() && !obfsMode.equals("off", ignoreCase = true)
+            "obfsHost" -> !isV6 && obfsMode.isNotBlank() &&
+                !obfsMode.equals("none", ignoreCase = true) &&
+                !obfsMode.equals("off", ignoreCase = true)
             else -> true
-        }
-    }
-
-    override fun resolvePreferenceListOptions(key: String, store: ComposePreferenceStore): Pair<List<String>, List<String>>? {
-        val ver = store.getString("version", "4").toIntOrNull() ?: 4
-        return when (key) {
-            "network" -> if (ver <= 2) listOf("Auto", "TCP") to listOf("", "tcp") else null
-            "obfsMode" -> if (ver in 4..5) listOf("None", "HTTP") to listOf("", "http") else null
-            else -> null
         }
     }
 

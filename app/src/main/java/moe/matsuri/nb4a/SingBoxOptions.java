@@ -237,11 +237,6 @@ public class SingBoxOptions {
         // Generate note: option type:  public Boolean UDPFragmentDefault;
 
         public Long udp_timeout;
-
-        public Boolean proxy_protocol;
-
-        public Boolean proxy_protocol_accept_no_header;
-
         public String detour;
 
         // Generate note: nested type InboundOptions
@@ -298,12 +293,6 @@ public class SingBoxOptions {
 
         // End of public DialerOptions ;
 
-        public String override_address;
-
-        public Integer override_port;
-
-        public Integer proxy_protocol;
-
     }
 
     public static class DNSOptions extends SingBoxOption {
@@ -325,9 +314,6 @@ public class SingBoxOptions {
         public Boolean disable_cache;
 
         public Boolean disable_expire;
-
-        public Boolean independent_cache;
-
         // End of public DNSClientOptions ;
 
         public Integer cache_capacity;
@@ -365,9 +351,6 @@ public class SingBoxOptions {
         public Boolean disable_cache;
 
         public Boolean disable_expire;
-
-        public Boolean independent_cache;
-
     }
 
     public static class DNSFakeIPOptions extends SingBoxOption {
@@ -420,11 +403,6 @@ public class SingBoxOptions {
         // Generate note: option type:  public Boolean UDPFragmentDefault;
 
         public Long udp_timeout;
-
-        public Boolean proxy_protocol;
-
-        public Boolean proxy_protocol_accept_no_header;
-
         public String detour;
 
         // Generate note: nested type InboundOptions
@@ -562,11 +540,6 @@ public class SingBoxOptions {
         // Generate note: option type:  public Boolean UDPFragmentDefault;
 
         public Long udp_timeout;
-
-        public Boolean proxy_protocol;
-
-        public Boolean proxy_protocol_accept_no_header;
-
         public String detour;
 
         // Generate note: nested type InboundOptions
@@ -740,11 +713,6 @@ public class SingBoxOptions {
         // Generate note: option type:  public Boolean UDPFragmentDefault;
 
         public Long udp_timeout;
-
-        public Boolean proxy_protocol;
-
-        public Boolean proxy_protocol_accept_no_header;
-
         public String detour;
 
         // Generate note: nested type InboundOptions
@@ -776,11 +744,6 @@ public class SingBoxOptions {
         // Generate note: option type:  public Boolean UDPFragmentDefault;
 
         public Long udp_timeout;
-
-        public Boolean proxy_protocol;
-
-        public Boolean proxy_protocol_accept_no_header;
-
         public String detour;
 
         // Generate note: nested type InboundOptions
@@ -895,14 +858,7 @@ public class SingBoxOptions {
 
     }
 
-    public static class Fragment extends SingBoxOption {
-
-        public String length;
-
-        public String interval;
-    }
-
-    public static class DialerOptions extends SingBoxOption {
+public static class DialerOptions extends SingBoxOption {
 
         public String detour;
 
@@ -988,35 +944,7 @@ public class SingBoxOptions {
 
     }
 
-    public static class OnDemandOptions extends SingBoxOption {
-
-        public Boolean enabled;
-
-        public List<OnDemandRule> rules;
-
-    }
-
-    public static class OnDemandRule extends SingBoxOption {
-
-        public String action;
-
-        // Generate note: Listable
-        public List<String> dns_search_domain_match;
-
-        // Generate note: Listable
-        public List<String> dns_server_address_match;
-
-        public String interface_type_match;
-
-        // Generate note: Listable
-        public List<String> ssid_match;
-
-        public String probe_url;
-
-    }
-
-
-    public static class RedirectInboundOptions extends SingBoxOption {
+public static class RedirectInboundOptions extends SingBoxOption {
 
         // Generate note: nested type ListenOptions
         public String listen;
@@ -1032,11 +960,6 @@ public class SingBoxOptions {
         // Generate note: option type:  public Boolean UDPFragmentDefault;
 
         public Long udp_timeout;
-
-        public Boolean proxy_protocol;
-
-        public Boolean proxy_protocol_accept_no_header;
-
         public String detour;
 
         // Generate note: nested type InboundOptions
@@ -1070,11 +993,6 @@ public class SingBoxOptions {
         // Generate note: option type:  public Boolean UDPFragmentDefault;
 
         public Long udp_timeout;
-
-        public Boolean proxy_protocol;
-
-        public Boolean proxy_protocol_accept_no_header;
-
         public String detour;
 
         // Generate note: nested type InboundOptions
@@ -1334,11 +1252,6 @@ public class SingBoxOptions {
         // Generate note: option type:  public Boolean UDPFragmentDefault;
 
         public Long udp_timeout;
-
-        public Boolean proxy_protocol;
-
-        public Boolean proxy_protocol_accept_no_header;
-
         public String detour;
 
         // Generate note: nested type InboundOptions
@@ -1517,11 +1430,6 @@ public class SingBoxOptions {
         // Generate note: option type:  public Boolean UDPFragmentDefault;
 
         public Long udp_timeout;
-
-        public Boolean proxy_protocol;
-
-        public Boolean proxy_protocol_accept_no_header;
-
         public String detour;
 
         // Generate note: nested type InboundOptions
@@ -1665,11 +1573,6 @@ public class SingBoxOptions {
         // Generate note: option type:  public Boolean UDPFragmentDefault;
 
         public Long udp_timeout;
-
-        public Boolean proxy_protocol;
-
-        public Boolean proxy_protocol_accept_no_header;
-
         public String detour;
 
         // Generate note: nested type InboundOptions
@@ -1705,11 +1608,6 @@ public class SingBoxOptions {
         // Generate note: option type:  public Boolean UDPFragmentDefault;
 
         public Long udp_timeout;
-
-        public Boolean proxy_protocol;
-
-        public Boolean proxy_protocol_accept_no_header;
-
         public String detour;
 
         // Generate note: nested type InboundOptions
@@ -2164,12 +2062,6 @@ public class SingBoxOptions {
         public String config_path;
 
         public String query_server_name;
-
-
-        public Boolean pq_signature_schemes_enabled;
-
-        public Boolean dynamic_record_sizing_disabled;
-
     }
 
     public static class OutboundUTLSOptions extends SingBoxOption {
@@ -2282,11 +2174,6 @@ public class SingBoxOptions {
         // Generate note: option type:  public Boolean UDPFragmentDefault;
 
         public Long udp_timeout;
-
-        public Boolean proxy_protocol;
-
-        public Boolean proxy_protocol_accept_no_header;
-
         public String detour;
 
         // Generate note: nested type InboundOptions
@@ -2390,11 +2277,6 @@ public class SingBoxOptions {
         // Generate note: option type:  public Boolean UDPFragmentDefault;
 
         public Long udp_timeout;
-
-        public Boolean proxy_protocol;
-
-        public Boolean proxy_protocol_accept_no_header;
-
         public String detour;
 
         // Generate note: nested type InboundOptions
@@ -2542,9 +2424,6 @@ public class SingBoxOptions {
 
         // Generate note: Listable
         public List<String> exclude_package;
-
-        public Boolean endpoint_independent_nat;
-
         public Long udp_timeout;
 
         public String stack;
@@ -2699,11 +2578,6 @@ public class SingBoxOptions {
         // Generate note: option type:  public Boolean UDPFragmentDefault;
 
         public Long udp_timeout;
-
-        public Boolean proxy_protocol;
-
-        public Boolean proxy_protocol_accept_no_header;
-
         public String detour;
 
         // Generate note: nested type InboundOptions
@@ -2809,11 +2683,6 @@ public class SingBoxOptions {
         // Generate note: option type:  public Boolean UDPFragmentDefault;
 
         public Long udp_timeout;
-
-        public Boolean proxy_protocol;
-
-        public Boolean proxy_protocol_accept_no_header;
-
         public String detour;
 
         // Generate note: nested type InboundOptions
@@ -3044,9 +2913,6 @@ public class SingBoxOptions {
 
         // Generate note: Listable
         public List<String> exclude_package;
-
-        public Boolean endpoint_independent_nat;
-
         public Long udp_timeout;
 
         public String stack;
@@ -3069,9 +2935,6 @@ public class SingBoxOptions {
         public String dns_mode;
 
         public List<String> dns_address;
-
-        public Boolean gso;
-
         public Boolean udp_mapping;
 
         public String udp_filtering;
@@ -3111,11 +2974,6 @@ public class SingBoxOptions {
 
 
         public Long udp_timeout;
-
-        public Boolean proxy_protocol;
-
-        public Boolean proxy_protocol_accept_no_header;
-
         public String detour;
 
         // Generate note: nested type InboundOptions
@@ -3148,11 +3006,6 @@ public class SingBoxOptions {
 
 
         public Long udp_timeout;
-
-        public Boolean proxy_protocol;
-
-        public Boolean proxy_protocol_accept_no_header;
-
         public String detour;
 
         // Generate note: nested type InboundOptions
@@ -3187,11 +3040,6 @@ public class SingBoxOptions {
 
 
         public Long udp_timeout;
-
-        public Boolean proxy_protocol;
-
-        public Boolean proxy_protocol_accept_no_header;
-
         public String detour;
 
         // Generate note: nested type InboundOptions
@@ -3230,11 +3078,6 @@ public class SingBoxOptions {
 
 
         public Long udp_timeout;
-
-        public Boolean proxy_protocol;
-
-        public Boolean proxy_protocol_accept_no_header;
-
         public String detour;
 
         // Generate note: nested type InboundOptions
@@ -3269,11 +3112,6 @@ public class SingBoxOptions {
 
 
         public Long udp_timeout;
-
-        public Boolean proxy_protocol;
-
-        public Boolean proxy_protocol_accept_no_header;
-
         public String detour;
 
         // Generate note: nested type InboundOptions
@@ -3312,11 +3150,6 @@ public class SingBoxOptions {
 
 
         public Long udp_timeout;
-
-        public Boolean proxy_protocol;
-
-        public Boolean proxy_protocol_accept_no_header;
-
         public String detour;
 
         // Generate note: nested type InboundOptions
@@ -3355,11 +3188,6 @@ public class SingBoxOptions {
 
 
         public Long udp_timeout;
-
-        public Boolean proxy_protocol;
-
-        public Boolean proxy_protocol_accept_no_header;
-
         public String detour;
 
         // Generate note: nested type InboundOptions
@@ -3402,11 +3230,6 @@ public class SingBoxOptions {
 
 
         public Long udp_timeout;
-
-        public Boolean proxy_protocol;
-
-        public Boolean proxy_protocol_accept_no_header;
-
         public String detour;
 
         // Generate note: nested type InboundOptions
@@ -3445,11 +3268,6 @@ public class SingBoxOptions {
 
 
         public Long udp_timeout;
-
-        public Boolean proxy_protocol;
-
-        public Boolean proxy_protocol_accept_no_header;
-
         public String detour;
 
         // Generate note: nested type InboundOptions
@@ -3492,11 +3310,6 @@ public class SingBoxOptions {
 
 
         public Long udp_timeout;
-
-        public Boolean proxy_protocol;
-
-        public Boolean proxy_protocol_accept_no_header;
-
         public String detour;
 
         // Generate note: nested type InboundOptions
@@ -3535,11 +3348,6 @@ public class SingBoxOptions {
 
 
         public Long udp_timeout;
-
-        public Boolean proxy_protocol;
-
-        public Boolean proxy_protocol_accept_no_header;
-
         public String detour;
 
         // Generate note: nested type InboundOptions
@@ -3594,11 +3402,6 @@ public class SingBoxOptions {
 
 
         public Long udp_timeout;
-
-        public Boolean proxy_protocol;
-
-        public Boolean proxy_protocol_accept_no_header;
-
         public String detour;
 
         // Generate note: nested type InboundOptions
@@ -3643,11 +3446,6 @@ public class SingBoxOptions {
 
 
         public Long udp_timeout;
-
-        public Boolean proxy_protocol;
-
-        public Boolean proxy_protocol_accept_no_header;
-
         public String detour;
 
         // Generate note: nested type InboundOptions
@@ -3686,11 +3484,6 @@ public class SingBoxOptions {
 
 
         public Long udp_timeout;
-
-        public Boolean proxy_protocol;
-
-        public Boolean proxy_protocol_accept_no_header;
-
         public String detour;
 
         // Generate note: nested type InboundOptions
@@ -3735,11 +3528,6 @@ public class SingBoxOptions {
 
 
         public Long udp_timeout;
-
-        public Boolean proxy_protocol;
-
-        public Boolean proxy_protocol_accept_no_header;
-
         public String detour;
 
         // Generate note: nested type InboundOptions
@@ -4627,9 +4415,6 @@ public class SingBoxOptions {
         public String uuid;
 
         public String flow;
-
-        public String encryption;
-
         public String network;
 
         public OutboundTLSOptions tls;
@@ -5129,71 +4914,7 @@ public class SingBoxOptions {
 
     }
 
-    public static class V2RayTransportOptions_XHTTPOptions extends V2RayTransportOptions {
-
-        public String mode;
-
-        public String host;
-
-        public String path;
-
-        // Advanced field from extra config
-        public com.google.gson.JsonElement download;
-        public com.google.gson.JsonElement xmux;
-        public Map<String, String> headers;
-        public com.google.gson.JsonElement x_padding_bytes;
-        public com.google.gson.JsonElement no_grpc_header;
-        public com.google.gson.JsonElement sc_max_each_post_bytes;
-        public com.google.gson.JsonElement sc_min_posts_interval_ms;
-        public com.google.gson.JsonElement x_padding_obfs_mode;
-        public com.google.gson.JsonElement x_padding_key;
-        public com.google.gson.JsonElement x_padding_header;
-        public com.google.gson.JsonElement x_padding_placement;
-        public com.google.gson.JsonElement x_padding_method;
-        public com.google.gson.JsonElement uplink_http_method;
-        public com.google.gson.JsonElement session_placement;
-        public com.google.gson.JsonElement session_key;
-        public com.google.gson.JsonElement session_id_table;
-        public com.google.gson.JsonElement session_id_length;
-        public com.google.gson.JsonElement congestion_controller;
-        public com.google.gson.JsonElement cwnd;
-        public com.google.gson.JsonElement seq_placement;
-        public com.google.gson.JsonElement seq_key;
-        public com.google.gson.JsonElement uplink_data_placement;
-        public com.google.gson.JsonElement uplink_data_key;
-        public com.google.gson.JsonElement uplink_chunk_size;
-        public com.google.gson.JsonElement no_sse_header;
-        public com.google.gson.JsonElement sc_max_buffered_posts;
-        public com.google.gson.JsonElement sc_stream_up_server_secs;
-        public com.google.gson.JsonElement server_max_header_bytes;
-
-    }
-
-    public static class V2RayTransportOptions_KCPOptions extends V2RayTransportOptions {
-
-        public Integer mtu;
-
-        public Integer tti;
-
-        public Integer uplink_capacity;
-
-        public Integer downlink_capacity;
-
-        public Boolean congestion;
-
-        public Integer read_buffer_size;
-
-        public Integer write_buffer_size;
-
-        public Integer cwnd_multiplier;
-
-        public String header_type;
-
-        public String seed;
-
-    }
-
-    // sing-box Options 生成器已经坏了，以下是从 husi 抄的
+// sing-box Options 生成器已经坏了，以下是从 husi 抄的
 
     public static class Outbound_AnyTLSOptions extends Outbound {
 
@@ -5316,9 +5037,6 @@ public class SingBoxOptions {
         public String obfs_host;
 
         public String mode;
-
-        public Boolean quic_proxy_mode;
-
         public Boolean reuse;
 
     }
@@ -5480,45 +5198,7 @@ public class SingBoxOptions {
 
     }
 
-    public static class TailcatDERPServer extends SingBoxOption {
-
-        public String host_name;
-
-        public String ipv4;
-
-        public String ipv6;
-
-        public Integer stun_port;
-
-        public Boolean stun_only;
-
-        public Integer derp_port;
-
-        public Boolean insecure_for_tests;
-
-    }
-
-    public static class Outbound_TailcatOptions extends Outbound {
-
-        public String server_public_key;
-
-        public String server_disco_key;
-
-        public String private_key;
-
-        public String derp_map_url;
-
-        public Integer derp_region;
-
-        public List<TailcatDERPServer> derp_servers;
-
-        public String detour;
-
-        public Object domain_resolver;
-
-    }
-
-    public static class Endpoint extends SingBoxOption {
+public static class Endpoint extends SingBoxOption {
 
         public String type;
 
@@ -5583,42 +5263,7 @@ public class SingBoxOptions {
 
     }
 
-    public static class Endpoint_MASQUEClientOptions extends Endpoint {
-
-        public String server;
-
-        public Integer server_port;
-
-        public List<String> local_address;
-
-        public String path;
-
-        public Integer http_version;
-
-        public Boolean disable_version_fallback;
-
-        public Map<String, List<String>> headers;
-
-        public Integer mtu;
-
-        public OutboundTLSOptions tls;
-
-        public String detour;
-
-        public Object domain_resolver;
-
-
-        public String udp_mapping;
-
-        public String udp_filtering;
-
-        public Integer udp_nat_max;
-
-        public Boolean on_demand;
-
-    }
-
-    public static class OpenVPNControlWrapOptions extends SingBoxOption {
+public static class OpenVPNControlWrapOptions extends SingBoxOption {
 
         public String type;
 
