@@ -81,6 +81,11 @@ import androidx.compose.ui.unit.sp
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import android.animation.AnimatorSet
+import android.animation.ObjectAnimator
+import android.view.View
+import android.view.animation.PathInterpolator
+import androidx.core.animation.doOnEnd
 import io.nekohasekai.sagernet.BuildConfig
 import io.nekohasekai.sagernet.GroupType
 import io.nekohasekai.sagernet.Key
@@ -209,7 +214,25 @@ class MainActivity : ThemedActivity(),
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        installSplashScreen()
+        val splashScreen = installSplashScreen()
+        splashScreen.setOnExitAnimationListener { splashViewProvider ->
+            val splashView = splashViewProvider.view
+            val iconView = runCatching { splashViewProvider.iconView }.getOrNull()
+            val fadeOut = ObjectAnimator.ofFloat(splashView, View.ALPHA, 1f, 0f)
+            val scaleX = iconView?.let { ObjectAnimator.ofFloat(it, View.SCALE_X, 1f, 1.12f) }
+            val scaleY = iconView?.let { ObjectAnimator.ofFloat(it, View.SCALE_Y, 1f, 1.12f) }
+            AnimatorSet().apply {
+                duration = 280L
+                interpolator = PathInterpolator(0.23f, 1f, 0.32f, 1f)
+                if (scaleX != null && scaleY != null) {
+                    playTogether(fadeOut, scaleX, scaleY)
+                } else {
+                    play(fadeOut)
+                }
+                doOnEnd { splashViewProvider.remove() }
+                start()
+            }
+        }
         super.onCreate(savedInstanceState)
         Onboarding.init(this)
         MessageStore.setCurrentActivity(this)
