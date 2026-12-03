@@ -1012,9 +1012,6 @@ fun FloatingGlassMenu(
                 )
                 .width(IntrinsicSize.Max)
                 .widthIn(min = 148.dp, max = 280.dp)
-                .animateContentSize(
-                    animationSpec = tween(320, easing = AppMotion.EaseOutQuint),
-                )
                 .barGlass(
                     backdrop = backdrop,
                     shape = menuShape,

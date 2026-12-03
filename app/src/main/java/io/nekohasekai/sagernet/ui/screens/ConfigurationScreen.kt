@@ -18,9 +18,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -121,9 +118,6 @@ import io.nekohasekai.sagernet.ui.components.FloatingGlassMenuDivider
 import io.nekohasekai.sagernet.ui.components.FloatingGlassMenuItem
 import io.nekohasekai.sagernet.ui.components.FloatingMorphTopBar
 import io.nekohasekai.sagernet.ui.components.FloatingTopBar
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
 import io.nekohasekai.sagernet.ui.components.RollingNumberText
 import io.nekohasekai.sagernet.ui.components.LocalTopInset
 import io.nekohasekai.sagernet.ui.components.contentTopPadding
@@ -544,43 +538,10 @@ fun ConfigurationScreen(
                         }
                         if (!selectMode) {
                             Box {
-                                IconButton(onClick = hapticClick {
-                                    showManualMenu = false
-                                    showAddMenu = true
-                                }) {
+                                IconButton(onClick = hapticClick { showAddMenu = true }) {
                                     Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.add_profile))
                                 }
-                                FloatingGlassMenu(
-                                    expanded = showAddMenu,
-                                    onDismissRequest = {
-                                        showAddMenu = false
-                                        showManualMenu = false
-                                    },
-                                    backdrop = topBackdrop,
-                                ) {
-                                    AnimatedContent(
-                                        targetState = showManualMenu,
-                                        transitionSpec = {
-                                            if (targetState) {
-                                                (slideInHorizontally(tween(300, easing = AppMotion.EaseOutQuint)) { it / 2 } +
-                                                    fadeIn(tween(220, easing = AppMotion.EaseOutQuint)))
-                                                    .togetherWith(
-                                                        slideOutHorizontally(tween(260, easing = AppMotion.EaseOutQuint)) { -it / 3 } +
-                                                            fadeOut(tween(150, easing = AppMotion.EaseOutQuint)),
-                                                    )
-                                            } else {
-                                                (slideInHorizontally(tween(300, easing = AppMotion.EaseOutQuint)) { -it / 2 } +
-                                                    fadeIn(tween(220, easing = AppMotion.EaseOutQuint)))
-                                                    .togetherWith(
-                                                        slideOutHorizontally(tween(260, easing = AppMotion.EaseOutQuint)) { it / 3 } +
-                                                            fadeOut(tween(150, easing = AppMotion.EaseOutQuint)),
-                                                    )
-                                            }
-                                        },
-                                        label = "addMenuSubmenuSlide",
-                                    ) { isManualPage ->
-                                        Column {
-                                            if (!isManualPage) {
+                                FloatingGlassMenu(expanded = showAddMenu, onDismissRequest = { showAddMenu = false }, backdrop = topBackdrop) {
                                     FloatingGlassMenuItem(
                                         text = { Text(stringResource(R.string.add_profile_methods_scan_qr_code)) },
                                         leadingIcon = { Icon(Icons.Rounded.QrCodeScanner, null) },
@@ -631,10 +592,12 @@ fun ConfigurationScreen(
                                         leadingIcon = { Icon(Icons.Rounded.Tune, null) },
                                         trailingIcon = { Icon(Icons.Rounded.ChevronRight, null) },
                                         onClick = hapticClick {
+                                            showAddMenu = false
                                             showManualMenu = true
                                         },
                                     )
-                                            } else {
+                                }
+                                FloatingGlassMenu(expanded = showManualMenu, onDismissRequest = { showManualMenu = false }, backdrop = topBackdrop) {
                                     FloatingGlassMenuItem(
                                         text = {
                                             Text(
@@ -645,6 +608,7 @@ fun ConfigurationScreen(
                                         leadingIcon = { Icon(Icons.AutoMirrored.Rounded.ArrowBack, null) },
                                         onClick = hapticClick {
                                             showManualMenu = false
+                                            showAddMenu = true
                                         },
                                     )
                                     FloatingGlassMenuDivider()
@@ -755,14 +719,10 @@ fun ConfigurationScreen(
                                             text = { Text(label) },
                                             leadingIcon = { Icon(icon, null) },
                                             onClick = hapticClick {
-                                                showAddMenu = false
                                                 showManualMenu = false
                                                 action()
                                             },
                                         )
-                                    }
-                                            }
-                                        }
                                     }
                                 }
                             }
