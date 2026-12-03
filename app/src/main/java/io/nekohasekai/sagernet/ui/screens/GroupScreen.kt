@@ -72,6 +72,8 @@ import io.nekohasekai.sagernet.ktx.runOnDefaultDispatcher
 import io.nekohasekai.sagernet.ui.GroupSettingsActivity
 import io.nekohasekai.sagernet.ui.components.ExpressiveEmptyState
 import io.nekohasekai.sagernet.ui.components.BlurContentBox
+import io.nekohasekai.sagernet.ui.components.FloatingGlassMenu
+import io.nekohasekai.sagernet.ui.components.FloatingGlassMenuItem
 import io.nekohasekai.sagernet.ui.components.FloatingTopBar
 import io.nekohasekai.sagernet.ui.components.LocalTopInset
 import io.nekohasekai.sagernet.ui.components.contentTopPadding
@@ -435,40 +437,41 @@ private fun GroupExpressiveCard(
                     IconButton(onClick = hapticClick { menuExpanded = true }) {
                         Icon(Icons.Rounded.MoreVert, contentDescription = "Options")
                     }
-                    DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
+                    FloatingGlassMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
                         if (isSubscription) {
-                            DropdownMenuItem(
+                            FloatingGlassMenuItem(
                                 text = { Text(stringResource(R.string.share_qr_nfc)) },
                                 leadingIcon = { Icon(Icons.Rounded.QrCode2, null) },
                                 onClick = hapticClick { menuExpanded = false; onShowQr() },
                             )
-                            DropdownMenuItem(
+                            FloatingGlassMenuItem(
                                 text = { Text(stringResource(R.string.action_export_clipboard)) },
                                 leadingIcon = { Icon(Icons.Rounded.ContentCopy, null) },
                                 onClick = hapticClick { menuExpanded = false; onCopySubscriptionLink() },
                             )
                         }
                         if (profileCount > 0) {
-                            DropdownMenuItem(
+                            FloatingGlassMenuItem(
                                 text = { Text(stringResource(R.string.action_export_clipboard)) },
                                 leadingIcon = { Icon(Icons.Rounded.ContentCopy, null) },
                                 onClick = hapticClick { menuExpanded = false; onExportProfilesClipboard() },
                             )
-                            DropdownMenuItem(
+                            FloatingGlassMenuItem(
                                 text = { Text(stringResource(R.string.action_export_file)) },
                                 leadingIcon = { Icon(Icons.Rounded.FileDownload, null) },
                                 onClick = hapticClick { menuExpanded = false; onExportProfilesFile() },
                             )
                         }
-                        DropdownMenuItem(
+                        FloatingGlassMenuItem(
                             text = { Text(stringResource(R.string.clear_profiles)) },
                             leadingIcon = { Icon(Icons.Rounded.DeleteSweep, null) },
                             onClick = hapticClick { menuExpanded = false; onClearProfiles() },
                         )
                         if (!group.ungrouped) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) },
-                                leadingIcon = { Icon(Icons.Rounded.Delete, null, tint = MaterialTheme.colorScheme.error) },
+                            FloatingGlassMenuItem(
+                                text = { Text(stringResource(R.string.delete)) },
+                                leadingIcon = { Icon(Icons.Rounded.Delete, null) },
+                                isDestructive = true,
                                 onClick = hapticClick { menuExpanded = false; onDelete() },
                             )
                         }

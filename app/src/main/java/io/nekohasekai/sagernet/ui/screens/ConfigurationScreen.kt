@@ -1240,25 +1240,26 @@ private fun ProfileExpressiveCard(
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
-                        DropdownMenuItem(
+                    FloatingGlassMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
+                        FloatingGlassMenuItem(
                             text = { Text(stringResource(R.string.share_qr_nfc)) },
                             leadingIcon = { Icon(Icons.Rounded.QrCode2, null) },
                             onClick = hapticClick { menuExpanded = false; onShareQr() },
                         )
-                        DropdownMenuItem(
+                        FloatingGlassMenuItem(
                             text = { Text(stringResource(R.string.action_export_clipboard)) },
                             leadingIcon = { Icon(Icons.Rounded.ContentCopy, null) },
                             onClick = hapticClick { menuExpanded = false; onCopyLink() },
                         )
-                        DropdownMenuItem(
+                        FloatingGlassMenuItem(
                             text = { Text(stringResource(R.string.duplicate)) },
                             leadingIcon = { Icon(Icons.Rounded.FileCopy, null) },
                             onClick = hapticClick { menuExpanded = false; onDuplicate() },
                         )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) },
-                            leadingIcon = { Icon(Icons.Rounded.Delete, null, tint = MaterialTheme.colorScheme.error) },
+                        FloatingGlassMenuItem(
+                            text = { Text(stringResource(R.string.delete)) },
+                            leadingIcon = { Icon(Icons.Rounded.Delete, null) },
+                            isDestructive = true,
                             onClick = hapticClick { menuExpanded = false; onDelete() },
                         )
                     }

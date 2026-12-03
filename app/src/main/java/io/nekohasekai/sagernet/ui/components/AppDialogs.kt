@@ -161,7 +161,7 @@ fun AppDropdownMenu(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    DropdownMenu(
+    FloatingGlassMenu(
         expanded = expanded,
         onDismissRequest = onDismissRequest,
         modifier = modifier,
