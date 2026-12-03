@@ -47,7 +47,7 @@ func (r *logRing) reset() {
 var (
 	coreLogAccess     sync.RWMutex
 	coreLogLines      = logRing{maxLines: defaultLogMaxLines}
-	coreLogSubscriber = observable.NewSubscriber[*sblog.Entry]()
+	coreLogSubscriber = observable.NewSubscriber[*sblog.Entry](256)
 	coreLogObserver   = observable.NewObserver[*sblog.Entry](coreLogSubscriber, 64)
 )
 
