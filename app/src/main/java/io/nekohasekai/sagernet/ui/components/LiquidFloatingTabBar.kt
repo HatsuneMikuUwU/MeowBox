@@ -6,7 +6,6 @@ import androidx.compose.animation.core.EaseOut
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.ui.unit.lerp as lerpDp
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -93,7 +92,6 @@ fun <T> LiquidFloatingTabBar(
     contentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     activeContentColor: Color = indicatorColor,
     tabMinWidth: Dp = 76.dp,
-    compact: Boolean = false,
     iconContent: @Composable (item: T, index: Int) -> Unit,
     labelContent: @Composable (item: T, index: Int) -> Unit,
 ) {
@@ -111,14 +109,6 @@ fun <T> LiquidFloatingTabBar(
     var tabWidthPx by remember { mutableFloatStateOf(0f) }
     var totalWidthPx by remember { mutableFloatStateOf(0f) }
 
-    val compactProgress by animateFloatAsState(
-        targetValue = if (compact) 1f else 0f,
-        animationSpec = tween(320, easing = AppMotion.EaseOutQuint),
-        label = "liquidTabBarCompact",
-    )
-    val barHeight = lerpDp(FloatingTabBarHeight, 50.dp, compactProgress)
-    val effectiveTabMinWidth = lerpDp(tabMinWidth, 56.dp, compactProgress)
-    val labelAlpha = (1f - compactProgress * 1.5f).coerceIn(0f, 1f)
 
     val offsetAnimation = remember { Animatable(0f) }
     val rubberBandPx = with(density) { 4.dp.toPx() }
@@ -217,7 +207,7 @@ fun <T> LiquidFloatingTabBar(
             Column(
                 modifier =
                     Modifier
-                        .defaultMinSize(minWidth = effectiveTabMinWidth)
+                        .defaultMinSize(minWidth = tabMinWidth)
                         .semantics(mergeDescendants = true) {
                             selected = isSelected
                             role = Role.Tab
@@ -232,21 +222,12 @@ fun <T> LiquidFloatingTabBar(
                             scaleX = itemScale
                             scaleY = itemScale
                         },
-                verticalArrangement = Arrangement.spacedBy(lerpDp(1.dp, 0.dp, compactProgress), Alignment.CenterVertically),
+                verticalArrangement = Arrangement.spacedBy(1.dp, Alignment.CenterVertically),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 CompositionLocalProvider(LocalContentColor provides color) {
                     iconContent(item, index)
-                    if (labelAlpha > 0.01f) {
-                        Box(
-                            modifier = Modifier
-                                .height(lerpDp(16.dp, 0.dp, compactProgress))
-                                .graphicsLayer { alpha = labelAlpha },
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            labelContent(item, index)
-                        }
-                    }
+                    labelContent(item, index)
                 }
             }
         }
@@ -329,7 +310,7 @@ fun <T> LiquidFloatingTabBar(
                             Modifier
                         },
                     ).then(dampedDragAnimation.modifier)
-                    .height(barHeight)
+                    .height(FloatingTabBarHeight)
                     .padding(4.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 content = tabsContent,
@@ -359,7 +340,7 @@ fun <T> LiquidFloatingTabBar(
                         },
                         onDrawSurface = { drawRect(glassTint) },
                     ).then(interactiveHighlight?.modifier ?: Modifier)
-                    .height(barHeight - 8.dp)
+                    .height(FloatingTabBarHeight - 8.dp)
                     .padding(horizontal = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -409,7 +390,7 @@ fun <T> LiquidFloatingTabBar(
                             color = Color.Black.copy(alpha = 0.15f),
                             alpha = dampedDragAnimation.pressProgress,
                         )
-                    }.height(barHeight - 8.dp)
+                    }.height(FloatingTabBarHeight - 8.dp)
                     .width(tabWidthDp),
             )
         }

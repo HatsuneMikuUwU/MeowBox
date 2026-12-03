@@ -111,11 +111,13 @@ import io.nekohasekai.sagernet.ktx.onMainDispatcher
 import io.nekohasekai.sagernet.ktx.parseProxies
 import io.nekohasekai.sagernet.ktx.readableMessage
 import io.nekohasekai.sagernet.ktx.runOnDefaultDispatcher
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
-import androidx.compose.ui.input.nestedscroll.NestedScrollSource
-import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.ui.graphics.graphicsLayer
 import io.nekohasekai.sagernet.ui.components.FloatingBarHeight
 import io.nekohasekai.sagernet.ui.components.FloatingBarHorizontalPadding
 import io.nekohasekai.sagernet.ui.components.FloatingBarTopPadding
@@ -300,36 +302,9 @@ class MainActivity : ThemedActivity(),
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background),
         ) {
-            var tabBarCompact by remember { mutableStateOf(false) }
-            LaunchedEffect(destination) {
-                tabBarCompact = false
-            }
-            val tabBarCompactNestedScroll = remember {
-                object : NestedScrollConnection {
-                    private var accumulatedDy = 0f
-                    override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                        val dy = available.y
-                        if (dy != 0f) {
-                            if ((dy < 0f && accumulatedDy > 0f) || (dy > 0f && accumulatedDy < 0f)) {
-                                accumulatedDy = 0f
-                            }
-                            accumulatedDy += dy
-                            if (accumulatedDy < -24f) {
-                                tabBarCompact = true
-                                accumulatedDy = 0f
-                            } else if (accumulatedDy > 24f) {
-                                tabBarCompact = false
-                                accumulatedDy = 0f
-                            }
-                        }
-                        return Offset.Zero
-                    }
-                }
-            }
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .nestedScroll(tabBarCompactNestedScroll)
                     .blurBackdropSource(backdrop),
             ) {
                 AnimatedVisibility(
@@ -507,7 +482,6 @@ class MainActivity : ThemedActivity(),
                             items = bottomTabs,
                             selectedIndex = { bottomTabs.indexOf(destination).coerceAtLeast(0) },
                             onSelected = { idx -> currentDestination.value = bottomTabs[idx] },
-                            compact = tabBarCompact,
                             iconContent = { dest, _ ->
                                 AnimatedNavIcon(
                                     selected = destination == dest,
@@ -723,6 +697,16 @@ class MainActivity : ThemedActivity(),
             label = "dockFabContentColor",
         )
         val backdrop = LocalBlurBackdrop.current
+        val dockInteractionSource = remember { MutableInteractionSource() }
+        val dockPressed by dockInteractionSource.collectIsPressedAsState()
+        val dockPressScale by animateFloatAsState(
+            targetValue = if (dockPressed) 0.965f else 1f,
+            animationSpec = spring(
+                dampingRatio = Spring.DampingRatioMediumBouncy,
+                stiffness = Spring.StiffnessMedium,
+            ),
+            label = "dockPressScale",
+        )
         Surface(
             onClick = hapticClick {
                 testing = true
@@ -741,7 +725,12 @@ class MainActivity : ThemedActivity(),
                 }
             },
             enabled = isConnected && !testing,
+            interactionSource = dockInteractionSource,
             modifier = modifier
+                .graphicsLayer {
+                    scaleX = dockPressScale
+                    scaleY = dockPressScale
+                }
                 .barGlass(
                     backdrop = backdrop,
                     shape = CircleShape,
@@ -804,8 +793,19 @@ class MainActivity : ThemedActivity(),
 
                 Spacer(modifier = Modifier.width(8.dp))
 
+                val fabInteractionSource = remember { MutableInteractionSource() }
+                val fabPressed by fabInteractionSource.collectIsPressedAsState()
+                val fabPressScale by animateFloatAsState(
+                    targetValue = if (fabPressed) 0.92f else 1f,
+                    animationSpec = spring(
+                        dampingRatio = Spring.DampingRatioMediumBouncy,
+                        stiffness = Spring.StiffnessMedium,
+                    ),
+                    label = "dockFabPressScale",
+                )
                 FloatingActionButton(
                     onClick = hapticClick(block = onToggleConnection),
+                    interactionSource = fabInteractionSource,
                     shape = CircleShape,
                     elevation = FloatingActionButtonDefaults.elevation(
                         defaultElevation = 0.dp,
@@ -815,7 +815,12 @@ class MainActivity : ThemedActivity(),
                     ),
                     containerColor = fabContainerColor,
                     contentColor = fabContentColor,
-                    modifier = Modifier.size(56.dp),
+                    modifier = Modifier
+                        .size(56.dp)
+                        .graphicsLayer {
+                            scaleX = fabPressScale
+                            scaleY = fabPressScale
+                        },
                 ) {
                     val fabIconState = when {
                         isTransitioning -> 0

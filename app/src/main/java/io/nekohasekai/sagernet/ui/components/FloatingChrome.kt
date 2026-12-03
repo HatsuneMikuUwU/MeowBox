@@ -31,7 +31,6 @@ import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import androidx.compose.foundation.background
@@ -1097,7 +1096,6 @@ fun <T> FloatingTabBar(
     contentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     activeContentColor: Color = indicatorColor,
     tabMinWidth: Dp = 76.dp,
-    compact: Boolean = false,
     iconContent: @Composable (item: T, index: Int) -> Unit,
     labelContent: @Composable (item: T, index: Int) -> Unit,
 ) {
@@ -1115,7 +1113,6 @@ fun <T> FloatingTabBar(
             contentColor = contentColor,
             activeContentColor = activeContentColor,
             tabMinWidth = tabMinWidth,
-            compact = compact,
             iconContent = iconContent,
             labelContent = labelContent,
         )
@@ -1133,14 +1130,6 @@ fun <T> FloatingTabBar(
     var totalWidthPx by remember { mutableFloatStateOf(0f) }
     var isPressed by remember { mutableStateOf(false) }
 
-    val compactProgress by animateFloatAsState(
-        targetValue = if (compact) 1f else 0f,
-        animationSpec = tween(320, easing = AppMotion.EaseOutQuint),
-        label = "floatingTabBarCompact",
-    )
-    val barHeight = lerp(FloatingTabBarHeight, 50.dp, compactProgress)
-    val effectiveTabMinWidth = lerp(tabMinWidth, 56.dp, compactProgress)
-    val labelAlpha = (1f - compactProgress * 1.5f).coerceIn(0f, 1f)
     val pillPressScale by animateFloatAsState(
         targetValue = if (isPressed) 1.019f else 1f,
         animationSpec = tween(AppMotion.AOIGRAM_TAB_SCALE_MS, easing = AppMotion.EaseOutQuint),
@@ -1249,7 +1238,7 @@ fun <T> FloatingTabBar(
                 )
                 Column(
                     modifier = Modifier
-                        .defaultMinSize(minWidth = effectiveTabMinWidth)
+                        .defaultMinSize(minWidth = tabMinWidth)
                         .semantics(mergeDescendants = true) {
                             selected = isSelected
                             role = Role.Tab
@@ -1264,20 +1253,11 @@ fun <T> FloatingTabBar(
                             scaleX = tabScale
                             scaleY = tabScale
                         },
-                    verticalArrangement = Arrangement.spacedBy(lerp(1.dp, 0.dp, compactProgress), Alignment.CenterVertically),
+                    verticalArrangement = Arrangement.spacedBy(1.dp, Alignment.CenterVertically),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     iconContent(item, index)
-                    if (labelAlpha > 0.01f) {
-                        Box(
-                            modifier = Modifier
-                                .height(lerp(16.dp, 0.dp, compactProgress))
-                                .graphicsLayer { alpha = labelAlpha },
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            labelContent(item, index)
-                        }
-                    }
+                    labelContent(item, index)
                 }
             }
         }
@@ -1302,7 +1282,7 @@ fun <T> FloatingTabBar(
                 .graphicsLayer { translationX = panelOffset }
                 .barGlass(backdrop = backdrop, shape = pillShape, containerColor = containerColor, style = resolveGlassStyle(backdrop, BarEffect.BLUR))
                 .then(dragModifier)
-                .height(barHeight)
+                .height(FloatingTabBarHeight)
                 .padding(4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -1320,7 +1300,7 @@ fun <T> FloatingTabBar(
                     }
                     .clip(pillShape)
                     .background(indicatorColor.copy(alpha = 0.15f), pillShape)
-                    .height(barHeight - 8.dp)
+                    .height(FloatingTabBarHeight - 8.dp)
                     .width(tabWidthDp),
                 contentAlignment = Alignment.CenterStart,
             ) {
@@ -1329,7 +1309,7 @@ fun <T> FloatingTabBar(
                         .clearAndSetSemantics {}
                         .wrapContentWidth(align = Alignment.Start, unbounded = true)
                         .requiredWidth(with(density) { (totalWidthPx - 8.dp.toPx()).toDp() })
-                        .height(barHeight - 8.dp)
+                        .height(FloatingTabBarHeight - 8.dp)
                         .graphicsLayer {
                             val progressOffset = valueAnimation.value * tabWidthPx
                             translationX = if (isLtr) -progressOffset else progressOffset
