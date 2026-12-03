@@ -1515,13 +1515,13 @@
     <string name="advanced_oom_killer">Служба OOM Killer</string>
     <string name="advanced_oom_killer_help">Отслеживать память ядра и очищать ресурсы до принудительного завершения VPN системой</string>
     <string name="advanced_oom_killer_memory_limit">Лимит памяти</string>
-    <string name="advanced_oom_killer_memory_limit_help">Порог памяти для OOM killer (например, 64M, 128M; пусто — по умолчанию)</string>
+    <string name="advanced_oom_killer_memory_limit_help">Порог памяти для OOM killer (например, 64MB, 128MB; пусто — автоматически)</string>
     <string name="advanced_oom_killer_safety_margin">Запас безопасности</string>
-    <string name="advanced_oom_killer_safety_margin_help">Резерв памяти ниже лимита (например, 8M, 16M; пусто — по умолчанию)</string>
+    <string name="advanced_oom_killer_safety_margin_help">Резерв памяти ниже лимита (по умолчанию: 5MB)</string>
     <string name="advanced_oom_killer_min_interval">Мин. интервал проверки</string>
-    <string name="advanced_oom_killer_min_interval_help">Минимальный интервал проверок памяти (например, 500ms, 1s; пусто — по умолчанию)</string>
+    <string name="advanced_oom_killer_min_interval_help">Минимальный интервал проверок памяти (по умолчанию: 100ms)</string>
     <string name="advanced_oom_killer_max_interval">Макс. интервал проверки</string>
-    <string name="advanced_oom_killer_max_interval_help">Максимальный интервал проверок памяти (например, 5s, 10s; пусто — по умолчанию)</string>
+    <string name="advanced_oom_killer_max_interval_help">Максимальный интервал проверок памяти (по умолчанию: 10s)</string>
     <string name="route_dns_server_address">Адрес DNS-сервера</string>
     <string name="route_dns_search_domain">Поисковый домен DNS</string>
     <string name="pref_help_route_dns_server_address">Совпадение по адресам DNS-серверов системы, DHCP или VPN. По одному в строке: tag=cidr1,cidr2</string>

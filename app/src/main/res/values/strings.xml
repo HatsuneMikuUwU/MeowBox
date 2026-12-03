@@ -1658,13 +1658,13 @@
     <string name="advanced_oom_killer">OOM Killer Service</string>
     <string name="advanced_oom_killer_help">Monitor core memory usage and trigger cleanup before Android kills the VPN process</string>
     <string name="advanced_oom_killer_memory_limit">Memory Limit</string>
-    <string name="advanced_oom_killer_memory_limit_help">Memory threshold for OOM killer (e.g. 64M, 128M; leave blank for default)</string>
+    <string name="advanced_oom_killer_memory_limit_help">Memory threshold for OOM killer (e.g. 64MB, 128MB; leave blank for automatic)</string>
     <string name="advanced_oom_killer_safety_margin">Safety Margin</string>
-    <string name="advanced_oom_killer_safety_margin_help">Headroom reserved below memory limit (e.g. 8M, 16M; leave blank for default)</string>
+    <string name="advanced_oom_killer_safety_margin_help">Headroom reserved below memory limit (default: 5MB)</string>
     <string name="advanced_oom_killer_min_interval">Min Check Interval</string>
-    <string name="advanced_oom_killer_min_interval_help">Minimum interval between memory checks (e.g. 500ms, 1s; leave blank for default)</string>
+    <string name="advanced_oom_killer_min_interval_help">Minimum interval between memory checks (default: 100ms)</string>
     <string name="advanced_oom_killer_max_interval">Max Check Interval</string>
-    <string name="advanced_oom_killer_max_interval_help">Maximum interval between memory checks (e.g. 5s, 10s; leave blank for default)</string>
+    <string name="advanced_oom_killer_max_interval_help">Maximum interval between memory checks (default: 10s)</string>
     <string name="route_dns_server_address">DNS Server Address</string>
     <string name="route_dns_search_domain">DNS Search Domain</string>
     <string name="pref_help_route_dns_server_address">Match DNS server addresses obtained from system, DHCP, or VPN. One per line: tag=cidr1,cidr2</string>

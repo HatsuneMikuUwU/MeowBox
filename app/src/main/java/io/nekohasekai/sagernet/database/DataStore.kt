@@ -206,13 +206,13 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var bootstrapDns by configurationStore.string(Key.BOOTSTRAP_DNS) { "" }
     var udpTimeout by configurationStore.stringToInt(Key.UDP_TIMEOUT) { 0 }
     var coreCacheFile by configurationStore.boolean(Key.CORE_CACHE_FILE) { false }
-    var coreCacheBufferSize by configurationStore.string(Key.CORE_CACHE_BUFFER_SIZE) { "" }
+    var coreCacheBufferSize by configurationStore.string(Key.CORE_CACHE_BUFFER_SIZE) { "1MB" }
     var coreCacheFlushInterval by configurationStore.string(Key.CORE_CACHE_FLUSH_INTERVAL) { "" }
     var coreOomKiller by configurationStore.boolean(Key.CORE_OOM_KILLER) { false }
     var coreOomKillerMemoryLimit by configurationStore.string(Key.CORE_OOM_KILLER_MEMORY_LIMIT) { "" }
-    var coreOomKillerSafetyMargin by configurationStore.string(Key.CORE_OOM_KILLER_SAFETY_MARGIN) { "" }
-    var coreOomKillerMinInterval by configurationStore.string(Key.CORE_OOM_KILLER_MIN_INTERVAL) { "" }
-    var coreOomKillerMaxInterval by configurationStore.string(Key.CORE_OOM_KILLER_MAX_INTERVAL) { "" }
+    var coreOomKillerSafetyMargin by configurationStore.string(Key.CORE_OOM_KILLER_SAFETY_MARGIN) { "5MB" }
+    var coreOomKillerMinInterval by configurationStore.string(Key.CORE_OOM_KILLER_MIN_INTERVAL) { "100ms" }
+    var coreOomKillerMaxInterval by configurationStore.string(Key.CORE_OOM_KILLER_MAX_INTERVAL) { "10s" }
     var tunDnsMode by configurationStore.string(Key.TUN_DNS_MODE) { "" }
     var tunUdpMapping by configurationStore.string(Key.TUN_UDP_MAPPING) { "" }
     var tunUdpFiltering by configurationStore.string(Key.TUN_UDP_FILTERING) { "" }
@@ -390,7 +390,7 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var uploadSpeed by configurationStore.stringToInt(Key.UPLOAD_SPEED) { 0 }
     var downloadSpeed by configurationStore.stringToInt(Key.DOWNLOAD_SPEED) { 0 }
     var securityAdvisory by configurationStore.boolean(Key.SECURITY_ADVISORY) { true }
-    var dnsOptimisticCache by configurationStore.string(Key.DNS_OPTIMISTIC_CACHE) { "" }
+    var dnsOptimisticCache by configurationStore.string(Key.DNS_OPTIMISTIC_CACHE) { "72h" }
     var mdnsInterfaces by configurationStore.string(Key.MDNS_INTERFACES) { "" }
     var enableMdns by configurationStore.boolean(Key.ENABLE_MDNS) { false }
     var dnsReverseMapping by configurationStore.boolean(Key.DNS_REVERSE_MAPPING) { false }

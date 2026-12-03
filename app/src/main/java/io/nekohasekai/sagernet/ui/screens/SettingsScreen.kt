@@ -580,7 +580,7 @@ fun SettingsScreen(
                                 icon = Icons.Rounded.Timer,
                                 titleRes = R.string.dns_optimistic_timeout,
                                 dialogMessageRes = R.string.dns_optimistic_timeout_help,
-                                defaultValue = "",
+                                defaultValue = "72h",
                                 onChanged = { notifyNeedReload() },
                             )
                         }
@@ -1085,7 +1085,7 @@ fun SettingsScreen(
                             icon = Icons.Rounded.Memory,
                             titleRes = R.string.advanced_core_cache_buffer_size,
                             dialogMessageRes = R.string.advanced_core_cache_buffer_size_help,
-                            defaultValue = "",
+                            defaultValue = "1MB",
                             onChanged = { notifyNeedReload() },
                         )
                         StoreEditTextPref(
@@ -1122,7 +1122,7 @@ fun SettingsScreen(
                             icon = Icons.Rounded.Memory,
                             titleRes = R.string.advanced_oom_killer_safety_margin,
                             dialogMessageRes = R.string.advanced_oom_killer_safety_margin_help,
-                            defaultValue = "",
+                            defaultValue = "5MB",
                             onChanged = { notifyNeedReload() },
                         )
                         StoreEditTextPref(
@@ -1131,7 +1131,7 @@ fun SettingsScreen(
                             icon = Icons.Rounded.Timer,
                             titleRes = R.string.advanced_oom_killer_min_interval,
                             dialogMessageRes = R.string.advanced_oom_killer_min_interval_help,
-                            defaultValue = "",
+                            defaultValue = "100ms",
                             onChanged = { notifyNeedReload() },
                         )
                         StoreEditTextPref(
@@ -1140,7 +1140,7 @@ fun SettingsScreen(
                             icon = Icons.Rounded.Timer,
                             titleRes = R.string.advanced_oom_killer_max_interval,
                             dialogMessageRes = R.string.advanced_oom_killer_max_interval_help,
-                            defaultValue = "",
+                            defaultValue = "10s",
                             onChanged = { notifyNeedReload() },
                         )
                     }
