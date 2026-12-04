@@ -139,6 +139,7 @@ import kotlinx.coroutines.withContext
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material.icons.rounded.NewReleases
 import io.nekohasekai.sagernet.utils.AppUpdateManager
+import androidx.compose.material.icons.rounded.Notifications
 
 @Composable
 fun SettingsScreen(
@@ -258,6 +259,13 @@ fun SettingsScreen(
                                 notifyNeedReload()
                                 true
                             },
+                        )
+                        StoreSwitchPref(
+                            store = store,
+                            key = Key.SHOW_GROUP_IN_NOTIFICATION,
+                            icon = Icons.Rounded.Notifications,
+                            titleRes = R.string.show_group_in_notification,
+                            summaryRes = R.string.show_group_in_notification_summary,
                         )
                         StoreSwitchPref(
                             store = store,

@@ -41,7 +41,6 @@ import androidx.compose.material.icons.filled.Interests
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.LightMode
-import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.SettingsSuggest
 import androidx.compose.material.icons.filled.Shuffle
@@ -555,14 +554,13 @@ internal fun LayoutDisplayGroup(initiallyExpanded: Boolean = false) {
     val prefStore = rememberComposePreferenceStore(DataStore.configurationStore)
     val alwaysShowAddress = prefStore.getBoolean(Key.ALWAYS_SHOW_ADDRESS, false)
     val blurredAddress = prefStore.getBoolean(Key.BLURRED_ADDRESS, false)
-    val showGroupInNotification = prefStore.getBoolean(Key.SHOW_GROUP_IN_NOTIFICATION, false)
     val speedInterval = prefStore.getString(Key.SPEED_INTERVAL, "1000")
     val profileTrafficStats = prefStore.getBoolean(Key.PROFILE_TRAFFIC_STATISTICS, true)
     var showBarEffectDialog by rememberSaveable { mutableStateOf(false) }
     var showNavBarStyleDialog by rememberSaveable { mutableStateOf(false) }
     val barEffectEnabled = settings.blur && BlurSupported
     val trafficEnabled = speedInterval != "0"
-    val itemCount = 8
+    val itemCount = 7
 
     SettingGroup(
         icon = Icons.Filled.Dashboard,
@@ -659,15 +657,6 @@ internal fun LayoutDisplayGroup(initiallyExpanded: Boolean = false) {
             checked = profileTrafficStats,
             enabled = trafficEnabled,
             onChange = { prefStore.putBoolean(Key.PROFILE_TRAFFIC_STATISTICS, it) },
-        )
-        SwitchItem(
-            icon = Icons.Filled.Notifications,
-            title = stringResource(R.string.show_group_in_notification),
-            subtitle = stringResource(R.string.show_group_in_notification_summary),
-            shape = itemShape(7, itemCount),
-            checked = showGroupInNotification,
-            enabled = true,
-            onChange = { prefStore.putBoolean(Key.SHOW_GROUP_IN_NOTIFICATION, it) },
         )
     }
 
