@@ -14,6 +14,34 @@ import java.util.*
 
 object ProfileManager {
 
+    private val defaultGroupLock = Any()
+
+    /**
+     * Pastikan minimal ada satu grup dan kembalikan id-nya.
+     * Urutan: grup pertama -> grup ungrouped -> buat grup ungrouped baru.
+     */
+    fun ensureDefaultGroupId(): Long = synchronized(defaultGroupLock) {
+        SagerDatabase.groupDao.firstGroupId()
+            ?: SagerDatabase.groupDao.ungroupedId()
+            ?: createDefaultGroup()
+    }
+
+    /**
+     * Sama seperti [ensureDefaultGroupId], tapi menjamin grup bertipe BASIC
+     * (dipakai untuk import / tambah profil manual).
+     */
+    fun ensureBasicGroupId(): Long = synchronized(defaultGroupLock) {
+        SagerDatabase.groupDao.firstBasicGroupId() ?: createDefaultGroup()
+    }
+
+    private fun createDefaultGroup(): Long {
+        val group = ProxyGroup(ungrouped = true).apply {
+            userOrder = SagerDatabase.groupDao.nextOrder() ?: 1L
+        }
+        return SagerDatabase.groupDao.createGroup(group)
+    }
+
+
     interface Listener {
         suspend fun onAdd(profile: ProxyEntity)
         suspend fun onUpdated(data: List<TrafficData>)

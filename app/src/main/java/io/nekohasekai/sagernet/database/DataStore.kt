@@ -51,32 +51,19 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     fun currentGroupId(): Long {
         val currentSelected = configurationStore.getLong(Key.PROFILE_GROUP, -1)
         if (currentSelected > 0L) return currentSelected
-        val groups = SagerDatabase.groupDao.allGroups()
-        if (groups.isNotEmpty()) {
-            val groupId = groups[0].id
-            selectedGroup = groupId
-            return groupId
-        }
-        val groupId = SagerDatabase.groupDao.createGroup(ProxyGroup(ungrouped = true))
+        val groupId = ProfileManager.ensureDefaultGroupId()
         selectedGroup = groupId
         return groupId
     }
 
     fun currentGroup(): ProxyGroup {
-        var group: ProxyGroup? = null
         val currentSelected = configurationStore.getLong(Key.PROFILE_GROUP, -1)
         if (currentSelected > 0L) {
-            group = SagerDatabase.groupDao.getById(currentSelected)
+            SagerDatabase.groupDao.getById(currentSelected)?.let { return it }
         }
-        if (group != null) return group
-        val groups = SagerDatabase.groupDao.allGroups()
-        if (groups.isEmpty()) {
-            group = ProxyGroup(ungrouped = true).apply {
-                id = SagerDatabase.groupDao.createGroup(this)
-            }
-        } else {
-            group = groups[0]
-        }
+        val groupId = ProfileManager.ensureDefaultGroupId()
+        val group = SagerDatabase.groupDao.getById(groupId)
+            ?: SagerDatabase.groupDao.allGroups().first()
         selectedGroup = group.id
         return group
     }
@@ -84,8 +71,8 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     fun selectedGroupForImport(): Long {
         val current = currentGroup()
         if (current.type == GroupType.BASIC) return current.id
-        val groups = SagerDatabase.groupDao.allGroups()
-        return groups.find { it.type == GroupType.BASIC }!!.id
+        // Tidak pakai `!!`: kalau hanya ada grup subscription, buat grup default baru.
+        return ProfileManager.ensureBasicGroupId()
     }
 
     var appTLSVersion by configurationStore.string(Key.APP_TLS_VERSION)
