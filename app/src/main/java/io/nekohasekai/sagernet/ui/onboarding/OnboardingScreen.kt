@@ -89,7 +89,6 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.ui.components.AppMotion
 import io.nekohasekai.sagernet.ui.components.hapticClick
 import kotlinx.coroutines.launch

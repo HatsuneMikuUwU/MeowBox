@@ -171,9 +171,6 @@ import kotlin.math.roundToInt
 import kotlin.math.sign
 import io.nekohasekai.sagernet.ui.components.AppMotion
 import io.nekohasekai.sagernet.ui.components.hapticClick
-import io.nekohasekai.sagernet.ui.components.listState
-import io.nekohasekai.sagernet.ui.components.preferences.items
-import io.nekohasekai.sagernet.ui.components.preferences.title
 import io.nekohasekai.sagernet.ui.components.rememberHapticAction
 
 val FloatingBarHeight = 56.dp

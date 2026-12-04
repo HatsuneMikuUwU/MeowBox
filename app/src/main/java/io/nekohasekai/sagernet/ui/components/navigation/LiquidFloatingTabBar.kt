@@ -76,7 +76,6 @@ import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import kotlin.math.abs
 import kotlin.math.sign
 import io.nekohasekai.sagernet.ui.components.AppMotion
-import io.nekohasekai.sagernet.ui.components.preferences.items
 import io.nekohasekai.sagernet.ui.components.rememberHapticAction
 
 private val LocalTabScale = staticCompositionLocalOf { { 1f } }

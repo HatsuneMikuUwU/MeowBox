@@ -58,7 +58,6 @@ import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.ui.profile.ConfigEditActivity
 import androidx.compose.material.icons.rounded.AdminPanelSettings
 import androidx.compose.material.icons.automirrored.rounded.AltRoute
@@ -120,9 +119,7 @@ import io.nekohasekai.sagernet.ui.components.dialogs.AppDialog
 import io.nekohasekai.sagernet.ui.components.dialogs.CustomPluginPlaceholderReferenceDialog
 import io.nekohasekai.sagernet.ui.components.dialogs.DialogCancelButton
 import io.nekohasekai.sagernet.ui.components.dialogs.DialogConfirmButton
-import io.nekohasekai.sagernet.ui.components.dialogs.token
 import io.nekohasekai.sagernet.ui.components.hapticClick
-import io.nekohasekai.sagernet.ui.components.listState
 import io.nekohasekai.sagernet.ui.components.navigation.LocalEditorContentPadding
 import io.nekohasekai.sagernet.ui.components.navigation.LocalEditorListState
 

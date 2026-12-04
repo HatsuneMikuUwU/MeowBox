@@ -63,7 +63,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.nekohasekai.sagernet.Key
-import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.database.ProfileManager
 import io.nekohasekai.sagernet.database.RuleEntity
@@ -90,7 +89,6 @@ import io.nekohasekai.sagernet.ui.components.navigation.rememberFabExpanded
 import io.nekohasekai.sagernet.ui.profile.ConfigEditActivity
 import androidx.compose.foundation.shape.RoundedCornerShape
 import io.nekohasekai.sagernet.ui.apps.AppListActivity
-import io.nekohasekai.sagernet.ui.apps.label
 
 class RouteSettingsActivity : ThemedActivity() {
 

@@ -5,7 +5,6 @@ import io.nekohasekai.sagernet.ui.components.preferences.ComposePreferenceStore
 
 import android.os.Bundle
 import io.nekohasekai.sagernet.Key
-import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.fmt.ssh.SSHBean
 import moe.matsuri.nb4a.proxy.PreferenceBinding

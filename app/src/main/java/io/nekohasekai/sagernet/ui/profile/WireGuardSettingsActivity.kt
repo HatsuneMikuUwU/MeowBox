@@ -4,7 +4,6 @@ import io.nekohasekai.sagernet.ui.components.preferences.PrefSectionSpec
 import io.nekohasekai.sagernet.ui.components.preferences.ProtocolPreferenceSchemas
 
 import android.os.Bundle
-import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.fmt.wireguard.WireGuardBean
 import moe.matsuri.nb4a.proxy.PreferenceBinding
 import moe.matsuri.nb4a.proxy.PreferenceBindingManager

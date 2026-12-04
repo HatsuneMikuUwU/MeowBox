@@ -14,8 +14,6 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 import io.nekohasekai.sagernet.ui.background.rememberAnimatedTime
 import io.nekohasekai.sagernet.ui.background.rememberParallaxState
-import io.nekohasekai.sagernet.ui.background.tiltX
-import io.nekohasekai.sagernet.ui.background.tiltY
 
 @Composable
 fun GridBackground(

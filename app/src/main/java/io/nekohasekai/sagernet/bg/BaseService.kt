@@ -9,14 +9,10 @@ import android.app.ActivityManager
 import android.widget.Toast
 import io.nekohasekai.sagernet.Action
 import io.nekohasekai.sagernet.BootReceiver
-import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.SagerNet
-import io.nekohasekai.sagernet.aidl.ILogCallback
-import io.nekohasekai.sagernet.aidl.ISagerNetService
 import android.content.pm.PackageManager
 import androidx.core.content.ContextCompat
 import io.nekohasekai.sagernet.LocalNetworkPermission
-import io.nekohasekai.sagernet.aidl.ISagerNetServiceCallback
 import io.nekohasekai.sagernet.aidl.SpeedTestData
 import io.nekohasekai.sagernet.utils.network.NetworkInterfacesPolicy
 import io.nekohasekai.sagernet.utils.network.NetworkSharingPolicy

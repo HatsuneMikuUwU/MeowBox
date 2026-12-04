@@ -37,7 +37,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.fmt.PluginEntry
 import io.nekohasekai.sagernet.ui.background.screenContainerColor
@@ -63,9 +62,6 @@ import kotlinx.coroutines.withContext
 import io.nekohasekai.sagernet.ui.components.dialogs.parseApprovedPluginIds
 import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
 import io.nekohasekai.sagernet.utils.PackageCache
-import io.nekohasekai.sagernet.ui.apps.label
-import io.nekohasekai.sagernet.ui.apps.packageName
-import io.nekohasekai.sagernet.ui.tools.value
 
 class PluginManagerActivity : ThemedActivity() {
 

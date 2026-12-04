@@ -12,7 +12,6 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.nekohasekai.sagernet.ui.theme.Appearance
-import io.nekohasekai.sagernet.ui.components.preferences.type
 
 @Composable
 private fun rememberHapticPerformer(): (HapticFeedbackType) -> Unit {

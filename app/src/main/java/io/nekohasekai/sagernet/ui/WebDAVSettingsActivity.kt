@@ -27,7 +27,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.database.BackupManager
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.ktx.onMainDispatcher
@@ -38,7 +37,6 @@ import io.nekohasekai.sagernet.ui.components.preferences.PrefActionRow
 import io.nekohasekai.sagernet.ui.components.preferences.PrefCategory
 import io.nekohasekai.sagernet.ui.components.preferences.StoreEditTextPref
 import io.nekohasekai.sagernet.ui.components.preferences.rememberComposePreferenceStore
-import io.nekohasekai.sagernet.ui.tools.server
 
 class WebDAVSettingsActivity : ThemedActivity() {
 

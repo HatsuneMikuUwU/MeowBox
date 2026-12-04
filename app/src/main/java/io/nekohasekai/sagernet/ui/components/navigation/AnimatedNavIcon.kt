@@ -14,7 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import kotlinx.coroutines.launch
-import io.nekohasekai.sagernet.ui.components.preferences.icon
 
 @Composable
 fun AnimatedNavIcon(

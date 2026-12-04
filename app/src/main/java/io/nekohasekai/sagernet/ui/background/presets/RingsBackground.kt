@@ -12,8 +12,6 @@ import kotlin.math.PI
 import kotlin.math.sin
 import io.nekohasekai.sagernet.ui.background.rememberAnimatedTime
 import io.nekohasekai.sagernet.ui.background.rememberParallaxState
-import io.nekohasekai.sagernet.ui.background.tiltX
-import io.nekohasekai.sagernet.ui.background.tiltY
 
 @Composable
 fun RingsBackground(

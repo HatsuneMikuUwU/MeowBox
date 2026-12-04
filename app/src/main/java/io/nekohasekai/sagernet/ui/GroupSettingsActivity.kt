@@ -67,7 +67,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.nekohasekai.sagernet.GroupType
 import io.nekohasekai.sagernet.Key
-import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.SpoofApp
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.database.GroupManager
@@ -107,8 +106,6 @@ import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
 import io.nekohasekai.sagernet.ui.components.preferences.rememberComposePreferenceStore
 import io.nekohasekai.sagernet.ui.components.navigation.rememberFabExpanded
 import org.json.JSONObject
-import io.nekohasekai.sagernet.ui.apps.label
-import io.nekohasekai.sagernet.ui.tools.value
 
 class GroupSettingsActivity : ThemedActivity() {
 

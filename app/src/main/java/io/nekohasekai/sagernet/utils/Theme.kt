@@ -3,7 +3,6 @@ package io.nekohasekai.sagernet.utils
 import android.content.Context
 import android.content.res.Configuration
 import androidx.appcompat.app.AppCompatDelegate
-import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.ktx.app
 
 object Theme {

@@ -1,8 +1,6 @@
 package io.nekohasekai.sagernet.ui.tools
 
 import androidx.annotation.StringRes
-import io.nekohasekai.sagernet.R
-import io.nekohasekai.sagernet.ui.titleRes
 
 internal enum class StunPreset(
     val value: String,

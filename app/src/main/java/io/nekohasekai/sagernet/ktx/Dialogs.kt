@@ -3,7 +3,6 @@ package io.nekohasekai.sagernet.ktx
 import android.app.Activity
 import android.content.Context
 import androidx.appcompat.app.AlertDialog
-import io.nekohasekai.sagernet.R
 
 fun Context.alert(text: String): AlertDialog {
     return AlertDialog.Builder(this).setTitle(R.string.error_title)

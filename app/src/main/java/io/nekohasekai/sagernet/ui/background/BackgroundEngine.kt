@@ -25,9 +25,6 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
-import io.nekohasekai.sagernet.ui.background.presets.speed
-import io.nekohasekai.sagernet.ui.background.presets.x
-import io.nekohasekai.sagernet.ui.background.presets.y
 
 internal const val BACKGROUND_STEP_INTERVAL_MS = 16f
 

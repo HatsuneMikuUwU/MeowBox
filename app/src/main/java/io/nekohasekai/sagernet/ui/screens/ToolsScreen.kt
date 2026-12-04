@@ -64,9 +64,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
-import io.nekohasekai.sagernet.BuildConfig
 import io.nekohasekai.sagernet.Key
-import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.database.BackupManager
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.ktx.onMainDispatcher
@@ -97,7 +95,6 @@ import io.nekohasekai.sagernet.ui.components.hapticBooleanChange
 import io.nekohasekai.sagernet.ui.components.hapticClick
 import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
 import java.io.File
-import io.nekohasekai.sagernet.ui.tools.name
 
 private enum class WebDAVListMode {
     RESTORE,

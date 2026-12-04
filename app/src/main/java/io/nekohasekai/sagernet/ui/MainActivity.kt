@@ -86,12 +86,9 @@ import android.animation.ObjectAnimator
 import android.view.View
 import android.view.animation.PathInterpolator
 import androidx.core.animation.doOnEnd
-import io.nekohasekai.sagernet.BuildConfig
 import io.nekohasekai.sagernet.GroupType
 import io.nekohasekai.sagernet.Key
-import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.SagerNet
-import io.nekohasekai.sagernet.aidl.ISagerNetService
 import io.nekohasekai.sagernet.aidl.SpeedDisplayData
 import io.nekohasekai.sagernet.aidl.TrafficDataBatch
 import io.nekohasekai.sagernet.bg.BaseService
@@ -173,8 +170,6 @@ import io.nekohasekai.sagernet.ui.theme.Appearance
 import io.nekohasekai.sagernet.ui.theme.NavigationBarStyle
 import io.nekohasekai.sagernet.ui.components.dialogs.DialogCancelButton
 import io.nekohasekai.sagernet.ui.components.dialogs.DialogConfirmButton
-import io.nekohasekai.sagernet.ui.apps.label
-import io.nekohasekai.sagernet.ui.tools.value
 
 enum class MainDestination(
     val titleRes: Int,

@@ -58,7 +58,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.aidl.SpeedTestData
 import io.nekohasekai.sagernet.ui.background.screenContainerColor
 import io.nekohasekai.sagernet.ui.components.dialogs.AppDialog
@@ -69,10 +68,6 @@ import io.nekohasekai.sagernet.ui.components.navigation.blurBackdropSource
 import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
 import io.nekohasekai.sagernet.ui.components.hapticClick
 import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
-import io.nekohasekai.sagernet.ui.screens.icon
-import io.nekohasekai.sagernet.ui.screens.onClick
-import io.nekohasekai.sagernet.ui.screens.text
-import io.nekohasekai.sagernet.ui.screens.title
 
 @Composable
 internal fun SpeedTestScreen(

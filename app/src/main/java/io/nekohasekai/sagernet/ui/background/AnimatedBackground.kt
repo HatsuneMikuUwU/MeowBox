@@ -2,7 +2,6 @@ package io.nekohasekai.sagernet.ui.background
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
-import io.nekohasekai.sagernet.R
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable

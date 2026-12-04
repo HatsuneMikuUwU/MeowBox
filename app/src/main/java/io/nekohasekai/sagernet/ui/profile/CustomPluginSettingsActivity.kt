@@ -2,7 +2,6 @@ package io.nekohasekai.sagernet.ui.profile
 
 import io.nekohasekai.sagernet.Key
 
-import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.fmt.plugin.CustomPluginBean
 import io.nekohasekai.sagernet.ktx.applyDefaultValues

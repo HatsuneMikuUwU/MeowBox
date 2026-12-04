@@ -34,14 +34,12 @@ import io.nekohasekai.sagernet.ui.theme.Appearance
 import io.nekohasekai.sagernet.ui.theme.ThemeMode
 import io.nekohasekai.sagernet.ui.theme.MeowBoxTheme
 import io.nekohasekai.sagernet.ui.theme.UiScaled
-import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.utils.Theme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import io.nekohasekai.sagernet.ui.tools.value
 
 val LocalSnackbarHostState = staticCompositionLocalOf { SnackbarHostState() }
 

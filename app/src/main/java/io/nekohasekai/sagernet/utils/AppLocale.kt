@@ -3,7 +3,6 @@ package io.nekohasekai.sagernet.utils
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import io.nekohasekai.sagernet.database.DataStore
-import io.nekohasekai.sagernet.utils.network.tag
 
 object AppLocale {
 

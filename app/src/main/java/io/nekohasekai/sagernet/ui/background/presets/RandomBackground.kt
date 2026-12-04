@@ -2,7 +2,6 @@ package io.nekohasekai.sagernet.ui.background.presets
 
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
-import io.nekohasekai.sagernet.R
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -12,7 +11,6 @@ import java.util.TimeZone
 import kotlin.random.Random
 import io.nekohasekai.sagernet.ui.background.BackgroundType
 import io.nekohasekai.sagernet.ui.background.SeasonalEvent
-import io.nekohasekai.sagernet.ui.background.background
 
 enum class RandomInterval(
     @StringRes val labelRes: Int,

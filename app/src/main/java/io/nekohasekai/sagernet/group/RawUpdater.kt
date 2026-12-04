@@ -2,7 +2,6 @@ package io.nekohasekai.sagernet.group
 
 
 import android.annotation.SuppressLint
-import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.SubscriptionFilterMode
 import io.nekohasekai.sagernet.database.*
 import io.nekohasekai.sagernet.group.device.buildSubscriptionRequestFingerprint

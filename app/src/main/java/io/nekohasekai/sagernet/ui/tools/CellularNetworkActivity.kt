@@ -6,9 +6,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.provider.Settings
 import android.widget.Toast
-import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.ui.ThemedActivity
-import io.nekohasekai.sagernet.ui.apps.packageName
 
 class CellularNetworkActivity : ThemedActivity() {
 

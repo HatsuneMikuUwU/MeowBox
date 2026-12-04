@@ -1,7 +1,6 @@
 package io.nekohasekai.sagernet.group
 
 import androidx.appcompat.app.AlertDialog
-import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.database.GroupManager
 import io.nekohasekai.sagernet.database.ProxyGroup
 import io.nekohasekai.sagernet.ktx.onMainDispatcher

@@ -39,7 +39,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.ui.background.screenContainerColor
 import io.nekohasekai.sagernet.ui.components.ExpressiveGroupPosition
 import io.nekohasekai.sagernet.ui.components.ExpressiveSurfaceItem
@@ -55,9 +54,6 @@ import io.nekohasekai.sagernet.utils.network.NetworkInterfacesPolicy
 import io.nekohasekai.sagernet.utils.network.NetworkInterfacesSnapshot
 import io.nekohasekai.sagernet.utils.network.ProxyListenerInfo
 import io.nekohasekai.sagernet.utils.network.SharingWarning
-import io.nekohasekai.sagernet.ui.screens.onClick
-import io.nekohasekai.sagernet.ui.screens.text
-import io.nekohasekai.sagernet.ui.screens.title
 
 @Composable
 internal fun NetworkInterfacesScreen(

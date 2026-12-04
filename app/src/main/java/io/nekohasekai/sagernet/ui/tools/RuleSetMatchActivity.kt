@@ -10,7 +10,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.SagerNet
 import kotlinx.coroutines.launch
 import io.nekohasekai.sagernet.ui.ThemedActivity

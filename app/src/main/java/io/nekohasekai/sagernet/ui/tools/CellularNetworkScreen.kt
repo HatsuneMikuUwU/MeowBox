@@ -15,7 +15,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.ui.background.screenContainerColor
 import io.nekohasekai.sagernet.ui.components.ExpressiveGroupPosition
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingTopBar
@@ -24,10 +23,6 @@ import io.nekohasekai.sagernet.ui.components.preferences.PrefCategory
 import io.nekohasekai.sagernet.ui.components.navigation.blurBackdropSource
 import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
 import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
-import io.nekohasekai.sagernet.ui.screens.icon
-import io.nekohasekai.sagernet.ui.screens.onClick
-import io.nekohasekai.sagernet.ui.screens.title
-import io.nekohasekai.sagernet.ui.screens.titleRes
 
 @Composable
 internal fun CellularNetworkScreen(

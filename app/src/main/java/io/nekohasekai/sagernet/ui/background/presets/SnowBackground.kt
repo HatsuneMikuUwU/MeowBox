@@ -22,8 +22,6 @@ import kotlin.random.Random
 import io.nekohasekai.sagernet.ui.background.isDarkTheme
 import io.nekohasekai.sagernet.ui.background.rememberAnimatedTime
 import io.nekohasekai.sagernet.ui.background.rememberParallaxState
-import io.nekohasekai.sagernet.ui.background.tiltX
-import io.nekohasekai.sagernet.ui.background.tiltY
 
 @Composable
 fun SnowBackground(

@@ -5,7 +5,6 @@ import io.nekohasekai.sagernet.ui.components.preferences.ComposePreferenceStore
 
 import android.os.Bundle
 import io.nekohasekai.sagernet.Key
-import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.fmt.snell.SnellBean
 import io.nekohasekai.sagernet.ktx.applyDefaultValues
 import moe.matsuri.nb4a.proxy.PreferenceBinding

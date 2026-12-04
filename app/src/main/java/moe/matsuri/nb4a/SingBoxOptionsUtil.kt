@@ -2,7 +2,6 @@ package moe.matsuri.nb4a
 
 import io.nekohasekai.sagernet.database.DataStore
 import moe.matsuri.nb4a.SingBoxOptions.RuleSet
-import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.SagerNet
 import java.io.File
 import kotlin.Exception

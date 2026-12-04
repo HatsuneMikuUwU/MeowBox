@@ -6,7 +6,6 @@ import io.nekohasekai.sagernet.ui.components.preferences.ProtocolPreferenceSchem
 
 import android.os.Bundle
 import io.nekohasekai.sagernet.Key
-import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.ktx.applyDefaultValues
 import io.nekohasekai.sagernet.ui.profile.ProfileSettingsActivity
 import moe.matsuri.nb4a.proxy.PreferenceBinding

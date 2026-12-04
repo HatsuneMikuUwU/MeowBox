@@ -5,7 +5,6 @@ import io.nekohasekai.sagernet.ui.components.preferences.ProtocolPreferenceSchem
 import io.nekohasekai.sagernet.ui.components.preferences.ComposePreferenceStore
 
 import android.os.Bundle
-import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.fmt.shadowsocks.ShadowsocksBean
 import moe.matsuri.nb4a.proxy.PreferenceBinding

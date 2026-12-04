@@ -66,9 +66,6 @@ import java.util.function.Consumer
 import io.nekohasekai.sagernet.ui.components.hapticClick
 import io.nekohasekai.sagernet.ui.components.hapticToggle
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingGlassMenu
-import io.nekohasekai.sagernet.ui.components.preferences.icon
-import io.nekohasekai.sagernet.ui.components.preferences.title
-import io.nekohasekai.sagernet.ui.components.preferences.type
 
 private const val DefaultWindowBlurRadius = 10
 
