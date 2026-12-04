@@ -125,7 +125,8 @@ internal fun generateSubscriptionDeviceHeaders(
 }
 
 internal fun decodeSubscriptionDeviceHeaders(value: String?): Map<String, String>? {
-    if (value.isNullOrBlank()) return null
+    if (value == null) return null
+    if (value.isBlank()) return emptyMap()
     return runCatching {
         val json = JSONObject(value)
         json.keys().asSequence().associateWith { json.getString(it) }

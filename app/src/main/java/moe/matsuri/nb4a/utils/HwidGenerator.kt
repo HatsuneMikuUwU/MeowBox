@@ -18,7 +18,7 @@ object HwidGenerator {
     }
 
     internal fun generate(androidId: String, spoofApp: Int): String {
-        val input = androidId + "MeowBox"
+        val input = androidId + "NekoBoxPlus"
         val digest = MessageDigest.getInstance("SHA-256").digest(input.toByteArray(Charsets.UTF_8))
         val hex = digest.joinToString("") { "%02x".format(it.toInt() and 0xff) }
         return when (spoofApp) {

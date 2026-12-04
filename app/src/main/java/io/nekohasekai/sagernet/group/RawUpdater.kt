@@ -43,6 +43,28 @@ import org.yaml.snakeyaml.error.YAMLException
 import java.io.StringReader
 import androidx.core.net.toUri
 
+internal fun mergeCurrentSubscriptionSettings(
+    current: SubscriptionBean,
+    updated: SubscriptionBean,
+) {
+    updated.link = current.link
+    updated.forceResolve = current.forceResolve
+    updated.deduplication = current.deduplication
+    updated.updateWhenConnectedOnly = current.updateWhenConnectedOnly
+    updated.customUserAgent = current.customUserAgent
+    updated.autoUpdate = current.autoUpdate
+    updated.autoUpdateDelay = current.autoUpdateDelay
+    updated.filterMode = current.filterMode
+    updated.filterRegex = current.filterRegex
+    updated.serverDnsResolver = current.serverDnsResolver
+    updated.hwidEnabled = current.hwidEnabled
+    updated.spoofApp = current.spoofApp
+    updated.hwid = current.hwid
+    updated.spoofDevice = current.spoofDevice
+    updated.devicePresetId = current.devicePresetId
+    updated.deviceHeaders = current.deviceHeaders
+}
+
 @Suppress("EXPERIMENTAL_API_USAGE")
 object RawUpdater : GroupUpdater() {
 
@@ -65,7 +87,7 @@ object RawUpdater : GroupUpdater() {
                 ?: error(app.getString(R.string.no_proxies_found_in_subscription))
         } else {
 
-            val response = Libcore.newHttpClient().apply {
+            val client = Libcore.newHttpClient().apply {
                 trySocks5(DataStore.mixedPort)
                 tryH3Direct()
                 keepAlive()
@@ -73,44 +95,49 @@ object RawUpdater : GroupUpdater() {
                     "1.3" -> restrictedTLS()
                     "1.2" -> modernTLS()
                 }
-            }.newRequest().apply {
-                if (DataStore.allowInsecureOnRequest) {
-                    allowInsecure()
-                }
-                setURL(subscription.link)
-                val fingerprint = buildSubscriptionRequestFingerprint(subscription, USER_AGENT)
-                setUserAgent(fingerprint.userAgent)
-                for ((name, value) in fingerprint.headers) {
-                    setHeader(name, value)
-                }
-            }.execute()
-            if (Util.getStringBox(response.getHeader("x-hwid-not-supported")).equals("true", ignoreCase = true)) {
-                error(app.getString(R.string.hwid_not_supported))
             }
-            if (Util.getStringBox(response.getHeader("x-hwid-max-devices-reached")).equals("true", ignoreCase = true) ||
-                Util.getStringBox(response.getHeader("x-hwid-limit")).equals("true", ignoreCase = true)
-            ) {
-                error(app.getString(R.string.hwid_max_devices_reached))
-            }
-            val content = Util.getStringBox(response.contentString)
-            proxies = parseRaw(content)
-                ?: error(app.getString(R.string.no_proxies_found))
+            try {
+                val response = client.newRequest().apply {
+                    if (DataStore.allowInsecureOnRequest) {
+                        allowInsecure()
+                    }
+                    setURL(subscription.link)
+                    val fingerprint = buildSubscriptionRequestFingerprint(subscription, USER_AGENT)
+                    setUserAgent(fingerprint.userAgent)
+                    for ((name, value) in fingerprint.headers) {
+                        setHeader(name, value)
+                    }
+                }.execute()
+                if (Util.getStringBox(response.getHeader("x-hwid-not-supported")).equals("true", ignoreCase = true)) {
+                    error(app.getString(R.string.hwid_not_supported))
+                }
+                if (Util.getStringBox(response.getHeader("x-hwid-max-devices-reached")).equals("true", ignoreCase = true) ||
+                    Util.getStringBox(response.getHeader("x-hwid-limit")).equals("true", ignoreCase = true)
+                ) {
+                    error(app.getString(R.string.hwid_max_devices_reached))
+                }
+                val content = Util.getStringBox(response.contentString)
+                proxies = parseRaw(content)
+                    ?: error(app.getString(R.string.no_proxies_found))
 
-            var userinfo = Util.getStringBox(response.getHeader("Subscription-Userinfo"))
-            if (userinfo.isBlank()) {
-                findBodyHeader(content, "subscription-userinfo")?.let { userinfo = it }
-            }
-            subscription.subscriptionUserinfo = userinfo
+                var userinfo = Util.getStringBox(response.getHeader("Subscription-Userinfo"))
+                if (userinfo.isBlank()) {
+                    findBodyHeader(content, "subscription-userinfo")?.let { userinfo = it }
+                }
+                subscription.subscriptionUserinfo = userinfo
 
-            // 修改默认名字
-            if (proxyGroup.name?.startsWith("Subscription #") == true) {
-                var remoteName = parseBodyProfileTitle(content)
-                if (remoteName.isBlank()) {
-                    remoteName = Util.decodeFilename(Util.getStringBox(response.getHeader("content-disposition")))
+                // 修改默认名字
+                if (proxyGroup.name?.startsWith("Subscription #") == true) {
+                    var remoteName = parseBodyProfileTitle(content)
+                    if (remoteName.isBlank()) {
+                        remoteName = Util.decodeFilename(Util.getStringBox(response.getHeader("content-disposition")))
+                    }
+                    if (remoteName.isNotBlank()) {
+                        proxyGroup.name = remoteName
+                    }
                 }
-                if (remoteName.isNotBlank()) {
-                    proxyGroup.name = remoteName
-                }
+            } finally {
+                client.close()
             }
         }
 
@@ -258,6 +285,9 @@ object RawUpdater : GroupUpdater() {
         }
 
         subscription.lastUpdated = (System.currentTimeMillis() / 1000).toInt()
+        SagerDatabase.groupDao.getById(proxyGroup.id)?.subscription?.let { currentSub ->
+            mergeCurrentSubscriptionSettings(currentSub, subscription)
+        }
         SagerDatabase.groupDao.updateGroup(proxyGroup)
         finishUpdate(proxyGroup)
 

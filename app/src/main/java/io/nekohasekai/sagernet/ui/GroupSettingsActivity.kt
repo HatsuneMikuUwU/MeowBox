@@ -112,7 +112,10 @@ import org.json.JSONObject
 
 class GroupSettingsActivity : ThemedActivity() {
 
+    private var editorInitialized = false
+
     companion object {
+        private const val STATE_EDITOR_INITIALIZED = "groupEditorInitialized"
         const val EXTRA_GROUP_ID = "id"
 
         private val HEADER_TITLE_MAP = mapOf(
@@ -127,55 +130,65 @@ class GroupSettingsActivity : ThemedActivity() {
         )
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putBoolean(STATE_EDITOR_INITIALIZED, editorInitialized)
+        super.onSaveInstanceState(outState)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         val editingId = intent.getLongExtra(EXTRA_GROUP_ID, 0L)
+        val restoreDraft = savedInstanceState?.getBoolean(STATE_EDITOR_INITIALIZED) == true &&
+            DataStore.editingId == editingId
         DataStore.editingId = editingId
 
-        val initialEntity = if (editingId == 0L) {
-            ProxyGroup().applyDefaultValues()
-        } else {
-            SagerDatabase.groupDao.getById(editingId) ?: ProxyGroup().applyDefaultValues()
+        if (!restoreDraft) {
+            val initialEntity = if (editingId == 0L) {
+                ProxyGroup().applyDefaultValues()
+            } else {
+                SagerDatabase.groupDao.getById(editingId) ?: ProxyGroup().applyDefaultValues()
+            }
+            DataStore.groupName = initialEntity.name ?: ""
+            DataStore.groupType = initialEntity.type
+            DataStore.groupOrder = initialEntity.order
+            DataStore.groupIsSelector = initialEntity.isSelector
+            DataStore.frontProxy = initialEntity.frontProxy
+            DataStore.landingProxy = initialEntity.landingProxy
+            DataStore.profileCacheStore.putString(Key.GROUP_OUTBOUND_DNS, initialEntity.outboundDns.orEmpty())
+            val initialSub = initialEntity.subscription ?: SubscriptionBean().applyDefaultValues()
+            DataStore.subscriptionLink = initialSub.link ?: ""
+            DataStore.subscriptionServerDns = initialSub.serverDnsResolver ?: ""
+            DataStore.subscriptionForceResolve = initialSub.forceResolve ?: false
+            DataStore.subscriptionDeduplication = initialSub.deduplication ?: false
+            DataStore.subscriptionFilterMode = initialSub.filterMode ?: 0
+            DataStore.subscriptionFilterRegex = initialSub.filterRegex ?: ""
+            DataStore.subscriptionUpdateWhenConnectedOnly = initialSub.updateWhenConnectedOnly ?: false
+            val initialSpoofApp = initialSub.spoofApp ?: SpoofApp.NONE
+            DataStore.subscriptionUserAgent = if (initialSub.deviceHeaders == null) {
+                normalizeSpoofUserAgent(initialSpoofApp, initialSub.customUserAgent ?: "")
+            } else {
+                initialSub.customUserAgent ?: ""
+            }
+            DataStore.subscriptionAutoUpdate = initialSub.autoUpdate ?: false
+            DataStore.subscriptionAutoUpdateDelay = initialSub.autoUpdateDelay ?: 1440
+            DataStore.subscriptionHwidEnabled = initialSub.hwidEnabled ?: false
+            DataStore.subscriptionSpoofApp = initialSpoofApp
+            DataStore.subscriptionHwid = initialSub.hwid ?: HwidGenerator.generate(this, initialSpoofApp)
+            DataStore.subscriptionSpoofDevice = initialSub.spoofDevice == true
+            DataStore.subscriptionDevicePreset = initialSub.devicePresetId.orEmpty()
+            DataStore.subscriptionDeviceHeaders = initialSub.deviceHeaders
+                ?: JSONObject(generateSubscriptionDeviceHeaders(initialSpoofApp)).toString()
+            DataStore.dirty = false
         }
-        DataStore.groupName = initialEntity.name ?: ""
-        DataStore.groupType = initialEntity.type
-        DataStore.groupOrder = initialEntity.order
-        DataStore.groupIsSelector = initialEntity.isSelector
-        DataStore.frontProxy = initialEntity.frontProxy
-        DataStore.landingProxy = initialEntity.landingProxy
-        DataStore.profileCacheStore.putString(Key.GROUP_OUTBOUND_DNS, initialEntity.outboundDns.orEmpty())
-        val initialSub = initialEntity.subscription ?: SubscriptionBean().applyDefaultValues()
-        DataStore.subscriptionLink = initialSub.link ?: ""
-        DataStore.subscriptionServerDns = initialSub.serverDnsResolver ?: ""
-        DataStore.subscriptionForceResolve = initialSub.forceResolve ?: false
-        DataStore.subscriptionDeduplication = initialSub.deduplication ?: false
-        DataStore.subscriptionFilterMode = initialSub.filterMode ?: 0
-        DataStore.subscriptionFilterRegex = initialSub.filterRegex ?: ""
-        DataStore.subscriptionUpdateWhenConnectedOnly = initialSub.updateWhenConnectedOnly ?: false
-        val initialSpoofApp = initialSub.spoofApp ?: SpoofApp.NONE
-        DataStore.subscriptionUserAgent = if (initialSub.deviceHeaders == null) {
-            normalizeSpoofUserAgent(initialSpoofApp, initialSub.customUserAgent ?: "")
-        } else {
-            initialSub.customUserAgent ?: ""
-        }
-        DataStore.subscriptionAutoUpdate = initialSub.autoUpdate ?: false
-        DataStore.subscriptionAutoUpdateDelay = initialSub.autoUpdateDelay ?: 1440
-        DataStore.subscriptionHwidEnabled = initialSub.hwidEnabled ?: false
-        DataStore.subscriptionSpoofApp = initialSpoofApp
-        DataStore.subscriptionHwid = initialSub.hwid ?: HwidGenerator.generate(this, initialSpoofApp)
-        DataStore.subscriptionSpoofDevice = initialSub.spoofDevice == true
-        DataStore.subscriptionDevicePreset = initialSub.devicePresetId.orEmpty()
-        DataStore.subscriptionDeviceHeaders = initialSub.deviceHeaders
-            ?: JSONObject(generateSubscriptionDeviceHeaders(initialSpoofApp)).toString()
-        DataStore.dirty = false
+        editorInitialized = true
 
         setComposeContent {
             val context = LocalContext.current
             val store = rememberComposePreferenceStore(DataStore.profileCacheStore, markProfileDirty = true)
 
-            var frontProxyId by remember { mutableLongStateOf(initialEntity.frontProxy) }
-            var landingProxyId by remember { mutableLongStateOf(initialEntity.landingProxy) }
+            var frontProxyId by remember { mutableLongStateOf(DataStore.frontProxy) }
+            var landingProxyId by remember { mutableLongStateOf(DataStore.landingProxy) }
             var showFrontProxyDialog by remember { mutableStateOf(false) }
             var showLandingProxyDialog by remember { mutableStateOf(false) }
             var showUnsavedDialog by remember { mutableStateOf(false) }
@@ -291,11 +304,27 @@ class GroupSettingsActivity : ThemedActivity() {
                     showInvalidHwidDialog = true
                     return
                 }
+                if (editingId != 0L && !DataStore.dirty) {
+                    finish()
+                    return
+                }
                 runOnDefaultDispatcher {
                     val entity = if (editingId == 0L) {
                         ProxyGroup().applyDefaultValues()
                     } else {
-                        SagerDatabase.groupDao.getById(editingId) ?: ProxyGroup().applyDefaultValues()
+                        SagerDatabase.groupDao.getById(editingId) ?: run {
+                            onMainDispatcher { finish() }
+                            return@runOnDefaultDispatcher
+                        }
+                    }
+                    val keepUserInfo = (
+                        editingId != 0L &&
+                            entity.type == GroupType.SUBSCRIPTION &&
+                            DataStore.groupType == GroupType.SUBSCRIPTION &&
+                            entity.subscription?.link == DataStore.subscriptionLink
+                    )
+                    if (!keepUserInfo) {
+                        entity.subscription?.subscriptionUserinfo = ""
                     }
                     entity.name = DataStore.groupName.ifBlank { "My group" }
                     entity.type = DataStore.groupType
@@ -334,7 +363,8 @@ class GroupSettingsActivity : ThemedActivity() {
                 }
             }
 
-            BackHandler(enabled = DataStore.dirty) {
+            val isDirty = remember(store.revision, frontProxyId, landingProxyId) { DataStore.dirty }
+            BackHandler(enabled = isDirty) {
                 showUnsavedDialog = true
             }
 
@@ -635,7 +665,7 @@ class GroupSettingsActivity : ThemedActivity() {
                             item(key = Key.RANDOM) {
                                 DialogOptionRow(
                                     label = randomLabel,
-                                    selected = false,
+                                    selected = profiles.none { it.id == devicePresetId },
                                     onClick = {
                                         applyDevicePreset(null)
                                         showDeviceProfileDialog = false
