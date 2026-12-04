@@ -55,7 +55,6 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.ui.components.AppMotion
@@ -288,13 +287,21 @@ internal fun PrefItem(
                 IconBadge(icon = icon, container = badge, tint = badgeTint)
                 Spacer(Modifier.width(16.dp))
                 Column(Modifier.weight(1f).padding(end = 16.dp)) {
-                    Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleSmall,
+                        color = content,
+                    )
                     if (subtitle != null) {
                         Spacer(Modifier.height(2.dp))
                         Text(
-                            subtitle,
+                            text = subtitle,
                             style = MaterialTheme.typography.bodySmall,
-                            color = content.copy(alpha = 0.8f),
+                            color = if (content == MaterialTheme.colorScheme.onSurface) {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            } else {
+                                content.copy(alpha = 0.8f)
+                            },
                         )
                     }
                 }
