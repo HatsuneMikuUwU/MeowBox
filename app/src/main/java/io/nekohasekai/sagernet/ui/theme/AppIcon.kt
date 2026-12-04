@@ -83,10 +83,10 @@ import androidx.compose.material.icons.filled.Build as FilledBuild
 import androidx.compose.material.icons.outlined.Build as OutlinedBuild
 import androidx.compose.material.icons.filled.Cached as FilledCached
 import androidx.compose.material.icons.outlined.Cached as OutlinedCached
-import androidx.compose.material.icons.filled.CallMade as FilledCallMade
-import androidx.compose.material.icons.outlined.CallMade as OutlinedCallMade
-import androidx.compose.material.icons.filled.CallSplit as FilledCallSplit
-import androidx.compose.material.icons.outlined.CallSplit as OutlinedCallSplit
+import androidx.compose.material.icons.automirrored.filled.CallMade as FilledCallMade
+import androidx.compose.material.icons.automirrored.outlined.CallMade as OutlinedCallMade
+import androidx.compose.material.icons.automirrored.filled.CallSplit as FilledCallSplit
+import androidx.compose.material.icons.automirrored.outlined.CallSplit as OutlinedCallSplit
 import androidx.compose.material.icons.filled.CallToAction as FilledCallToAction
 import androidx.compose.material.icons.outlined.CallToAction as OutlinedCallToAction
 import androidx.compose.material.icons.filled.Campaign as FilledCampaign
@@ -255,8 +255,8 @@ import androidx.compose.material.icons.filled.LightMode as FilledLightMode
 import androidx.compose.material.icons.outlined.LightMode as OutlinedLightMode
 import androidx.compose.material.icons.filled.Link as FilledLink
 import androidx.compose.material.icons.outlined.Link as OutlinedLink
-import androidx.compose.material.icons.filled.ListAlt as FilledListAlt
-import androidx.compose.material.icons.outlined.ListAlt as OutlinedListAlt
+import androidx.compose.material.icons.automirrored.filled.ListAlt as FilledListAlt
+import androidx.compose.material.icons.automirrored.outlined.ListAlt as OutlinedListAlt
 import androidx.compose.material.icons.filled.LocationOn as FilledLocationOn
 import androidx.compose.material.icons.outlined.LocationOn as OutlinedLocationOn
 import androidx.compose.material.icons.filled.Lock as FilledLock
@@ -347,8 +347,8 @@ import androidx.compose.material.icons.filled.Share as FilledShare
 import androidx.compose.material.icons.outlined.Share as OutlinedShare
 import androidx.compose.material.icons.filled.Shield as FilledShield
 import androidx.compose.material.icons.outlined.Shield as OutlinedShield
-import androidx.compose.material.icons.filled.ShortText as FilledShortText
-import androidx.compose.material.icons.outlined.ShortText as OutlinedShortText
+import androidx.compose.material.icons.automirrored.filled.ShortText as FilledShortText
+import androidx.compose.material.icons.automirrored.outlined.ShortText as OutlinedShortText
 import androidx.compose.material.icons.filled.Shuffle as FilledShuffle
 import androidx.compose.material.icons.outlined.Shuffle as OutlinedShuffle
 import androidx.compose.material.icons.filled.SignalCellularAlt as FilledSignalCellularAlt
@@ -395,8 +395,8 @@ import androidx.compose.material.icons.filled.Traffic as FilledTraffic
 import androidx.compose.material.icons.outlined.Traffic as OutlinedTraffic
 import androidx.compose.material.icons.filled.TravelExplore as FilledTravelExplore
 import androidx.compose.material.icons.outlined.TravelExplore as OutlinedTravelExplore
-import androidx.compose.material.icons.filled.TrendingUp as FilledTrendingUp
-import androidx.compose.material.icons.outlined.TrendingUp as OutlinedTrendingUp
+import androidx.compose.material.icons.automirrored.filled.TrendingUp as FilledTrendingUp
+import androidx.compose.material.icons.automirrored.outlined.TrendingUp as OutlinedTrendingUp
 import androidx.compose.material.icons.filled.Tune as FilledTune
 import androidx.compose.material.icons.outlined.Tune as OutlinedTune
 import androidx.compose.material.icons.filled.Update as FilledUpdate
@@ -530,8 +530,8 @@ private fun resolveFilledIcon(name: String): ImageVector? = when (name) {
     "BugReport" -> Icons.Filled.FilledBugReport
     "Build" -> Icons.Filled.FilledBuild
     "Cached" -> Icons.Filled.FilledCached
-    "CallMade" -> Icons.Filled.FilledCallMade
-    "CallSplit" -> Icons.Filled.FilledCallSplit
+    "CallMade" -> Icons.AutoMirrored.Filled.FilledCallMade
+    "CallSplit" -> Icons.AutoMirrored.Filled.FilledCallSplit
     "CallToAction" -> Icons.Filled.FilledCallToAction
     "Campaign" -> Icons.Filled.FilledCampaign
     "Category" -> Icons.Filled.FilledCategory
@@ -616,7 +616,7 @@ private fun resolveFilledIcon(name: String): ImageVector? = when (name) {
     "LayersClear" -> Icons.Filled.FilledLayersClear
     "LightMode" -> Icons.Filled.FilledLightMode
     "Link" -> Icons.Filled.FilledLink
-    "ListAlt" -> Icons.Filled.FilledListAlt
+    "ListAlt" -> Icons.AutoMirrored.Filled.FilledListAlt
     "LocationOn" -> Icons.Filled.FilledLocationOn
     "Lock" -> Icons.Filled.FilledLock
     "LockOpen" -> Icons.Filled.FilledLockOpen
@@ -662,7 +662,7 @@ private fun resolveFilledIcon(name: String): ImageVector? = when (name) {
     "SettingsSuggest" -> Icons.Filled.FilledSettingsSuggest
     "Share" -> Icons.Filled.FilledShare
     "Shield" -> Icons.Filled.FilledShield
-    "ShortText" -> Icons.Filled.FilledShortText
+    "ShortText" -> Icons.AutoMirrored.Filled.FilledShortText
     "Shuffle" -> Icons.Filled.FilledShuffle
     "SignalCellularAlt" -> Icons.Filled.FilledSignalCellularAlt
     "SortByAlpha" -> Icons.Filled.FilledSortByAlpha
@@ -686,7 +686,7 @@ private fun resolveFilledIcon(name: String): ImageVector? = when (name) {
     "TouchApp" -> Icons.Filled.FilledTouchApp
     "Traffic" -> Icons.Filled.FilledTraffic
     "TravelExplore" -> Icons.Filled.FilledTravelExplore
-    "TrendingUp" -> Icons.Filled.FilledTrendingUp
+    "TrendingUp" -> Icons.AutoMirrored.Filled.FilledTrendingUp
     "Tune" -> Icons.Filled.FilledTune
     "Update" -> Icons.Filled.FilledUpdate
     "Upload" -> Icons.Filled.FilledUpload
@@ -742,8 +742,8 @@ private fun resolveOutlinedIcon(name: String): ImageVector? = when (name) {
     "BugReport" -> Icons.Outlined.OutlinedBugReport
     "Build" -> Icons.Outlined.OutlinedBuild
     "Cached" -> Icons.Outlined.OutlinedCached
-    "CallMade" -> Icons.Outlined.OutlinedCallMade
-    "CallSplit" -> Icons.Outlined.OutlinedCallSplit
+    "CallMade" -> Icons.AutoMirrored.Outlined.OutlinedCallMade
+    "CallSplit" -> Icons.AutoMirrored.Outlined.OutlinedCallSplit
     "CallToAction" -> Icons.Outlined.OutlinedCallToAction
     "Campaign" -> Icons.Outlined.OutlinedCampaign
     "Category" -> Icons.Outlined.OutlinedCategory
@@ -828,7 +828,7 @@ private fun resolveOutlinedIcon(name: String): ImageVector? = when (name) {
     "LayersClear" -> Icons.Outlined.OutlinedLayersClear
     "LightMode" -> Icons.Outlined.OutlinedLightMode
     "Link" -> Icons.Outlined.OutlinedLink
-    "ListAlt" -> Icons.Outlined.OutlinedListAlt
+    "ListAlt" -> Icons.AutoMirrored.Outlined.OutlinedListAlt
     "LocationOn" -> Icons.Outlined.OutlinedLocationOn
     "Lock" -> Icons.Outlined.OutlinedLock
     "LockOpen" -> Icons.Outlined.OutlinedLockOpen
@@ -874,7 +874,7 @@ private fun resolveOutlinedIcon(name: String): ImageVector? = when (name) {
     "SettingsSuggest" -> Icons.Outlined.OutlinedSettingsSuggest
     "Share" -> Icons.Outlined.OutlinedShare
     "Shield" -> Icons.Outlined.OutlinedShield
-    "ShortText" -> Icons.Outlined.OutlinedShortText
+    "ShortText" -> Icons.AutoMirrored.Outlined.OutlinedShortText
     "Shuffle" -> Icons.Outlined.OutlinedShuffle
     "SignalCellularAlt" -> Icons.Outlined.OutlinedSignalCellularAlt
     "SortByAlpha" -> Icons.Outlined.OutlinedSortByAlpha
@@ -898,7 +898,7 @@ private fun resolveOutlinedIcon(name: String): ImageVector? = when (name) {
     "TouchApp" -> Icons.Outlined.OutlinedTouchApp
     "Traffic" -> Icons.Outlined.OutlinedTraffic
     "TravelExplore" -> Icons.Outlined.OutlinedTravelExplore
-    "TrendingUp" -> Icons.Outlined.OutlinedTrendingUp
+    "TrendingUp" -> Icons.AutoMirrored.Outlined.OutlinedTrendingUp
     "Tune" -> Icons.Outlined.OutlinedTune
     "Update" -> Icons.Outlined.OutlinedUpdate
     "Upload" -> Icons.Outlined.OutlinedUpload
