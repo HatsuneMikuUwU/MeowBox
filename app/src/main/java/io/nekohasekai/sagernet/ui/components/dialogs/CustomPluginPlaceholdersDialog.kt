@@ -52,6 +52,7 @@ import io.nekohasekai.sagernet.fmt.plugin.PLACEHOLDER_SERVER_PORT
 import io.nekohasekai.sagernet.ui.components.ExpressiveGroupPosition
 import io.nekohasekai.sagernet.ui.components.ExpressiveSurfaceItem
 import io.nekohasekai.sagernet.ui.components.hapticClick
+import androidx.compose.material3.IconButtonDefaults
 
 private data class CustomPluginPlaceholderDoc(
     val token: String,
@@ -160,7 +161,7 @@ fun CustomPluginPlaceholderReferenceDialog(
                                     style = MaterialTheme.typography.bodySmall,
                                 )
                             }
-                            IconButton(onClick = hapticClick { copyToken(item.token) }) {
+                            IconButton(onClick = hapticClick { copyToken(item.token) }, shapes = IconButtonDefaults.shapes()) {
                                 Icon(
                                     imageVector = if (copiedToken == item.token) {
                                         Icons.Rounded.Check

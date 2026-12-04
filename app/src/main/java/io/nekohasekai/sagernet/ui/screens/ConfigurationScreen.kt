@@ -177,6 +177,7 @@ import moe.matsuri.nb4a.proxy.anytls.AnyTLSSettingsActivity
 import moe.matsuri.nb4a.proxy.byedpi.ByeDPISettingsActivity
 import moe.matsuri.nb4a.proxy.config.ConfigSettingActivity
 import moe.matsuri.nb4a.proxy.shadowtls.ShadowTLSSettingsActivity
+import androidx.compose.material3.IconButtonDefaults
 
 @Composable
 fun ConfigurationScreen(
@@ -539,12 +540,12 @@ fun ConfigurationScreen(
                 title = if (selectMode) stringResource(R.string.select_profile) else null,
                 onBack = if (selectMode) onBack else null,
                 actions = {
-                    IconButton(onClick = hapticClick { searchActive = true }) {
+                    IconButton(onClick = hapticClick { searchActive = true }, shapes = IconButtonDefaults.shapes()) {
                         Icon(Icons.Rounded.Search, contentDescription = stringResource(R.string.search))
                     }
                     if (!selectMode) {
                         Box {
-                            IconButton(onClick = hapticClick { showAddMenu = true }) {
+                            IconButton(onClick = hapticClick { showAddMenu = true }, shapes = IconButtonDefaults.shapes()) {
                                 Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.add_profile))
                             }
                             FloatingGlassMenu(expanded = showAddMenu, onDismissRequest = { showAddMenu = false }, backdrop = topBackdrop) {
@@ -733,7 +734,7 @@ fun ConfigurationScreen(
                             }
                         }
                         Box {
-                            IconButton(onClick = hapticClick { showSortMenu = true }) {
+                            IconButton(onClick = hapticClick { showSortMenu = true }, shapes = IconButtonDefaults.shapes()) {
                                 Icon(Icons.AutoMirrored.Rounded.Sort, contentDescription = stringResource(R.string.group_order))
                             }
                             FloatingGlassMenu(expanded = showSortMenu, onDismissRequest = { showSortMenu = false }, backdrop = topBackdrop) {
@@ -761,7 +762,7 @@ fun ConfigurationScreen(
                             }
                         }
                         Box {
-                            IconButton(onClick = hapticClick { showMoreMenu = true }) {
+                            IconButton(onClick = hapticClick { showMoreMenu = true }, shapes = IconButtonDefaults.shapes()) {
                                 Icon(Icons.Rounded.MoreVert, contentDescription = "More")
                             }
                             FloatingGlassMenu(expanded = showMoreMenu, onDismissRequest = { showMoreMenu = false }, backdrop = topBackdrop) {
@@ -1253,7 +1254,7 @@ private fun ProfileExpressiveCard(
             }
 
             if (!selectMode) {
-                IconButton(onClick = hapticClick(block = onEdit)) {
+                IconButton(onClick = hapticClick(block = onEdit), shapes = IconButtonDefaults.shapes()) {
                     Icon(
                         imageVector = Icons.Rounded.Edit,
                         contentDescription = stringResource(R.string.edit),
@@ -1261,7 +1262,7 @@ private fun ProfileExpressiveCard(
                     )
                 }
                 Box {
-                    IconButton(onClick = hapticClick { menuExpanded = true }) {
+                    IconButton(onClick = hapticClick { menuExpanded = true }, shapes = IconButtonDefaults.shapes()) {
                         Icon(
                             imageVector = Icons.Rounded.MoreVert,
                             contentDescription = "Options",

@@ -25,7 +25,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -52,6 +51,9 @@ import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
 import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
 import org.json.JSONArray
 import org.json.JSONObject
+import io.nekohasekai.sagernet.ui.components.navigation.FloatingBulletinHost
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.IconButtonDefaults
 
 class ConfigEditActivity : ThemedActivity() {
 
@@ -73,7 +75,7 @@ class ConfigEditActivity : ThemedActivity() {
             val topSpace = floatingTopBarSpace()
             Scaffold(
                 containerColor = screenContainerColor(),
-                snackbarHost = { SnackbarHost(composeSnackbarHostState) },
+                snackbarHost = { FloatingBulletinHost(composeSnackbarHostState) },
             ) { padding ->
                 Box(modifier = Modifier.fillMaxSize()) {
                     Column(
@@ -107,6 +109,7 @@ class ConfigEditActivity : ThemedActivity() {
                                     onClick = hapticClick { content += sym },
                                     shape = CircleShape,
                                     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                                    shapes = ButtonDefaults.shapes(),
                                 ) {
                                     Text(
                                         text = if (sym == "  ") "TAB" else sym,
@@ -123,7 +126,7 @@ class ConfigEditActivity : ThemedActivity() {
                         backdrop = backdrop,
                         actions = {
                             if (showPluginPlaceholders) {
-                                IconButton(onClick = hapticClick { showPlaceholdersDialog = true }) {
+                                IconButton(onClick = hapticClick { showPlaceholdersDialog = true }, shapes = IconButtonDefaults.shapes()) {
                                     Icon(
                                         Icons.AutoMirrored.Rounded.HelpOutline,
                                         contentDescription = stringResource(R.string.custom_plugin_placeholder_reference),
@@ -143,6 +146,7 @@ class ConfigEditActivity : ThemedActivity() {
                                         showComposeSnackbar("Invalid JSON: ${e.message}")
                                     }
                                 },
+                                shapes = IconButtonDefaults.shapes(),
                             ) {
                                 Icon(Icons.Rounded.AutoFixHigh, contentDescription = "Format JSON")
                             }
@@ -153,6 +157,7 @@ class ConfigEditActivity : ThemedActivity() {
                                     setResult(RESULT_OK)
                                     finish()
                                 },
+                                shapes = IconButtonDefaults.shapes(),
                             ) {
                                 Icon(Icons.Rounded.Check, contentDescription = stringResource(R.string.apply))
                             }

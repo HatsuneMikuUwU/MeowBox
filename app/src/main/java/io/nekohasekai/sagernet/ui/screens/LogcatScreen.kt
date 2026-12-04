@@ -65,6 +65,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import libcore.Libcore
 import moe.matsuri.nb4a.utils.SendLog
+import androidx.compose.material3.IconButtonDefaults
 
 private data class ParsedLogLine(
     val text: String,
@@ -237,10 +238,10 @@ fun LogcatScreen(
                 title = null,
                 onBack = onBack,
                 actions = {
-                    IconButton(onClick = hapticClick { searchActive = true }) {
+                    IconButton(onClick = hapticClick { searchActive = true }, shapes = IconButtonDefaults.shapes()) {
                         Icon(Icons.Rounded.Search, contentDescription = stringResource(R.string.search))
                     }
-                    IconButton(onClick = hapticClick { reloadLogs() }) {
+                    IconButton(onClick = hapticClick { reloadLogs() }, shapes = IconButtonDefaults.shapes()) {
                         Icon(Icons.Rounded.Refresh, contentDescription = "Refresh")
                     }
                     IconButton(
@@ -249,6 +250,7 @@ fun LogcatScreen(
                                 SendLog.sendLog(context, "MeowBox")
                             }
                         },
+                        shapes = IconButtonDefaults.shapes(),
                     ) {
                         Icon(Icons.Rounded.Share, contentDescription = "Send Log")
                     }
@@ -265,6 +267,7 @@ fun LogcatScreen(
                                 }
                             }
                         },
+                        shapes = IconButtonDefaults.shapes(),
                     ) {
                         Icon(Icons.Rounded.DeleteSweep, contentDescription = "Clear")
                     }

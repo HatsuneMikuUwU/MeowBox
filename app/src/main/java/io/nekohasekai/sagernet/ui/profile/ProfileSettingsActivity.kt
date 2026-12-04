@@ -39,7 +39,6 @@ import androidx.compose.material3.ExtendedFloatingActionButton
 import io.nekohasekai.sagernet.ui.theme.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -95,6 +94,8 @@ import io.nekohasekai.sagernet.ui.components.preferences.ProtocolPreferenceSchem
 import io.nekohasekai.sagernet.ui.components.preferences.rememberComposePreferenceStore
 import kotlin.properties.Delegates
 import libcore.Libcore
+import io.nekohasekai.sagernet.ui.components.navigation.FloatingBulletinHost
+import androidx.compose.material3.IconButtonDefaults
 
 @Suppress("UNCHECKED_CAST")
 abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
@@ -231,11 +232,12 @@ abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
                             onClick = hapticClick {
                                 if (DataStore.editingId == 0L) finish() else showDeleteDialog = true
                             },
+                            shapes = IconButtonDefaults.shapes(),
                         ) {
                             Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.delete))
                         }
                         Box {
-                            IconButton(onClick = hapticClick { moreMenuOpen = true }) {
+                            IconButton(onClick = hapticClick { moreMenuOpen = true }, shapes = IconButtonDefaults.shapes()) {
                                 Icon(Icons.Rounded.MoreVert, contentDescription = "More")
                             }
                             FloatingGlassMenu(expanded = moreMenuOpen, onDismissRequest = { moreMenuOpen = false }, backdrop = backdrop) {
@@ -386,7 +388,7 @@ abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
                         .padding(16.dp),
                 )
 
-                SnackbarHost(
+                FloatingBulletinHost(
                     hostState = composeSnackbarHostState,
                     modifier = Modifier
                         .align(Alignment.BottomCenter)

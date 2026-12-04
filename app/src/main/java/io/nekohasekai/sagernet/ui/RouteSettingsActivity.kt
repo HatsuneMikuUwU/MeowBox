@@ -88,6 +88,7 @@ import io.nekohasekai.sagernet.ui.components.preferences.StoreListPref
 import io.nekohasekai.sagernet.ui.components.preferences.StoreSwitchPref
 import io.nekohasekai.sagernet.ui.components.preferences.rememberComposePreferenceStore
 import io.nekohasekai.sagernet.ui.profile.ConfigEditActivity
+import androidx.compose.material3.IconButtonDefaults
 
 class RouteSettingsActivity : ThemedActivity() {
 
@@ -538,7 +539,7 @@ class RouteSettingsActivity : ThemedActivity() {
                     onBack = { if (DataStore.dirty) showUnsavedDialog = true else finish() },
                     actions = if (editingId != 0L) {
                         {
-                            IconButton(onClick = hapticClick { showDeleteDialog = true }) {
+                            IconButton(onClick = hapticClick { showDeleteDialog = true }, shapes = IconButtonDefaults.shapes()) {
                                 Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.delete))
                             }
                         }

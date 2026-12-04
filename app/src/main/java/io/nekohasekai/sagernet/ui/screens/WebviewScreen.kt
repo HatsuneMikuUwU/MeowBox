@@ -56,6 +56,7 @@ import io.nekohasekai.sagernet.ui.components.navigation.FloatingTopBar
 import io.nekohasekai.sagernet.ui.components.navigation.LocalBottomInset
 import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
 import moe.matsuri.nb4a.utils.WebViewUtil
+import androidx.compose.material3.IconButtonDefaults
 
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
@@ -116,13 +117,14 @@ fun WebviewScreen(
                             mainFrameError = null
                             reloadNonce++
                         },
+                        shapes = IconButtonDefaults.shapes(),
                     ) {
                         Icon(Icons.Rounded.Refresh, contentDescription = stringResource(R.string.dashboard_retry))
                     }
-                    IconButton(onClick = hapticClick { showCleanupDialog = true }) {
+                    IconButton(onClick = hapticClick { showCleanupDialog = true }, shapes = IconButtonDefaults.shapes()) {
                         Icon(Icons.Rounded.CleaningServices, contentDescription = stringResource(R.string.webview_cleanup))
                     }
-                    IconButton(onClick = hapticClick { showUrlDialog = true }) {
+                    IconButton(onClick = hapticClick { showUrlDialog = true }, shapes = IconButtonDefaults.shapes()) {
                         Icon(Icons.Rounded.Link, contentDescription = stringResource(R.string.set_panel_url))
                     }
                 },

@@ -22,13 +22,10 @@ import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Share
 import io.nekohasekai.sagernet.ui.theme.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -55,6 +52,10 @@ import io.nekohasekai.sagernet.utils.network.NetworkInterfacesPolicy
 import io.nekohasekai.sagernet.utils.network.NetworkInterfacesSnapshot
 import io.nekohasekai.sagernet.utils.network.ProxyListenerInfo
 import io.nekohasekai.sagernet.utils.network.SharingWarning
+import androidx.compose.material3.LinearWavyProgressIndicator
+import io.nekohasekai.sagernet.ui.components.ExpressiveSwitch
+import io.nekohasekai.sagernet.ui.components.navigation.FloatingBulletinHost
+import androidx.compose.material3.IconButtonDefaults
 
 @Composable
 internal fun NetworkInterfacesScreen(
@@ -79,7 +80,7 @@ internal fun NetworkInterfacesScreen(
 
     Scaffold(
         containerColor = screenContainerColor(),
-        snackbarHost = { SnackbarHost(snackbar) },
+        snackbarHost = { FloatingBulletinHost(snackbar, backdrop = backdrop) },
     ) { padding ->
         Box(modifier = Modifier.fillMaxSize()) {
             LazyColumn(
@@ -96,7 +97,7 @@ internal fun NetworkInterfacesScreen(
             ) {
                 if (loading || sharingBusy) {
                     item(key = "progress") {
-                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                        LinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth())
                     }
                 }
 
@@ -139,7 +140,7 @@ internal fun NetworkInterfacesScreen(
                                     }
                                 }
                                 Spacer(Modifier.width(8.dp))
-                                Switch(
+                                ExpressiveSwitch(
                                     checked = sharingChecked,
                                     onCheckedChange = onSharingChanged,
                                     enabled = sharingEnabled,
@@ -284,7 +285,7 @@ internal fun NetworkInterfacesScreen(
                 backdrop = backdrop,
                 modifier = Modifier.align(Alignment.TopCenter),
                 actions = {
-                    IconButton(onClick = hapticClick { onRefresh() }) {
+                    IconButton(onClick = hapticClick { onRefresh() }, shapes = IconButtonDefaults.shapes()) {
                         Icon(
                             imageVector = Icons.Rounded.Refresh,
                             contentDescription = stringResource(R.string.network_interfaces_refresh),

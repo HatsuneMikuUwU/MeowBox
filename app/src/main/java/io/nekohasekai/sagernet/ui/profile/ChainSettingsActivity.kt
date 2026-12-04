@@ -59,6 +59,8 @@ import io.nekohasekai.sagernet.ui.components.preferences.PrefCategory
 import io.nekohasekai.sagernet.ui.components.preferences.StoreEditTextPref
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.IconButtonDefaults
 
 class ChainSettingsActivity : ProfileSettingsActivity<ChainBean>() {
 
@@ -174,6 +176,7 @@ class ChainSettingsActivity : ProfileSettingsActivity<ChainBean>() {
                                     mutable[idx] = tmp
                                     updateIds(mutable)
                                 },
+                                shapes = IconButtonDefaults.shapes(),
                             ) {
                                 Icon(Icons.Rounded.ArrowUpward, contentDescription = "Move up")
                             }
@@ -187,6 +190,7 @@ class ChainSettingsActivity : ProfileSettingsActivity<ChainBean>() {
                                     mutable[idx] = tmp
                                     updateIds(mutable)
                                 },
+                                shapes = IconButtonDefaults.shapes(),
                             ) {
                                 Icon(Icons.Rounded.ArrowDownward, contentDescription = "Move down")
                             }
@@ -199,6 +203,7 @@ class ChainSettingsActivity : ProfileSettingsActivity<ChainBean>() {
                                     updateIds(mutable)
                                 }
                             },
+                            shapes = IconButtonDefaults.shapes(),
                         ) {
                             Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.delete))
                         }
@@ -215,6 +220,7 @@ class ChainSettingsActivity : ProfileSettingsActivity<ChainBean>() {
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(16.dp),
+                    shapes = ButtonDefaults.shapes(),
                 ) {
                     Icon(Icons.Rounded.Add, contentDescription = null)
                     Text("  " + stringResource(R.string.add_profile))

@@ -96,6 +96,8 @@ import io.nekohasekai.sagernet.ui.components.rememberDragDropState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.IconButtonDefaults
 
 @Composable
 fun GroupScreen(
@@ -167,13 +169,14 @@ fun GroupScreen(
                 backdrop = topBackdrop,
                 title = null,
                 actions = {
-                    IconButton(onClick = hapticClick { showUpdateAllDialog = true }) {
+                    IconButton(onClick = hapticClick { showUpdateAllDialog = true }, shapes = IconButtonDefaults.shapes()) {
                         Icon(Icons.Rounded.Sync, contentDescription = stringResource(R.string.update_all_subscription))
                     }
                     IconButton(
                         onClick = hapticClick {
                             context.startActivity(Intent(context, GroupSettingsActivity::class.java))
                         },
+                        shapes = IconButtonDefaults.shapes(),
                     ) {
                         Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.group_create))
                     }
@@ -426,6 +429,7 @@ private fun GroupExpressiveCard(
                             onClick = hapticClick(block = onUpdateSubscription),
                             shape = CircleShape,
                             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                            shapes = ButtonDefaults.shapes(),
                         ) {
                             Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
@@ -435,7 +439,7 @@ private fun GroupExpressiveCard(
                 }
 
                 Box {
-                    IconButton(onClick = hapticClick { menuExpanded = true }) {
+                    IconButton(onClick = hapticClick { menuExpanded = true }, shapes = IconButtonDefaults.shapes()) {
                         Icon(Icons.Rounded.MoreVert, contentDescription = "Options")
                     }
                     FloatingGlassMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {

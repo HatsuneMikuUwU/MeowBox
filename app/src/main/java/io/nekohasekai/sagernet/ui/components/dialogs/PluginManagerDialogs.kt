@@ -47,6 +47,7 @@ import io.nekohasekai.sagernet.utils.PackageCache
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import moe.matsuri.nb4a.plugin.Plugins
+import androidx.compose.material3.IconButtonDefaults
 
 data class InstalledPluginOption(
     val pluginId: String,
@@ -157,6 +158,7 @@ fun ApprovedCustomPluginsDialog(
                                 manualInputState.clearText()
                             }
                         },
+                        shapes = IconButtonDefaults.shapes(),
                     ) {
                         Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.action_add))
                     }
@@ -237,7 +239,7 @@ fun ApprovedCustomPluginsDialog(
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
                                     )
-                                    IconButton(onClick = { saveIds(approvedIds - id) }) {
+                                    IconButton(onClick = { saveIds(approvedIds - id) }, shapes = IconButtonDefaults.shapes()) {
                                         Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.delete))
                                     }
                                 }

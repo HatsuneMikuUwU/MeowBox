@@ -77,6 +77,8 @@ import io.nekohasekai.sagernet.ui.components.preferences.StoreListPref
 import io.nekohasekai.sagernet.ui.components.preferences.StoreSwitchPref
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.IconButtonDefaults
 
 class ProxySetSettingsActivity : ProfileSettingsActivity<ProxySetBean>() {
 
@@ -286,6 +288,7 @@ class ProxySetSettingsActivity : ProfileSettingsActivity<ProxySetBean>() {
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp, vertical = 6.dp),
+                        shapes = ButtonDefaults.shapes(),
                     ) {
                         Icon(Icons.Rounded.Add, contentDescription = null)
                         Spacer(Modifier.padding(horizontal = 4.dp))
@@ -326,6 +329,7 @@ class ProxySetSettingsActivity : ProfileSettingsActivity<ProxySetBean>() {
                                             m[idx] = tmp
                                             updateIds(m)
                                         },
+                                        shapes = IconButtonDefaults.shapes(),
                                     ) {
                                         Icon(Icons.Rounded.ArrowUpward, contentDescription = "Move up")
                                     }
@@ -339,6 +343,7 @@ class ProxySetSettingsActivity : ProfileSettingsActivity<ProxySetBean>() {
                                             m[idx] = tmp
                                             updateIds(m)
                                         },
+                                        shapes = IconButtonDefaults.shapes(),
                                     ) {
                                         Icon(Icons.Rounded.ArrowDownward, contentDescription = "Move down")
                                     }
@@ -351,6 +356,7 @@ class ProxySetSettingsActivity : ProfileSettingsActivity<ProxySetBean>() {
                                             updateIds(m)
                                         }
                                     },
+                                    shapes = IconButtonDefaults.shapes(),
                                 ) {
                                     Icon(
                                         Icons.Rounded.Delete,

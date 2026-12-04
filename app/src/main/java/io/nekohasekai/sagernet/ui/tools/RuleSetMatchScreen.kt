@@ -52,6 +52,8 @@ import io.nekohasekai.sagernet.ui.components.navigation.FloatingTopBar
 import io.nekohasekai.sagernet.ui.components.navigation.blurBackdropSource
 import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
 import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.IconButtonDefaults
 
 @Composable
 internal fun RuleSetMatchScreen(
@@ -111,6 +113,7 @@ internal fun RuleSetMatchScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(52.dp),
+                            shapes = ButtonDefaults.shapes(),
                         ) {
                             if (state.isRunning) {
                                 LoadingIndicator(
@@ -182,7 +185,7 @@ internal fun RuleSetMatchScreen(
                 modifier = Modifier.align(Alignment.TopCenter),
                 actions = {
                     if (state.results.isNotEmpty()) {
-                        IconButton(onClick = hapticClick { onCopyAll() }) {
+                        IconButton(onClick = hapticClick { onCopyAll() }, shapes = IconButtonDefaults.shapes()) {
                             Icon(
                                 imageVector = Icons.Rounded.ContentCopy,
                                 contentDescription = stringResource(R.string.ruleset_match_copy_all),

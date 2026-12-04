@@ -13,7 +13,6 @@ import androidx.compose.material.icons.rounded.NetworkCheck
 import androidx.compose.material.icons.rounded.Password
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -35,6 +34,7 @@ import io.nekohasekai.sagernet.ui.components.preferences.PrefActionRow
 import io.nekohasekai.sagernet.ui.components.preferences.PrefCategory
 import io.nekohasekai.sagernet.ui.components.preferences.StoreEditTextPref
 import io.nekohasekai.sagernet.ui.components.preferences.rememberComposePreferenceStore
+import io.nekohasekai.sagernet.ui.components.navigation.FloatingBulletinHost
 
 class WebDAVSettingsActivity : ThemedActivity() {
 
@@ -48,7 +48,7 @@ class WebDAVSettingsActivity : ThemedActivity() {
             val topSpace = floatingTopBarSpace()
             Scaffold(
                 containerColor = screenContainerColor(),
-                snackbarHost = { SnackbarHost(composeSnackbarHostState) },
+                snackbarHost = { FloatingBulletinHost(composeSnackbarHostState) },
             ) { padding ->
                 Box(modifier = Modifier.fillMaxSize()) {
                     LazyColumn(

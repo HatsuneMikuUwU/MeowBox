@@ -76,6 +76,7 @@ import io.nekohasekai.sagernet.ui.components.rememberDragDropState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import androidx.compose.material3.IconButtonDefaults
 
 @Composable
 fun RouteScreen(
@@ -120,16 +121,18 @@ fun RouteScreen(
                         onClick = hapticClick {
                             context.startActivity(Intent(context, AssetsActivity::class.java))
                         },
+                        shapes = IconButtonDefaults.shapes(),
                     ) {
                         Icon(Icons.Rounded.FolderZip, contentDescription = stringResource(R.string.route_manage_assets))
                     }
-                    IconButton(onClick = hapticClick { showResetDialog = true }) {
+                    IconButton(onClick = hapticClick { showResetDialog = true }, shapes = IconButtonDefaults.shapes()) {
                         Icon(Icons.Rounded.RestartAlt, contentDescription = stringResource(R.string.route_reset))
                     }
                     IconButton(
                         onClick = hapticClick {
                             context.startActivity(Intent(context, RouteSettingsActivity::class.java))
                         },
+                        shapes = IconButtonDefaults.shapes(),
                     ) {
                         Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.route_add))
                     }
@@ -263,6 +266,7 @@ fun RouteScreen(
                                                 ProfileManager.deleteRule(rule.id)
                                             }
                                         },
+                                        shapes = IconButtonDefaults.shapes(),
                                     ) {
                                         Icon(
                                             imageVector = Icons.Rounded.Delete,

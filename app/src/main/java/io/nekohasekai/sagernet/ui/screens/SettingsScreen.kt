@@ -141,6 +141,7 @@ import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import androidx.compose.material3.IconButtonDefaults
 
 @Composable
 fun SettingsScreen(
@@ -200,18 +201,18 @@ fun SettingsScreen(
                 backdrop = topBackdrop,
                 title = null,
                 actions = {
-                    IconButton(onClick = hapticClick(block = onOpenTools)) {
+                    IconButton(onClick = hapticClick(block = onOpenTools), shapes = IconButtonDefaults.shapes()) {
                         Icon(Icons.Rounded.Build, contentDescription = stringResource(R.string.menu_tools))
                     }
-                    IconButton(onClick = hapticClick(block = onOpenLogcat)) {
+                    IconButton(onClick = hapticClick(block = onOpenLogcat), shapes = IconButtonDefaults.shapes()) {
                         Icon(Icons.Rounded.Terminal, contentDescription = stringResource(R.string.menu_log))
                     }
                     if (clashApiEnabled) {
-                        IconButton(onClick = hapticClick(block = onOpenDashboard)) {
+                        IconButton(onClick = hapticClick(block = onOpenDashboard), shapes = IconButtonDefaults.shapes()) {
                             Icon(Icons.Rounded.Dashboard, contentDescription = stringResource(R.string.menu_dashboard))
                         }
                     }
-                    IconButton(onClick = hapticClick(block = onOpenAbout)) {
+                    IconButton(onClick = hapticClick(block = onOpenAbout), shapes = IconButtonDefaults.shapes()) {
                         Icon(Icons.Rounded.Info, contentDescription = stringResource(R.string.menu_about))
                     }
                 },

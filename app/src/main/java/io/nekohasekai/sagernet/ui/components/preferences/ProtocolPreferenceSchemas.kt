@@ -122,6 +122,7 @@ import io.nekohasekai.sagernet.ui.components.hapticClick
 import io.nekohasekai.sagernet.ui.components.navigation.LocalEditorContentPadding
 import io.nekohasekai.sagernet.ui.components.navigation.LocalEditorListState
 import io.nekohasekai.sagernet.ui.profile.ConfigEditActivity
+import androidx.compose.material3.ButtonDefaults
 
 sealed interface PrefText {
     data class Res(@StringRes val id: Int) : PrefText
@@ -403,7 +404,7 @@ private fun PureComposeEditTextRow(
                             horizontalArrangement = Arrangement.End,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            TextButton(onClick = hapticClick { showPlaceholdersDialog = true }) {
+                            TextButton(onClick = hapticClick { showPlaceholdersDialog = true }, shapes = ButtonDefaults.shapes()) {
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Rounded.HelpOutline,
                                     contentDescription = null,

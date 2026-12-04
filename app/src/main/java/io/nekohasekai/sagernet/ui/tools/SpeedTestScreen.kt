@@ -33,14 +33,11 @@ import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilterChip
 import io.nekohasekai.sagernet.ui.theme.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -69,6 +66,11 @@ import io.nekohasekai.sagernet.ui.components.navigation.FloatingTopBar
 import io.nekohasekai.sagernet.ui.components.navigation.blurBackdropSource
 import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
 import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
+import androidx.compose.material3.LinearWavyProgressIndicator
+import io.nekohasekai.sagernet.ui.components.WavyLinearProgress
+import io.nekohasekai.sagernet.ui.components.ExpressiveToggleChip
+import io.nekohasekai.sagernet.ui.components.navigation.FloatingBulletinHost
+import androidx.compose.material3.IconButtonDefaults
 
 @Composable
 internal fun SpeedTestScreen(
@@ -91,7 +93,7 @@ internal fun SpeedTestScreen(
 
     Scaffold(
         containerColor = screenContainerColor(),
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        snackbarHost = { FloatingBulletinHost(snackbarHostState, backdrop = backdrop) },
     ) { padding ->
         Box(modifier = Modifier.fillMaxSize()) {
             LazyColumn(
@@ -144,9 +146,9 @@ internal fun SpeedTestScreen(
 
                             if (status.isRunning) {
                                 if (status.phase == SpeedTestData.PHASE_FINDING_SERVER) {
-                                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                                    LinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth())
                                 } else {
-                                    LinearProgressIndicator(
+                                    WavyLinearProgress(
                                         progress = { (status.progress.coerceIn(0, 100)) / 100f },
                                         modifier = Modifier.fillMaxWidth(),
                                     )
@@ -256,6 +258,7 @@ internal fun SpeedTestScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(52.dp),
+                        shapes = ButtonDefaults.shapes(),
                     ) {
                         Icon(
                             imageVector = if (status.isRunning) Icons.Rounded.Close else Icons.Rounded.PlayArrow,
@@ -281,6 +284,7 @@ internal fun SpeedTestScreen(
                     IconButton(
                         onClick = hapticClick { onShowSettings() },
                         enabled = !status.isRunning,
+                        shapes = IconButtonDefaults.shapes(),
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Settings,
@@ -446,10 +450,10 @@ private fun SpeedTestSettingsDialog(
                         SPEED_TEST_SERVER_AUTO to R.string.speed_test_server_auto,
                         SPEED_TEST_SERVER_ID to R.string.speed_test_server_id,
                     ).forEach { (mode, labelRes) ->
-                        FilterChip(
+                        ExpressiveToggleChip(
                             selected = serverMode == mode,
                             onClick = { serverMode = mode },
-                            label = { Text(stringResource(labelRes), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                            label = stringResource(labelRes),
                             modifier = Modifier.weight(1f),
                         )
                     }
@@ -462,10 +466,10 @@ private fun SpeedTestSettingsDialog(
                         SPEED_TEST_SERVER_SEARCH to R.string.speed_test_server_search,
                         SPEED_TEST_SERVER_CUSTOM to R.string.speed_test_server_custom,
                     ).forEach { (mode, labelRes) ->
-                        FilterChip(
+                        ExpressiveToggleChip(
                             selected = serverMode == mode,
                             onClick = { serverMode = mode },
-                            label = { Text(stringResource(labelRes), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                            label = stringResource(labelRes),
                             modifier = Modifier.weight(1f),
                         )
                     }
@@ -502,10 +506,10 @@ private fun SpeedTestSettingsDialog(
                         SPEED_TEST_FINAL_AVERAGE to R.string.speed_test_final_average,
                         SPEED_TEST_FINAL_LAST to R.string.speed_test_final_last,
                     ).forEach { (mode, labelRes) ->
-                        FilterChip(
+                        ExpressiveToggleChip(
                             selected = finalResult == mode,
                             onClick = { finalResult = mode },
-                            label = { Text(stringResource(labelRes), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                            label = stringResource(labelRes),
                             modifier = Modifier.weight(1f),
                         )
                     }
@@ -518,10 +522,10 @@ private fun SpeedTestSettingsDialog(
                         SPEED_TEST_FINAL_MINIMUM to R.string.speed_test_final_minimum,
                         SPEED_TEST_FINAL_MAXIMUM to R.string.speed_test_final_maximum,
                     ).forEach { (mode, labelRes) ->
-                        FilterChip(
+                        ExpressiveToggleChip(
                             selected = finalResult == mode,
                             onClick = { finalResult = mode },
-                            label = { Text(stringResource(labelRes), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                            label = stringResource(labelRes),
                             modifier = Modifier.weight(1f),
                         )
                     }

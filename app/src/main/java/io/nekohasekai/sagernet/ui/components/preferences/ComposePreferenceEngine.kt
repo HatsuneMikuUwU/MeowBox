@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -29,7 +28,6 @@ import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
-import androidx.compose.material3.FilterChip
 import io.nekohasekai.sagernet.ui.theme.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -78,6 +76,8 @@ import io.nekohasekai.sagernet.ui.components.hapticBooleanChange
 import io.nekohasekai.sagernet.ui.components.hapticClick
 import io.nekohasekai.sagernet.ui.theme.ArrowIconStyle
 import io.nekohasekai.sagernet.ui.theme.LocalArrowIconStyle
+import io.nekohasekai.sagernet.ui.components.ExpressiveToggleChip
+import androidx.compose.material3.IconButtonDefaults
 
 /**
  * Reactive state bridge between RoomPreferenceDataStore and Jetpack Compose.
@@ -405,7 +405,7 @@ fun StoreEditTextPref(
                         },
                         trailingIcon = if (isPassword) {
                             {
-                                IconButton(onClick = hapticClick { passwordVisible = !passwordVisible }) {
+                                IconButton(onClick = hapticClick { passwordVisible = !passwordVisible }, shapes = IconButtonDefaults.shapes()) {
                                     Icon(
                                         imageVector = if (passwordVisible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
                                         contentDescription = null,
@@ -635,11 +635,10 @@ fun MtuPickerDialog(
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     presets.forEach { preset ->
-                        FilterChip(
+                        ExpressiveToggleChip(
                             selected = draft == preset,
                             onClick = { draft = preset },
-                            label = { Text(preset) },
-                            shape = CircleShape,
+                            label = preset,
                         )
                     }
                 }

@@ -241,6 +241,7 @@ internal fun StunScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(52.dp),
+                            shapes = ButtonDefaults.shapes(),
                         ) {
                             if (isRunning) {
                                 LoadingIndicator(
@@ -303,6 +304,7 @@ internal fun StunScreen(
                                     TextButton(
                                         onClick = hapticClick { onToggleDetails() },
                                         modifier = Modifier.align(Alignment.End),
+                                        shapes = ButtonDefaults.shapes(),
                                     ) {
                                         Text(
                                             text = stringResource(

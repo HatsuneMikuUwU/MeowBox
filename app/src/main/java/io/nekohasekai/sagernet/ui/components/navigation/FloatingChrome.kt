@@ -172,6 +172,7 @@ import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.blur.textureBlur
 import top.yukonga.miuix.kmp.shader.isRenderEffectSupported
+import androidx.compose.material3.IconButtonDefaults
 
 val FloatingBarHeight = 56.dp
 val FloatingBarHorizontalPadding = 16.dp
@@ -711,7 +712,7 @@ fun FloatingSearchBar(
                     exit = fadeOut(tween(180, easing = AppMotion.EaseOutQuint)) +
                         scaleOut(tween(180, easing = AppMotion.EaseOutQuint), targetScale = 0.6f),
                 ) {
-                    IconButton(onClick = hapticClick { onQueryChange("") }) {
+                    IconButton(onClick = hapticClick { onQueryChange("") }, shapes = IconButtonDefaults.shapes()) {
                         Icon(
                             imageVector = Icons.Rounded.Close,
                             contentDescription = "Clear",
@@ -909,7 +910,7 @@ fun FloatingMorphTopBar(
                         exit = fadeOut(tween(180, easing = AppMotion.EaseOutQuint)) +
                             scaleOut(tween(180, easing = AppMotion.EaseOutQuint), targetScale = 0.6f),
                     ) {
-                        IconButton(onClick = hapticClick { onSearchQueryChange("") }) {
+                        IconButton(onClick = hapticClick { onSearchQueryChange("") }, shapes = IconButtonDefaults.shapes()) {
                             Icon(
                                 imageVector = Icons.Rounded.Close,
                                 contentDescription = "Clear",

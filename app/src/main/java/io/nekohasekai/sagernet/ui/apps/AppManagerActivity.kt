@@ -81,6 +81,7 @@ import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
 import io.nekohasekai.sagernet.ui.components.rememberHeldPhase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import androidx.compose.material3.IconButtonDefaults
 
 data class InstalledAppItem(
     val packageName: String,
@@ -186,11 +187,11 @@ class AppManagerActivity : ThemedActivity() {
                         onBack = { finish() },
                         backdrop = backdrop,
                         actions = {
-                            IconButton(onClick = hapticClick { searchActive = true }) {
+                            IconButton(onClick = hapticClick { searchActive = true }, shapes = IconButtonDefaults.shapes()) {
                                 Icon(Icons.Rounded.Search, contentDescription = stringResource(R.string.search))
                             }
                             Box {
-                                IconButton(onClick = hapticClick { menuOpen = true }) {
+                                IconButton(onClick = hapticClick { menuOpen = true }, shapes = IconButtonDefaults.shapes()) {
                                     Icon(Icons.Rounded.MoreVert, contentDescription = "More")
                                 }
                                 FloatingGlassMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }, backdrop = backdrop) {

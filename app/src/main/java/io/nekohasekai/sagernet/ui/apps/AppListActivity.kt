@@ -29,7 +29,6 @@ import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilterChip
 import io.nekohasekai.sagernet.ui.theme.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LoadingIndicator
@@ -70,6 +69,8 @@ import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
 import io.nekohasekai.sagernet.ui.components.rememberHeldPhase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import io.nekohasekai.sagernet.ui.components.ExpressiveToggleChip
+import androidx.compose.material3.IconButtonDefaults
 
 class AppListActivity : ThemedActivity() {
 
@@ -144,11 +145,10 @@ class AppListActivity : ThemedActivity() {
                                 placeholder = stringResource(R.string.search),
                                 modifier = Modifier.weight(1f),
                             )
-                            FilterChip(
+                            ExpressiveToggleChip(
                                 selected = showSystem,
-                                onClick = hapticClick { showSystem = !showSystem },
-                                label = { Text("System") },
-                                shape = CircleShape,
+                                onClick = { showSystem = !showSystem },
+                                label = "System",
                             )
                         }
 
@@ -256,11 +256,12 @@ class AppListActivity : ThemedActivity() {
                                     setResult(RESULT_OK)
                                     finish()
                                 },
+                                shapes = IconButtonDefaults.shapes(),
                             ) {
                                 Icon(Icons.Rounded.Check, contentDescription = stringResource(R.string.apply))
                             }
                             Box {
-                                IconButton(onClick = hapticClick { moreOpen = true }) {
+                                IconButton(onClick = hapticClick { moreOpen = true }, shapes = IconButtonDefaults.shapes()) {
                                     Icon(Icons.Rounded.MoreVert, contentDescription = "More")
                                 }
                                 FloatingGlassMenu(expanded = moreOpen, onDismissRequest = { moreOpen = false }, backdrop = backdrop) {

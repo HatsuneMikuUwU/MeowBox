@@ -26,6 +26,7 @@ import io.nekohasekai.sagernet.ui.components.preferences.ProtocolPreferenceSchem
 import moe.matsuri.nb4a.proxy.PreferenceBinding
 import moe.matsuri.nb4a.proxy.PreferenceBindingManager
 import moe.matsuri.nb4a.proxy.Type
+import androidx.compose.material3.ButtonDefaults
 
 class MasterDnsVPNSettingsActivity : ProfileSettingsActivity<MasterDnsVPNBean>() {
 
@@ -154,7 +155,7 @@ class MasterDnsVPNSettingsActivity : ProfileSettingsActivity<MasterDnsVPNBean>()
                 title = stringResource(R.string.masterdnsvpn_preset),
                 onDismiss = { showPresetDialog = false },
                 confirmButton = {
-                    TextButton(onClick = { showPresetDialog = false }) {
+                    TextButton(onClick = { showPresetDialog = false }, shapes = ButtonDefaults.shapes()) {
                         Text(stringResource(android.R.string.cancel))
                     }
                 },

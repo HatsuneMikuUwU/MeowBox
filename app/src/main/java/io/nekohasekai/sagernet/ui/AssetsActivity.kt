@@ -38,7 +38,6 @@ import io.nekohasekai.sagernet.ui.theme.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -79,6 +78,8 @@ import java.util.Date
 import java.util.Locale
 import java.util.zip.ZipInputStream
 import libcore.Libcore
+import io.nekohasekai.sagernet.ui.components.navigation.FloatingBulletinHost
+import androidx.compose.material3.IconButtonDefaults
 
 class AssetsActivity : ThemedActivity() {
 
@@ -403,6 +404,7 @@ class AssetsActivity : ThemedActivity() {
                                             IconButton(
                                                 enabled = !updating,
                                                 onClick = hapticClick { updateBuiltIn(file.name) },
+                                                shapes = IconButtonDefaults.shapes(),
                                             ) {
                                                 Icon(Icons.Rounded.Download, contentDescription = stringResource(R.string.assets_update_all))
                                             }
@@ -438,6 +440,7 @@ class AssetsActivity : ThemedActivity() {
                                                             }
                                                         }
                                                     },
+                                                    shapes = IconButtonDefaults.shapes(),
                                                 ) {
                                                     Icon(Icons.Rounded.Download, contentDescription = stringResource(R.string.assets_update_all))
                                                 }
@@ -452,6 +455,7 @@ class AssetsActivity : ThemedActivity() {
                                                             onMainDispatcher { reload() }
                                                         }
                                                     },
+                                                    shapes = IconButtonDefaults.shapes(),
                                                 ) {
                                                     Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.delete))
                                                 }
@@ -480,22 +484,22 @@ class AssetsActivity : ThemedActivity() {
                                     modifier = Modifier.padding(horizontal = 12.dp).size(24.dp),
                                 )
                             } else {
-                                IconButton(onClick = hapticClick { updateBuiltIn(null) }) {
+                                IconButton(onClick = hapticClick { updateBuiltIn(null) }, shapes = IconButtonDefaults.shapes()) {
                                     Icon(Icons.Rounded.Refresh, contentDescription = stringResource(R.string.assets_update_all))
                                 }
                             }
                         }
-                        IconButton(onClick = hapticClick { showUrlDialog = true }) {
+                        IconButton(onClick = hapticClick { showUrlDialog = true }, shapes = IconButtonDefaults.shapes()) {
                             Icon(Icons.Rounded.CloudDownload, contentDescription = stringResource(R.string.assets_download_url))
                         }
-                        IconButton(onClick = hapticClick { importLauncher.launch(arrayOf("*/*")) }) {
+                        IconButton(onClick = hapticClick { importLauncher.launch(arrayOf("*/*")) }, shapes = IconButtonDefaults.shapes()) {
                             Icon(Icons.Rounded.FileOpen, contentDescription = stringResource(R.string.action_import_file))
                         }
                     },
                     modifier = Modifier.align(Alignment.TopCenter),
                 )
 
-                SnackbarHost(
+                FloatingBulletinHost(
                     hostState = composeSnackbarHostState,
                     modifier = Modifier
                         .align(Alignment.BottomCenter)

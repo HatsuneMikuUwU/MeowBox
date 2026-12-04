@@ -57,6 +57,7 @@ import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
 import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
+import androidx.compose.material3.IconButtonDefaults
 
 class ScannerActivity : ThemedActivity() {
 
@@ -191,13 +192,14 @@ class ScannerActivity : ThemedActivity() {
                                     torchOn = !torchOn
                                     cameraRef?.cameraControl?.enableTorch(torchOn)
                                 },
+                                shapes = IconButtonDefaults.shapes(),
                             ) {
                                 Icon(
                                     imageVector = if (torchOn) Icons.Rounded.FlashOff else Icons.Rounded.FlashOn,
                                     contentDescription = "Flashlight",
                                 )
                             }
-                            IconButton(onClick = hapticClick { galleryLauncher.launch("image/*") }) {
+                            IconButton(onClick = hapticClick { galleryLauncher.launch("image/*") }, shapes = IconButtonDefaults.shapes()) {
                                 Icon(Icons.Rounded.PhotoLibrary, contentDescription = "Import from Gallery")
                             }
                         },
