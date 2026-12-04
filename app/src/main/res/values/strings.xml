@@ -1776,4 +1776,9 @@
     <string name="ui_group_icons_font">Icons &amp; font</string>
     <string name="ui_group_layout">Layout &amp; display</string>
     <string name="ui_group_general">Language &amp; feedback</string>
+    <string name="ui_animation_duration_enable_first">Enable animate color change first</string>
+    <string name="ui_custom_font_select_first">Select Custom font family first</string>
+    <string name="ui_blurred_address_enable_first">Enable always show address first</string>
+    <string name="ui_profile_traffic_enable_speed_first">Enable speed interval in Settings first</string>
+    <string name="ui_random_interval_pick_random_first">Choose Random background first</string>
 </resources>

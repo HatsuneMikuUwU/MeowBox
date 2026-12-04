@@ -1682,4 +1682,9 @@
     <string name="ui_group_icons_font">图标与字体</string>
     <string name="ui_group_layout">布局与显示</string>
     <string name="ui_group_general">语言与反馈</string>
+    <string name="ui_animation_duration_enable_first">请先启用颜色切换动画</string>
+    <string name="ui_custom_font_select_first">请先选择自定义字体样式</string>
+    <string name="ui_blurred_address_enable_first">请先启用始终显示地址</string>
+    <string name="ui_profile_traffic_enable_speed_first">请先在设置中启用速度刷新间隔</string>
+    <string name="ui_random_interval_pick_random_first">请先选择随机背景</string>
 </resources>

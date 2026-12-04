@@ -1633,4 +1633,9 @@
     <string name="ui_group_icons_font">Значки и шрифт</string>
     <string name="ui_group_layout">Макет и отображение</string>
     <string name="ui_group_general">Язык и отклик</string>
+    <string name="ui_animation_duration_enable_first">Сначала включите анимацию смены цвета</string>
+    <string name="ui_custom_font_select_first">Сначала выберите шрифт «Свой»</string>
+    <string name="ui_blurred_address_enable_first">Сначала включите «Всегда показывать адрес»</string>
+    <string name="ui_profile_traffic_enable_speed_first">Сначала включите интервал скорости в Настройках</string>
+    <string name="ui_random_interval_pick_random_first">Сначала выберите случайный фон</string>
 </resources>

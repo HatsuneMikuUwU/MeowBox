@@ -136,8 +136,7 @@ internal fun ColorsGroup(initiallyExpanded: Boolean = false) {
     var showContrastDialog by rememberSaveable { mutableStateOf(false) }
     var showRoleSheet by rememberSaveable { mutableStateOf(false) }
     var showColorAnimDialog by rememberSaveable { mutableStateOf(false) }
-    val animExtra = if (settings.animateColorChange) 1 else 0
-    val itemCount = 10 + animExtra
+    val itemCount = 11
 
     SettingGroup(
         icon = Icons.Filled.Palette,
@@ -265,19 +264,23 @@ internal fun ColorsGroup(initiallyExpanded: Boolean = false) {
             enabled = true,
             onChange = Appearance::setAnimateColorChange,
         )
-        if (settings.animateColorChange) {
-            PrefItem(
-                icon = Icons.Filled.Timer,
-                title = stringResource(R.string.ui_animation_duration),
-                subtitle = stringResource(R.string.ui_animation_duration_ms, settings.colorAnimationMs),
-                shape = itemShape(8, itemCount),
-                container = itemContainer(),
-                content = cs.onSurface,
-                badge = cs.primary,
-                badgeTint = cs.onPrimary,
-                onClick = { showColorAnimDialog = true },
-            )
-        }
+        PrefItem(
+            icon = Icons.Filled.Timer,
+            title = stringResource(R.string.ui_animation_duration),
+            subtitle =
+                if (settings.animateColorChange) {
+                    stringResource(R.string.ui_animation_duration_ms, settings.colorAnimationMs)
+                } else {
+                    stringResource(R.string.ui_animation_duration_enable_first)
+                },
+            shape = itemShape(8, itemCount),
+            container = itemContainer(),
+            content = cs.onSurface,
+            enabled = settings.animateColorChange,
+            badge = cs.primary,
+            badgeTint = cs.onPrimary,
+            onClick = { showColorAnimDialog = true },
+        )
         SwitchItem(
             icon = Icons.Filled.FormatColorFill,
             title = stringResource(R.string.ui_dynamic_colors),
@@ -287,7 +290,7 @@ internal fun ColorsGroup(initiallyExpanded: Boolean = false) {
                 } else {
                     stringResource(R.string.ui_requires_android_12)
                 },
-            shape = itemShape(8 + animExtra, itemCount),
+            shape = itemShape(9, itemCount),
             checked = dynamicActive,
             enabled = DynamicColorSupported,
             onChange = Appearance::setDynamicColor,
@@ -296,7 +299,7 @@ internal fun ColorsGroup(initiallyExpanded: Boolean = false) {
             icon = Icons.Filled.Contrast,
             title = stringResource(R.string.ui_amoled_mode),
             subtitle = stringResource(R.string.ui_amoled_mode_desc),
-            shape = itemShape(9 + animExtra, itemCount),
+            shape = itemShape(10, itemCount),
             checked = settings.amoled,
             enabled = true,
             onChange = Appearance::setAmoled,
@@ -382,8 +385,8 @@ internal fun IconsAndFontGroup(initiallyExpanded: Boolean = false) {
                     Toast.makeText(ctx, R.string.ui_custom_font_invalid, Toast.LENGTH_SHORT).show()
                 }
         }
-    val fontExtra = if (settings.fontFamily == AppFontFamily.CUSTOM) 1 else 0
-    val itemCount = 5 + fontExtra
+    val customFontEnabled = settings.fontFamily == AppFontFamily.CUSTOM
+    val itemCount = 6
     val arrowShapeEnabled = settings.arrowIconStyle != ArrowIconStyle.NONE
 
     SettingGroup(
@@ -407,40 +410,39 @@ internal fun IconsAndFontGroup(initiallyExpanded: Boolean = false) {
             badge = cs.primary,
             badgeTint = cs.onPrimary,
         )
-        if (settings.fontFamily == AppFontFamily.CUSTOM) {
-            PrefItem(
-                icon = Icons.Filled.FileOpen,
-                title = stringResource(R.string.ui_custom_font_import),
-                subtitle =
-                    if (settings.customFontName.isNotBlank()) {
-                        settings.customFontName
-                    } else {
-                        stringResource(R.string.ui_custom_font_pick)
-                    },
-                shape = itemShape(1, itemCount),
-                container = itemContainer(),
-                content = cs.onSurface,
-                onClick = {
-                    fontPickerLauncher.launch(
-                        arrayOf(
-                            "font/ttf",
-                            "font/otf",
-                            "application/x-font-ttf",
-                            "application/x-font-opentype",
-                            "application/octet-stream",
-                            "*/*",
-                        ),
-                    )
+        PrefItem(
+            icon = Icons.Filled.FileOpen,
+            title = stringResource(R.string.ui_custom_font_import),
+            subtitle =
+                when {
+                    !customFontEnabled -> stringResource(R.string.ui_custom_font_select_first)
+                    settings.customFontName.isNotBlank() -> settings.customFontName
+                    else -> stringResource(R.string.ui_custom_font_pick)
                 },
-                badge = cs.primary,
-                badgeTint = cs.onPrimary,
-            )
-        }
+            shape = itemShape(1, itemCount),
+            container = itemContainer(),
+            content = cs.onSurface,
+            enabled = customFontEnabled,
+            onClick = {
+                fontPickerLauncher.launch(
+                    arrayOf(
+                        "font/ttf",
+                        "font/otf",
+                        "application/x-font-ttf",
+                        "application/x-font-opentype",
+                        "application/octet-stream",
+                        "*/*",
+                    ),
+                )
+            },
+            badge = cs.primary,
+            badgeTint = cs.onPrimary,
+        )
         PrefItem(
             icon = Icons.Filled.Brush,
             title = stringResource(R.string.ui_icon_style),
             subtitle = stringResource(settings.iconStyle.labelRes),
-            shape = itemShape(1 + fontExtra, itemCount),
+            shape = itemShape(2, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             onClick = { showIconStyleDialog = true },
@@ -451,7 +453,7 @@ internal fun IconsAndFontGroup(initiallyExpanded: Boolean = false) {
             icon = Icons.Filled.Category,
             title = stringResource(R.string.ui_icon_shape),
             subtitle = stringResource(settings.iconShape.labelRes),
-            shape = itemShape(2 + fontExtra, itemCount),
+            shape = itemShape(3, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             onClick = { showIconShapeSheet = true },
@@ -463,7 +465,7 @@ internal fun IconsAndFontGroup(initiallyExpanded: Boolean = false) {
             icon = Icons.AutoMirrored.Filled.ArrowForward,
             title = stringResource(R.string.ui_arrow_icon),
             subtitle = stringResource(settings.arrowIconStyle.labelRes),
-            shape = itemShape(3 + fontExtra, itemCount),
+            shape = itemShape(4, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             onClick = { showArrowIconSheet = true },
@@ -480,7 +482,7 @@ internal fun IconsAndFontGroup(initiallyExpanded: Boolean = false) {
                 } else {
                     stringResource(R.string.ui_arrow_shape_enable_icon)
                 },
-            shape = itemShape(4 + fontExtra, itemCount),
+            shape = itemShape(5, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             enabled = arrowShapeEnabled,
@@ -559,9 +561,8 @@ internal fun LayoutDisplayGroup(initiallyExpanded: Boolean = false) {
     var showBarEffectDialog by rememberSaveable { mutableStateOf(false) }
     var showNavBarStyleDialog by rememberSaveable { mutableStateOf(false) }
     val barEffectEnabled = settings.blur && BlurSupported
-    val addrExtra = if (alwaysShowAddress) 1 else 0
-    val trafficExtra = if (speedInterval != "0") 1 else 0
-    val itemCount = 6 + addrExtra + trafficExtra
+    val trafficEnabled = speedInterval != "0"
+    val itemCount = 8
 
     SettingGroup(
         icon = Icons.Filled.Dashboard,
@@ -631,33 +632,39 @@ internal fun LayoutDisplayGroup(initiallyExpanded: Boolean = false) {
             enabled = true,
             onChange = { prefStore.putBoolean(Key.ALWAYS_SHOW_ADDRESS, it) },
         )
-        if (alwaysShowAddress) {
-            SwitchItem(
-                icon = Icons.Filled.VisibilityOff,
-                title = stringResource(R.string.blurred_address),
-                subtitle = stringResource(R.string.blurred_address_summary),
-                shape = itemShape(5, itemCount),
-                checked = blurredAddress,
-                enabled = true,
-                onChange = { prefStore.putBoolean(Key.BLURRED_ADDRESS, it) },
-            )
-        }
-        if (speedInterval != "0") {
-            SwitchItem(
-                icon = Icons.Filled.BarChart,
-                title = stringResource(R.string.profile_traffic_statistics),
-                subtitle = stringResource(R.string.profile_traffic_statistics_summary),
-                shape = itemShape(5 + addrExtra, itemCount),
-                checked = profileTrafficStats,
-                enabled = true,
-                onChange = { prefStore.putBoolean(Key.PROFILE_TRAFFIC_STATISTICS, it) },
-            )
-        }
+        SwitchItem(
+            icon = Icons.Filled.VisibilityOff,
+            title = stringResource(R.string.blurred_address),
+            subtitle =
+                if (alwaysShowAddress) {
+                    stringResource(R.string.blurred_address_summary)
+                } else {
+                    stringResource(R.string.ui_blurred_address_enable_first)
+                },
+            shape = itemShape(5, itemCount),
+            checked = blurredAddress,
+            enabled = alwaysShowAddress,
+            onChange = { prefStore.putBoolean(Key.BLURRED_ADDRESS, it) },
+        )
+        SwitchItem(
+            icon = Icons.Filled.BarChart,
+            title = stringResource(R.string.profile_traffic_statistics),
+            subtitle =
+                if (trafficEnabled) {
+                    stringResource(R.string.profile_traffic_statistics_summary)
+                } else {
+                    stringResource(R.string.ui_profile_traffic_enable_speed_first)
+                },
+            shape = itemShape(6, itemCount),
+            checked = profileTrafficStats,
+            enabled = trafficEnabled,
+            onChange = { prefStore.putBoolean(Key.PROFILE_TRAFFIC_STATISTICS, it) },
+        )
         SwitchItem(
             icon = Icons.Filled.Notifications,
             title = stringResource(R.string.show_group_in_notification),
             subtitle = stringResource(R.string.show_group_in_notification_summary),
-            shape = itemShape(5 + addrExtra + trafficExtra, itemCount),
+            shape = itemShape(7, itemCount),
             checked = showGroupInNotification,
             enabled = true,
             onChange = { prefStore.putBoolean(Key.SHOW_GROUP_IN_NOTIFICATION, it) },
@@ -940,7 +947,7 @@ internal fun BackgroundGroup() {
     var showIntervalDialog by rememberSaveable { mutableStateOf(false) }
     val none = settings.backgroundType == BackgroundType.NONE
     val random = settings.backgroundType == BackgroundType.RANDOM
-    val count = if (random) 4 else 3
+    val count = 4
     val types = remember { BackgroundType.entries.filter { it !in BackgroundType.SEASONAL } }
 
     SettingGroup(
@@ -959,19 +966,23 @@ internal fun BackgroundGroup() {
             badgeTint = cs.onPrimary,
             onClick = { showPicker = true },
         )
-        if (random) {
-            PrefItem(
-                icon = Icons.Filled.Shuffle,
-                title = stringResource(R.string.ui_random_interval),
-                subtitle = stringResource(settings.randomInterval.labelRes),
-                shape = itemShape(1, count),
-                container = itemContainer(),
-                content = cs.onSurface,
-                badge = cs.primary,
-                badgeTint = cs.onPrimary,
-                onClick = { showIntervalDialog = true },
-            )
-        }
+        PrefItem(
+            icon = Icons.Filled.Shuffle,
+            title = stringResource(R.string.ui_random_interval),
+            subtitle =
+                if (random) {
+                    stringResource(settings.randomInterval.labelRes)
+                } else {
+                    stringResource(R.string.ui_random_interval_pick_random_first)
+                },
+            shape = itemShape(1, count),
+            container = itemContainer(),
+            content = cs.onSurface,
+            enabled = random,
+            badge = cs.primary,
+            badgeTint = cs.onPrimary,
+            onClick = { showIntervalDialog = true },
+        )
         SwitchItem(
             icon = Icons.Filled.Layers,
             title = stringResource(R.string.ui_background_parallax),

@@ -1624,4 +1624,9 @@
     <string name="ui_group_icons_font">Ikon &amp; huruf</string>
     <string name="ui_group_layout">Tata letak &amp; tampilan</string>
     <string name="ui_group_general">Bahasa &amp; umpan balik</string>
+    <string name="ui_animation_duration_enable_first">Aktifkan animasi perubahan warna dulu</string>
+    <string name="ui_custom_font_select_first">Pilih gaya huruf Kustom dulu</string>
+    <string name="ui_blurred_address_enable_first">Aktifkan selalu tampilkan alamat dulu</string>
+    <string name="ui_profile_traffic_enable_speed_first">Aktifkan interval kecepatan di Pengaturan dulu</string>
+    <string name="ui_random_interval_pick_random_first">Pilih latar belakang Acak dulu</string>
 </resources>
