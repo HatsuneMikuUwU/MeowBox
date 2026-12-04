@@ -21,10 +21,9 @@ private const val SAMPLE_EDGE = 128
 suspend fun decodeImageBitmap(
     context: Context,
     uri: Uri,
-): ImageBitmap? =
-    withContext(Dispatchers.IO) {
-        decodeSampled(context, uri)?.asImageBitmap()
-    }
+): ImageBitmap? = withContext(Dispatchers.IO) {
+    decodeSampled(context, uri)?.asImageBitmap()
+}
 
 private fun decodeSampled(
     context: Context,

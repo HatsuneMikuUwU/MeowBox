@@ -6,63 +6,62 @@ import android.content.Intent
 import android.os.Bundle
 import android.provider.Settings
 import android.widget.Toast
-import io.nekohasekai.sagernet.ui.ThemedActivity
 import io.nekohasekai.sagernet.R
+import io.nekohasekai.sagernet.ui.ThemedActivity
 
 class CellularNetworkActivity : ThemedActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setComposeContent {
-                CellularNetworkScreen(
-                    onClose = ::finish,
-                    onRadioInfoModern = {
-                        openFirstAvailable(
-                            componentIntent(
-                                "com.android.phone",
-                                "com.android.phone.settings.RadioInfo",
-                            ),
-                        )
-                    },
-                    onRadioInfoLegacy = {
-                        openFirstAvailable(
-                            componentIntent(
-                                "com.android.settings",
-                                "com.android.settings.RadioInfo",
-                            ),
-                            componentIntent(
-                                "com.android.settings",
-                                "com.android.settings.Settings\$RadioInfoActivity",
-                            ),
-                        )
-                    },
-                    onTestingMenu = {
-                        openFirstAvailable(
-                            componentIntent(
-                                "com.android.settings",
-                                "com.android.settings.TestingSettings",
-                            ),
-                            componentIntent(
-                                "com.android.settings",
-                                "com.android.settings.Settings\$TestingSettingsActivity",
-                            ),
-                        )
-                    },
-                    onStandardSettings = {
-                        openFirstAvailable(
-                            Intent(Settings.ACTION_NETWORK_OPERATOR_SETTINGS),
-                            Intent(Settings.ACTION_DATA_ROAMING_SETTINGS),
-                            Intent(Settings.ACTION_WIRELESS_SETTINGS),
-                        )
-                    },
-                )
+            CellularNetworkScreen(
+                onClose = ::finish,
+                onRadioInfoModern = {
+                    openFirstAvailable(
+                        componentIntent(
+                            "com.android.phone",
+                            "com.android.phone.settings.RadioInfo",
+                        ),
+                    )
+                },
+                onRadioInfoLegacy = {
+                    openFirstAvailable(
+                        componentIntent(
+                            "com.android.settings",
+                            "com.android.settings.RadioInfo",
+                        ),
+                        componentIntent(
+                            "com.android.settings",
+                            "com.android.settings.Settings\$RadioInfoActivity",
+                        ),
+                    )
+                },
+                onTestingMenu = {
+                    openFirstAvailable(
+                        componentIntent(
+                            "com.android.settings",
+                            "com.android.settings.TestingSettings",
+                        ),
+                        componentIntent(
+                            "com.android.settings",
+                            "com.android.settings.Settings\$TestingSettingsActivity",
+                        ),
+                    )
+                },
+                onStandardSettings = {
+                    openFirstAvailable(
+                        Intent(Settings.ACTION_NETWORK_OPERATOR_SETTINGS),
+                        Intent(Settings.ACTION_DATA_ROAMING_SETTINGS),
+                        Intent(Settings.ACTION_WIRELESS_SETTINGS),
+                    )
+                },
+            )
         }
     }
 
-    private fun componentIntent(packageName: String, className: String) =
-        Intent(Intent.ACTION_MAIN).apply {
-            component = ComponentName(packageName, className)
-        }
+    private fun componentIntent(packageName: String, className: String) = Intent(Intent.ACTION_MAIN).apply {
+        component = ComponentName(packageName, className)
+    }
 
     private fun openFirstAvailable(vararg intents: Intent) {
         for (intent in intents) {

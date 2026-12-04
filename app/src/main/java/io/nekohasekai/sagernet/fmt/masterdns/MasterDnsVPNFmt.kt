@@ -1,12 +1,11 @@
 package io.nekohasekai.sagernet.fmt.masterdns
 
-
 import android.util.Base64
 import io.nekohasekai.sagernet.SagerNet
 import io.nekohasekai.sagernet.database.DataStore
+import java.io.File
 import moe.matsuri.nb4a.SingBoxOptions
 import org.json.JSONObject
-import java.io.File
 
 private const val StormDnsSchema = "stormdns"
 private const val StormDnsProfileType = "whitedns.profile"
@@ -99,16 +98,14 @@ ARQ_DATA_NACK_REPEAT_SECONDS = $arqDataNackRepeatSeconds
 ARQ_TERMINAL_DRAIN_TIMEOUT_SECONDS = $arqTerminalDrainTimeoutSeconds
 ARQ_TERMINAL_ACK_WAIT_TIMEOUT_SECONDS = $arqTerminalAckWaitTimeoutSeconds
 LOG_LEVEL = ${q(masterDnsLogLevel)}
-""".trimIndent()
+    """.trimIndent()
 }
 
-private fun MasterDnsVPNBean.resolverList(): List<String> {
-    return resolvers.lineSequence()
-        .flatMap { it.splitToSequence(',') }
-        .map { it.trim() }
-        .filter { it.isNotEmpty() }
-        .toList()
-}
+private fun MasterDnsVPNBean.resolverList(): List<String> = resolvers.lineSequence()
+    .flatMap { it.splitToSequence(',') }
+    .map { it.trim() }
+    .filter { it.isNotEmpty() }
+    .toList()
 
 fun buildSingBoxOutboundMasterDnsVPNBean(bean: MasterDnsVPNBean, profileId: Long): SingBoxOptions.Outbound_MasterDnsVPNOptions {
     val profileDir = File(masterDnsVPNProfileCacheRoot(), profileId.toString()).also { it.mkdirs() }
@@ -120,9 +117,7 @@ fun buildSingBoxOutboundMasterDnsVPNBean(bean: MasterDnsVPNBean, profileId: Long
     }
 }
 
-fun masterDnsVPNProfileCacheRoot(): File {
-    return File(SagerNet.application.cacheDir, "masterdnsvpn_profiles")
-}
+fun masterDnsVPNProfileCacheRoot(): File = File(SagerNet.application.cacheDir, "masterdnsvpn_profiles")
 
 fun deleteMasterDnsVPNProfileCache(profileId: Long) {
     File(masterDnsVPNProfileCacheRoot(), profileId.toString()).deleteRecursively()
@@ -147,7 +142,7 @@ fun MasterDnsVPNBean.toUri(): String {
             JSONObject()
                 .put("domain", domain)
                 .put("encryption_key", key)
-                .put("encryption_method", (dataEncryptionMethod ?: 1).coerceIn(0, 5))
+                .put("encryption_method", (dataEncryptionMethod ?: 1).coerceIn(0, 5)),
         )
 
     resolvers.orEmpty().trim().takeIf { it.isNotEmpty() }?.let {
@@ -254,12 +249,10 @@ fun parseStormDns(url: String): MasterDnsVPNBean {
     }
 }
 
-private fun encodeStormDnsPayload(root: JSONObject): String {
-    return Base64.encodeToString(
-        root.toString().toByteArray(Charsets.UTF_8),
-        Base64.URL_SAFE or Base64.NO_PADDING or Base64.NO_WRAP
-    )
-}
+private fun encodeStormDnsPayload(root: JSONObject): String = Base64.encodeToString(
+    root.toString().toByteArray(Charsets.UTF_8),
+    Base64.URL_SAFE or Base64.NO_PADDING or Base64.NO_WRAP,
+)
 
 private fun decodeStormDnsPayload(raw: String): JSONObject {
     val link = raw.trim()
@@ -293,14 +286,10 @@ private fun JSONObject.optionalString(name: String): String? {
     return opt(name)?.toString()
 }
 
-private fun JSONObject.mustGetString(name: String): String {
-    return optionalString(name)?.takeIf(String::isNotBlank)
-        ?: throw IllegalArgumentException("$name is not defined")
-}
+private fun JSONObject.mustGetString(name: String): String = optionalString(name)?.takeIf(String::isNotBlank)
+    ?: throw IllegalArgumentException("$name is not defined")
 
-private fun JSONObject.getStringOrDefault(name: String, defaultValue: String): String {
-    return optionalString(name)?.takeIf(String::isNotBlank) ?: defaultValue
-}
+private fun JSONObject.getStringOrDefault(name: String, defaultValue: String): String = optionalString(name)?.takeIf(String::isNotBlank) ?: defaultValue
 
 private fun JSONObject.optionalInt(name: String): Int? {
     if (!has(name) || isNull(name)) return null
@@ -312,9 +301,7 @@ private fun JSONObject.optionalInt(name: String): Int? {
     }
 }
 
-private fun JSONObject.mustGetInt(name: String): Int {
-    return optionalInt(name) ?: throw IllegalArgumentException("$name is not defined")
-}
+private fun JSONObject.mustGetInt(name: String): Int = optionalInt(name) ?: throw IllegalArgumentException("$name is not defined")
 
 private fun JSONObject.optionalBoolean(name: String): Boolean? {
     if (!has(name) || isNull(name)) return null

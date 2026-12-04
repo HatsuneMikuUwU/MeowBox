@@ -82,25 +82,25 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.SagerNet
 import io.nekohasekai.sagernet.ktx.launchCustomTab
 import io.nekohasekai.sagernet.plugin.PluginManager.loadString
 import io.nekohasekai.sagernet.ui.components.AppMotion
 import io.nekohasekai.sagernet.ui.components.RotatingCookieFrame
+import io.nekohasekai.sagernet.ui.components.hapticClick
 import io.nekohasekai.sagernet.ui.components.navigation.BlurContentBox
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingTopBar
-import io.nekohasekai.sagernet.ui.components.navigation.LocalTopInset
 import io.nekohasekai.sagernet.ui.components.navigation.LocalBottomInset
+import io.nekohasekai.sagernet.ui.components.navigation.LocalTopInset
 import io.nekohasekai.sagernet.ui.components.navigation.blurBackdropSource
 import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
-import io.nekohasekai.sagernet.ui.components.hapticClick
 import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
 import io.nekohasekai.sagernet.utils.PackageCache
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import libcore.Libcore
 import moe.matsuri.nb4a.plugin.Plugins
-import io.nekohasekai.sagernet.R
 
 private const val REPO_URL = "https://github.com/HatsuneMikuUwU/MeowBox"
 private const val UPSTREAM_URL = "https://github.com/MatsuriDayo/NekoBoxForAndroid"
@@ -159,8 +159,6 @@ fun AboutScreen(
                 .getOrDefault("")
         }
     }
-
-
 
     val links = buildList {
         add(
@@ -273,7 +271,6 @@ fun AboutScreen(
         }
     }
 }
-
 
 @Composable
 private fun AboutHero() {

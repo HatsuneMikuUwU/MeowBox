@@ -1,16 +1,15 @@
 package moe.matsuri.nb4a.proxy.shadowtls
 
-import io.nekohasekai.sagernet.ui.components.preferences.ComposePreferenceStore
+import android.os.Bundle
 import io.nekohasekai.sagernet.Key
+import io.nekohasekai.sagernet.R
+import io.nekohasekai.sagernet.ui.components.preferences.ComposePreferenceStore
 import io.nekohasekai.sagernet.ui.components.preferences.PrefSectionSpec
 import io.nekohasekai.sagernet.ui.components.preferences.ProtocolPreferenceSchemas
-
-import android.os.Bundle
 import io.nekohasekai.sagernet.ui.profile.ProfileSettingsActivity
 import moe.matsuri.nb4a.proxy.PreferenceBinding
 import moe.matsuri.nb4a.proxy.PreferenceBindingManager
 import moe.matsuri.nb4a.proxy.Type
-import io.nekohasekai.sagernet.R
 
 class ShadowTLSSettingsActivity : ProfileSettingsActivity<ShadowTLSBean>() {
 
@@ -30,7 +29,6 @@ class ShadowTLSSettingsActivity : ProfileSettingsActivity<ShadowTLSBean>() {
 
     override fun ShadowTLSBean.init() {
         pbm.writeToCacheAll(this)
-
     }
 
     override fun ShadowTLSBean.serialize() {

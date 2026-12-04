@@ -57,6 +57,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastCoerceIn
 import androidx.compose.ui.util.fastRoundToInt
 import androidx.compose.ui.util.lerp
+import io.nekohasekai.sagernet.ui.components.AppMotion
+import io.nekohasekai.sagernet.ui.components.rememberHapticAction
 import io.nekohasekai.sagernet.ui.liquid.DampedDragAnimation
 import io.nekohasekai.sagernet.ui.liquid.InnerShadow
 import io.nekohasekai.sagernet.ui.liquid.InteractiveHighlight
@@ -66,6 +68,8 @@ import io.nekohasekai.sagernet.ui.liquid.lens
 import io.nekohasekai.sagernet.ui.liquid.rememberCombinedBackdrop
 import io.nekohasekai.sagernet.ui.liquid.rememberGravityRotatedHighlight
 import io.nekohasekai.sagernet.ui.liquid.vibrancy
+import kotlin.math.abs
+import kotlin.math.sign
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.blur.Backdrop
@@ -73,10 +77,6 @@ import top.yukonga.miuix.kmp.blur.blur
 import top.yukonga.miuix.kmp.blur.drawBackdrop
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
-import kotlin.math.abs
-import kotlin.math.sign
-import io.nekohasekai.sagernet.ui.components.AppMotion
-import io.nekohasekai.sagernet.ui.components.rememberHapticAction
 
 private val LocalTabScale = staticCompositionLocalOf { { 1f } }
 
@@ -110,7 +110,6 @@ fun <T> LiquidFloatingTabBar(
 
     var tabWidthPx by remember { mutableFloatStateOf(0f) }
     var totalWidthPx by remember { mutableFloatStateOf(0f) }
-
 
     val offsetAnimation = remember { Animatable(0f) }
     val rubberBandPx = with(density) { 4.dp.toPx() }

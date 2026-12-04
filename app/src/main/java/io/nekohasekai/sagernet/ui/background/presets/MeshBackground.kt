@@ -11,13 +11,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.LocalContext
+import io.nekohasekai.sagernet.ui.background.rememberAnimatedTime
+import io.nekohasekai.sagernet.ui.background.rememberParallaxState
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlin.random.Random
-import io.nekohasekai.sagernet.ui.background.rememberAnimatedTime
-import io.nekohasekai.sagernet.ui.background.rememberParallaxState
 
 @Composable
 fun MeshBackground(

@@ -9,7 +9,8 @@ import (
 	"strings"
 
 	"github.com/sagernet/sing/common"
-	E "github.com/sagernet/sing/common/exceptions")
+	E "github.com/sagernet/sing/common/exceptions"
+)
 
 func UntarGz(archive string, path string) (err error) {
 	file, err := os.Open(archive)

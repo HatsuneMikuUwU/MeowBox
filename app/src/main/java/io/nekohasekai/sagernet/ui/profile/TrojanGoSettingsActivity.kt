@@ -1,14 +1,13 @@
 package io.nekohasekai.sagernet.ui.profile
-import io.nekohasekai.sagernet.ui.components.preferences.PrefSectionSpec
-import io.nekohasekai.sagernet.ui.components.preferences.ProtocolPreferenceSchemas
-import io.nekohasekai.sagernet.ui.components.preferences.ComposePreferenceStore
-
 import android.os.Bundle
 import io.nekohasekai.sagernet.Key
+import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.fmt.trojan_go.TrojanGoBean
 import io.nekohasekai.sagernet.ktx.app
-import io.nekohasekai.sagernet.R
+import io.nekohasekai.sagernet.ui.components.preferences.ComposePreferenceStore
+import io.nekohasekai.sagernet.ui.components.preferences.PrefSectionSpec
+import io.nekohasekai.sagernet.ui.components.preferences.ProtocolPreferenceSchemas
 
 class TrojanGoSettingsActivity : ProfileSettingsActivity<TrojanGoBean>() {
 
@@ -47,13 +46,12 @@ class TrojanGoSettingsActivity : ProfileSettingsActivity<TrojanGoBean>() {
             "ss" -> {
                 "ss;" + DataStore.serverMethod + ":" + DataStore.serverPassword1
             }
+
             else -> {
                 security
             }
         }
     }
-
-
 
     val trojanGoMethods = app.resources.getStringArray(R.array.trojan_go_methods)
     val trojanGoNetworks = app.resources.getStringArray(R.array.trojan_go_networks_value)

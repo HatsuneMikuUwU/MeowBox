@@ -6,12 +6,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.nekohasekai.sagernet.R
+import io.nekohasekai.sagernet.ui.background.BackgroundType
+import io.nekohasekai.sagernet.ui.background.SeasonalEvent
 import io.nekohasekai.sagernet.ui.theme.Appearance
 import java.util.TimeZone
 import kotlin.random.Random
-import io.nekohasekai.sagernet.ui.background.BackgroundType
-import io.nekohasekai.sagernet.ui.background.SeasonalEvent
-import io.nekohasekai.sagernet.R
 
 enum class RandomInterval(
     @StringRes val labelRes: Int,
@@ -28,18 +28,19 @@ object RandomBackground {
         interval: RandomInterval,
         pool: List<BackgroundType>,
         previousLaunch: BackgroundType?,
-    ): BackgroundType =
-        when (interval) {
-            RandomInterval.ON_LAUNCH ->
-                launchPick?.takeIf { it in pool }
-                    ?: pool
-                        .filter { it != previousLaunch }
-                        .ifEmpty { pool }
-                        .random()
-                        .also { launchPick = it }
-            RandomInterval.DAILY -> periodPick(epochDay(), pool)
-            RandomInterval.EVERY_3_DAYS -> periodPick(epochDay() / 3, pool)
-        }
+    ): BackgroundType = when (interval) {
+        RandomInterval.ON_LAUNCH ->
+            launchPick?.takeIf { it in pool }
+                ?: pool
+                    .filter { it != previousLaunch }
+                    .ifEmpty { pool }
+                    .random()
+                    .also { launchPick = it }
+
+        RandomInterval.DAILY -> periodPick(epochDay(), pool)
+
+        RandomInterval.EVERY_3_DAYS -> periodPick(epochDay() / 3, pool)
+    }
 
     private fun epochDay(): Long {
         val now = System.currentTimeMillis()

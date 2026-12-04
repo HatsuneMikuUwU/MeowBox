@@ -9,7 +9,11 @@ import android.os.RemoteException
 import androidx.core.content.ContextCompat
 import com.topjohnwu.superuser.Shell
 import com.topjohnwu.superuser.ipc.RootService
+import io.nekohasekai.sagernet.BuildConfig
 import io.nekohasekai.sagernet.SagerNet
+import java.io.IOException
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -18,10 +22,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
-import java.io.IOException
-import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
-import io.nekohasekai.sagernet.BuildConfig
 
 object RootClient {
     init {
@@ -66,57 +66,57 @@ object RootClient {
         return withTimeout(15_000L) {
             withContext(Dispatchers.Main) {
                 suspendCancellableCoroutine { continuation ->
-                val conn = object : ServiceConnection {
-                    override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
-                        val svc = IRootService.Stub.asInterface(binder)
-                        service = svc
-                        connection = this
-                        _serviceConnected.value = true
-                        if (continuation.isActive) {
-                            continuation.resume(svc)
-                        }
-                    }
-
-                    override fun onServiceDisconnected(name: ComponentName?) {
-                        service = null
-                        connection = null
-                        _serviceConnected.value = false
-                    }
-                }
-
-                val app = SagerNet.application
-                val intent = Intent(app, RootServer::class.java)
-                val task = RootService.bindOrTask(
-                    intent,
-                    ContextCompat.getMainExecutor(app),
-                    conn,
-                )
-
-                if (task == null) {
-                    // Already connected, onServiceConnected will fire
-                } else {
-                    Shell.EXECUTOR.execute {
-                        try {
-                            val shell = Shell.getShell()
-                            if (shell.isRoot) {
-                                shell.execTask(task)
-                            } else if (continuation.isActive) {
-                                continuation.resumeWithException(
-                                    IOException("permission denied"),
-                                )
-                            }
-                        } catch (e: Exception) {
+                    val conn = object : ServiceConnection {
+                        override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
+                            val svc = IRootService.Stub.asInterface(binder)
+                            service = svc
+                            connection = this
+                            _serviceConnected.value = true
                             if (continuation.isActive) {
-                                continuation.resumeWithException(e)
+                                continuation.resume(svc)
+                            }
+                        }
+
+                        override fun onServiceDisconnected(name: ComponentName?) {
+                            service = null
+                            connection = null
+                            _serviceConnected.value = false
+                        }
+                    }
+
+                    val app = SagerNet.application
+                    val intent = Intent(app, RootServer::class.java)
+                    val task = RootService.bindOrTask(
+                        intent,
+                        ContextCompat.getMainExecutor(app),
+                        conn,
+                    )
+
+                    if (task == null) {
+                        // Already connected, onServiceConnected will fire
+                    } else {
+                        Shell.EXECUTOR.execute {
+                            try {
+                                val shell = Shell.getShell()
+                                if (shell.isRoot) {
+                                    shell.execTask(task)
+                                } else if (continuation.isActive) {
+                                    continuation.resumeWithException(
+                                        IOException("permission denied"),
+                                    )
+                                }
+                            } catch (e: Exception) {
+                                if (continuation.isActive) {
+                                    continuation.resumeWithException(e)
+                                }
                             }
                         }
                     }
-                }
 
-                continuation.invokeOnCancellation {
-                    RootService.unbind(conn)
+                    continuation.invokeOnCancellation {
+                        RootService.unbind(conn)
+                    }
                 }
-            }
             }
         }
     }
@@ -142,10 +142,9 @@ object RootClient {
         }
     }
 
-    private fun RemoteException.rethrowAsRuntime(): RuntimeException =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            rethrowFromSystemServer()
-        } else {
-            RuntimeException(this)
-        }
+    private fun RemoteException.rethrowAsRuntime(): RuntimeException = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        rethrowFromSystemServer()
+    } else {
+        RuntimeException(this)
+    }
 }

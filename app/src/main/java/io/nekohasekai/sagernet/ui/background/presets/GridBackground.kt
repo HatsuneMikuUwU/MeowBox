@@ -7,13 +7,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalContext
+import io.nekohasekai.sagernet.ui.background.rememberAnimatedTime
+import io.nekohasekai.sagernet.ui.background.rememberParallaxState
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.math.sqrt
-import io.nekohasekai.sagernet.ui.background.rememberAnimatedTime
-import io.nekohasekai.sagernet.ui.background.rememberParallaxState
 
 @Composable
 fun GridBackground(
@@ -63,7 +63,7 @@ fun GridBackground(
                     0.5f * (
                         sin(t * twoPi / 3800f - distA / density * 0.036f) +
                             sin(t * twoPi / 4300f - distB / density * 0.036f + 1.7f)
-                    )
+                        )
 
                 val radius = ((1.7f + wave * 0.85f) * density).coerceAtLeast(0.27f * density)
                 val edgeDim = (1f - dist / maxDist).coerceIn(0.55f, 1f)

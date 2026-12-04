@@ -42,7 +42,7 @@ fun CustomPluginBean.sanitizedConfigFileName(port: Int): String {
         }
     }
     if (cleaned.isEmpty() || cleaned == "." || cleaned == "..") {
-        return "custom_${port}.json"
+        return "custom_$port.json"
     }
     return "custom_${port}_$cleaned"
 }
@@ -68,10 +68,12 @@ fun parseCommandArgs(raw: String): List<String> {
                     state = ArgTokenizerState.SINGLE_QUOTED
                     hasToken = true
                 }
+
                 char == '"' -> {
                     state = ArgTokenizerState.DOUBLE_QUOTED
                     hasToken = true
                 }
+
                 char == '\\' -> {
                     if (i + 1 < raw.length) {
                         i++
@@ -81,6 +83,7 @@ fun parseCommandArgs(raw: String): List<String> {
                     }
                     hasToken = true
                 }
+
                 char.isWhitespace() -> {
                     if (hasToken) {
                         result.add(current.toString())
@@ -88,11 +91,13 @@ fun parseCommandArgs(raw: String): List<String> {
                         hasToken = false
                     }
                 }
+
                 else -> {
                     current.append(char)
                     hasToken = true
                 }
             }
+
             ArgTokenizerState.SINGLE_QUOTED -> {
                 if (char == '\'') {
                     state = ArgTokenizerState.NORMAL
@@ -100,8 +105,10 @@ fun parseCommandArgs(raw: String): List<String> {
                     current.append(char)
                 }
             }
+
             ArgTokenizerState.DOUBLE_QUOTED -> when (char) {
                 '"' -> state = ArgTokenizerState.NORMAL
+
                 '\\' -> {
                     if (i + 1 < raw.length && (raw[i + 1] == '"' || raw[i + 1] == '\\')) {
                         i++
@@ -110,6 +117,7 @@ fun parseCommandArgs(raw: String): List<String> {
                         current.append('\\')
                     }
                 }
+
                 else -> current.append(char)
             }
         }
@@ -165,9 +173,7 @@ fun expandPlaceholders(template: String, values: Map<String, String>): String {
     return result.toString()
 }
 
-private fun escapeJsonStringContent(raw: String): String {
-    return JSONObject.quote(raw).removeSurrounding("\"")
-}
+private fun escapeJsonStringContent(raw: String): String = JSONObject.quote(raw).removeSurrounding("\"")
 
 private fun logLevelName(level: Int): String = io.nekohasekai.sagernet.logLevelString(level)
 
@@ -221,13 +227,11 @@ fun CustomPluginBean.renderEnvironment(context: CustomPluginRenderContext): Map<
 fun CustomPluginBean.buildCustomPluginConfig(
     port: Int,
     cacheDir: String = "",
-): String {
-    return renderConfig(
-        CustomPluginRenderContext(
-            port = port,
-            shouldProtect = supportProtect == true,
-            logLevel = DataStore.logLevel,
-            cacheDir = cacheDir,
-        )
-    )
-}
+): String = renderConfig(
+    CustomPluginRenderContext(
+        port = port,
+        shouldProtect = supportProtect == true,
+        logLevel = DataStore.logLevel,
+        cacheDir = cacheDir,
+    ),
+)

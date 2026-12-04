@@ -12,15 +12,15 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
-import kotlinx.coroutines.delay
+import io.nekohasekai.sagernet.ui.background.BackgroundStepEffect
+import io.nekohasekai.sagernet.ui.background.isDarkTheme
+import io.nekohasekai.sagernet.ui.background.rememberParallaxState
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlin.random.Random
 import kotlin.time.Duration.Companion.milliseconds
-import io.nekohasekai.sagernet.ui.background.BackgroundStepEffect
-import io.nekohasekai.sagernet.ui.background.isDarkTheme
-import io.nekohasekai.sagernet.ui.background.rememberParallaxState
+import kotlinx.coroutines.delay
 
 @Composable
 fun SpaceBackground(
@@ -216,42 +216,41 @@ fun SpaceBackground(
     }
 }
 
-private fun generateStarPool(): List<StarData> =
-    List(300) { index ->
-        val depthLayer = index / 300f
-        var x: Float
-        var y: Float
-        var distance: Float
-        do {
-            val angle = (index * 137.5f) % 360f
-            distance = sqrt(Random.nextFloat()) * 1.5f
-            val angleRad = angle * (Math.PI / 180f).toFloat()
-            x = cos(angleRad) * distance
-            y = sin(angleRad) * distance
-        } while (distance < 0.15f)
+private fun generateStarPool(): List<StarData> = List(300) { index ->
+    val depthLayer = index / 300f
+    var x: Float
+    var y: Float
+    var distance: Float
+    do {
+        val angle = (index * 137.5f) % 360f
+        distance = sqrt(Random.nextFloat()) * 1.5f
+        val angleRad = angle * (Math.PI / 180f).toFloat()
+        x = cos(angleRad) * distance
+        y = sin(angleRad) * distance
+    } while (distance < 0.15f)
 
-        StarData(
-            x = x,
-            y = y,
-            size = 2f + Random.nextFloat() * 3.5f,
-            baseAlpha = 0.6f + Random.nextFloat() * 0.4f,
-            tint = Random.nextFloat().let {
-                if (it < 0.7f) {
-                    0
-                } else if (it < 0.88f) {
-                    1
-                } else {
-                    2
-                }
-            },
-            twinkleRate = 0.5f + Random.nextFloat(),
-            twinklePhase = Random.nextFloat() * 6.2832f,
-            depth = depthLayer,
-            speed = 0.3f + depthLayer * 2.2f,
-            initialOffset = Random.nextFloat(),
-            lastRegen = -1,
-        )
-    }
+    StarData(
+        x = x,
+        y = y,
+        size = 2f + Random.nextFloat() * 3.5f,
+        baseAlpha = 0.6f + Random.nextFloat() * 0.4f,
+        tint = Random.nextFloat().let {
+            if (it < 0.7f) {
+                0
+            } else if (it < 0.88f) {
+                1
+            } else {
+                2
+            }
+        },
+        twinkleRate = 0.5f + Random.nextFloat(),
+        twinklePhase = Random.nextFloat() * 6.2832f,
+        depth = depthLayer,
+        speed = 0.3f + depthLayer * 2.2f,
+        initialOffset = Random.nextFloat(),
+        lastRegen = -1,
+    )
+}
 
 private data class StarData(
     val x: Float,

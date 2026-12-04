@@ -2,10 +2,6 @@
 
 package io.nekohasekai.sagernet.ui.components.preferences
 
-import androidx.compose.material.icons.rounded.Checklist
-import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.Public
-import androidx.compose.material.icons.rounded.Tune
 import androidx.annotation.ArrayRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
@@ -27,18 +23,22 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Checklist
 import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Public
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialShapes
-import androidx.compose.material3.toShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Stable
@@ -59,10 +59,11 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import io.nekohasekai.sagernet.database.preference.PreferenceDataStore
 import io.nekohasekai.sagernet.Key
+import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.database.preference.OnPreferenceDataStoreChangeListener
+import io.nekohasekai.sagernet.database.preference.PreferenceDataStore
 import io.nekohasekai.sagernet.database.preference.RoomPreferenceDataStore
 import io.nekohasekai.sagernet.ui.components.ExpressiveGroupPosition
 import io.nekohasekai.sagernet.ui.components.ExpressiveGroupedContainer
@@ -77,7 +78,6 @@ import io.nekohasekai.sagernet.ui.components.dialogs.DialogConfirmButton
 import io.nekohasekai.sagernet.ui.components.dialogs.DialogOptionRow
 import io.nekohasekai.sagernet.ui.components.hapticBooleanChange
 import io.nekohasekai.sagernet.ui.components.hapticClick
-import io.nekohasekai.sagernet.R
 
 /**
  * Reactive state bridge between RoomPreferenceDataStore and Jetpack Compose.
@@ -205,7 +205,9 @@ fun PrefSwitchRow(
         position = position,
         onClick = if (enabled) {
             { onCheckedChange(!checked) }
-        } else null,
+        } else {
+            null
+        },
     ) {
         Row(
             modifier = Modifier
@@ -407,7 +409,7 @@ fun StoreEditTextPref(
                                 isNumber -> KeyboardType.Number
                                 isPassword -> KeyboardType.Password
                                 else -> KeyboardType.Text
-                            }
+                            },
                         ),
                         visualTransformation = if (isPassword && !passwordVisible) {
                             PasswordVisualTransformation()
@@ -423,7 +425,9 @@ fun StoreEditTextPref(
                                     )
                                 }
                             }
-                        } else null,
+                        } else {
+                            null
+                        },
                     )
                 }
             },
@@ -618,7 +622,6 @@ fun StoreMultiSelectPref(
         )
     }
 }
-
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

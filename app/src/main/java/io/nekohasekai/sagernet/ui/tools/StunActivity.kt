@@ -6,9 +6,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.ui.ThemedActivity
-import io.nekohasekai.sagernet.R
 
 class StunActivity : ThemedActivity() {
     private val viewModel: StunTestViewModel by viewModels()
@@ -22,26 +22,26 @@ class StunActivity : ThemedActivity() {
         selectedPreset = StunPreset.fromValue(DataStore.stunTestPreset)
         customServers = DataStore.stunTestCustomServers
         setComposeContent {
-                val state = viewModel.uiState.collectAsStateWithLifecycle().value
-                StunScreen(
-                    selectedPreset = selectedPreset,
-                    customServers = customServers,
-                    customServersError = customServersError,
-                    isRunning = state.isRunning,
-                    progressText = progressText(state),
-                    result = resultPresentation(state),
-                    detailsExpanded = detailsExpanded,
-                    onClose = ::finish,
-                    onPresetSelected = ::selectPreset,
-                    onCustomServersChanged = {
-                        customServers = it
-                        customServersError = null
-                    },
-                    onAction = {
-                        if (state.isRunning) viewModel.cancel() else startTest()
-                    },
-                    onToggleDetails = { detailsExpanded = !detailsExpanded },
-                )
+            val state = viewModel.uiState.collectAsStateWithLifecycle().value
+            StunScreen(
+                selectedPreset = selectedPreset,
+                customServers = customServers,
+                customServersError = customServersError,
+                isRunning = state.isRunning,
+                progressText = progressText(state),
+                result = resultPresentation(state),
+                detailsExpanded = detailsExpanded,
+                onClose = ::finish,
+                onPresetSelected = ::selectPreset,
+                onCustomServersChanged = {
+                    customServers = it
+                    customServersError = null
+                },
+                onAction = {
+                    if (state.isRunning) viewModel.cancel() else startTest()
+                },
+                onToggleDetails = { detailsExpanded = !detailsExpanded },
+            )
         }
     }
 
@@ -62,6 +62,7 @@ class StunActivity : ThemedActivity() {
                     DataStore.stunTestCustomServers = parsed.servers.joinToString("\n")
                     parsed.servers
                 }
+
                 is StunServerParseResult.Invalid -> {
                     customServersError = customServerError(parsed)
                     return
@@ -82,10 +83,13 @@ class StunActivity : ThemedActivity() {
 
     private fun customServerError(error: StunServerParseResult.Invalid): String = when (error.reason) {
         StunServerParseResult.Reason.EMPTY -> getString(R.string.stun_custom_error_empty)
+
         StunServerParseResult.Reason.FORMAT ->
             getString(R.string.stun_custom_error_format, error.line)
+
         StunServerParseResult.Reason.PORT ->
             getString(R.string.stun_custom_error_port, error.line)
+
         StunServerParseResult.Reason.TOO_MANY ->
             getString(R.string.stun_custom_error_too_many, StunServerListParser.MAX_SERVERS)
     }
@@ -193,23 +197,26 @@ class StunActivity : ThemedActivity() {
         return lines.joinToString("\n")
     }
 
-    private fun activeServerCount(): Int =
-        if (selectedPreset == StunPreset.CUSTOM) {
-            (StunServerListParser.parse(customServers)
-                as? StunServerParseResult.Valid)?.servers?.size ?: 0
-        } else {
-            selectedPreset.servers.size
-        }
+    private fun activeServerCount(): Int = if (selectedPreset == StunPreset.CUSTOM) {
+        (
+            StunServerListParser.parse(customServers)
+                as? StunServerParseResult.Valid
+            )?.servers?.size ?: 0
+    } else {
+        selectedPreset.servers.size
+    }
 
-    private fun formatEndpoint(address: String, port: Int): String =
-        if (address.contains(':')) "[$address]:$port" else "$address:$port"
+    private fun formatEndpoint(address: String, port: Int): String = if (address.contains(':')) "[$address]:$port" else "$address:$port"
 
     private fun behaviorLabel(value: Int): String = getString(
         when (value) {
             StunProtocolCodes.BEHAVIOR_ENDPOINT -> R.string.stun_behavior_endpoint
+
             StunProtocolCodes.BEHAVIOR_ADDRESS -> R.string.stun_behavior_address
+
             StunProtocolCodes.BEHAVIOR_ADDRESS_AND_PORT ->
                 R.string.stun_behavior_address_and_port
+
             else -> R.string.stun_value_unknown
         },
     )
@@ -217,13 +224,20 @@ class StunActivity : ThemedActivity() {
     private fun natLabel(value: Int): String = getString(
         when (value) {
             StunProtocolCodes.NAT_NONE -> R.string.stun_nat_open
+
             StunProtocolCodes.NAT_BLOCKED -> R.string.stun_nat_blocked
+
             StunProtocolCodes.NAT_FULL -> R.string.stun_nat_full
+
             StunProtocolCodes.NAT_SYMMETRIC -> R.string.stun_nat_symmetric
+
             StunProtocolCodes.NAT_RESTRICTED -> R.string.stun_nat_restricted
+
             StunProtocolCodes.NAT_PORT_RESTRICTED -> R.string.stun_nat_port_restricted
+
             StunProtocolCodes.NAT_SYMMETRIC_UDP_FIREWALL ->
                 R.string.stun_nat_symmetric_firewall
+
             else -> R.string.stun_value_unknown
         },
     )

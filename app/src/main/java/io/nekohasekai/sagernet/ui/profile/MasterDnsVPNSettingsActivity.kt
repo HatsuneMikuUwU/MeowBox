@@ -1,7 +1,5 @@
 package io.nekohasekai.sagernet.ui.profile
 
-import io.nekohasekai.sagernet.Key
-
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,18 +13,19 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import io.nekohasekai.sagernet.Key
+import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.fmt.masterdns.MasterDnsVPNBean
 import io.nekohasekai.sagernet.ktx.applyDefaultValues
 import io.nekohasekai.sagernet.ui.components.dialogs.AppDialog
-import io.nekohasekai.sagernet.ui.components.preferences.ComposePreferenceStore
 import io.nekohasekai.sagernet.ui.components.dialogs.DialogOptionRow
+import io.nekohasekai.sagernet.ui.components.preferences.ComposePreferenceStore
 import io.nekohasekai.sagernet.ui.components.preferences.PrefSectionSpec
 import io.nekohasekai.sagernet.ui.components.preferences.ProtocolPreferenceSchemas
 import moe.matsuri.nb4a.proxy.PreferenceBinding
 import moe.matsuri.nb4a.proxy.PreferenceBindingManager
 import moe.matsuri.nb4a.proxy.Type
-import io.nekohasekai.sagernet.R
 
 class MasterDnsVPNSettingsActivity : ProfileSettingsActivity<MasterDnsVPNBean>() {
 
@@ -36,10 +35,8 @@ class MasterDnsVPNSettingsActivity : ProfileSettingsActivity<MasterDnsVPNBean>()
     private val pbm = PreferenceBindingManager()
     private val additionalBindings = mutableListOf<PreferenceBinding>()
 
-    private fun bind(type: Int, fieldName: String, additional: Boolean = false): PreferenceBinding {
-        return pbm.add(PreferenceBinding(type, fieldName)).also {
-            if (additional) additionalBindings.add(it)
-        }
+    private fun bind(type: Int, fieldName: String, additional: Boolean = false): PreferenceBinding = pbm.add(PreferenceBinding(type, fieldName)).also {
+        if (additional) additionalBindings.add(it)
     }
 
     private val name = bind(Type.Text, Key.NAME)

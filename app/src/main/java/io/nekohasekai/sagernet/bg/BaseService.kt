@@ -1,32 +1,33 @@
 package io.nekohasekai.sagernet.bg
 
+import android.app.ActivityManager
 import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.PackageManager
 import android.os.*
-import android.app.ActivityManager
 import android.widget.Toast
+import androidx.core.content.ContextCompat
 import io.nekohasekai.sagernet.Action
 import io.nekohasekai.sagernet.BootReceiver
-import io.nekohasekai.sagernet.SagerNet
-import android.content.pm.PackageManager
-import androidx.core.content.ContextCompat
 import io.nekohasekai.sagernet.LocalNetworkPermission
+import io.nekohasekai.sagernet.R
+import io.nekohasekai.sagernet.SagerNet
+import io.nekohasekai.sagernet.aidl.ILogCallback
+import io.nekohasekai.sagernet.aidl.ISagerNetService
+import io.nekohasekai.sagernet.aidl.ISagerNetServiceCallback
 import io.nekohasekai.sagernet.aidl.SpeedTestData
-import io.nekohasekai.sagernet.utils.network.NetworkInterfacesPolicy
-import io.nekohasekai.sagernet.utils.network.NetworkSharingPolicy
-import io.nekohasekai.sagernet.utils.network.NetworkSharingPreferences
-import libcore.SpeedTestListener
-import libcore.SpeedTestSession
-import libcore.SpeedTestStatus
-import moe.matsuri.nb4a.proxy.config.ConfigBean
 import io.nekohasekai.sagernet.bg.proto.ProxyInstance
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.database.SagerDatabase
 import io.nekohasekai.sagernet.ktx.*
 import io.nekohasekai.sagernet.plugin.PluginManager
 import io.nekohasekai.sagernet.utils.network.DefaultNetworkListener
+import io.nekohasekai.sagernet.utils.network.NetworkInterfacesPolicy
+import io.nekohasekai.sagernet.utils.network.NetworkSharingPolicy
+import io.nekohasekai.sagernet.utils.network.NetworkSharingPreferences
+import java.net.UnknownHostException
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -34,13 +35,12 @@ import libcore.Libcore
 import libcore.LogBatch
 import libcore.LogStreamListener
 import libcore.LogStreamSubscription
+import libcore.SpeedTestListener
+import libcore.SpeedTestSession
+import libcore.SpeedTestStatus
 import moe.matsuri.nb4a.Protocols
+import moe.matsuri.nb4a.proxy.config.ConfigBean
 import moe.matsuri.nb4a.utils.Util
-import java.net.UnknownHostException
-import io.nekohasekai.sagernet.R
-import io.nekohasekai.sagernet.aidl.ILogCallback
-import io.nekohasekai.sagernet.aidl.ISagerNetService
-import io.nekohasekai.sagernet.aidl.ISagerNetServiceCallback
 
 class BaseService {
 
@@ -52,7 +52,11 @@ class BaseService {
         /**
          * Idle state is only used by UI and will never be returned by BaseService.
          */
-        Idle, Connecting(true, true, false), Connected(true, true, true), Stopping, Stopped,
+        Idle,
+        Connecting(true, true, false),
+        Connected(true, true, true),
+        Stopping,
+        Stopped,
     }
 
     interface ExpectedException
@@ -65,7 +69,9 @@ class BaseService {
         val receiver = broadcastReceiver { ctx, intent ->
             when (intent.action) {
                 Intent.ACTION_SHUTDOWN -> service.persistStats()
+
                 Action.RELOAD -> service.reload()
+
                 // Action.SWITCH_WAKE_LOCK -> runOnDefaultDispatcher { service.switchWakeLock() }
                 PowerManager.ACTION_DEVICE_IDLE_MODE_CHANGED -> {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
@@ -107,7 +113,9 @@ class BaseService {
         }
     }
 
-    class Binder(private var data: Data? = null) : ISagerNetService.Stub(), CoroutineScope,
+    class Binder(private var data: Data? = null) :
+        ISagerNetService.Stub(),
+        CoroutineScope,
         AutoCloseable {
         private val callbacks = object : RemoteCallbackList<ISagerNetServiceCallback>() {
             override fun onCallbackDied(callback: ISagerNetServiceCallback?, cookie: Any?) {
@@ -169,7 +177,10 @@ class BaseService {
             }
             try {
                 return Libcore.urlTestWithMode(
-                    data!!.proxy!!.box, DataStore.connectionTestURL, DataStore.connectionTestTimeout, DataStore.connectionTestUnifiedDelay || DataStore.connectionTestIgnoreHandshakeTime
+                    data!!.proxy!!.box,
+                    DataStore.connectionTestURL,
+                    DataStore.connectionTestTimeout,
+                    DataStore.connectionTestUnifiedDelay || DataStore.connectionTestIgnoreHandshakeTime,
                 )
             } catch (e: Exception) {
                 error(Protocols.genFriendlyMsg(e.readableMessage))
@@ -243,6 +254,7 @@ class BaseService {
 
         private val speedTestMutex = Mutex()
         private var speedTestSession: SpeedTestSession? = null
+
         @Volatile
         private var latestSpeedTestStatus = SpeedTestData()
 
@@ -261,7 +273,9 @@ class BaseService {
                     val currentData = data
                     val activeBox = if (currentData?.state == State.Connected) {
                         currentData.proxy?.takeIf { it.isInitialized() }?.box
-                    } else null
+                    } else {
+                        null
+                    }
                     val listener = object : SpeedTestListener {
                         override fun update(status: SpeedTestStatus) {
                             publishSpeedTestStatus(status.toSpeedTestData())
@@ -404,8 +418,7 @@ class BaseService {
         val tag: String
         fun createNotification(profileName: String): ServiceNotification
 
-        fun onBind(intent: Intent): IBinder? =
-            if (intent.action == Action.SERVICE) data.binder else null
+        fun onBind(intent: Intent): IBinder? = if (intent.action == Action.SERVICE) data.binder else null
 
         fun reload() {
             if (DataStore.selectedProxy == 0L) {
@@ -449,8 +462,11 @@ class BaseService {
 
         fun startRunner() {
             this as Context
-            if (Build.VERSION.SDK_INT >= 26) startForegroundService(Intent(this, javaClass))
-            else startService(Intent(this, javaClass))
+            if (Build.VERSION.SDK_INT >= 26) {
+                startForegroundService(Intent(this, javaClass))
+            } else {
+                startService(Intent(this, javaClass))
+            }
         }
 
         fun killProcesses() {
@@ -493,7 +509,9 @@ class BaseService {
                 // change the state
                 data.changeState(State.Stopped, msg)
                 // stop the service if nothing has bound to it
-                if (restart) startRunner() else {
+                if (restart) {
+                    startRunner()
+                } else {
                     stopSelf()
                 }
             }
@@ -576,14 +594,14 @@ class BaseService {
                         filter,
                         "$packageName.SERVICE",
                         null,
-                        Context.RECEIVER_EXPORTED
+                        Context.RECEIVER_EXPORTED,
                     )
                 } else {
                     registerReceiver(
                         data.receiver,
                         filter,
                         "$packageName.SERVICE",
-                        null
+                        null,
                     )
                 }
                 data.closeReceiverRegistered = true
@@ -594,7 +612,7 @@ class BaseService {
                 try {
                     data.notification = createNotification(ServiceNotification.genTitle(profile))
 
-                    Executable.killAll()    // clean up old processes
+                    Executable.killAll() // clean up old processes
                     preInit()
                     proxy.init()
                     DataStore.currentProfile = profile.id
@@ -624,7 +642,8 @@ class BaseService {
                         Logs.w(exc)
                     }
                     stopRunner(
-                        false, "${getString(R.string.service_failed)}: ${exc.readableMessage}"
+                        false,
+                        "${getString(R.string.service_failed)}: ${exc.readableMessage}",
                     )
                 } finally {
                     data.connectingJob = null
@@ -633,5 +652,4 @@ class BaseService {
             return Service.START_NOT_STICKY
         }
     }
-
 }

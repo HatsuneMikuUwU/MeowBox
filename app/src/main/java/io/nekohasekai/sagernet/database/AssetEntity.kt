@@ -65,5 +65,4 @@ data class AssetEntity(
         @Insert
         fun insert(assets: List<AssetEntity>)
     }
-
 }

@@ -1,17 +1,16 @@
 package io.nekohasekai.sagernet.ui.profile
-import io.nekohasekai.sagernet.ui.components.preferences.PrefSectionSpec
-import io.nekohasekai.sagernet.ui.components.preferences.ProtocolPreferenceSchemas
-import io.nekohasekai.sagernet.ui.components.preferences.ComposePreferenceStore
-
 import android.os.Bundle
 import io.nekohasekai.sagernet.Key
+import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.fmt.tuic.TuicBean
 import io.nekohasekai.sagernet.ktx.applyDefaultValues
+import io.nekohasekai.sagernet.ui.components.preferences.ComposePreferenceStore
+import io.nekohasekai.sagernet.ui.components.preferences.PrefSectionSpec
+import io.nekohasekai.sagernet.ui.components.preferences.ProtocolPreferenceSchemas
 import moe.matsuri.nb4a.proxy.PreferenceBinding
 import moe.matsuri.nb4a.proxy.PreferenceBindingManager
 import moe.matsuri.nb4a.proxy.Type
-import io.nekohasekai.sagernet.R
 
 class TuicSettingsActivity : ProfileSettingsActivity<TuicBean>() {
 
@@ -80,11 +79,9 @@ class TuicSettingsActivity : ProfileSettingsActivity<TuicBean>() {
         return true
     }
 
-    override fun isPreferenceVisible(key: String, store: ComposePreferenceStore): Boolean {
-        return when (key) {
-            Key.SERVER_SNI -> !store.getBoolean(Key.SERVER_DISABLE_SNI, false)
-            "echConfig", "echQueryServerName" -> store.getBoolean("enableECH", false)
-            else -> true
-        }
+    override fun isPreferenceVisible(key: String, store: ComposePreferenceStore): Boolean = when (key) {
+        Key.SERVER_SNI -> !store.getBoolean(Key.SERVER_DISABLE_SNI, false)
+        "echConfig", "echQueryServerName" -> store.getBoolean("enableECH", false)
+        else -> true
     }
 }

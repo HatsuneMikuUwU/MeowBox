@@ -7,11 +7,11 @@ import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import io.nekohasekai.sagernet.ktx.app
 import io.nekohasekai.sagernet.ktx.listenForPackageChanges
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import moe.matsuri.nb4a.plugin.Plugins
-import java.util.concurrent.atomic.AtomicBoolean
 
 object PackageCache {
 
@@ -38,9 +38,9 @@ object PackageCache {
     fun reload() {
         val rawPackageInfo = app.packageManager.getInstalledPackages(
             PackageManager.MATCH_UNINSTALLED_PACKAGES
-                    or PackageManager.GET_PERMISSIONS
-                    or PackageManager.GET_PROVIDERS
-                    or PackageManager.GET_META_DATA
+                or PackageManager.GET_PERMISSIONS
+                or PackageManager.GET_PROVIDERS
+                or PackageManager.GET_META_DATA,
         )
 
         installedPackages = rawPackageInfo.filter {
@@ -93,5 +93,4 @@ object PackageCache {
         labelMap[packageName] = label
         return label
     }
-
 }

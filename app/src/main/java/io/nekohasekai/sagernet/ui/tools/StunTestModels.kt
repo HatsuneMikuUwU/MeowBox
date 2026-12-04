@@ -47,8 +47,7 @@ internal enum class StunPreset(
     ;
 
     companion object {
-        fun fromValue(value: String): StunPreset =
-            entries.firstOrNull { it.value == value } ?: BALANCED
+        fun fromValue(value: String): StunPreset = entries.firstOrNull { it.value == value } ?: BALANCED
     }
 }
 
@@ -180,11 +179,14 @@ internal object StunAssessmentPolicy {
         val kind = when {
             result.natType == StunProtocolCodes.NAT_NONE ->
                 StunAssessmentKind.OPEN
+
             result.mappingBehavior == StunProtocolCodes.BEHAVIOR_ADDRESS_AND_PORT ||
                 result.mappingBehavior == StunProtocolCodes.BEHAVIOR_ADDRESS ->
                 StunAssessmentKind.RESTRICTIVE
+
             result.filteringBehavior == StunProtocolCodes.BEHAVIOR_ADDRESS_AND_PORT ->
                 StunAssessmentKind.MODERATE
+
             else -> StunAssessmentKind.FAVORABLE
         }
         return StunAssessment(kind, result)

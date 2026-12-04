@@ -2,12 +2,9 @@
 
 package io.nekohasekai.sagernet.ui.profile
 
-import io.nekohasekai.sagernet.ui.background.screenContainerColor
-
-import io.nekohasekai.sagernet.ui.components.hapticClick
-
 import android.os.Bundle
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,18 +25,13 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.foundation.layout.Box
-import androidx.compose.ui.Alignment
-import io.nekohasekai.sagernet.ui.components.navigation.FloatingTopBar
-import io.nekohasekai.sagernet.ui.components.navigation.blurBackdropSource
-import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
-import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -48,12 +40,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.nekohasekai.sagernet.Key
+import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.ui.ThemedActivity
+import io.nekohasekai.sagernet.ui.background.screenContainerColor
 import io.nekohasekai.sagernet.ui.components.dialogs.CustomPluginPlaceholderReferenceDialog
+import io.nekohasekai.sagernet.ui.components.hapticClick
+import io.nekohasekai.sagernet.ui.components.navigation.FloatingTopBar
+import io.nekohasekai.sagernet.ui.components.navigation.blurBackdropSource
+import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
+import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
 import org.json.JSONArray
 import org.json.JSONObject
-import io.nekohasekai.sagernet.R
 
 class ConfigEditActivity : ThemedActivity() {
 
@@ -85,39 +83,39 @@ class ConfigEditActivity : ThemedActivity() {
                             .padding(top = topSpace + 16.dp, bottom = padding.calculateBottomPadding() + 16.dp)
                             .imePadding(),
                     ) {
-                    OutlinedTextField(
-                        value = content,
-                        onValueChange = { content = it },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f)
-                            .padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
-                        textStyle = TextStyle(
-                            fontFamily = FontFamily.Monospace,
-                            fontSize = 13.sp,
-                            lineHeight = 19.sp,
-                        ),
-                        shape = RoundedCornerShape(20.dp),
-                        placeholder = { Text("{ }") },
-                    )
-                    LazyRow(
-                        contentPadding = PaddingValues(horizontal = 16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        items(quickSymbols) { sym ->
-                            FilledTonalButton(
-                                onClick = hapticClick { content += sym },
-                                shape = CircleShape,
-                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
-                            ) {
-                                Text(
-                                    text = if (sym == "  ") "TAB" else sym,
-                                    fontFamily = FontFamily.Monospace,
-                                    fontWeight = FontWeight.Bold,
-                                )
+                        OutlinedTextField(
+                            value = content,
+                            onValueChange = { content = it },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .weight(1f)
+                                .padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+                            textStyle = TextStyle(
+                                fontFamily = FontFamily.Monospace,
+                                fontSize = 13.sp,
+                                lineHeight = 19.sp,
+                            ),
+                            shape = RoundedCornerShape(20.dp),
+                            placeholder = { Text("{ }") },
+                        )
+                        LazyRow(
+                            contentPadding = PaddingValues(horizontal = 16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            items(quickSymbols) { sym ->
+                                FilledTonalButton(
+                                    onClick = hapticClick { content += sym },
+                                    shape = CircleShape,
+                                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                                ) {
+                                    Text(
+                                        text = if (sym == "  ") "TAB" else sym,
+                                        fontFamily = FontFamily.Monospace,
+                                        fontWeight = FontWeight.Bold,
+                                    )
+                                }
                             }
                         }
-                    }
                     }
                     FloatingTopBar(
                         title = customTitle ?: stringResource(R.string.custom_config),
@@ -132,26 +130,30 @@ class ConfigEditActivity : ThemedActivity() {
                                     )
                                 }
                             }
-                            IconButton(onClick = hapticClick {
-                                val trimmed = content.trim()
-                                try {
-                                    content = when {
-                                        trimmed.startsWith("{") -> JSONObject(trimmed).toString(2)
-                                        trimmed.startsWith("[") -> JSONArray(trimmed).toString(2)
-                                        else -> content
+                            IconButton(
+                                onClick = hapticClick {
+                                    val trimmed = content.trim()
+                                    try {
+                                        content = when {
+                                            trimmed.startsWith("{") -> JSONObject(trimmed).toString(2)
+                                            trimmed.startsWith("[") -> JSONArray(trimmed).toString(2)
+                                            else -> content
+                                        }
+                                    } catch (e: Exception) {
+                                        showComposeSnackbar("Invalid JSON: ${e.message}")
                                     }
-                                } catch (e: Exception) {
-                                    showComposeSnackbar("Invalid JSON: ${e.message}")
-                                }
-                            }) {
+                                },
+                            ) {
                                 Icon(Icons.Rounded.AutoFixHigh, contentDescription = "Format JSON")
                             }
-                            IconButton(onClick = hapticClick {
-                                store.putString(key, content)
-                                DataStore.dirty = true
-                                setResult(RESULT_OK)
-                                finish()
-                            }) {
+                            IconButton(
+                                onClick = hapticClick {
+                                    store.putString(key, content)
+                                    DataStore.dirty = true
+                                    setResult(RESULT_OK)
+                                    finish()
+                                },
+                            ) {
                                 Icon(Icons.Rounded.Check, contentDescription = stringResource(R.string.apply))
                             }
                         },

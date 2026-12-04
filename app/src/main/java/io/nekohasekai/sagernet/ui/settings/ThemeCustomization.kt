@@ -67,9 +67,9 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -78,14 +78,15 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kmpalette.rememberPaletteState
 import com.materialkolor.ktx.fixIfDisliked
 import com.materialkolor.ktx.isDisliked
 import com.materialkolor.palette.themeColors
+import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.ui.components.dialogs.AppDialog
 import io.nekohasekai.sagernet.ui.components.dialogs.AppModalBottomSheet
 import io.nekohasekai.sagernet.ui.components.dialogs.DialogCancelButton
@@ -105,16 +106,15 @@ import io.nekohasekai.sagernet.ui.theme.PaletteStyle
 import io.nekohasekai.sagernet.ui.theme.coerceToColorAnimMs
 import io.nekohasekai.sagernet.ui.theme.decodeImageBitmap
 import io.nekohasekai.sagernet.ui.theme.get
+import io.nekohasekai.sagernet.ui.theme.harmonyColors
 import io.nekohasekai.sagernet.ui.theme.paletteColorScheme
 import io.nekohasekai.sagernet.ui.theme.parseHexColor
 import io.nekohasekai.sagernet.ui.theme.seedColor
 import io.nekohasekai.sagernet.ui.theme.toHexString
-import io.nekohasekai.sagernet.ui.theme.harmonyColors
 import io.nekohasekai.sagernet.ui.theme.tonalRamp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import io.nekohasekai.sagernet.R
 
 private val SheetGroupGap = 12.dp
 
@@ -674,15 +674,14 @@ private fun SeedPreview(
     if (current != null) SwatchContent(current, selected) else FallbackSwatchContent(seed, selected)
 }
 
-private fun PaletteRole.themeColor(cs: ColorScheme): Color =
-    when (this) {
-        PaletteRole.PRIMARY -> cs.primary
-        PaletteRole.SECONDARY -> cs.secondary
-        PaletteRole.TERTIARY -> cs.tertiary
-        PaletteRole.NEUTRAL -> cs.surfaceContainerHighest
-        PaletteRole.NEUTRAL_VARIANT -> cs.surfaceVariant
-        PaletteRole.ERROR -> cs.error
-    }
+private fun PaletteRole.themeColor(cs: ColorScheme): Color = when (this) {
+    PaletteRole.PRIMARY -> cs.primary
+    PaletteRole.SECONDARY -> cs.secondary
+    PaletteRole.TERTIARY -> cs.tertiary
+    PaletteRole.NEUTRAL -> cs.surfaceContainerHighest
+    PaletteRole.NEUTRAL_VARIANT -> cs.surfaceVariant
+    PaletteRole.ERROR -> cs.error
+}
 
 private val PaletteRole.icon: ImageVector
     get() =

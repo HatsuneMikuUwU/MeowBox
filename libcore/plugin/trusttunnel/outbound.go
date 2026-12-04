@@ -21,8 +21,8 @@ import (
 	N "github.com/sagernet/sing/common/network"
 	"github.com/sagernet/sing/service"
 
-	"libcore/plugin/pluginoption"
 	"github.com/xchacha20-poly1305/sing-trusttunnel"
+	"libcore/plugin/pluginoption"
 )
 
 func init() {

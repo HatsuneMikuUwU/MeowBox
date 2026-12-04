@@ -10,8 +10,8 @@ import (
 
 	"libcore/internal/device"
 
-	"github.com/sagernet/sing-box/adapter"
 	box "github.com/sagernet/sing-box"
+	"github.com/sagernet/sing-box/adapter"
 	"github.com/sagernet/sing-box/boxapi"
 )
 

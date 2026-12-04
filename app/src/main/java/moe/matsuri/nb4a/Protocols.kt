@@ -1,12 +1,12 @@
 package moe.matsuri.nb4a
 
 import android.content.Context
+import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.database.ProxyEntity.Companion.TYPE_NEKO
 import io.nekohasekai.sagernet.fmt.AbstractBean
 import io.nekohasekai.sagernet.ktx.app
 import io.nekohasekai.sagernet.ktx.getColorAttr
 import moe.matsuri.nb4a.proxy.config.ConfigBean
-import io.nekohasekai.sagernet.R
 
 // Settings for all protocols, built-in or plugin
 object Protocols {
@@ -14,7 +14,8 @@ object Protocols {
     // Deduplication
 
     class Deduplication(
-        val bean: AbstractBean, val type: String
+        val bean: AbstractBean,
+        val type: String,
     ) {
 
         fun hash(): String {
@@ -24,9 +25,7 @@ object Protocols {
             return bean.serverAddress + bean.serverPort + type
         }
 
-        override fun hashCode(): Int {
-            return hash().toByteArray().contentHashCode()
-        }
+        override fun hashCode(): Int = hash().toByteArray().contentHashCode()
 
         override fun equals(other: Any?): Boolean {
             if (this === other) return true
@@ -36,16 +35,13 @@ object Protocols {
 
             return hash() == other.hash()
         }
-
     }
 
     // Display
 
-    fun Context.getProtocolColor(type: Int): Int {
-        return when (type) {
-            TYPE_NEKO -> getColorAttr(android.R.attr.textColorPrimary)
-            else -> 0xFFFB7299.toInt()
-        }
+    fun Context.getProtocolColor(type: Int): Int = when (type) {
+        TYPE_NEKO -> getColorAttr(android.R.attr.textColorPrimary)
+        else -> 0xFFFB7299.toInt()
     }
 
     // Test
@@ -64,5 +60,4 @@ object Protocols {
             else -> msg
         }
     }
-
 }

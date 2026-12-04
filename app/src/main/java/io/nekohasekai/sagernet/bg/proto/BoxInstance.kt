@@ -9,11 +9,14 @@ import io.nekohasekai.sagernet.database.ProxyEntity
 import io.nekohasekai.sagernet.fmt.ConfigBuildResult
 import io.nekohasekai.sagernet.fmt.buildConfig
 import io.nekohasekai.sagernet.fmt.hysteria.HysteriaBean
-import io.nekohasekai.sagernet.fmt.juicity.JuicityBean
-import io.nekohasekai.sagernet.fmt.juicity.buildJuicityConfig
 import io.nekohasekai.sagernet.fmt.hysteria.buildHysteria1Config
 import io.nekohasekai.sagernet.fmt.hysteria.buildHysteria2Config
+import io.nekohasekai.sagernet.fmt.juicity.JuicityBean
+import io.nekohasekai.sagernet.fmt.juicity.buildJuicityConfig
 import io.nekohasekai.sagernet.fmt.mieru.MieruBean
+import io.nekohasekai.sagernet.fmt.mieru.buildMieruConfig
+import io.nekohasekai.sagernet.fmt.naive.NaiveBean
+import io.nekohasekai.sagernet.fmt.naive.buildNaiveConfig
 import io.nekohasekai.sagernet.fmt.plugin.CustomPluginBean
 import io.nekohasekai.sagernet.fmt.plugin.CustomPluginRenderContext
 import io.nekohasekai.sagernet.fmt.plugin.buildCustomPluginConfig
@@ -22,13 +25,11 @@ import io.nekohasekai.sagernet.fmt.plugin.renderEnvironment
 import io.nekohasekai.sagernet.fmt.plugin.sanitizedConfigFileName
 import io.nekohasekai.sagernet.fmt.shadowquic.ShadowQUICBean
 import io.nekohasekai.sagernet.fmt.shadowquic.buildShadowQUICConfig
-import io.nekohasekai.sagernet.fmt.mieru.buildMieruConfig
-import io.nekohasekai.sagernet.fmt.naive.NaiveBean
-import io.nekohasekai.sagernet.fmt.naive.buildNaiveConfig
 import io.nekohasekai.sagernet.fmt.trojan_go.TrojanGoBean
 import io.nekohasekai.sagernet.fmt.trojan_go.buildTrojanGoConfig
 import io.nekohasekai.sagernet.ktx.*
 import io.nekohasekai.sagernet.plugin.PluginManager
+import java.io.File
 import kotlinx.coroutines.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -36,10 +37,9 @@ import libcore.BoxInstance
 import libcore.Libcore
 import libcore.OverrideOptions
 import moe.matsuri.nb4a.net.LocalResolverImpl
-import java.io.File
 
 abstract class BoxInstance(
-    val profile: ProxyEntity
+    val profile: ProxyEntity,
 ) : AbstractInstance {
 
     lateinit var config: ConfigBuildResult
@@ -50,13 +50,9 @@ abstract class BoxInstance(
     val externalInstances = hashMapOf<Int, AbstractInstance>()
     open lateinit var processes: GuardedProcessPool
     private var cacheFiles = ArrayList<File>()
-    fun isInitialized(): Boolean {
-        return ::config.isInitialized && ::box.isInitialized
-    }
+    fun isInitialized(): Boolean = ::config.isInitialized && ::box.isInitialized
 
-    protected fun initPlugin(name: String): PluginManager.InitResult {
-        return pluginPath.getOrPut(name) { PluginManager.init(name)!! }
-    }
+    protected fun initPlugin(name: String): PluginManager.InitResult = pluginPath.getOrPut(name) { PluginManager.init(name)!! }
 
     protected open fun buildConfig() {
         config = buildConfig(profile)
@@ -94,7 +90,8 @@ abstract class BoxInstance(
                         initPlugin("shadowquic-plugin")
                         pluginConfigs[port] = profile.type to bean.buildShadowQUICConfig(port) { ext ->
                             File(
-                                app.cacheDir, "shadowquic_" + SystemClock.elapsedRealtime() + "." + ext
+                                app.cacheDir,
+                                "shadowquic_" + SystemClock.elapsedRealtime() + "." + ext,
                             ).apply {
                                 parentFile?.mkdirs()
                                 cacheFiles.add(this)
@@ -126,7 +123,8 @@ abstract class BoxInstance(
                             initPlugin("hysteria2-plugin")
                             pluginConfigs[port] = profile.type to bean.buildHysteria2Config(port) { ext ->
                                 File(
-                                    app.cacheDir, "hysteria2_" + SystemClock.elapsedRealtime() + "." + ext
+                                    app.cacheDir,
+                                    "hysteria2_" + SystemClock.elapsedRealtime() + "." + ext,
                                 ).apply {
                                     parentFile?.mkdirs()
                                     cacheFiles.add(this)
@@ -136,7 +134,8 @@ abstract class BoxInstance(
                             initPlugin("hysteria-plugin")
                             pluginConfigs[port] = profile.type to bean.buildHysteria1Config(port) {
                                 File(
-                                    app.cacheDir, "hysteria_" + SystemClock.elapsedRealtime() + ".ca"
+                                    app.cacheDir,
+                                    "hysteria_" + SystemClock.elapsedRealtime() + ".ca",
                                 ).apply {
                                     parentFile?.mkdirs()
                                     cacheFiles.add(this)
@@ -168,14 +167,17 @@ abstract class BoxInstance(
 
                     bean is TrojanGoBean -> {
                         val configFile = File(
-                            cacheDir, "trojan_go_" + SystemClock.elapsedRealtime() + ".json"
+                            cacheDir,
+                            "trojan_go_" + SystemClock.elapsedRealtime() + ".json",
                         )
                         configFile.parentFile?.mkdirs()
                         configFile.writeText(config)
                         cacheFiles.add(configFile)
 
                         val commands = mutableListOf(
-                            initPlugin("trojan-go-plugin").path, "-config", configFile.absolutePath
+                            initPlugin("trojan-go-plugin").path,
+                            "-config",
+                            configFile.absolutePath,
                         )
 
                         processes.start(commands)
@@ -183,7 +185,8 @@ abstract class BoxInstance(
 
                     bean is MieruBean -> {
                         val configFile = File(
-                            cacheDir, "mieru_" + SystemClock.elapsedRealtime() + ".json"
+                            cacheDir,
+                            "mieru_" + SystemClock.elapsedRealtime() + ".json",
                         )
 
                         configFile.parentFile?.mkdirs()
@@ -195,7 +198,8 @@ abstract class BoxInstance(
                         envMap["MIERU_PROTECT_PATH"] = "protect_path"
 
                         val commands = mutableListOf(
-                            initPlugin("mieru-plugin").path, "run",
+                            initPlugin("mieru-plugin").path,
+                            "run",
                         )
 
                         processes.start(commands, envMap)
@@ -203,7 +207,8 @@ abstract class BoxInstance(
 
                     bean is ShadowQUICBean -> {
                         val configFile = File(
-                            cacheDir, "shadowquic_" + SystemClock.elapsedRealtime() + ".json"
+                            cacheDir,
+                            "shadowquic_" + SystemClock.elapsedRealtime() + ".json",
                         )
 
                         configFile.parentFile?.mkdirs()
@@ -211,7 +216,9 @@ abstract class BoxInstance(
                         cacheFiles.add(configFile)
 
                         val commands = mutableListOf(
-                            initPlugin("shadowquic-plugin").path, "-c", configFile.absolutePath
+                            initPlugin("shadowquic-plugin").path,
+                            "-c",
+                            configFile.absolutePath,
                         )
 
                         processes.start(commands)
@@ -219,7 +226,8 @@ abstract class BoxInstance(
 
                     bean is NaiveBean -> {
                         val configFile = File(
-                            cacheDir, "naive_" + SystemClock.elapsedRealtime() + ".json"
+                            cacheDir,
+                            "naive_" + SystemClock.elapsedRealtime() + ".json",
                         )
 
                         configFile.parentFile?.mkdirs()
@@ -230,7 +238,8 @@ abstract class BoxInstance(
 
                         if (bean.certificates.isNotBlank()) {
                             val certFile = File(
-                                cacheDir, "naive_" + SystemClock.elapsedRealtime() + ".crt"
+                                cacheDir,
+                                "naive_" + SystemClock.elapsedRealtime() + ".crt",
                             )
 
                             certFile.parentFile?.mkdirs()
@@ -241,7 +250,8 @@ abstract class BoxInstance(
                         }
 
                         val commands = mutableListOf(
-                            initPlugin("naive-plugin").path, configFile.absolutePath
+                            initPlugin("naive-plugin").path,
+                            configFile.absolutePath,
                         )
 
                         processes.start(commands, envMap)
@@ -249,7 +259,8 @@ abstract class BoxInstance(
 
                     bean is JuicityBean -> {
                         val configFile = File(
-                            cacheDir, "juicity_" + SystemClock.elapsedRealtime() + ".json"
+                            cacheDir,
+                            "juicity_" + SystemClock.elapsedRealtime() + ".json",
                         )
 
                         configFile.parentFile?.mkdirs()
@@ -257,7 +268,10 @@ abstract class BoxInstance(
                         cacheFiles.add(configFile)
 
                         val commands = mutableListOf(
-                            initPlugin("juicity-plugin").path, "run", "-c", configFile.absolutePath
+                            initPlugin("juicity-plugin").path,
+                            "run",
+                            "-c",
+                            configFile.absolutePath,
                         )
 
                         processes.start(commands)
@@ -290,7 +304,8 @@ abstract class BoxInstance(
 
                     bean is HysteriaBean -> {
                         val configFile = File(
-                            cacheDir, "hysteria_" + SystemClock.elapsedRealtime() + ".json"
+                            cacheDir,
+                            "hysteria_" + SystemClock.elapsedRealtime() + ".json",
                         )
 
                         configFile.parentFile?.mkdirs()
@@ -312,7 +327,12 @@ abstract class BoxInstance(
                                 "--config",
                                 configFile.absolutePath,
                                 "--log-level",
-                                when { DataStore.logLevel >= 6 -> "trace"; DataStore.logLevel == 5 -> "debug"; DataStore.logLevel == 4 -> "info"; else -> "warn" },
+                                when {
+                                    DataStore.logLevel >= 6 -> "trace"
+                                    DataStore.logLevel == 5 -> "debug"
+                                    DataStore.logLevel == 4 -> "info"
+                                    else -> "warn"
+                                },
                                 "client",
                             )
                         }
@@ -338,7 +358,10 @@ abstract class BoxInstance(
             }
         }
 
-        cacheFiles.removeAll { it.delete(); true }
+        cacheFiles.removeAll {
+            it.delete()
+            true
+        }
 
         if (::processes.isInitialized) processes.close(GlobalScope + Dispatchers.IO)
 
@@ -346,5 +369,4 @@ abstract class BoxInstance(
             box.close()
         }
     }
-
 }

@@ -40,6 +40,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.nekohasekai.sagernet.R
+import io.nekohasekai.sagernet.aidl.ILogCallback
+import io.nekohasekai.sagernet.aidl.ISagerNetService
 import io.nekohasekai.sagernet.bg.BaseService
 import io.nekohasekai.sagernet.bg.SagerConnection
 import io.nekohasekai.sagernet.database.DataStore
@@ -48,23 +51,20 @@ import io.nekohasekai.sagernet.ktx.readableMessage
 import io.nekohasekai.sagernet.ktx.runOnDefaultDispatcher
 import io.nekohasekai.sagernet.ktx.runOnMainDispatcher
 import io.nekohasekai.sagernet.ui.components.AppMotion
-import io.nekohasekai.sagernet.ui.components.navigation.BlurContentBox
 import io.nekohasekai.sagernet.ui.components.ExpressiveEmptyState
-import io.nekohasekai.sagernet.ui.components.navigation.FloatingSearchBar
+import io.nekohasekai.sagernet.ui.components.hapticClick
+import io.nekohasekai.sagernet.ui.components.navigation.BlurContentBox
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingMorphTopBar
+import io.nekohasekai.sagernet.ui.components.navigation.FloatingSearchBar
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingTopBar
 import io.nekohasekai.sagernet.ui.components.navigation.LocalBottomInset
 import io.nekohasekai.sagernet.ui.components.navigation.contentTopPadding
-import io.nekohasekai.sagernet.ui.components.hapticClick
 import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import libcore.Libcore
 import moe.matsuri.nb4a.utils.SendLog
-import io.nekohasekai.sagernet.R
-import io.nekohasekai.sagernet.aidl.ILogCallback
-import io.nekohasekai.sagernet.aidl.ISagerNetService
 
 private data class ParsedLogLine(
     val text: String,
@@ -237,34 +237,38 @@ fun LogcatScreen(
                 title = null,
                 onBack = onBack,
                 actions = {
-                            IconButton(onClick = hapticClick { searchActive = true }) {
-                                Icon(Icons.Rounded.Search, contentDescription = stringResource(R.string.search))
-                            }
-                            IconButton(onClick = hapticClick { reloadLogs() }) {
-                                Icon(Icons.Rounded.Refresh, contentDescription = "Refresh")
-                            }
-                            IconButton(onClick = hapticClick {
-                                runOnDefaultDispatcher {
-                                    SendLog.sendLog(context, "MeowBox")
-                                }
-                            }) {
-                                Icon(Icons.Rounded.Share, contentDescription = "Send Log")
-                            }
-                            IconButton(onClick = hapticClick {
-                                runOnDefaultDispatcher {
-                                    try {
-                                        boundService?.clearLogs()
-                                        Libcore.nekoLogClear()
-                                        runCatching { Runtime.getRuntime().exec("/system/bin/logcat -c") }
-                                        onMainDispatcher { logLines = emptyList() }
-                                    } catch (e: Exception) {
-                                        onMainDispatcher { onShowMessage(e.readableMessage) }
-                                    }
-                                }
-                            }) {
-                                Icon(Icons.Rounded.DeleteSweep, contentDescription = "Clear")
+                    IconButton(onClick = hapticClick { searchActive = true }) {
+                        Icon(Icons.Rounded.Search, contentDescription = stringResource(R.string.search))
+                    }
+                    IconButton(onClick = hapticClick { reloadLogs() }) {
+                        Icon(Icons.Rounded.Refresh, contentDescription = "Refresh")
+                    }
+                    IconButton(
+                        onClick = hapticClick {
+                            runOnDefaultDispatcher {
+                                SendLog.sendLog(context, "MeowBox")
                             }
                         },
+                    ) {
+                        Icon(Icons.Rounded.Share, contentDescription = "Send Log")
+                    }
+                    IconButton(
+                        onClick = hapticClick {
+                            runOnDefaultDispatcher {
+                                try {
+                                    boundService?.clearLogs()
+                                    Libcore.nekoLogClear()
+                                    runCatching { Runtime.getRuntime().exec("/system/bin/logcat -c") }
+                                    onMainDispatcher { logLines = emptyList() }
+                                } catch (e: Exception) {
+                                    onMainDispatcher { onShowMessage(e.readableMessage) }
+                                }
+                            }
+                        },
+                    ) {
+                        Icon(Icons.Rounded.DeleteSweep, contentDescription = "Clear")
+                    }
+                },
             )
         },
     ) { pad ->

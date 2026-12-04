@@ -51,6 +51,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.nekohasekai.sagernet.CONNECTION_TEST_URL
 import io.nekohasekai.sagernet.Key
+import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.database.ProfileManager
 import io.nekohasekai.sagernet.database.ProxyEntity
@@ -58,25 +59,24 @@ import io.nekohasekai.sagernet.database.ProxyGroup
 import io.nekohasekai.sagernet.database.SagerDatabase
 import io.nekohasekai.sagernet.fmt.internal.ProxySetBean
 import io.nekohasekai.sagernet.ui.ProfileSelectActivity
-import io.nekohasekai.sagernet.ui.components.dialogs.AppDialog
-import io.nekohasekai.sagernet.ui.components.preferences.ComposePreferenceStore
-import io.nekohasekai.sagernet.ui.components.dialogs.DialogCancelButton
-import io.nekohasekai.sagernet.ui.components.dialogs.DialogOptionRow
 import io.nekohasekai.sagernet.ui.components.ExpressiveGroupPosition
 import io.nekohasekai.sagernet.ui.components.ExpressivePillBadge
 import io.nekohasekai.sagernet.ui.components.ExpressiveSectionHeader
 import io.nekohasekai.sagernet.ui.components.ExpressiveSurfaceItem
+import io.nekohasekai.sagernet.ui.components.dialogs.AppDialog
+import io.nekohasekai.sagernet.ui.components.dialogs.DialogCancelButton
+import io.nekohasekai.sagernet.ui.components.dialogs.DialogOptionRow
+import io.nekohasekai.sagernet.ui.components.hapticClick
 import io.nekohasekai.sagernet.ui.components.navigation.LocalEditorContentPadding
 import io.nekohasekai.sagernet.ui.components.navigation.LocalEditorListState
+import io.nekohasekai.sagernet.ui.components.preferences.ComposePreferenceStore
 import io.nekohasekai.sagernet.ui.components.preferences.PrefActionRow
 import io.nekohasekai.sagernet.ui.components.preferences.PrefCategory
 import io.nekohasekai.sagernet.ui.components.preferences.StoreEditTextPref
 import io.nekohasekai.sagernet.ui.components.preferences.StoreListPref
 import io.nekohasekai.sagernet.ui.components.preferences.StoreSwitchPref
-import io.nekohasekai.sagernet.ui.components.hapticClick
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import io.nekohasekai.sagernet.R
 
 class ProxySetSettingsActivity : ProfileSettingsActivity<ProxySetBean>() {
 
@@ -129,7 +129,7 @@ class ProxySetSettingsActivity : ProfileSettingsActivity<ProxySetBean>() {
             mutableStateOf(
                 store.getString(Key.PROXY_SET_PROXIES)
                     .split(",")
-                    .mapNotNull { it.trim().toLongOrNull() }
+                    .mapNotNull { it.trim().toLongOrNull() },
             )
         }
         var entities by remember { mutableStateOf<List<ProxyEntity>>(emptyList()) }
@@ -156,7 +156,7 @@ class ProxySetSettingsActivity : ProfileSettingsActivity<ProxySetBean>() {
         }
 
         val selectLauncher = rememberLauncherForActivityResult(
-            ActivityResultContracts.StartActivityForResult()
+            ActivityResultContracts.StartActivityForResult(),
         ) { result ->
             if (result.resultCode == Activity.RESULT_OK) {
                 val id = result.data?.getLongExtra(ProfileSelectActivity.EXTRA_PROFILE_ID, 0L) ?: 0L
@@ -318,34 +318,40 @@ class ProxySetSettingsActivity : ProfileSettingsActivity<ProxySetBean>() {
                                     ExpressivePillBadge(text = ent.displayType())
                                 }
                                 if (idx > 0) {
-                                    IconButton(onClick = hapticClick {
-                                        val m = proxyIds.toMutableList()
-                                        val tmp = m[idx - 1]
-                                        m[idx - 1] = m[idx]
-                                        m[idx] = tmp
-                                        updateIds(m)
-                                    }) {
+                                    IconButton(
+                                        onClick = hapticClick {
+                                            val m = proxyIds.toMutableList()
+                                            val tmp = m[idx - 1]
+                                            m[idx - 1] = m[idx]
+                                            m[idx] = tmp
+                                            updateIds(m)
+                                        },
+                                    ) {
                                         Icon(Icons.Rounded.ArrowUpward, contentDescription = "Move up")
                                     }
                                 }
                                 if (idx < entities.lastIndex) {
-                                    IconButton(onClick = hapticClick {
-                                        val m = proxyIds.toMutableList()
-                                        val tmp = m[idx + 1]
-                                        m[idx + 1] = m[idx]
-                                        m[idx] = tmp
-                                        updateIds(m)
-                                    }) {
+                                    IconButton(
+                                        onClick = hapticClick {
+                                            val m = proxyIds.toMutableList()
+                                            val tmp = m[idx + 1]
+                                            m[idx + 1] = m[idx]
+                                            m[idx] = tmp
+                                            updateIds(m)
+                                        },
+                                    ) {
                                         Icon(Icons.Rounded.ArrowDownward, contentDescription = "Move down")
                                     }
                                 }
-                                IconButton(onClick = hapticClick {
-                                    val m = proxyIds.toMutableList()
-                                    if (idx in m.indices) {
-                                        m.removeAt(idx)
-                                        updateIds(m)
-                                    }
-                                }) {
+                                IconButton(
+                                    onClick = hapticClick {
+                                        val m = proxyIds.toMutableList()
+                                        if (idx in m.indices) {
+                                            m.removeAt(idx)
+                                            updateIds(m)
+                                        }
+                                    },
+                                ) {
                                     Icon(
                                         Icons.Rounded.Delete,
                                         contentDescription = stringResource(R.string.delete),

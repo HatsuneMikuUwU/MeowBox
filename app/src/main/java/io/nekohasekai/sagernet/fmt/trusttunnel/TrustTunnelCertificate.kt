@@ -35,9 +35,7 @@ private fun decodePemBlocks(pem: String): List<ByteString> {
     return out
 }
 
-internal fun certificateChainToPem(chain: ByteString): String {
-    return splitDerCertificates(chain).joinToString("") { encodePemBlock(PEM_TYPE_CERTIFICATE, it) }
-}
+internal fun certificateChainToPem(chain: ByteString): String = splitDerCertificates(chain).joinToString("") { encodePemBlock(PEM_TYPE_CERTIFICATE, it) }
 
 internal fun pemToCertificateChain(pem: String): ByteString {
     val certificates = decodePemBlocks(pem)

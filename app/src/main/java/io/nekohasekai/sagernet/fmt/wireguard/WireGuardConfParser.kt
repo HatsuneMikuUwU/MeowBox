@@ -70,14 +70,13 @@ internal object WireGuardConfParser {
         PEER,
     }
 
-    fun looksLikeWireGuardConf(conf: String): Boolean =
-        conf.lineSequence().any { rawLine ->
-            rawLine
-                .removePrefix("\uFEFF")
-                .substringBefore('#')
-                .trim()
-                .equals("[Interface]", ignoreCase = true)
-        }
+    fun looksLikeWireGuardConf(conf: String): Boolean = conf.lineSequence().any { rawLine ->
+        rawLine
+            .removePrefix("\uFEFF")
+            .substringBefore('#')
+            .trim()
+            .equals("[Interface]", ignoreCase = true)
+    }
 
     fun parse(conf: String): WireGuardConfDocument {
         val interfaceOptions = WireGuardConfOptions()
@@ -88,12 +87,11 @@ internal object WireGuardConfParser {
         var pendingKey: String? = null
         var pendingValue: StringBuilder? = null
 
-        fun currentOptions(): WireGuardConfOptions =
-            when (section) {
-                Section.INTERFACE -> interfaceOptions
-                Section.PEER -> currentPeer ?: error("WireGuard peer option outside a [Peer] section")
-                Section.NONE -> error("WireGuard option before any section")
-            }
+        fun currentOptions(): WireGuardConfOptions = when (section) {
+            Section.INTERFACE -> interfaceOptions
+            Section.PEER -> currentPeer ?: error("WireGuard peer option outside a [Peer] section")
+            Section.NONE -> error("WireGuard option before any section")
+        }
 
         fun flushPending() {
             val key = pendingKey ?: return

@@ -1,6 +1,5 @@
 package io.nekohasekai.sagernet.fmt.wireguard
 
-
 import io.nekohasekai.sagernet.ktx.blankAsNull
 import io.nekohasekai.sagernet.ktx.isIpAddressV6
 import io.nekohasekai.sagernet.ktx.linkBuilder
@@ -17,11 +16,9 @@ private fun normalizeWireGuardAddress(value: String): String {
     return if (value.isIpAddressV6()) "$value/128" else "$value/32"
 }
 
-internal fun normalizeWireGuardAddressList(value: String): List<String> {
-    return value
-        .listByLineOrComma()
-        .map(::normalizeWireGuardAddress)
-}
+internal fun normalizeWireGuardAddressList(value: String): List<String> = value
+    .listByLineOrComma()
+    .map(::normalizeWireGuardAddress)
 
 internal fun parseReservedValues(value: String): List<Int>? {
     val reservedValues = value
@@ -133,23 +130,21 @@ fun WireGuardBean.buildWireGuardConfig(): String = buildString {
     }
 }
 
-fun buildSingBoxOutboundWireguardBean(bean: WireGuardBean): SingBoxOptions.Outbound_WireGuardOptions {
-    return SingBoxOptions.Outbound_WireGuardOptions().apply {
-        type = "wireguard"
-        server = bean.serverAddress
-        server_port = bean.serverPort
-        local_address = bean.localAddress.listByLineOrComma()
-        private_key = bean.privateKey
-        peer_public_key = bean.peerPublicKey
-        pre_shared_key = bean.peerPreSharedKey
-        mtu = bean.mtu
-        if (bean.reserved.isNotBlank()) reserved = genReserved(bean.reserved)
-        if ((bean.listenPort ?: 0) > 0) _hack_config_map["listen_port"] = bean.listenPort
-        if ((bean.persistentKeepaliveInterval ?: 0) > 0) _hack_config_map["persistent_keepalive_interval"] = bean.persistentKeepaliveInterval
-        bean.udpTimeout.blankAsNull()?.let { _hack_config_map["udp_timeout"] = it }
-        bean.udpMapping.blankAsNull()?.let { _hack_config_map["udp_mapping"] = it }
-        bean.udpFiltering.blankAsNull()?.let { _hack_config_map["udp_filtering"] = it }
-        if ((bean.udpNatMax ?: 0) > 0) _hack_config_map["udp_nat_max"] = bean.udpNatMax
-        if (bean.onDemand == true) _hack_config_map["on_demand"] = true
-    }
+fun buildSingBoxOutboundWireguardBean(bean: WireGuardBean): SingBoxOptions.Outbound_WireGuardOptions = SingBoxOptions.Outbound_WireGuardOptions().apply {
+    type = "wireguard"
+    server = bean.serverAddress
+    server_port = bean.serverPort
+    local_address = bean.localAddress.listByLineOrComma()
+    private_key = bean.privateKey
+    peer_public_key = bean.peerPublicKey
+    pre_shared_key = bean.peerPreSharedKey
+    mtu = bean.mtu
+    if (bean.reserved.isNotBlank()) reserved = genReserved(bean.reserved)
+    if ((bean.listenPort ?: 0) > 0) _hack_config_map["listen_port"] = bean.listenPort
+    if ((bean.persistentKeepaliveInterval ?: 0) > 0) _hack_config_map["persistent_keepalive_interval"] = bean.persistentKeepaliveInterval
+    bean.udpTimeout.blankAsNull()?.let { _hack_config_map["udp_timeout"] = it }
+    bean.udpMapping.blankAsNull()?.let { _hack_config_map["udp_mapping"] = it }
+    bean.udpFiltering.blankAsNull()?.let { _hack_config_map["udp_filtering"] = it }
+    if ((bean.udpNatMax ?: 0) > 0) _hack_config_map["udp_nat_max"] = bean.udpNatMax
+    if (bean.onDemand == true) _hack_config_map["on_demand"] = true
 }

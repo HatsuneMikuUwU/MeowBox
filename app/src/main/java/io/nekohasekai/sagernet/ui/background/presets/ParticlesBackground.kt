@@ -9,11 +9,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalContext
+import io.nekohasekai.sagernet.ui.background.BackgroundStepEffect
+import io.nekohasekai.sagernet.ui.background.rememberParallaxState
 import kotlin.math.abs
 import kotlin.math.sqrt
 import kotlin.random.Random
-import io.nekohasekai.sagernet.ui.background.BackgroundStepEffect
-import io.nekohasekai.sagernet.ui.background.rememberParallaxState
 
 @Composable
 fun ParticlesBackground(

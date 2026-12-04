@@ -10,6 +10,7 @@ import android.os.IBinder
 import android.os.ParcelFileDescriptor
 import android.os.Process
 import androidx.annotation.RequiresApi
+import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.SagerNet
 import io.nekohasekai.sagernet.bg.BaseService
 import io.nekohasekai.sagernet.bg.ServiceNotification
@@ -18,8 +19,11 @@ import io.nekohasekai.sagernet.database.SagerDatabase
 import io.nekohasekai.sagernet.ktx.Logs
 import io.nekohasekai.sagernet.ktx.app
 import io.nekohasekai.sagernet.ktx.runOnDefaultDispatcher
+import io.nekohasekai.sagernet.root.IAutoRedirectHandler
+import io.nekohasekai.sagernet.root.IAutoRedirectSession
 import io.nekohasekai.sagernet.root.RootClient
 import io.nekohasekai.sagernet.utils.PackageCache
+import java.net.InetSocketAddress
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import libcore.AutoRedirectHandler
@@ -27,12 +31,10 @@ import libcore.AutoRedirectSession
 import libcore.BoxPlatformInterface
 import libcore.Libcore
 import libcore.NB4AInterface
-import java.net.InetSocketAddress
-import io.nekohasekai.sagernet.R
-import io.nekohasekai.sagernet.root.IAutoRedirectHandler
-import io.nekohasekai.sagernet.root.IAutoRedirectSession
 
-class NativeInterface : BoxPlatformInterface, NB4AInterface {
+class NativeInterface :
+    BoxPlatformInterface,
+    NB4AInterface {
 
     //  libbox interface
 
@@ -47,16 +49,20 @@ class NativeInterface : BoxPlatformInterface, NB4AInterface {
         return DataStore.vpnService!!.startVpn(singTunOptionsJson, tunPlatformOptionsJson).toLong()
     }
 
-    override fun useProcFS(): Boolean {
-        return Build.VERSION.SDK_INT < Build.VERSION_CODES.Q
-    }
+    override fun useProcFS(): Boolean = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q
 
     @RequiresApi(Build.VERSION_CODES.Q)
     override fun findConnectionOwner(
-        ipProto: Int, srcIp: String, srcPort: Int, destIp: String, destPort: Int
+        ipProto: Int,
+        srcIp: String,
+        srcPort: Int,
+        destIp: String,
+        destPort: Int,
     ): Int {
         val uid = SagerNet.connectivity.getConnectionOwnerUid(
-            ipProto, InetSocketAddress(srcIp, srcPort), InetSocketAddress(destIp, destPort)
+            ipProto,
+            InetSocketAddress(srcIp, srcPort),
+            InetSocketAddress(destIp, destPort),
         )
         if (uid == Process.INVALID_UID) {
             error("android: connection owner not found")
@@ -72,8 +78,10 @@ class NativeInterface : BoxPlatformInterface, NB4AInterface {
         }
 
         val packageNames = PackageCache.uidMap[uid]
-        if (!packageNames.isNullOrEmpty()) for (packageName in packageNames) {
-            return packageName
+        if (!packageNames.isNullOrEmpty()) {
+            for (packageName in packageNames) {
+                return packageName
+            }
         }
 
         error("unknown uid $uid")
@@ -111,10 +119,9 @@ class NativeInterface : BoxPlatformInterface, NB4AInterface {
         return "$ssid,$bssid"
     }
 
-    override fun usePlatformAutoRedirect(): Boolean =
-        RootClient.rootAvailable.value ?: runBlocking(Dispatchers.IO) {
-            RootClient.checkRootAvailable()
-        }
+    override fun usePlatformAutoRedirect(): Boolean = RootClient.rootAvailable.value ?: runBlocking(Dispatchers.IO) {
+        RootClient.checkRootAvailable()
+    }
 
     override fun createAutoRedirect(
         options: ByteArray?,
@@ -188,9 +195,7 @@ class NativeInterface : BoxPlatformInterface, NB4AInterface {
 
     // nb4a interface
 
-    override fun useOfficialAssets(): Boolean {
-        return DataStore.rulesProvider == 0
-    }
+    override fun useOfficialAssets(): Boolean = DataStore.rulesProvider == 0
 
     override fun selector_OnProxySelected(selectorTag: String, tag: String) {
         if (selectorTag != "proxy") {
@@ -244,5 +249,4 @@ class NativeInterface : BoxPlatformInterface, NB4AInterface {
         Logs.w("MasterDnsVPN: $errorText")
         DataStore.baseService?.stopRunner(false, errorText)
     }
-
 }

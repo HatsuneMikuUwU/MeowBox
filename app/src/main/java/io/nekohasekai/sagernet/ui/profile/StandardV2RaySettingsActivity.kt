@@ -1,19 +1,18 @@
 package io.nekohasekai.sagernet.ui.profile
-import io.nekohasekai.sagernet.ui.components.preferences.PrefSectionSpec
-import io.nekohasekai.sagernet.ui.components.preferences.ProtocolPreferenceSchemas
-import io.nekohasekai.sagernet.ui.components.preferences.ComposePreferenceStore
-
 import android.os.Bundle
 import io.nekohasekai.sagernet.Key
+import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.fmt.http.HttpBean
 import io.nekohasekai.sagernet.fmt.trojan.TrojanBean
 import io.nekohasekai.sagernet.fmt.v2ray.StandardV2RayBean
 import io.nekohasekai.sagernet.fmt.v2ray.VMessBean
+import io.nekohasekai.sagernet.ui.components.preferences.ComposePreferenceStore
+import io.nekohasekai.sagernet.ui.components.preferences.PrefSectionSpec
+import io.nekohasekai.sagernet.ui.components.preferences.ProtocolPreferenceSchemas
 import moe.matsuri.nb4a.proxy.PreferenceBinding
 import moe.matsuri.nb4a.proxy.PreferenceBindingManager
 import moe.matsuri.nb4a.proxy.Type
-import io.nekohasekai.sagernet.R
 
 abstract class StandardV2RaySettingsActivity : ProfileSettingsActivity<StandardV2RayBean>() {
 
@@ -71,7 +70,6 @@ abstract class StandardV2RaySettingsActivity : ProfileSettingsActivity<StandardV
     private val muxBrutalUpMbps = pbm.add(PreferenceBinding(Type.TextToInt, Key.MUX_BRUTAL_UP_MBPS))
     private val muxBrutalDownMbps = pbm.add(PreferenceBinding(Type.TextToInt, Key.MUX_BRUTAL_DOWN_MBPS))
 
-
     override fun StandardV2RayBean.init() {
         if (this is TrojanBean) {
             this@StandardV2RaySettingsActivity.uuid.fieldName = "password"
@@ -85,10 +83,6 @@ abstract class StandardV2RaySettingsActivity : ProfileSettingsActivity<StandardV
     override fun StandardV2RayBean.serialize() {
         pbm.fromCacheAll(this)
     }
-
-
-
-
 
     override val preferenceSchema: List<PrefSectionSpec> = ProtocolPreferenceSchemas.StandardV2Ray
     override val passwordKeys: Set<String> = setOf("uuid", "password")
@@ -137,18 +131,22 @@ abstract class StandardV2RaySettingsActivity : ProfileSettingsActivity<StandardV
         val network = store.getString("type", "tcp")
         return when (key) {
             "uuid" -> if (tmpBean is TrojanBean) R.string.password else null
+
             "encryption" -> if (isVless) R.string.xtls_flow else null
+
             "host" -> when (network) {
                 "ws" -> R.string.ws_host
                 "httpupgrade" -> R.string.http_upgrade_host
                 else -> R.string.http_host
             }
+
             "path" -> when (network) {
                 "ws" -> R.string.ws_path
                 "grpc" -> R.string.grpc_service_name
                 "httpupgrade" -> R.string.http_upgrade_path
                 else -> R.string.http_path
             }
+
             else -> null
         }
     }

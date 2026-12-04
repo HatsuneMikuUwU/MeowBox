@@ -17,13 +17,12 @@ private const val LEGACY_HAPP_USER_AGENT = "Happ/3.17.0/Android/1775650524771175
 private const val V2RAY_TUN_USER_AGENT = "v2raytun/android"
 private const val INCY_USER_AGENT = "INCY/3.4.3/android Dalvik/2.1.0"
 
-internal fun defaultSpoofUserAgent(spoofApp: Int): String =
-    when (spoofApp) {
-        SpoofApp.HAPP -> HAPP_USER_AGENT
-        SpoofApp.V2RAY_TUN -> V2RAY_TUN_USER_AGENT
-        SpoofApp.INCY -> INCY_USER_AGENT
-        else -> ""
-    }
+internal fun defaultSpoofUserAgent(spoofApp: Int): String = when (spoofApp) {
+    SpoofApp.HAPP -> HAPP_USER_AGENT
+    SpoofApp.V2RAY_TUN -> V2RAY_TUN_USER_AGENT
+    SpoofApp.INCY -> INCY_USER_AGENT
+    else -> ""
+}
 
 internal fun normalizeSpoofUserAgent(spoofApp: Int, customUserAgent: String): String {
     if (spoofApp == SpoofApp.NONE) return customUserAgent
@@ -36,8 +35,7 @@ internal fun normalizeSpoofUserAgent(spoofApp: Int, customUserAgent: String): St
     return customUserAgent
 }
 
-internal fun shouldWarnAboutMissingSpoofHwid(spoofApp: Int, hwidEnabled: Boolean): Boolean =
-    spoofApp != SpoofApp.NONE && !hwidEnabled
+internal fun shouldWarnAboutMissingSpoofHwid(spoofApp: Int, hwidEnabled: Boolean): Boolean = spoofApp != SpoofApp.NONE && !hwidEnabled
 
 internal fun buildSubscriptionRequestFingerprint(
     spoofApp: Int,
@@ -57,15 +55,24 @@ internal fun buildSubscriptionRequestFingerprint(
     val headers = when {
         deviceHeaders != null && customized -> deviceHeaders.mapValues { it.value.trim() }
             .filterValues(String::isNotEmpty).toMutableMap()
+
         deviceHeaders == null && (hwidEnabled || spoofApp != SpoofApp.NONE) ->
             generateSubscriptionDeviceHeaders(
-                spoofApp, manufacturer, model, "Android", sdkVersion.toString(), locale,
+                spoofApp,
+                manufacturer,
+                model,
+                "Android",
+                sdkVersion.toString(),
+                locale,
             ).toMutableMap()
+
         else -> linkedMapOf()
     }
     val userAgent = if (deviceHeaders == null) {
         normalizeSpoofUserAgent(spoofApp, customUserAgent)
-    } else customUserAgent
+    } else {
+        customUserAgent
+    }
 
     headers.remove("X-Hwid")
     if (hwidEnabled && !hwid.isNullOrBlank()) headers["X-Hwid"] = hwid.trim()
@@ -94,12 +101,14 @@ internal fun generateSubscriptionDeviceHeaders(
             headers["X-Device-Os"] = os
             headers["X-Device-Locale"] = locale.language
         }
+
         SpoofApp.V2RAY_TUN -> {
             headers["X-App-Version"] = "5.25.80"
             headers["X-Device-Model"] = fullModel
             headers["X-Ver-Os"] = "$os $osVersion"
             headers["X-Device-Os"] = os
         }
+
         SpoofApp.INCY -> {
             val deviceLocale =
                 locale.country.takeIf(String::isNotEmpty)?.let { "${locale.language}_$it" }
@@ -113,6 +122,7 @@ internal fun generateSubscriptionDeviceHeaders(
             headers["X-Ver-Os"] = osVersion
             headers["X-Device-Os"] = os
         }
+
         else -> {
             headers["X-Device-Os"] = os
             headers["X-Ver-Os"] = osVersion

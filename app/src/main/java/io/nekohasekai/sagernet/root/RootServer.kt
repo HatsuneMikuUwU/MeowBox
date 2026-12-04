@@ -5,10 +5,10 @@ import android.os.IBinder
 import android.os.RemoteException
 import android.util.Log
 import com.topjohnwu.superuser.ipc.RootService
+import java.io.IOException
 import libcore.AutoRedirectHandler
 import libcore.AutoRedirectSession
 import libcore.Libcore
-import java.io.IOException
 
 class RootServer : RootService() {
 

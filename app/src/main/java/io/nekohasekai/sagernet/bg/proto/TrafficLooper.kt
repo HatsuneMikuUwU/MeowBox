@@ -13,9 +13,9 @@ import io.nekohasekai.sagernet.ktx.Logs
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
 
-class TrafficLooper
-    (
-    val data: BaseService.Data, private val sc: CoroutineScope
+class TrafficLooper(
+    val data: BaseService.Data,
+    private val sc: CoroutineScope,
 ) {
 
     companion object {
@@ -208,7 +208,8 @@ class TrafficLooper
                     }
                     //
                     trafficUpdater = TrafficUpdater(
-                        box = proxy.box, items = idMap.values.toList()
+                        box = proxy.box,
+                        items = idMap.values.toList(),
                     )
                     proxy.box.setV2rayStats(tags.joinToString("\n"))
                 }
@@ -278,13 +279,13 @@ class TrafficLooper
                         if (showDirectSpeed) itemBypass.txRate else 0L,
                         if (showDirectSpeed) itemBypass.rxRate else 0L,
                         mainTx,
-                        mainRx
+                        mainRx,
                     ),
                     trafficUpdates = trafficUpdates,
                 )
-                if (data.state == BaseService.State.Connected
-                    && data.binder.callbackIdMap.containsValue(
-                        SagerConnection.CONNECTION_ID_MAIN_ACTIVITY_FOREGROUND
+                if (data.state == BaseService.State.Connected &&
+                    data.binder.callbackIdMap.containsValue(
+                        SagerConnection.CONNECTION_ID_MAIN_ACTIVITY_FOREGROUND,
                     )
                 ) {
                     data.binder.broadcast { callback ->

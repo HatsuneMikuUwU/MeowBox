@@ -3,7 +3,6 @@ package moe.matsuri.nb4a.utils
 import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Base64
-import libcore.StringBox
 import java.io.ByteArrayOutputStream
 import java.net.URLDecoder
 import java.nio.charset.StandardCharsets
@@ -11,6 +10,7 @@ import java.text.SimpleDateFormat
 import java.util.*
 import java.util.zip.Deflater
 import java.util.zip.Inflater
+import libcore.StringBox
 
 object Util {
 
@@ -43,22 +43,14 @@ object Util {
 
     // Base64 for all
 
-    fun b64EncodeUrlSafe(s: String): String {
-        return b64EncodeUrlSafe(s.toByteArray())
-    }
+    fun b64EncodeUrlSafe(s: String): String = b64EncodeUrlSafe(s.toByteArray())
 
-    fun b64EncodeUrlSafe(b: ByteArray): String {
-        return String(Base64.encode(b, Base64.NO_PADDING or Base64.NO_WRAP or Base64.URL_SAFE))
-    }
+    fun b64EncodeUrlSafe(b: ByteArray): String = String(Base64.encode(b, Base64.NO_PADDING or Base64.NO_WRAP or Base64.URL_SAFE))
 
     // v2rayN Style
-    fun b64EncodeOneLine(b: ByteArray): String {
-        return String(Base64.encode(b, Base64.NO_WRAP))
-    }
+    fun b64EncodeOneLine(b: ByteArray): String = String(Base64.encode(b, Base64.NO_WRAP))
 
-    fun b64EncodeDefault(b: ByteArray): String {
-        return String(Base64.encode(b, Base64.DEFAULT))
-    }
+    fun b64EncodeDefault(b: ByteArray): String = String(Base64.encode(b, Base64.DEFAULT))
 
     fun b64Decode(b: String): ByteArray {
         var ret: ByteArray? = null
@@ -132,12 +124,12 @@ object Util {
                 val currentMap = (dst[k] as Map<*, *>).toMutableMap()
                 dst[k] = mergeMap(map2StringMap(currentMap), map2StringMap(v))
             } else if (v is List<*>) {
-                if (k.startsWith("+")) {  // prepend
+                if (k.startsWith("+")) { // prepend
                     val dstKey = k.removePrefix("+")
                     var currentList = (dst[dstKey] as? List<*>)?.toMutableList() ?: mutableListOf()
                     currentList = (v + currentList).toMutableList()
                     dst[dstKey] = currentList
-                } else if (k.endsWith("+")) {  // append
+                } else if (k.endsWith("+")) { // append
                     val dstKey = k.removeSuffix("+")
                     var currentList = (dst[dstKey] as? List<*>)?.toMutableList() ?: mutableListOf()
                     currentList = (currentList + v).toMutableList()
@@ -163,9 +155,7 @@ object Util {
     @SuppressLint("SimpleDateFormat")
     val sdf1 = SimpleDateFormat("yyyy-MM-dd HH:mm:ss")
 
-    fun timeStamp2Text(t: Long): String {
-        return sdf1.format(Date(t))
-    }
+    fun timeStamp2Text(t: Long): String = sdf1.format(Date(t))
 
     fun tryToSetField(o: Any, name: String, value: Any) {
         try {

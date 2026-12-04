@@ -2,27 +2,26 @@ package io.nekohasekai.sagernet.plugin
 
 import android.content.pm.ComponentInfo
 import android.content.pm.ProviderInfo
+import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.SagerNet
 import io.nekohasekai.sagernet.bg.BaseService
 import io.nekohasekai.sagernet.ktx.Logs
-import moe.matsuri.nb4a.plugin.Plugins
 import java.io.File
 import java.io.FileNotFoundException
-import io.nekohasekai.sagernet.R
+import moe.matsuri.nb4a.plugin.Plugins
 
 object PluginManager {
 
-    class PluginNotFoundException(val plugin: String) : FileNotFoundException(plugin),
+    class PluginNotFoundException(val plugin: String) :
+        FileNotFoundException(plugin),
         BaseService.ExpectedException {
-        override fun getLocalizedMessage() =
-            SagerNet.application.getString(R.string.plugin_unknown, plugin)
+        override fun getLocalizedMessage() = SagerNet.application.getString(R.string.plugin_unknown, plugin)
     }
 
     class CustomPluginNotApprovedException(val pluginId: String) :
         IllegalStateException("Custom plugin not approved: $pluginId"),
         BaseService.ExpectedException {
-        override fun getLocalizedMessage() =
-            "Custom plugin '$pluginId' is not in Approved Custom Plugin IDs"
+        override fun getLocalizedMessage() = "Custom plugin '$pluginId' is not in Approved Custom Plugin IDs"
     }
 
     fun resolveCustomPluginExecutable(pluginId: String): InitResult {
@@ -102,22 +101,22 @@ object PluginManager {
         }
     }
 
-    private fun initNativeFaster(provider: ProviderInfo): String? {
-        return provider.loadString(Plugins.METADATA_KEY_EXECUTABLE_PATH)
-            ?.let { relativePath ->
-                File(provider.applicationInfo.nativeLibraryDir).resolve(relativePath).apply {
-                    check(canExecute())
-                }.absolutePath
-            }
-    }
+    private fun initNativeFaster(provider: ProviderInfo): String? = provider.loadString(Plugins.METADATA_KEY_EXECUTABLE_PATH)
+        ?.let { relativePath ->
+            File(provider.applicationInfo.nativeLibraryDir).resolve(relativePath).apply {
+                check(canExecute())
+            }.absolutePath
+        }
 
     @Suppress("DEPRECATION")
     fun ComponentInfo.loadString(key: String) = when (val value = metaData.get(key)) {
         is String -> value
+
         is Int -> SagerNet.application.packageManager.getResourcesForApplication(applicationInfo)
             .getString(value)
 
         null -> null
+
         else -> error("meta-data $key has invalid type ${value.javaClass}")
     }
 }

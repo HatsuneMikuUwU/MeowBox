@@ -96,11 +96,11 @@ import androidx.compose.ui.unit.dp
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.MultiFormatWriter
-import kotlinx.coroutines.flow.Flow
-import java.nio.charset.StandardCharsets
 import io.nekohasekai.sagernet.ui.components.dialogs.AppDialog
 import io.nekohasekai.sagernet.ui.components.dialogs.DialogCancelButton
 import io.nekohasekai.sagernet.ui.components.dialogs.DialogConfirmButton
+import java.nio.charset.StandardCharsets
+import kotlinx.coroutines.flow.Flow
 
 @Composable
 fun AppLoadingIndicator(
@@ -372,17 +372,29 @@ fun RotatingCookieFrame(
  * stacked sibling items use crisp 6.dp radii with a 2.dp gap.
  */
 enum class ExpressiveGroupPosition {
-    SINGLE, TOP, MIDDLE, BOTTOM
+    SINGLE,
+    TOP,
+    MIDDLE,
+    BOTTOM,
 }
 
 fun expressiveGroupShape(position: ExpressiveGroupPosition): Shape = when (position) {
     ExpressiveGroupPosition.SINGLE -> RoundedCornerShape(24.dp)
+
     ExpressiveGroupPosition.TOP -> RoundedCornerShape(
-        topStart = 24.dp, topEnd = 24.dp, bottomStart = 6.dp, bottomEnd = 6.dp
+        topStart = 24.dp,
+        topEnd = 24.dp,
+        bottomStart = 6.dp,
+        bottomEnd = 6.dp,
     )
+
     ExpressiveGroupPosition.MIDDLE -> RoundedCornerShape(6.dp)
+
     ExpressiveGroupPosition.BOTTOM -> RoundedCornerShape(
-        topStart = 6.dp, topEnd = 6.dp, bottomStart = 24.dp, bottomEnd = 24.dp
+        topStart = 6.dp,
+        topEnd = 6.dp,
+        bottomStart = 24.dp,
+        bottomEnd = 24.dp,
     )
 }
 
@@ -468,7 +480,7 @@ fun ExpressiveSurfaceItem(
                     )
                 } else {
                     Modifier
-                }
+                },
             ),
         shape = shape,
         color = containerColor,
@@ -754,23 +766,21 @@ fun QrCodeDialog(
     )
 }
 
-private fun generateQrBitmap(content: String, sizePx: Int): Bitmap? {
-    return try {
-        val hints = mapOf(
-            EncodeHintType.CHARACTER_SET to StandardCharsets.UTF_8.name(),
-            EncodeHintType.MARGIN to 1,
-        )
-        val matrix = MultiFormatWriter().encode(content, BarcodeFormat.QR_CODE, sizePx, sizePx, hints)
-        val bitmap = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
-        for (x in 0 until sizePx) {
-            for (y in 0 until sizePx) {
-                bitmap.setPixel(x, y, if (matrix[x, y]) android.graphics.Color.BLACK else android.graphics.Color.WHITE)
-            }
+private fun generateQrBitmap(content: String, sizePx: Int): Bitmap? = try {
+    val hints = mapOf(
+        EncodeHintType.CHARACTER_SET to StandardCharsets.UTF_8.name(),
+        EncodeHintType.MARGIN to 1,
+    )
+    val matrix = MultiFormatWriter().encode(content, BarcodeFormat.QR_CODE, sizePx, sizePx, hints)
+    val bitmap = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
+    for (x in 0 until sizePx) {
+        for (y in 0 until sizePx) {
+            bitmap.setPixel(x, y, if (matrix[x, y]) android.graphics.Color.BLACK else android.graphics.Color.WHITE)
         }
-        bitmap
-    } catch (_: Exception) {
-        null
     }
+    bitmap
+} catch (_: Exception) {
+    null
 }
 
 @Composable

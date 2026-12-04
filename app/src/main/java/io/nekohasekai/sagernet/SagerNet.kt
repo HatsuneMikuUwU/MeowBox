@@ -17,6 +17,7 @@ import androidx.annotation.RequiresApi
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
+import androidx.work.Configuration as WorkConfiguration
 import go.Seq
 import io.nekohasekai.sagernet.bg.BaseService
 import io.nekohasekai.sagernet.bg.ProxyService
@@ -32,6 +33,8 @@ import io.nekohasekai.sagernet.ui.MainActivity
 import io.nekohasekai.sagernet.ui.onboarding.Onboarding
 import io.nekohasekai.sagernet.ui.theme.Appearance
 import io.nekohasekai.sagernet.utils.*
+import io.nekohasekai.sagernet.utils.network.*
+import java.io.File
 import kotlinx.coroutines.DEBUG_PROPERTY_NAME
 import kotlinx.coroutines.DEBUG_PROPERTY_VALUE_ON
 import libcore.Libcore
@@ -39,11 +42,9 @@ import moe.matsuri.nb4a.NativeInterface
 import moe.matsuri.nb4a.net.LocalResolverImpl
 import moe.matsuri.nb4a.utils.JavaUtil
 import moe.matsuri.nb4a.utils.cleanWebview
-import java.io.File
-import androidx.work.Configuration as WorkConfiguration
-import io.nekohasekai.sagernet.utils.network.*
 
-class SagerNet : Application(),
+class SagerNet :
+    Application(),
     WorkConfiguration.Provider {
 
     override fun attachBaseContext(base: Context) {
@@ -75,7 +76,7 @@ class SagerNet : Application(),
                 DataStore.logBufSize,
                 true,
                 BuildConfig.DEBUG,
-                nativeInterface, nativeInterface, LocalResolverImpl
+                nativeInterface, nativeInterface, LocalResolverImpl,
             )
 
             // fix multi process issue in Android 9+
@@ -111,7 +112,7 @@ class SagerNet : Application(),
                     .detectLeakedClosableObjects()
                     .detectLeakedRegistrationObjects()
                     .penaltyLog()
-                    .build()
+                    .build(),
             )
         }
     }
@@ -161,9 +162,10 @@ class SagerNet : Application(),
                     it,
                     0,
                     Intent(
-                        application, MainActivity::class.java
+                        application,
+                        MainActivity::class.java,
                     ).setFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT),
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0,
                 )
             }
         }
@@ -175,10 +177,8 @@ class SagerNet : Application(),
         val uiMode by lazy { application.getSystemService<UiModeManager>()!! }
         val power by lazy { application.getSystemService<PowerManager>()!! }
 
-        fun getClipboardText(): String {
-            return clipboard.primaryClip?.takeIf { it.itemCount > 0 }
-                ?.getItemAt(0)?.text?.toString() ?: ""
-        }
+        fun getClipboardText(): String = clipboard.primaryClip?.takeIf { it.itemCount > 0 }
+            ?.getItemAt(0)?.text?.toString() ?: ""
 
         fun trySetPrimaryClip(clip: String) = try {
             clipboard.setPrimaryClip(ClipData.newPlainText(null, clip))
@@ -189,42 +189,49 @@ class SagerNet : Application(),
         }
 
         fun updateNotificationChannels() {
-            if (Build.VERSION.SDK_INT >= 26) @RequiresApi(26) {
-                notification.createNotificationChannels(
-                    listOf(
-                        NotificationChannel(
-                            "service-vpn",
-                            application.getText(R.string.service_vpn),
-                            if (Build.VERSION.SDK_INT >= 28) NotificationManager.IMPORTANCE_MIN
-                            else NotificationManager.IMPORTANCE_LOW
-                        ),   // #1355
-                        NotificationChannel(
-                            "service-proxy",
-                            application.getText(R.string.service_proxy),
-                            NotificationManager.IMPORTANCE_LOW
-                        ), NotificationChannel(
-                            "service-subscription",
-                            application.getText(R.string.service_subscription),
-                            NotificationManager.IMPORTANCE_DEFAULT
-                        ), NotificationChannel(
-                            "connection-test",
-                            application.getText(R.string.connection_test),
-                            NotificationManager.IMPORTANCE_DEFAULT
-                        )
+            if (Build.VERSION.SDK_INT >= 26) {
+                @RequiresApi(26)
+                {
+                    notification.createNotificationChannels(
+                        listOf(
+                            NotificationChannel(
+                                "service-vpn",
+                                application.getText(R.string.service_vpn),
+                                if (Build.VERSION.SDK_INT >= 28) {
+                                    NotificationManager.IMPORTANCE_MIN
+                                } else {
+                                    NotificationManager.IMPORTANCE_LOW
+                                },
+                            ), // #1355
+                            NotificationChannel(
+                                "service-proxy",
+                                application.getText(R.string.service_proxy),
+                                NotificationManager.IMPORTANCE_LOW,
+                            ),
+                            NotificationChannel(
+                                "service-subscription",
+                                application.getText(R.string.service_subscription),
+                                NotificationManager.IMPORTANCE_DEFAULT,
+                            ),
+                            NotificationChannel(
+                                "connection-test",
+                                application.getText(R.string.connection_test),
+                                NotificationManager.IMPORTANCE_DEFAULT,
+                            ),
+                        ),
                     )
-                )
+                }
             }
         }
 
         fun startService() = ContextCompat.startForegroundService(
-            application, Intent(application, SagerConnection.serviceClass)
+            application,
+            Intent(application, SagerConnection.serviceClass),
         )
 
-        fun reloadService() =
-            application.sendBroadcast(Intent(Action.RELOAD).setPackage(application.packageName))
+        fun reloadService() = application.sendBroadcast(Intent(Action.RELOAD).setPackage(application.packageName))
 
-        fun stopService() =
-            application.sendBroadcast(Intent(Action.CLOSE).setPackage(application.packageName))
+        fun stopService() = application.sendBroadcast(Intent(Action.CLOSE).setPackage(application.packageName))
 
         var underlyingNetwork: Network? = null
 
@@ -241,5 +248,4 @@ class SagerNet : Application(),
             n
         }()
     }
-
 }

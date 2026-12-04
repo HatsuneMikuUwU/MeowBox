@@ -2,9 +2,9 @@ package io.nekohasekai.sagernet.database
 
 import android.os.Parcelable
 import androidx.room.*
+import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.ktx.app
 import kotlinx.parcelize.Parcelize
-import io.nekohasekai.sagernet.R
 
 @Entity(tableName = "rules")
 @Parcelize
@@ -83,9 +83,7 @@ data class RuleEntity(
     var customDnsConfig: String = "",
 ) : Parcelable {
 
-    fun displayName(): String {
-        return name.takeIf { it.isNotBlank() } ?: "Rule $id"
-    }
+    fun displayName(): String = name.takeIf { it.isNotBlank() } ?: "Rule $id"
 
     fun mkSummary(): String {
         var summary = ""
@@ -102,9 +100,12 @@ data class RuleEntity(
         if (clashMode.isNotBlank()) summary += "clash: $clashMode\n"
         if (networkType.isNotBlank()) summary += "net_type: $networkType\n"
         if (invert) summary += "[invert]\n"
-        if (packages.isNotEmpty()) summary += app.getString(
-            R.string.apps_message, packages.size
-        ) + "\n"
+        if (packages.isNotEmpty()) {
+            summary += app.getString(
+                R.string.apps_message,
+                packages.size,
+            ) + "\n"
+        }
         val lines = summary.trim().split("\n")
         return if (lines.size > 3) {
             lines.subList(0, 3).joinToString("\n", postfix = "\n...")
@@ -119,8 +120,11 @@ data class RuleEntity(
         }
         return when (outbound) {
             0L -> app.getString(R.string.route_proxy)
+
             -1L -> app.getString(R.string.route_bypass)
+
             -2L -> app.getString(R.string.route_block)
+
             else -> ProfileManager.getProfile(outbound)?.displayName()
                 ?: app.getString(R.string.error_title)
         }
@@ -167,8 +171,5 @@ data class RuleEntity(
 
         @Insert
         fun insert(rules: List<RuleEntity>)
-
     }
-
-
 }

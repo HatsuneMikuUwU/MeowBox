@@ -1,11 +1,11 @@
 import com.android.build.api.dsl.ApplicationExtension
+import java.util.Base64
+import java.util.Properties
 import org.gradle.api.JavaVersion
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.getByName
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
-import java.util.Base64
-import java.util.Properties
 
 private val Project.android get() = extensions.getByName<ApplicationExtension>("android")
 
@@ -87,8 +87,8 @@ fun Project.setupCommon() {
                     "org/**",
                     "**/*.java",
                     "**/*.proto",
-                    "okhttp3/**"
-                )
+                    "okhttp3/**",
+                ),
             )
         }
     }
@@ -152,7 +152,7 @@ fun Project.setupApp() {
             getByName("release") {
                 proguardFiles(
                     getDefaultProguardFile("proguard-android-optimize.txt"),
-                    file("proguard-rules.pro")
+                    file("proguard-rules.pro"),
                 )
             }
         }
@@ -175,7 +175,7 @@ fun Project.setupApp() {
                 buildConfigField(
                     "String",
                     "PRE_VERSION_NAME",
-                    "\"${requireMetadata().getProperty("PRE_VERSION_NAME").orEmpty()}\""
+                    "\"${requireMetadata().getProperty("PRE_VERSION_NAME").orEmpty()}\"",
                 )
             }
         }

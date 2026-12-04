@@ -5,12 +5,10 @@ import android.content.Context
 import androidx.appcompat.app.AlertDialog
 import io.nekohasekai.sagernet.R
 
-fun Context.alert(text: String): AlertDialog {
-    return AlertDialog.Builder(this).setTitle(R.string.error_title)
-        .setMessage(text)
-        .setPositiveButton(android.R.string.ok, null)
-        .create()
-}
+fun Context.alert(text: String): AlertDialog = AlertDialog.Builder(this).setTitle(R.string.error_title)
+    .setMessage(text)
+    .setPositiveButton(android.R.string.ok, null)
+    .create()
 
 fun AlertDialog.tryToShow() {
     try {

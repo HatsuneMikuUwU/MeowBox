@@ -22,6 +22,7 @@ fun ProxySetBean.resolveMembers(selfId: Long): List<ProxyEntity> {
                 }
             }
         }
+
         else -> {
             val ids = proxies.orEmpty()
             if (ids.isEmpty()) {

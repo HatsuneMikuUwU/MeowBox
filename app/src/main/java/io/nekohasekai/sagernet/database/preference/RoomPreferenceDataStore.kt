@@ -3,8 +3,7 @@ package io.nekohasekai.sagernet.database.preference
 import io.nekohasekai.sagernet.database.preference.PreferenceDataStore
 
 @Suppress("MemberVisibilityCanBePrivate", "unused")
-open class RoomPreferenceDataStore(private val kvPairDao: KeyValuePair.Dao) :
-    PreferenceDataStore() {
+open class RoomPreferenceDataStore(private val kvPairDao: KeyValuePair.Dao) : PreferenceDataStore() {
 
     fun getBoolean(key: String) = kvPairDao[key]?.boolean
     fun getFloat(key: String) = kvPairDao[key]?.float
@@ -19,17 +18,13 @@ open class RoomPreferenceDataStore(private val kvPairDao: KeyValuePair.Dao) :
     override fun getInt(key: String, defValue: Int) = getInt(key) ?: defValue
     override fun getLong(key: String, defValue: Long) = getLong(key) ?: defValue
     override fun getString(key: String, defValue: String?) = getString(key) ?: defValue
-    override fun getStringSet(key: String, defValues: Set<String>?) =
-        getStringSet(key) ?: defValues
+    override fun getStringSet(key: String, defValues: Set<String>?) = getStringSet(key) ?: defValues
 
-    fun putBoolean(key: String, value: Boolean?) =
-        if (value == null) remove(key) else putBoolean(key, value)
+    fun putBoolean(key: String, value: Boolean?) = if (value == null) remove(key) else putBoolean(key, value)
 
-    fun putFloat(key: String, value: Float?) =
-        if (value == null) remove(key) else putFloat(key, value)
+    fun putFloat(key: String, value: Float?) = if (value == null) remove(key) else putFloat(key, value)
 
-    fun putInt(key: String, value: Int?) =
-        if (value == null) remove(key) else putLong(key, value.toLong())
+    fun putInt(key: String, value: Int?) = if (value == null) remove(key) else putLong(key, value.toLong())
 
     fun putLong(key: String, value: Long?) = if (value == null) remove(key) else putLong(key, value)
     override fun putBoolean(key: String, value: Boolean) {
@@ -52,16 +47,19 @@ open class RoomPreferenceDataStore(private val kvPairDao: KeyValuePair.Dao) :
         fireChangeListener(key)
     }
 
-    override fun putString(key: String, value: String?) = if (value == null) remove(key) else {
+    override fun putString(key: String, value: String?) = if (value == null) {
+        remove(key)
+    } else {
         kvPairDao.put(KeyValuePair(key).put(value))
         fireChangeListener(key)
     }
 
-    override fun putStringSet(key: String, values: Set<String>?) =
-        if (values == null) remove(key) else {
-            kvPairDao.put(KeyValuePair(key).put(values))
-            fireChangeListener(key)
-        }
+    override fun putStringSet(key: String, values: Set<String>?) = if (values == null) {
+        remove(key)
+    } else {
+        kvPairDao.put(KeyValuePair(key).put(values))
+        fireChangeListener(key)
+    }
 
     fun remove(key: String) {
         kvPairDao.delete(key)

@@ -1,18 +1,16 @@
 package moe.matsuri.nb4a
 
-import io.nekohasekai.sagernet.database.DataStore
-import moe.matsuri.nb4a.SingBoxOptions.RuleSet
+import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.SagerNet
+import io.nekohasekai.sagernet.database.DataStore
 import java.io.File
 import kotlin.Exception
-import io.nekohasekai.sagernet.R
+import moe.matsuri.nb4a.SingBoxOptions.RuleSet
 
 object SingBoxOptionsUtil {
 
     fun domainStrategy(tag: String): String {
-        fun auto2(key: String, newS: String): String {
-            return (DataStore.configurationStore.getString(key) ?: "").replace("auto", newS)
-        }
+        fun auto2(key: String, newS: String): String = (DataStore.configurationStore.getString(key) ?: "").replace("auto", newS)
         return when (tag) {
             "dns-remote" -> {
                 auto2("domain_strategy_for_remote", "")
@@ -28,7 +26,6 @@ object SingBoxOptionsUtil {
             }
         }
     }
-
 }
 
 fun SingBoxOptions.DNSRule_DefaultOptions.makeSingBoxRule(list: List<String>) {
@@ -113,35 +110,41 @@ fun generateRuleSet(ruleSetString: List<String>, ruleSet: MutableList<RuleSet>) 
             it.startsWith("geoip:") -> {
                 val code = it.removePrefix("geoip:").trim().lowercase()
                 val file = resolveRuleSetFile("geoip-$code.srs", customGeoDir, geoDir)
-                ruleSet.add(RuleSet().apply {
-                    type = "local"
-                    tag = it
-                    format = "binary"
-                    path = file.absolutePath
-                })
+                ruleSet.add(
+                    RuleSet().apply {
+                        type = "local"
+                        tag = it
+                        format = "binary"
+                        path = file.absolutePath
+                    },
+                )
             }
 
             it.startsWith("geosite:") -> {
                 val code = it.removePrefix("geosite:").trim().lowercase()
                 val file = resolveRuleSetFile("geosite-$code.srs", customGeoDir, geoDir)
-                ruleSet.add(RuleSet().apply {
-                    type = "local"
-                    tag = it
-                    format = "binary"
-                    path = file.absolutePath
-                })
+                ruleSet.add(
+                    RuleSet().apply {
+                        type = "local"
+                        tag = it
+                        format = "binary"
+                        path = file.absolutePath
+                    },
+                )
             }
 
             it.startsWith("rule-set:") -> {
                 val rawName = it.removePrefix("rule-set:").trim()
                 if (rawName.isNotEmpty()) {
                     val file = resolveCustomRuleSetFile(rawName, customGeoDir, geoDir)
-                    ruleSet.add(RuleSet().apply {
-                        type = "local"
-                        tag = it
-                        format = if (file.name.endsWith(".json", ignoreCase = true)) "source" else "binary"
-                        path = file.absolutePath
-                    })
+                    ruleSet.add(
+                        RuleSet().apply {
+                            type = "local"
+                            tag = it
+                            format = if (file.name.endsWith(".json", ignoreCase = true)) "source" else "binary"
+                            path = file.absolutePath
+                        },
+                    )
                 }
             }
         }
@@ -220,26 +223,29 @@ fun SingBoxOptions.Rule_DefaultOptions.checkEmpty(): Boolean {
             it in setOf(
                 "wifi_ssid", "wifi_bssid", "clash_mode", "client", "package_name_regex",
                 "network_type", "network_is_expensive", "network_interface_address",
-                "dns_server_address", "dns_search_domain"
+                "dns_server_address", "dns_search_domain",
             )
-        }) return false
+        }
+    ) {
+        return false
+    }
     if (!_hack_custom_config.isNullOrBlank()) return false
     return true
 }
 
-fun processRulesetUrl(origUrl: String): Pair<String, Boolean> {
-    return when {
-        origUrl.startsWith("rsip:") -> {
-            // IP类型ruleset
-            Pair(origUrl.substring(5), true)
-        }
-        origUrl.startsWith("rssite:") -> {
-            // 域名类型ruleset
-            Pair(origUrl.substring(7), false)
-        }
-        else -> {
-            throw kotlin.Exception(SagerNet.application.getString(R.string.ruleset_prefix_error))
-        }
+fun processRulesetUrl(origUrl: String): Pair<String, Boolean> = when {
+    origUrl.startsWith("rsip:") -> {
+        // IP类型ruleset
+        Pair(origUrl.substring(5), true)
+    }
+
+    origUrl.startsWith("rssite:") -> {
+        // 域名类型ruleset
+        Pair(origUrl.substring(7), false)
+    }
+
+    else -> {
+        throw kotlin.Exception(SagerNet.application.getString(R.string.ruleset_prefix_error))
     }
 }
 
@@ -248,13 +254,15 @@ fun generateRemoteRuleSet(url: String, ruleSets: MutableList<RuleSet>, updateInt
     val tag = "ruleset-$hashCode"
 
     // 添加到规则集列表
-    ruleSets.add(RuleSet().apply {
-        type = "remote"
-        this.tag = tag
-        format = if (url.substringBefore("?").endsWith(".json")) "source" else "binary"
-        this.url = url
-        update_interval = updateInterval
-    })
-    
+    ruleSets.add(
+        RuleSet().apply {
+            type = "remote"
+            this.tag = tag
+            format = if (url.substringBefore("?").endsWith(".json")) "source" else "binary"
+            this.url = url
+            update_interval = updateInterval
+        },
+    )
+
     return tag
 }

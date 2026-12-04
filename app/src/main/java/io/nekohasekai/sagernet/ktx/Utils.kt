@@ -23,18 +23,15 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import com.jakewharton.processphoenix.ProcessPhoenix
+import io.nekohasekai.sagernet.BuildConfig
+import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.SagerNet
+import io.nekohasekai.sagernet.aidl.ISagerNetService
 import io.nekohasekai.sagernet.bg.BaseService
 import io.nekohasekai.sagernet.bg.SagerConnection
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.ui.MainActivity
 import io.nekohasekai.sagernet.ui.ThemedActivity
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.suspendCancellableCoroutine
-import moe.matsuri.nb4a.utils.NGUtil
 import java.io.FileDescriptor
 import java.net.HttpURLConnection
 import java.net.InetAddress
@@ -50,18 +47,23 @@ import kotlin.coroutines.resumeWithException
 import kotlin.reflect.KMutableProperty0
 import kotlin.reflect.KProperty
 import kotlin.reflect.KProperty0
-import io.nekohasekai.sagernet.BuildConfig
-import io.nekohasekai.sagernet.R
-import io.nekohasekai.sagernet.aidl.ISagerNetService
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
+import moe.matsuri.nb4a.utils.NGUtil
 
 fun String?.blankAsNull(): String? = if (isNullOrBlank()) null else this
 
 inline fun <T> Iterable<T>.forEachTry(action: (T) -> Unit) {
     var result: Exception? = null
-    for (element in this) try {
-        action(element)
-    } catch (e: Exception) {
-        if (result == null) result = e else result.addSuppressed(e)
+    for (element in this) {
+        try {
+            action(element)
+        } catch (e: Exception) {
+            if (result == null) result = e else result.addSuppressed(e)
+        }
     }
     if (result != null) {
         throw result
@@ -81,17 +83,15 @@ val Socket.fileDescriptor get() = socketGetFileDescriptor.invoke(this) as FileDe
 private val getInt = FileDescriptor::class.java.getDeclaredMethod("getInt$")
 val FileDescriptor.int get() = getInt.invoke(this) as Int
 
-suspend fun <T> HttpURLConnection.useCancellable(block: suspend HttpURLConnection.() -> T): T {
-    return suspendCancellableCoroutine { cont ->
-        cont.invokeOnCancellation {
-            if (Build.VERSION.SDK_INT >= 26) disconnect() else GlobalScope.launch(Dispatchers.IO) { disconnect() }
-        }
-        GlobalScope.launch(Dispatchers.IO) {
-            try {
-                cont.resume(block())
-            } catch (e: Throwable) {
-                cont.resumeWithException(e)
-            }
+suspend fun <T> HttpURLConnection.useCancellable(block: suspend HttpURLConnection.() -> T): T = suspendCancellableCoroutine { cont ->
+    cont.invokeOnCancellation {
+        if (Build.VERSION.SDK_INT >= 26) disconnect() else GlobalScope.launch(Dispatchers.IO) { disconnect() }
+    }
+    GlobalScope.launch(Dispatchers.IO) {
+        try {
+            cont.resume(block())
+        } catch (e: Throwable) {
+            cont.resumeWithException(e)
         }
     }
 }
@@ -101,24 +101,25 @@ fun parsePort(str: String?, default: Int, min: Int = 1025): Int {
     return if (value < min || value > 65535) default else value
 }
 
-fun broadcastReceiver(callback: (Context, Intent) -> Unit): BroadcastReceiver =
-    object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) = callback(context, intent)
-    }
+fun broadcastReceiver(callback: (Context, Intent) -> Unit): BroadcastReceiver = object : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) = callback(context, intent)
+}
 
-fun Context.listenForPackageChanges(onetime: Boolean = true, callback: () -> Unit) =
-    object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) {
-            callback()
-            if (onetime) context.unregisterReceiver(this)
-        }
-    }.apply {
-        registerReceiver(this, IntentFilter().apply {
+fun Context.listenForPackageChanges(onetime: Boolean = true, callback: () -> Unit) = object : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        callback()
+        if (onetime) context.unregisterReceiver(this)
+    }
+}.apply {
+    registerReceiver(
+        this,
+        IntentFilter().apply {
             addAction(Intent.ACTION_PACKAGE_ADDED)
             addAction(Intent.ACTION_PACKAGE_REMOVED)
             addDataScheme("package")
-        })
-    }
+        },
+    )
+}
 
 /**
  * Based on: https://stackoverflow.com/a/26348729/2245107
@@ -128,7 +129,6 @@ fun Resources.Theme.resolveResourceId(@AttrRes resId: Int): Int {
     if (!resolveAttribute(resId, typedValue, true)) throw Resources.NotFoundException()
     return typedValue.resourceId
 }
-
 
 /**
  * A slightly more performant variant of parseNumericAddress.
@@ -142,27 +142,25 @@ private val parseNumericAddress by lazy {
     }
 }
 
-fun String?.parseNumericAddress(): InetAddress? =
-    Os.inet_pton(OsConstants.AF_INET, this) ?: Os.inet_pton(OsConstants.AF_INET6, this)?.let {
-        if (Build.VERSION.SDK_INT >= 29) it else parseNumericAddress.invoke(
-            null, this
+fun String?.parseNumericAddress(): InetAddress? = Os.inet_pton(OsConstants.AF_INET, this) ?: Os.inet_pton(OsConstants.AF_INET6, this)?.let {
+    if (Build.VERSION.SDK_INT >= 29) {
+        it
+    } else {
+        parseNumericAddress.invoke(
+            null,
+            this,
         ) as InetAddress
     }
-
+}
 
 fun String.pathSafe(): String {
     // " " encoded as +
     return URLEncoder.encode(this, "UTF-8")
 }
 
-fun String.urlSafe(): String {
-    return URLEncoder.encode(this, "UTF-8").replace("+", "%20")
-}
+fun String.urlSafe(): String = URLEncoder.encode(this, "UTF-8").replace("+", "%20")
 
-fun String.unUrlSafe(): String {
-    return NGUtil.urlDecode(this)
-}
-
+fun String.unUrlSafe(): String = NGUtil.urlDecode(this)
 
 val app get() = SagerNet.application
 
@@ -184,10 +182,9 @@ fun View.crossFadeFrom(other: View) {
     }).duration = shortAnimTime
 }
 
-
-
 fun ThemedActivity.startFilesForResult(
-    launcher: ActivityResultLauncher<String>, input: String
+    launcher: ActivityResultLauncher<String>,
+    input: String,
 ) {
     try {
         return launcher.launch(input)
@@ -197,18 +194,18 @@ fun ThemedActivity.startFilesForResult(
     snackbar(getString(R.string.file_manager_missing)).show()
 }
 
-
-
-
 fun triggerFullRestart(ctx: Context) {
     runOnDefaultDispatcher {
         SagerNet.stopService()
         delay(500)
         SagerConnection.restartingApp = true
         val connection = SagerConnection(SagerConnection.CONNECTION_ID_RESTART_BG)
-        connection.connect(ctx, RestartCallback {
-            ProcessPhoenix.triggerRebirth(ctx, Intent(ctx, MainActivity::class.java))
-        })
+        connection.connect(
+            ctx,
+            RestartCallback {
+                ProcessPhoenix.triggerRebirth(ctx, Intent(ctx, MainActivity::class.java))
+            },
+        )
     }
 }
 
@@ -216,7 +213,7 @@ private class RestartCallback(val callback: () -> Unit) : SagerConnection.Callba
     override fun stateChanged(
         state: BaseService.State,
         profileName: String?,
-        msg: String?
+        msg: String?,
     ) {
     }
 
@@ -225,15 +222,14 @@ private class RestartCallback(val callback: () -> Unit) : SagerConnection.Callba
     }
 }
 
-fun Context.getColour(@ColorRes colorRes: Int): Int {
-    return ContextCompat.getColor(this, colorRes)
-}
+fun Context.getColour(@ColorRes colorRes: Int): Int = ContextCompat.getColor(this, colorRes)
 
-fun Context.getColorAttr(@AttrRes resId: Int): Int {
-    return ContextCompat.getColor(this, TypedValue().also {
+fun Context.getColorAttr(@AttrRes resId: Int): Int = ContextCompat.getColor(
+    this,
+    TypedValue().also {
         theme.resolveAttribute(resId, it, true)
-    }.resourceId)
-}
+    }.resourceId,
+)
 
 val isExpert: Boolean by lazy { BuildConfig.DEBUG || DataStore.isExpert }
 const val isOss = BuildConfig.FLAVOR == "oss"
@@ -256,12 +252,13 @@ fun <T> Continuation<T>.tryResumeWithException(exception: Throwable) {
 
 operator fun <F> KProperty0<F>.getValue(thisRef: Any?, property: KProperty<*>): F = get()
 operator fun <F> KMutableProperty0<F>.setValue(
-    thisRef: Any?, property: KProperty<*>, value: F
+    thisRef: Any?,
+    property: KProperty<*>,
+    value: F,
 ) = set(value)
 
 operator fun AtomicBoolean.getValue(thisRef: Any?, property: KProperty<*>): Boolean = get()
-operator fun AtomicBoolean.setValue(thisRef: Any?, property: KProperty<*>, value: Boolean) =
-    set(value)
+operator fun AtomicBoolean.setValue(thisRef: Any?, property: KProperty<*>, value: Boolean) = set(value)
 
 operator fun AtomicInteger.getValue(thisRef: Any?, property: KProperty<*>): Int = get()
 operator fun AtomicInteger.setValue(thisRef: Any?, property: KProperty<*>, value: Int) = set(value)
@@ -270,20 +267,13 @@ operator fun AtomicLong.getValue(thisRef: Any?, property: KProperty<*>): Long = 
 operator fun AtomicLong.setValue(thisRef: Any?, property: KProperty<*>, value: Long) = set(value)
 
 operator fun <T> AtomicReference<T>.getValue(thisRef: Any?, property: KProperty<*>): T = get()
-operator fun <T> AtomicReference<T>.setValue(thisRef: Any?, property: KProperty<*>, value: T) =
-    set(value)
+operator fun <T> AtomicReference<T>.setValue(thisRef: Any?, property: KProperty<*>, value: T) = set(value)
 
 operator fun <K, V> Map<K, V>.getValue(thisRef: K, property: KProperty<*>) = get(thisRef)
 operator fun <K, V> MutableMap<K, V>.setValue(thisRef: K, property: KProperty<*>, value: V?) {
-
     if (value != null) {
-
         put(thisRef, value)
-
     } else {
-
         remove(thisRef)
-
     }
-
 }

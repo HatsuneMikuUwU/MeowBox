@@ -1,9 +1,9 @@
 package io.nekohasekai.sagernet.ktx
 
 import io.nekohasekai.sagernet.database.DataStore
-import libcore.Libcore
 import java.io.InputStream
 import java.io.OutputStream
+import libcore.Libcore
 
 object Logs {
 
@@ -72,7 +72,6 @@ object Logs {
         if (!shouldLog(LEVEL_ERROR)) return
         Libcore.nekoLogPrintln("[Error] [${mkTag()}] ${exception.stackTraceToString()}")
     }
-
 }
 
 fun InputStream.use(out: OutputStream) {

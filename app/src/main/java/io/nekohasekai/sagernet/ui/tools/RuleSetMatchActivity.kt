@@ -10,10 +10,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import io.nekohasekai.sagernet.SagerNet
-import kotlinx.coroutines.launch
-import io.nekohasekai.sagernet.ui.ThemedActivity
 import io.nekohasekai.sagernet.R
+import io.nekohasekai.sagernet.SagerNet
+import io.nekohasekai.sagernet.ui.ThemedActivity
+import kotlinx.coroutines.launch
 
 class RuleSetMatchActivity : ThemedActivity() {
     private val viewModel: RuleSetMatchViewModel by viewModels()
@@ -22,16 +22,16 @@ class RuleSetMatchActivity : ThemedActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setComposeContent {
-                val state = viewModel.uiState.collectAsStateWithLifecycle().value
-                RuleSetMatchScreen(
-                    state = state,
-                    onClose = ::finish,
-                    onSearch = viewModel::start,
-                    onCopy = ::copyEntry,
-                    onCopyAll = ::copyAll,
-                    errorMessage = errorMessage,
-                    onDismissError = { errorMessage = null },
-                )
+            val state = viewModel.uiState.collectAsStateWithLifecycle().value
+            RuleSetMatchScreen(
+                state = state,
+                onClose = ::finish,
+                onSearch = viewModel::start,
+                onCopy = ::copyEntry,
+                onCopyAll = ::copyAll,
+                errorMessage = errorMessage,
+                onDismissError = { errorMessage = null },
+            )
         }
         observeEvents()
     }
@@ -66,6 +66,7 @@ class RuleSetMatchActivity : ThemedActivity() {
                         RuleSetMatchEvent.NotFound -> {
                             errorMessage = getString(R.string.ruleset_match_not_found)
                         }
+
                         is RuleSetMatchEvent.Error -> {
                             errorMessage = event.message.ifBlank { getString(R.string.action_export_err) }
                         }

@@ -1,11 +1,11 @@
 package io.nekohasekai.sagernet.ui.components.navigation
 
 import android.os.Build
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.EaseOut
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.EaseOut
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -19,36 +19,20 @@ import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.draggable
-import androidx.compose.foundation.gestures.rememberDraggableState
-import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.draw.dropShadow
-import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.graphics.shadow.Shadow
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.window.Popup
-import androidx.compose.ui.window.PopupProperties
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -58,6 +42,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsIgnoringVisibility
@@ -65,26 +50,32 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsIgnoringVisibility
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -105,6 +96,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.CornerRadius
@@ -117,12 +109,14 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerId
@@ -133,9 +127,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -143,17 +137,31 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastFirstOrNull
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupProperties
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.nekohasekai.sagernet.ui.components.AppMotion
+import io.nekohasekai.sagernet.ui.components.hapticClick
+import io.nekohasekai.sagernet.ui.components.rememberHapticAction
 import io.nekohasekai.sagernet.ui.liquid.liquidGlass
 import io.nekohasekai.sagernet.ui.theme.Appearance
 import io.nekohasekai.sagernet.ui.theme.BarEffect
+import kotlin.math.abs
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.roundToInt
+import kotlin.math.sign
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.blur.BlendColorEntry
@@ -164,14 +172,6 @@ import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.blur.textureBlur
 import top.yukonga.miuix.kmp.shader.isRenderEffectSupported
-import kotlin.math.abs
-import kotlin.math.max
-import kotlin.math.min
-import kotlin.math.roundToInt
-import kotlin.math.sign
-import io.nekohasekai.sagernet.ui.components.AppMotion
-import io.nekohasekai.sagernet.ui.components.hapticClick
-import io.nekohasekai.sagernet.ui.components.rememberHapticAction
 
 val FloatingBarHeight = 56.dp
 val FloatingBarHorizontalPadding = 16.dp
@@ -230,12 +230,11 @@ enum class GlassStyle { Flat, Blur, Liquid }
 fun resolveGlassStyle(
     backdrop: LayerBackdrop?,
     effect: BarEffect,
-): GlassStyle =
-    when {
-        backdrop == null -> GlassStyle.Flat
-        effect == BarEffect.LIQUID_GLASS && isRuntimeShaderSupported() -> GlassStyle.Liquid
-        else -> GlassStyle.Blur
-    }
+): GlassStyle = when {
+    backdrop == null -> GlassStyle.Flat
+    effect == BarEffect.LIQUID_GLASS && isRuntimeShaderSupported() -> GlassStyle.Liquid
+    else -> GlassStyle.Blur
+}
 
 @Composable
 fun rememberFabExpanded(listState: LazyListState): Boolean {
@@ -306,12 +305,10 @@ fun stableNavBarBottomPadding(): Dp {
 }
 
 @Composable
-fun floatingTopBarSpace(): Dp =
-    stableStatusBarTopPadding() + FloatingBarTopPadding + FloatingBarHeight
+fun floatingTopBarSpace(): Dp = stableStatusBarTopPadding() + FloatingBarTopPadding + FloatingBarHeight
 
 @Composable
-fun floatingTabBarSpace(): Dp =
-    stableNavBarBottomPadding() + FloatingTabBarMargin + FloatingTabBarHeight
+fun floatingTabBarSpace(): Dp = stableNavBarBottomPadding() + FloatingTabBarMargin + FloatingTabBarHeight
 
 @Composable
 fun rememberBlurBackdrop(
@@ -333,8 +330,7 @@ fun rememberBlurBackdrop(
     }
 }
 
-fun Modifier.blurBackdropSource(backdrop: LayerBackdrop?): Modifier =
-    if (backdrop != null) this.layerBackdrop(backdrop) else this
+fun Modifier.blurBackdropSource(backdrop: LayerBackdrop?): Modifier = if (backdrop != null) this.layerBackdrop(backdrop) else this
 
 @Composable
 fun Modifier.blurEffect(
@@ -378,9 +374,11 @@ fun Modifier.barGlass(
                 (if (drawFlatBackground) background(containerColor, shape) else this)
                     .glassStroke(cornerRadius = strokeCornerRadius)
             }
+
         GlassStyle.Blur ->
             blurEffect(backdrop, shape = shape, blendColor = containerColor)
                 .glassStroke(cornerRadius = strokeCornerRadius)
+
         GlassStyle.Flat ->
             (if (drawFlatBackground) background(containerColor, shape) else this)
                 .glassStroke(cornerRadius = strokeCornerRadius)
@@ -395,21 +393,19 @@ private fun smoothStep(t: Float): Float {
     return x * x * (3f - 2f * x)
 }
 
-fun topScrim(color: Color, maxAlpha: Float = DEFAULT_SCRIM_ALPHA): Brush =
-    Brush.verticalGradient(
-        colorStops = Array(FADE_STEPS + 1) { i ->
-            val t = i / FADE_STEPS.toFloat()
-            t to color.copy(alpha = maxAlpha * (1f - smoothStep(t)))
-        },
-    )
+fun topScrim(color: Color, maxAlpha: Float = DEFAULT_SCRIM_ALPHA): Brush = Brush.verticalGradient(
+    colorStops = Array(FADE_STEPS + 1) { i ->
+        val t = i / FADE_STEPS.toFloat()
+        t to color.copy(alpha = maxAlpha * (1f - smoothStep(t)))
+    },
+)
 
-fun bottomScrim(color: Color, maxAlpha: Float = DEFAULT_SCRIM_ALPHA): Brush =
-    Brush.verticalGradient(
-        colorStops = Array(FADE_STEPS + 1) { i ->
-            val t = i / FADE_STEPS.toFloat()
-            t to color.copy(alpha = maxAlpha * smoothStep(t))
-        },
-    )
+fun bottomScrim(color: Color, maxAlpha: Float = DEFAULT_SCRIM_ALPHA): Brush = Brush.verticalGradient(
+    colorStops = Array(FADE_STEPS + 1) { i ->
+        val t = i / FADE_STEPS.toFloat()
+        t to color.copy(alpha = maxAlpha * smoothStep(t))
+    },
+)
 
 @Composable
 fun Modifier.glassStroke(
@@ -562,8 +558,10 @@ fun FloatingTopBar(
                             AnimatedContent(
                                 targetState = title,
                                 transitionSpec = {
-                                    (fadeIn(tween(320, easing = AppMotion.EaseOutQuint)) +
-                                        slideInVertically(tween(320, easing = AppMotion.EaseOutQuint)) { it / 3 })
+                                    (
+                                        fadeIn(tween(320, easing = AppMotion.EaseOutQuint)) +
+                                            slideInVertically(tween(320, easing = AppMotion.EaseOutQuint)) { it / 3 }
+                                        )
                                         .togetherWith(
                                             fadeOut(tween(180, easing = AppMotion.EaseOutQuint)) +
                                                 slideOutVertically(tween(240, easing = AppMotion.EaseOutQuint)) { -it / 3 },
@@ -1251,8 +1249,10 @@ fun RollingNumberText(
                 AnimatedContent(
                     targetState = ch,
                     transitionSpec = {
-                        (slideInVertically(tween(220, easing = AppMotion.EaseOutQuint)) { it / 2 } +
-                            fadeIn(tween(180, easing = AppMotion.EaseOutQuint)))
+                        (
+                            slideInVertically(tween(220, easing = AppMotion.EaseOutQuint)) { it / 2 } +
+                                fadeIn(tween(180, easing = AppMotion.EaseOutQuint))
+                            )
                             .togetherWith(
                                 slideOutVertically(tween(200, easing = AppMotion.EaseOutQuint)) { -it / 2 } +
                                     fadeOut(tween(140, easing = AppMotion.EaseOutQuint)),

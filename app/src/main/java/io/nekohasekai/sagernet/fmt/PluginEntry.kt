@@ -1,7 +1,7 @@
 package io.nekohasekai.sagernet.fmt
 
-import io.nekohasekai.sagernet.SagerNet
 import io.nekohasekai.sagernet.R
+import io.nekohasekai.sagernet.SagerNet
 
 enum class PluginEntry(
     val pluginId: String,
@@ -12,7 +12,7 @@ enum class PluginEntry(
     TrojanGo(
         "trojan-go-plugin",
         SagerNet.application.getString(R.string.action_trojan_go),
-        "io.nekohasekai.sagernet.plugin.trojan_go"
+        "io.nekohasekai.sagernet.plugin.trojan_go",
     ),
     MieruProxy(
         "mieru-plugin",
@@ -21,8 +21,8 @@ enum class PluginEntry(
         DownloadSource(
             playStore = false,
             fdroid = false,
-            downloadLink = "https://github.com/xchacha20-poly1305/husi/releases?q=plugin-mieru"
-        )
+            downloadLink = "https://github.com/xchacha20-poly1305/husi/releases?q=plugin-mieru",
+        ),
     ),
     NaiveProxy(
         "naive-plugin",
@@ -31,8 +31,8 @@ enum class PluginEntry(
         DownloadSource(
             playStore = false,
             fdroid = false,
-            downloadLink = "https://github.com/klzgrad/naiveproxy/releases"
-        )
+            downloadLink = "https://github.com/klzgrad/naiveproxy/releases",
+        ),
     ),
     Hysteria(
         "hysteria-plugin",
@@ -41,8 +41,8 @@ enum class PluginEntry(
         DownloadSource(
             playStore = false,
             fdroid = false,
-            downloadLink = "https://github.com/dyhkwong/Exclave/releases?q=hysteria-plugin-1"
-        )
+            downloadLink = "https://github.com/dyhkwong/Exclave/releases?q=hysteria-plugin-1",
+        ),
     ),
     Hysteria2(
         "hysteria2-plugin",
@@ -51,8 +51,8 @@ enum class PluginEntry(
         DownloadSource(
             playStore = false,
             fdroid = false,
-            downloadLink = "https://github.com/xchacha20-poly1305/husi/releases?q=plugin-hysteria2"
-        )
+            downloadLink = "https://github.com/xchacha20-poly1305/husi/releases?q=plugin-hysteria2",
+        ),
     ),
     Juicity(
         "juicity-plugin",
@@ -61,8 +61,8 @@ enum class PluginEntry(
         DownloadSource(
             playStore = false,
             fdroid = false,
-            downloadLink = "https://github.com/xchacha20-poly1305/husi/releases?q=plugin-juicity"
-        )
+            downloadLink = "https://github.com/xchacha20-poly1305/husi/releases?q=plugin-juicity",
+        ),
     ),
     ShadowQUIC(
         "shadowquic-plugin",
@@ -71,8 +71,8 @@ enum class PluginEntry(
         DownloadSource(
             playStore = false,
             fdroid = false,
-            downloadLink = "https://github.com/xchacha20-poly1305/husi/releases?q=plugin-shadowquic"
-        )
+            downloadLink = "https://github.com/xchacha20-poly1305/husi/releases?q=plugin-shadowquic",
+        ),
     ),
     ;
 

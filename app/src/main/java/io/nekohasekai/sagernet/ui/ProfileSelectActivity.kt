@@ -21,9 +21,12 @@ class ProfileSelectActivity : ThemedActivity() {
                 onShowMessage = { showComposeSnackbar(it) },
                 selectMode = true,
                 onProfileSelected = { entity ->
-                    setResult(RESULT_OK, Intent().apply {
-                        putExtra(EXTRA_PROFILE_ID, entity.id)
-                    })
+                    setResult(
+                        RESULT_OK,
+                        Intent().apply {
+                            putExtra(EXTRA_PROFILE_ID, entity.id)
+                        },
+                    )
                     finish()
                 },
             )

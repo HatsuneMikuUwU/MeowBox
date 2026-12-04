@@ -87,8 +87,11 @@ internal class NetworkInterfacesRepository(private val connectivity: Connectivit
         }
         val result = records.values.map { info ->
             // A registered Wi-Fi uplink alone is not evidence of a hotspot.
-            val hotspot = if (tethered == null && info.kind == InterfaceKind.WIFI) HotspotKind.NONE
-                else NetworkInterfacesPolicy.classifyHotspot(info.name, tethered)
+            val hotspot = if (tethered == null && info.kind == InterfaceKind.WIFI) {
+                HotspotKind.NONE
+            } else {
+                NetworkInterfacesPolicy.classifyHotspot(info.name, tethered)
+            }
             info.copy(hotspot = hotspot)
         }.sortedWith(
             compareBy<NetworkInterfaceInfo> {

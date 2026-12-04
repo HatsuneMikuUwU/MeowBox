@@ -1,9 +1,5 @@
 package io.nekohasekai.sagernet.ui
 
-import io.nekohasekai.sagernet.ui.background.screenContainerColor
-
-import io.nekohasekai.sagernet.ui.components.hapticClick
-
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
@@ -23,26 +19,27 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.AltRoute
+import androidx.compose.material.icons.automirrored.rounded.Input
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Dns
 import androidx.compose.material.icons.rounded.Domain
 import androidx.compose.material.icons.rounded.Http
-import androidx.compose.material.icons.automirrored.rounded.Input
 import androidx.compose.material.icons.rounded.Lan
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.MyLocation
+import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Router
 import androidx.compose.material.icons.rounded.RuleFolder
 import androidx.compose.material.icons.rounded.SettingsInputComponent
-import androidx.compose.material.icons.rounded.Title
-import androidx.compose.material.icons.automirrored.rounded.AltRoute
-import androidx.compose.material.icons.rounded.Dns
-import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material.icons.rounded.Title
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material.icons.rounded.Wifi
@@ -63,33 +60,34 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.nekohasekai.sagernet.Key
+import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.database.ProfileManager
 import io.nekohasekai.sagernet.database.RuleEntity
 import io.nekohasekai.sagernet.database.SagerDatabase
 import io.nekohasekai.sagernet.ktx.onMainDispatcher
 import io.nekohasekai.sagernet.ktx.runOnDefaultDispatcher
+import io.nekohasekai.sagernet.ui.apps.AppListActivity
+import io.nekohasekai.sagernet.ui.background.screenContainerColor
+import io.nekohasekai.sagernet.ui.components.ExpressiveGroupPosition
 import io.nekohasekai.sagernet.ui.components.dialogs.AppDialog
 import io.nekohasekai.sagernet.ui.components.dialogs.DialogCancelButton
 import io.nekohasekai.sagernet.ui.components.dialogs.DialogConfirmButton
 import io.nekohasekai.sagernet.ui.components.dialogs.DialogDestructiveButton
 import io.nekohasekai.sagernet.ui.components.dialogs.DialogOptionRow
-import io.nekohasekai.sagernet.ui.components.ExpressiveGroupPosition
+import io.nekohasekai.sagernet.ui.components.hapticClick
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingTopBar
+import io.nekohasekai.sagernet.ui.components.navigation.blurBackdropSource
+import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
+import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
+import io.nekohasekai.sagernet.ui.components.navigation.rememberFabExpanded
 import io.nekohasekai.sagernet.ui.components.preferences.PrefActionRow
 import io.nekohasekai.sagernet.ui.components.preferences.PrefCategory
 import io.nekohasekai.sagernet.ui.components.preferences.StoreEditTextPref
 import io.nekohasekai.sagernet.ui.components.preferences.StoreListPref
 import io.nekohasekai.sagernet.ui.components.preferences.StoreSwitchPref
-import io.nekohasekai.sagernet.ui.components.navigation.blurBackdropSource
-import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
-import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
 import io.nekohasekai.sagernet.ui.components.preferences.rememberComposePreferenceStore
-import io.nekohasekai.sagernet.ui.components.navigation.rememberFabExpanded
 import io.nekohasekai.sagernet.ui.profile.ConfigEditActivity
-import androidx.compose.foundation.shape.RoundedCornerShape
-import io.nekohasekai.sagernet.ui.apps.AppListActivity
-import io.nekohasekai.sagernet.R
 
 class RouteSettingsActivity : ThemedActivity() {
 
@@ -172,7 +170,7 @@ class RouteSettingsActivity : ThemedActivity() {
             var showDeleteDialog by remember { mutableStateOf(false) }
 
             val selectProfileLauncher = rememberLauncherForActivityResult(
-                ActivityResultContracts.StartActivityForResult()
+                ActivityResultContracts.StartActivityForResult(),
             ) { result ->
                 if (result.resultCode == Activity.RESULT_OK) {
                     val id = result.data?.getLongExtra(ProfileSelectActivity.EXTRA_PROFILE_ID, 0L) ?: 0L
@@ -189,8 +187,11 @@ class RouteSettingsActivity : ThemedActivity() {
             val outboundSummary = remember(outboundMode, outboundProfileId) {
                 when (outboundMode) {
                     0 -> context.getString(R.string.route_proxy)
+
                     1 -> context.getString(R.string.route_bypass)
+
                     2 -> context.getString(R.string.route_block)
+
                     else -> ProfileManager.getProfile(outboundProfileId)?.displayName()
                         ?: context.getString(R.string.select_profile)
                 }
@@ -306,7 +307,7 @@ class RouteSettingsActivity : ThemedActivity() {
                                         context.startActivity(
                                             Intent(context, ConfigEditActivity::class.java).apply {
                                                 putExtra("key", Key.SERVER_CONFIG)
-                                            }
+                                            },
                                         )
                                     },
                                 )
@@ -319,7 +320,7 @@ class RouteSettingsActivity : ThemedActivity() {
                                         context.startActivity(
                                             Intent(context, ConfigEditActivity::class.java).apply {
                                                 putExtra("key", "routeCustomDnsConfig")
-                                            }
+                                            },
                                         )
                                     },
                                 )
@@ -495,6 +496,7 @@ class RouteSettingsActivity : ThemedActivity() {
                                             onClick = { showOutboundDialog = true },
                                         )
                                     }
+
                                     "route-options" -> {
                                         StoreEditTextPref(store = store, key = Key.ROUTE_OVERRIDE_ADDRESS, icon = Icons.Rounded.Public, titleRes = R.string.route_override_address)
                                         StoreEditTextPref(store = store, key = Key.ROUTE_OVERRIDE_PORT, icon = Icons.Rounded.SettingsInputComponent, titleRes = R.string.route_override_port, isNumber = true)
@@ -504,6 +506,7 @@ class RouteSettingsActivity : ThemedActivity() {
                                         StoreEditTextPref(store = store, key = Key.ROUTE_TLS_SPOOF, icon = Icons.Rounded.Shield, titleRes = R.string.route_tls_spoof)
                                         StoreEditTextPref(store = store, key = Key.ROUTE_TLS_SPOOF_METHOD, icon = Icons.Rounded.Tune, titleRes = R.string.route_tls_spoof_method, position = ExpressiveGroupPosition.BOTTOM)
                                     }
+
                                     "resolve" -> {
                                         StoreListPref(
                                             store = store,
@@ -518,6 +521,7 @@ class RouteSettingsActivity : ThemedActivity() {
                                         StoreEditTextPref(store = store, key = Key.ROUTE_RESOLVE_REWRITE_TTL, icon = Icons.Rounded.Timer, titleRes = R.string.route_resolve_rewrite_ttl, isNumber = true)
                                         StoreEditTextPref(store = store, key = Key.ROUTE_RESOLVE_CLIENT_SUBNET, icon = Icons.Rounded.Public, titleRes = R.string.route_resolve_client_subnet, position = ExpressiveGroupPosition.BOTTOM)
                                     }
+
                                     "sniff" -> {
                                         StoreEditTextPref(store = store, key = Key.ROUTE_SNIFF_TIMEOUT, icon = Icons.Rounded.Timer, titleRes = R.string.route_sniff_timeout)
                                         StoreEditTextPref(store = store, key = Key.ROUTE_SNIFFERS, icon = Icons.Rounded.Tune, titleRes = R.string.route_sniffers, position = ExpressiveGroupPosition.BOTTOM)
@@ -538,7 +542,9 @@ class RouteSettingsActivity : ThemedActivity() {
                                 Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.delete))
                             }
                         }
-                    } else null,
+                    } else {
+                        null
+                    },
                     modifier = Modifier.align(Alignment.TopCenter),
                 )
 

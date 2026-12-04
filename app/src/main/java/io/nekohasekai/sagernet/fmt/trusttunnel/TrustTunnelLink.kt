@@ -1,10 +1,10 @@
 package io.nekohasekai.sagernet.fmt.trusttunnel
 
+import java.io.EOFException
 import okio.Buffer
 import okio.ByteString
 import okio.ByteString.Companion.decodeBase64
 import okio.ByteString.Companion.decodeHex
-import java.io.EOFException
 
 enum class TrustTunnelTlsProfile(val id: Byte) {
     CHROME(0x00),
@@ -37,9 +37,7 @@ internal fun splitHostPort(address: String): Pair<String, Int>? {
     return host to port
 }
 
-internal fun joinHostPort(host: String, port: Int): String {
-    return if (host.contains(':') && !host.startsWith("[")) "[$host]:$port" else "$host:$port"
-}
+internal fun joinHostPort(host: String, port: Int): String = if (host.contains(':') && !host.startsWith("[")) "[$host]:$port" else "$host:$port"
 
 private fun Buffer.readQuicVarint(): Long {
     val first = readByte().toInt() and 0xFF
@@ -158,17 +156,25 @@ data class TrustTunnelLink(
                             val version = Buffer().write(value).readQuicVarint()
                             require(version <= VERSION_MAX_SUPPORTED) { "unsupported version: $version" }
                         }
+
                         TAG_HOSTNAME -> hostname = value.strictUtf8(tag)
+
                         TAG_ADDRESSES -> {
                             val address = value.strictUtf8(tag)
                             require(splitHostPort(address) != null) { "invalid address: $address" }
                             addresses += address
                         }
+
                         TAG_CUSTOM_SNI -> customSni = value.strictUtf8(tag)
+
                         TAG_USERNAME -> username = value.strictUtf8(tag)
+
                         TAG_PASSWORD -> password = value.strictUtf8(tag)
+
                         TAG_SKIP_VERIFICATION -> skipVerification = value.bool(tag)
+
                         TAG_CERTIFICATE -> certificate = value
+
                         TAG_UPSTREAM_PROTOCOL -> {
                             http3 = when (val protocol = value.singleByte(tag)) {
                                 UPSTREAM_HTTP2 -> false
@@ -176,12 +182,15 @@ data class TrustTunnelLink(
                                 else -> throw IllegalArgumentException("invalid upstream protocol: $protocol")
                             }
                         }
+
                         TAG_NAME -> name = value.strictUtf8(tag)
+
                         TAG_SUBSCRIPTION_URL -> {
                             val url = value.strictUtf8(tag)
                             require(url.startsWith("https://")) { "subscription URL is not https: $url" }
                             subscriptionUrl = url
                         }
+
                         TAG_CLIENT_RANDOM_PREFIX -> {
                             val parts = value.strictUtf8(tag).split("/")
                             require(parts.size <= 2) { "invalid random prefix format" }
@@ -190,12 +199,15 @@ data class TrustTunnelLink(
                                 require(decoded.size <= MAX_RANDOM_LENGTH) { "invalid random length" }
                             }
                         }
+
                         TAG_CLIENT_RANDOM_AUTH_KEY -> value.strictUtf8(tag).decodeHex()
+
                         TAG_TLS_PROFILE -> {
                             val id = value.singleByte(tag)
                             tlsProfile = TrustTunnelTlsProfile.values().firstOrNull { it.id == id }
                                 ?: throw IllegalArgumentException("invalid TLS profile ID: ${id.toInt() and 0xFF}")
                         }
+
                         else -> Unit
                     }
                 }

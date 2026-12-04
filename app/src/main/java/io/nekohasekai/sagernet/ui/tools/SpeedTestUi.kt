@@ -25,12 +25,16 @@ internal fun validateSpeedTestSettings(settings: SpeedTestSettings): Boolean {
     if (settings.finalResult !in SPEED_TEST_FINAL_AVERAGE..SPEED_TEST_FINAL_MAXIMUM) return false
     return when (settings.serverMode) {
         SPEED_TEST_SERVER_AUTO -> true
+
         SPEED_TEST_SERVER_ID -> settings.serverValue.toLongOrNull()?.let { it > 0 } == true
+
         SPEED_TEST_SERVER_SEARCH -> settings.serverValue.isNotBlank()
+
         SPEED_TEST_SERVER_CUSTOM -> runCatching {
             val uri = java.net.URI(settings.serverValue)
             uri.host != null && uri.userInfo == null && uri.scheme in setOf("http", "https")
         }.getOrDefault(false)
+
         else -> false
     }
 }

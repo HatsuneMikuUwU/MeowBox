@@ -38,17 +38,14 @@ fun parseSOCKS(link: String): SOCKSBean {
 }
 
 fun SOCKSBean.toUri(): String {
-
     val builder = HttpUrl.Builder().scheme("http").host(serverAddress).port(serverPort)
     if (!username.isNullOrBlank()) builder.username(username)
     if (!password.isNullOrBlank()) builder.password(password)
     if (!name.isNullOrBlank()) builder.encodedFragment(name.urlSafe())
     return builder.toLink("socks${protocolVersion()}")
-
 }
 
 fun SOCKSBean.toV2rayN(): String {
-
     var link = ""
     if (username.isNotBlank()) {
         link += username.urlSafe() + ":" + password.urlSafe() + "@"
@@ -60,16 +57,13 @@ fun SOCKSBean.toV2rayN(): String {
     }
 
     return link
-
 }
 
-fun buildSingBoxOutboundSocksBean(bean: SOCKSBean): SingBoxOptions.Outbound_SocksOptions {
-    return SingBoxOptions.Outbound_SocksOptions().apply {
-        type = "socks"
-        server = bean.serverAddress
-        server_port = bean.serverPort
-        username = bean.username
-        password = bean.password
-        version = bean.protocolVersionName()
-    }
+fun buildSingBoxOutboundSocksBean(bean: SOCKSBean): SingBoxOptions.Outbound_SocksOptions = SingBoxOptions.Outbound_SocksOptions().apply {
+    type = "socks"
+    server = bean.serverAddress
+    server_port = bean.serverPort
+    username = bean.username
+    password = bean.password
+    version = bean.protocolVersionName()
 }

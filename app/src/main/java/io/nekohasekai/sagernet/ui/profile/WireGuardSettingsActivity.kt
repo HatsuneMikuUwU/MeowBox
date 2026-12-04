@@ -1,14 +1,13 @@
 package io.nekohasekai.sagernet.ui.profile
+import android.os.Bundle
 import io.nekohasekai.sagernet.Key
+import io.nekohasekai.sagernet.R
+import io.nekohasekai.sagernet.fmt.wireguard.WireGuardBean
 import io.nekohasekai.sagernet.ui.components.preferences.PrefSectionSpec
 import io.nekohasekai.sagernet.ui.components.preferences.ProtocolPreferenceSchemas
-
-import android.os.Bundle
-import io.nekohasekai.sagernet.fmt.wireguard.WireGuardBean
 import moe.matsuri.nb4a.proxy.PreferenceBinding
 import moe.matsuri.nb4a.proxy.PreferenceBindingManager
 import moe.matsuri.nb4a.proxy.Type
-import io.nekohasekai.sagernet.R
 
 class WireGuardSettingsActivity : ProfileSettingsActivity<WireGuardBean>() {
 
@@ -42,5 +41,4 @@ class WireGuardSettingsActivity : ProfileSettingsActivity<WireGuardBean>() {
 
     override val preferenceSchema: List<PrefSectionSpec> = ProtocolPreferenceSchemas.WireGuard
     override val passwordKeys: Set<String> = setOf(Key.SERVER_PRIVATE_KEY)
-
 }

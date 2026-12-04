@@ -1,11 +1,9 @@
 package io.nekohasekai.sagernet.ui.profile
 
 import io.nekohasekai.sagernet.Key
-
-import io.nekohasekai.sagernet.ui.components.preferences.ComposePreferenceStore
-
 import io.nekohasekai.sagernet.fmt.openconnect.OpenConnectBean
 import io.nekohasekai.sagernet.ktx.applyDefaultValues
+import io.nekohasekai.sagernet.ui.components.preferences.ComposePreferenceStore
 import io.nekohasekai.sagernet.ui.components.preferences.PrefSectionSpec
 import io.nekohasekai.sagernet.ui.components.preferences.ProtocolPreferenceSchemas
 import moe.matsuri.nb4a.proxy.PreferenceBinding
@@ -84,11 +82,9 @@ class OpenConnectSettingsActivity : ProfileSettingsActivity<OpenConnectBean>() {
     override val preferenceSchema: List<PrefSectionSpec> = ProtocolPreferenceSchemas.OpenConnect
     override val passwordKeys: Set<String> = setOf(Key.PASSWORD, Key.CLIENT_KEY, Key.CLIENT_KEY_PASSWORD, Key.MCA_KEY, Key.MCA_KEY_PASSWORD, Key.COOKIE, Key.TOKEN_SECRET, Key.TOKEN_PIN)
 
-    override fun isPreferenceVisible(key: String, store: ComposePreferenceStore): Boolean {
-        return when (key) {
-            "clientKeyPassword" -> store.getString("clientKey", "").isNotBlank()
-            "mcaKeyPassword" -> store.getString("mcaKey", "").isNotBlank()
-            else -> true
-        }
+    override fun isPreferenceVisible(key: String, store: ComposePreferenceStore): Boolean = when (key) {
+        "clientKeyPassword" -> store.getString("clientKey", "").isNotBlank()
+        "mcaKeyPassword" -> store.getString("mcaKey", "").isNotBlank()
+        else -> true
     }
 }

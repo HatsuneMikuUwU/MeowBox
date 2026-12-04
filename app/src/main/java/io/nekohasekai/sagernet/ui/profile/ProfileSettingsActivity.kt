@@ -6,32 +6,36 @@ import android.os.Bundle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.AddToHomeScreen
-import androidx.compose.material.icons.rounded.Code
-import androidx.compose.material.icons.rounded.DataObject
 import androidx.compose.material.icons.automirrored.rounded.DriveFileMove
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Code
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.DataObject
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.FileDownload
 import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.QrCode2
+import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -53,6 +57,7 @@ import androidx.core.graphics.drawable.IconCompat
 import io.nekohasekai.sagernet.GroupType
 import io.nekohasekai.sagernet.Key
 import io.nekohasekai.sagernet.QuickToggleShortcut
+import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.SagerNet
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.database.GroupManager
@@ -60,10 +65,20 @@ import io.nekohasekai.sagernet.database.ProfileManager
 import io.nekohasekai.sagernet.database.ProxyGroup
 import io.nekohasekai.sagernet.database.SagerDatabase
 import io.nekohasekai.sagernet.fmt.AbstractBean
+import io.nekohasekai.sagernet.fmt.buildConfig
 import io.nekohasekai.sagernet.ktx.applyDefaultValues
 import io.nekohasekai.sagernet.ktx.onMainDispatcher
+import io.nekohasekai.sagernet.ktx.readableMessage
 import io.nekohasekai.sagernet.ktx.runOnDefaultDispatcher
 import io.nekohasekai.sagernet.ui.ThemedActivity
+import io.nekohasekai.sagernet.ui.background.screenContainerColor
+import io.nekohasekai.sagernet.ui.components.QrCodeDialog
+import io.nekohasekai.sagernet.ui.components.dialogs.AppDialog
+import io.nekohasekai.sagernet.ui.components.dialogs.DialogCancelButton
+import io.nekohasekai.sagernet.ui.components.dialogs.DialogConfirmButton
+import io.nekohasekai.sagernet.ui.components.dialogs.DialogDestructiveButton
+import io.nekohasekai.sagernet.ui.components.dialogs.DialogOptionRow
+import io.nekohasekai.sagernet.ui.components.hapticClick
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingGlassMenu
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingGlassMenuItem
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingTopBar
@@ -75,26 +90,11 @@ import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
 import io.nekohasekai.sagernet.ui.components.navigation.rememberFabExpanded
 import io.nekohasekai.sagernet.ui.components.preferences.ComposePreferenceStore
 import io.nekohasekai.sagernet.ui.components.preferences.PrefSectionSpec
-import io.nekohasekai.sagernet.ui.components.preferences.ProtocolPreferenceSchemas
 import io.nekohasekai.sagernet.ui.components.preferences.ProtocolPreferenceComposeScreen
+import io.nekohasekai.sagernet.ui.components.preferences.ProtocolPreferenceSchemas
 import io.nekohasekai.sagernet.ui.components.preferences.rememberComposePreferenceStore
 import kotlin.properties.Delegates
-import androidx.compose.material.icons.rounded.WarningAmber
-import io.nekohasekai.sagernet.ui.components.dialogs.AppDialog
-import io.nekohasekai.sagernet.ui.components.dialogs.DialogCancelButton
-import io.nekohasekai.sagernet.ui.components.dialogs.DialogConfirmButton
-import io.nekohasekai.sagernet.ui.components.dialogs.DialogDestructiveButton
-import io.nekohasekai.sagernet.ui.components.dialogs.DialogOptionRow
-import io.nekohasekai.sagernet.ui.background.screenContainerColor
-import io.nekohasekai.sagernet.ui.components.hapticClick
-import androidx.compose.material.icons.rounded.ContentCopy
-import androidx.compose.material.icons.rounded.FileDownload
-import androidx.compose.material.icons.rounded.QrCode2
-import io.nekohasekai.sagernet.fmt.buildConfig
 import libcore.Libcore
-import io.nekohasekai.sagernet.ktx.readableMessage
-import io.nekohasekai.sagernet.ui.components.QrCodeDialog
-import io.nekohasekai.sagernet.R
 
 @Suppress("UNCHECKED_CAST")
 abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
@@ -160,7 +160,7 @@ abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
             var qrDialogData by remember { mutableStateOf<Pair<String, String>?>(null) }
             var pendingExportConfig by remember { mutableStateOf<String?>(null) }
             val exportConfigLauncher = rememberLauncherForActivityResult(
-                ActivityResultContracts.CreateDocument("application/json")
+                ActivityResultContracts.CreateDocument("application/json"),
             ) { uri ->
                 val cfg = pendingExportConfig
                 pendingExportConfig = null
@@ -179,12 +179,12 @@ abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
             val store = rememberComposePreferenceStore(DataStore.profileCacheStore, markProfileDirty = true)
 
             val customConfigLauncher = rememberLauncherForActivityResult(
-                ActivityResultContracts.StartActivityForResult()
+                ActivityResultContracts.StartActivityForResult(),
             ) {
                 proxyEntity?.requireBean()?.customConfigJson = DataStore.serverCustom
             }
             val customOutboundLauncher = rememberLauncherForActivityResult(
-                ActivityResultContracts.StartActivityForResult()
+                ActivityResultContracts.StartActivityForResult(),
             ) {
                 proxyEntity?.requireBean()?.customOutboundJson = DataStore.serverCustomOutbound
             }
@@ -227,9 +227,11 @@ abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
                         if (DataStore.dirty) showUnsavedDialog = true else finish()
                     },
                     actions = {
-                        IconButton(onClick = hapticClick {
-                            if (DataStore.editingId == 0L) finish() else showDeleteDialog = true
-                        }) {
+                        IconButton(
+                            onClick = hapticClick {
+                                if (DataStore.editingId == 0L) finish() else showDeleteDialog = true
+                            },
+                        ) {
                             Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.delete))
                         }
                         Box {
@@ -328,7 +330,7 @@ abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
                                                         Intent(this@ProfileSettingsActivity, QuickToggleShortcut::class.java).apply {
                                                             action = Intent.ACTION_MAIN
                                                             putExtra("profile", ent.id)
-                                                        }
+                                                        },
                                                     )
                                                     .build()
                                                 ShortcutManagerCompat.requestPinShortcut(this@ProfileSettingsActivity, shortcut, null)
@@ -346,7 +348,7 @@ abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
                                             customOutboundLauncher.launch(
                                                 Intent(this@ProfileSettingsActivity, ConfigEditActivity::class.java).apply {
                                                     putExtra("key", Key.SERVER_CUSTOM_OUTBOUND)
-                                                }
+                                                },
                                             )
                                         }
                                     },
@@ -361,7 +363,7 @@ abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
                                             customConfigLauncher.launch(
                                                 Intent(this@ProfileSettingsActivity, ConfigEditActivity::class.java).apply {
                                                     putExtra("key", Key.SERVER_CUSTOM)
-                                                }
+                                                },
                                             )
                                         }
                                     },
@@ -528,6 +530,7 @@ abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
                 when (key) {
                     Key.PROFILE_TCP_KEEP_ALIVE_IDLE, Key.PROFILE_TCP_KEEP_ALIVE_INTERVAL ->
                         !s.getBoolean(Key.PROFILE_DISABLE_TCP_KEEP_ALIVE, false)
+
                     else -> isPreferenceVisible(key, s)
                 }
             },
@@ -542,7 +545,13 @@ abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
         val editingId = DataStore.editingId
         if (editingId == 0L) {
             val editingGroup = DataStore.editingGroup
-            ProfileManager.createProfile(editingGroup, createEntity().apply { serialize(); serializeCommonDialer(this) })
+            ProfileManager.createProfile(
+                editingGroup,
+                createEntity().apply {
+                    serialize()
+                    serializeCommonDialer(this)
+                },
+            )
         } else {
             val ent = proxyEntity
             if (ent == null) {
@@ -552,7 +561,14 @@ abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
             if (ent.id == DataStore.selectedProxy) {
                 SagerNet.stopService()
             }
-            ProfileManager.updateProfile(ent.apply { (requireBean() as T).apply { serialize(); serializeCommonDialer(this) } })
+            ProfileManager.updateProfile(
+                ent.apply {
+                    (requireBean() as T).apply {
+                        serialize()
+                        serializeCommonDialer(this)
+                    }
+                },
+            )
         }
         onMainDispatcher { finish() }
     }

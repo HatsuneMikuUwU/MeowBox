@@ -8,18 +8,19 @@ import android.os.IBinder
 import android.os.RemoteException
 import io.nekohasekai.sagernet.Action
 import io.nekohasekai.sagernet.Key
+import io.nekohasekai.sagernet.aidl.ISagerNetService
+import io.nekohasekai.sagernet.aidl.ISagerNetServiceCallback
 import io.nekohasekai.sagernet.aidl.SpeedDisplayData
 import io.nekohasekai.sagernet.aidl.SpeedTestData
 import io.nekohasekai.sagernet.aidl.TrafficDataBatch
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.ktx.runOnMainDispatcher
-import io.nekohasekai.sagernet.aidl.ISagerNetService
-import io.nekohasekai.sagernet.aidl.ISagerNetServiceCallback
 
 class SagerConnection(
     private var connectionId: Int,
-    private var listenForDeath: Boolean = false
-) : ServiceConnection, IBinder.DeathRecipient {
+    private var listenForDeath: Boolean = false,
+) : ServiceConnection,
+    IBinder.DeathRecipient {
 
     companion object {
         val serviceClass
@@ -112,7 +113,6 @@ class SagerConnection(
                 callback.missingPlugin(profileName, pluginName)
             }
         }
-
     }
 
     private var binder: IBinder? = null
@@ -160,9 +160,11 @@ class SagerConnection(
 
     private fun unregisterCallback() {
         val service = service
-        if (service != null && callbackRegistered) try {
-            service.unregisterCallback(serviceCallback)
-        } catch (_: RemoteException) {
+        if (service != null && callbackRegistered) {
+            try {
+                service.unregisterCallback(serviceCallback)
+            } catch (_: RemoteException) {
+            }
         }
         callbackRegistered = false
     }
@@ -178,14 +180,18 @@ class SagerConnection(
 
     fun disconnect(context: Context) {
         unregisterCallback()
-        if (connectionActive) try {
-            context.unbindService(this)
-        } catch (_: IllegalArgumentException) {
-        }   // ignore
+        if (connectionActive) {
+            try {
+                context.unbindService(this)
+            } catch (_: IllegalArgumentException) {
+            } // ignore
+        }
         connectionActive = false
-        if (listenForDeath) try {
-            binder?.unlinkToDeath(this, 0)
-        } catch (_: NoSuchElementException) {
+        if (listenForDeath) {
+            try {
+                binder?.unlinkToDeath(this, 0)
+            } catch (_: NoSuchElementException) {
+            }
         }
         binder = null
         service = null

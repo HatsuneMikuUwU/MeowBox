@@ -5,6 +5,8 @@ import android.provider.OpenableColumns
 import android.text.format.Formatter
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,11 +34,6 @@ import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.FileOpen
 import androidx.compose.material.icons.rounded.FolderZip
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.togetherWith
-import io.nekohasekai.sagernet.ui.components.AppLoadingIndicator
-import io.nekohasekai.sagernet.ui.components.AppMotion
-import io.nekohasekai.sagernet.ui.components.animateItemExpressive
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -53,6 +50,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.database.AssetEntity
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.database.SagerDatabase
@@ -60,44 +58,54 @@ import io.nekohasekai.sagernet.ktx.onMainDispatcher
 import io.nekohasekai.sagernet.ktx.readableMessage
 import io.nekohasekai.sagernet.ktx.runOnDefaultDispatcher
 import io.nekohasekai.sagernet.ui.background.screenContainerColor
-import io.nekohasekai.sagernet.ui.components.dialogs.AppDialog
-import io.nekohasekai.sagernet.ui.components.dialogs.DialogCancelButton
-import io.nekohasekai.sagernet.ui.components.dialogs.DialogConfirmButton
+import io.nekohasekai.sagernet.ui.components.AppLoadingIndicator
+import io.nekohasekai.sagernet.ui.components.AppMotion
 import io.nekohasekai.sagernet.ui.components.ExpressiveEmptyState
 import io.nekohasekai.sagernet.ui.components.ExpressiveGroupPosition
 import io.nekohasekai.sagernet.ui.components.ExpressiveIconBadge
 import io.nekohasekai.sagernet.ui.components.ExpressiveSurfaceItem
+import io.nekohasekai.sagernet.ui.components.animateItemExpressive
+import io.nekohasekai.sagernet.ui.components.dialogs.AppDialog
+import io.nekohasekai.sagernet.ui.components.dialogs.DialogCancelButton
+import io.nekohasekai.sagernet.ui.components.dialogs.DialogConfirmButton
+import io.nekohasekai.sagernet.ui.components.hapticClick
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingTopBar
 import io.nekohasekai.sagernet.ui.components.navigation.blurBackdropSource
 import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
-import io.nekohasekai.sagernet.ui.components.hapticClick
 import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
-import libcore.Libcore
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.zip.ZipInputStream
-import io.nekohasekai.sagernet.R
+import libcore.Libcore
 
 class AssetsActivity : ThemedActivity() {
 
     private val builtInAssets = setOf("geoip", "geosite")
 
     private fun resolveProviderUrls(): Pair<String, String> = when (DataStore.rulesProvider) {
-        1 -> "https://codeload.github.com/1715173329/sing-geoip/tar.gz/refs/heads/rule-set" to
-            "https://codeload.github.com/1715173329/sing-geosite/tar.gz/refs/heads/rule-set"
-        2 -> "https://codeload.github.com/Chocolate4U/Iran-sing-box-rules/tar.gz/refs/heads/rule-set" to
-            "https://codeload.github.com/Chocolate4U/Iran-sing-box-rules/tar.gz/refs/heads/rule-set"
-        3 -> "https://github.com/runetfreedom/russia-v2ray-rules-dat/releases/latest/download/sing-box.zip" to
-            "https://github.com/runetfreedom/russia-v2ray-rules-dat/releases/latest/download/sing-box.zip"
+        1 ->
+            "https://codeload.github.com/1715173329/sing-geoip/tar.gz/refs/heads/rule-set" to
+                "https://codeload.github.com/1715173329/sing-geosite/tar.gz/refs/heads/rule-set"
+
+        2 ->
+            "https://codeload.github.com/Chocolate4U/Iran-sing-box-rules/tar.gz/refs/heads/rule-set" to
+                "https://codeload.github.com/Chocolate4U/Iran-sing-box-rules/tar.gz/refs/heads/rule-set"
+
+        3 ->
+            "https://github.com/runetfreedom/russia-v2ray-rules-dat/releases/latest/download/sing-box.zip" to
+                "https://github.com/runetfreedom/russia-v2ray-rules-dat/releases/latest/download/sing-box.zip"
+
         4 -> DataStore.rulesGeoipUrl.trim().ifEmpty {
             "https://codeload.github.com/SagerNet/sing-geoip/tar.gz/refs/heads/rule-set"
         } to DataStore.rulesGeositeUrl.trim().ifEmpty {
             "https://codeload.github.com/SagerNet/sing-geosite/tar.gz/refs/heads/rule-set"
         }
-        else -> "https://codeload.github.com/SagerNet/sing-geoip/tar.gz/refs/heads/rule-set" to
-            "https://codeload.github.com/SagerNet/sing-geosite/tar.gz/refs/heads/rule-set"
+
+        else ->
+            "https://codeload.github.com/SagerNet/sing-geoip/tar.gz/refs/heads/rule-set" to
+                "https://codeload.github.com/SagerNet/sing-geosite/tar.gz/refs/heads/rule-set"
     }
 
     private fun unpackSrsZip(zipFile: File, geoDir: File) {
@@ -273,7 +281,7 @@ class AssetsActivity : ThemedActivity() {
             }
 
             val importLauncher = rememberLauncherForActivityResult(
-                ActivityResultContracts.OpenDocument()
+                ActivityResultContracts.OpenDocument(),
             ) { uri ->
                 if (uri != null) {
                     runOnDefaultDispatcher {
@@ -415,7 +423,7 @@ class AssetsActivity : ThemedActivity() {
                                                                     savedAsset.copy(
                                                                         version = stamp,
                                                                         lastUpdated = System.currentTimeMillis(),
-                                                                    )
+                                                                    ),
                                                                 )
                                                                 onMainDispatcher {
                                                                     updating = false
@@ -435,14 +443,16 @@ class AssetsActivity : ThemedActivity() {
                                                 }
                                             }
                                             if (file.exists()) {
-                                                IconButton(onClick = hapticClick {
-                                                    file.delete()
-                                                    File(assetsDir, "${file.nameWithoutExtension}.version.txt").delete()
-                                                    runOnDefaultDispatcher {
-                                                        SagerDatabase.assetDao.delete(file.name)
-                                                        onMainDispatcher { reload() }
-                                                    }
-                                                }) {
+                                                IconButton(
+                                                    onClick = hapticClick {
+                                                        file.delete()
+                                                        File(assetsDir, "${file.nameWithoutExtension}.version.txt").delete()
+                                                        runOnDefaultDispatcher {
+                                                            SagerDatabase.assetDao.delete(file.name)
+                                                            onMainDispatcher { reload() }
+                                                        }
+                                                    },
+                                                ) {
                                                     Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.delete))
                                                 }
                                             }
@@ -540,7 +550,7 @@ class AssetsActivity : ThemedActivity() {
                                                 name = rawName,
                                                 version = stamp,
                                                 lastUpdated = System.currentTimeMillis(),
-                                            )
+                                            ),
                                         )
                                         onMainDispatcher {
                                             updating = false

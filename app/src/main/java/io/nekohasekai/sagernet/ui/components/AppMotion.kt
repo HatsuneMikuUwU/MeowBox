@@ -63,77 +63,70 @@ object AppMotion {
     private val fadeThroughExit: ExitTransition =
         fadeOut(tween(FADE_OUT_MS, easing = FastOutLinearInEasing))
 
-    fun fadeThrough(): ContentTransform =
-        ContentTransform(fadeThroughEnter, fadeThroughExit, sizeTransform = SizeTransform(clip = false))
+    fun fadeThrough(): ContentTransform = ContentTransform(fadeThroughEnter, fadeThroughExit, sizeTransform = SizeTransform(clip = false))
 
-    fun toolbarSearchMorph(expanding: Boolean): ContentTransform =
-        if (expanding) {
-            ContentTransform(
-                targetContentEnter =
-                    fadeIn(tween(AOIGRAM_TOOLBAR_MS / 2, easing = EaseOutQuint)) +
-                        expandHorizontally(
-                            animationSpec = tween(AOIGRAM_TOOLBAR_MS, easing = EaseOutQuint),
-                            expandFrom = androidx.compose.ui.Alignment.End,
-                        ),
-                initialContentExit = fadeOut(tween(140, easing = FastOutLinearInEasing)),
-                sizeTransform = SizeTransform(clip = false),
-            )
-        } else {
-            ContentTransform(
-                targetContentEnter = fadeIn(tween(220, delayMillis = 60, easing = EaseOutQuint)),
-                initialContentExit =
-                    fadeOut(tween(180, easing = EaseOutQuint)) +
-                        shrinkHorizontally(
-                            animationSpec = tween(AOIGRAM_TOOLBAR_MS, easing = EaseOutQuint),
-                            shrinkTowards = androidx.compose.ui.Alignment.End,
-                        ),
-                sizeTransform = SizeTransform(clip = false),
-            )
-        }
-
-    fun crossfade(m: MotionScheme): ContentTransform =
+    fun toolbarSearchMorph(expanding: Boolean): ContentTransform = if (expanding) {
         ContentTransform(
-            fadeIn(m.fastEffectsSpec<Float>()),
-            fadeOut(m.fastEffectsSpec<Float>()),
+            targetContentEnter =
+                fadeIn(tween(AOIGRAM_TOOLBAR_MS / 2, easing = EaseOutQuint)) +
+                    expandHorizontally(
+                        animationSpec = tween(AOIGRAM_TOOLBAR_MS, easing = EaseOutQuint),
+                        expandFrom = androidx.compose.ui.Alignment.End,
+                    ),
+            initialContentExit = fadeOut(tween(140, easing = FastOutLinearInEasing)),
             sizeTransform = SizeTransform(clip = false),
         )
-
-    fun pop(m: MotionScheme): ContentTransform =
+    } else {
         ContentTransform(
-            fadeIn(m.defaultEffectsSpec<Float>()) +
-                scaleIn(m.defaultSpatialSpec<Float>(), initialScale = FADE_THROUGH_START_SCALE),
-            fadeOut(m.fastEffectsSpec<Float>()) +
-                scaleOut(m.fastSpatialSpec<Float>(), targetScale = FADE_THROUGH_START_SCALE),
+            targetContentEnter = fadeIn(tween(220, delayMillis = 60, easing = EaseOutQuint)),
+            initialContentExit =
+                fadeOut(tween(180, easing = EaseOutQuint)) +
+                    shrinkHorizontally(
+                        animationSpec = tween(AOIGRAM_TOOLBAR_MS, easing = EaseOutQuint),
+                        shrinkTowards = androidx.compose.ui.Alignment.End,
+                    ),
             sizeTransform = SizeTransform(clip = false),
         )
+    }
+
+    fun crossfade(m: MotionScheme): ContentTransform = ContentTransform(
+        fadeIn(m.fastEffectsSpec<Float>()),
+        fadeOut(m.fastEffectsSpec<Float>()),
+        sizeTransform = SizeTransform(clip = false),
+    )
+
+    fun pop(m: MotionScheme): ContentTransform = ContentTransform(
+        fadeIn(m.defaultEffectsSpec<Float>()) +
+            scaleIn(m.defaultSpatialSpec<Float>(), initialScale = FADE_THROUGH_START_SCALE),
+        fadeOut(m.fastEffectsSpec<Float>()) +
+            scaleOut(m.fastSpatialSpec<Float>(), targetScale = FADE_THROUGH_START_SCALE),
+        sizeTransform = SizeTransform(clip = false),
+    )
 
     fun sharedAxisXEnter(
         forward: Boolean,
         slidePx: Int,
-    ): EnterTransition =
-        fadeIn(tween(FADE_IN_MS, delayMillis = FADE_OUT_MS, easing = LinearOutSlowInEasing)) +
-            slideInHorizontally(tween(SHARED_AXIS_MS, easing = FastOutSlowInEasing)) {
-                if (forward) slidePx else -slidePx
-            }
+    ): EnterTransition = fadeIn(tween(FADE_IN_MS, delayMillis = FADE_OUT_MS, easing = LinearOutSlowInEasing)) +
+        slideInHorizontally(tween(SHARED_AXIS_MS, easing = FastOutSlowInEasing)) {
+            if (forward) slidePx else -slidePx
+        }
 
     fun sharedAxisXExit(
         forward: Boolean,
         slidePx: Int,
-    ): ExitTransition =
-        fadeOut(tween(FADE_OUT_MS, easing = FastOutLinearInEasing)) +
-            slideOutHorizontally(tween(SHARED_AXIS_MS, easing = FastOutSlowInEasing)) {
-                if (forward) -slidePx else slidePx
-            }
+    ): ExitTransition = fadeOut(tween(FADE_OUT_MS, easing = FastOutLinearInEasing)) +
+        slideOutHorizontally(tween(SHARED_AXIS_MS, easing = FastOutSlowInEasing)) {
+            if (forward) -slidePx else slidePx
+        }
 
     fun sharedAxisX(
         forward: Boolean,
         slidePx: Int,
-    ): ContentTransform =
-        ContentTransform(
-            targetContentEnter = sharedAxisXEnter(forward = forward, slidePx = slidePx),
-            initialContentExit = sharedAxisXExit(forward = forward, slidePx = slidePx),
-            sizeTransform = SizeTransform(clip = false),
-        )
+    ): ContentTransform = ContentTransform(
+        targetContentEnter = sharedAxisXEnter(forward = forward, slidePx = slidePx),
+        initialContentExit = sharedAxisXExit(forward = forward, slidePx = slidePx),
+        sizeTransform = SizeTransform(clip = false),
+    )
 
     @Composable
     fun fadeEnter(): EnterTransition = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec<Float>())

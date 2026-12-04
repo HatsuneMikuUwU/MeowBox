@@ -55,28 +55,26 @@ fun rememberStableHapticAction(type: HapticFeedbackType = HapticFeedbackType.Con
 fun Modifier.hapticClick(
     onLongClick: (() -> Unit)? = null,
     onClick: () -> Unit,
-): Modifier =
-    composed {
-        val click = hapticClick(type = HapticFeedbackType.ContextClick, block = onClick)
-        val perform = rememberHapticAction(HapticFeedbackType.LongPress)
-        val latestLong by rememberUpdatedState(onLongClick)
-        combinedClickable(
-            onLongClick =
-                if (onLongClick != null) {
-                    {
-                        perform()
-                        latestLong?.invoke()
-                    }
-                } else {
-                    null
-                },
-            hapticFeedbackEnabled = false,
-            onClick = click,
-        )
-    }
+): Modifier = composed {
+    val click = hapticClick(type = HapticFeedbackType.ContextClick, block = onClick)
+    val perform = rememberHapticAction(HapticFeedbackType.LongPress)
+    val latestLong by rememberUpdatedState(onLongClick)
+    combinedClickable(
+        onLongClick =
+            if (onLongClick != null) {
+                {
+                    perform()
+                    latestLong?.invoke()
+                }
+            } else {
+                null
+            },
+        hapticFeedbackEnabled = false,
+        onClick = click,
+    )
+}
 
-fun toggleHaptic(checked: Boolean): HapticFeedbackType =
-    if (checked) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn
+fun toggleHaptic(checked: Boolean): HapticFeedbackType = if (checked) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn
 
 @Composable
 fun hapticToggle(

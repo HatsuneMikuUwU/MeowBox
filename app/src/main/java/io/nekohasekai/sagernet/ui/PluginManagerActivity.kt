@@ -37,32 +37,32 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.lifecycleScope
+import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.fmt.PluginEntry
 import io.nekohasekai.sagernet.ui.background.screenContainerColor
+import io.nekohasekai.sagernet.ui.components.ExpressiveGroupPosition
 import io.nekohasekai.sagernet.ui.components.dialogs.AppDialog
 import io.nekohasekai.sagernet.ui.components.dialogs.ApprovedCustomPluginsDialog
 import io.nekohasekai.sagernet.ui.components.dialogs.DialogCancelButton
 import io.nekohasekai.sagernet.ui.components.dialogs.DialogConfirmButton
-import io.nekohasekai.sagernet.ui.components.ExpressiveGroupPosition
-import io.nekohasekai.sagernet.ui.components.navigation.FloatingBarHeight
-import io.nekohasekai.sagernet.ui.components.navigation.FloatingGlassButton
-import io.nekohasekai.sagernet.ui.components.navigation.FloatingTopBar
-import io.nekohasekai.sagernet.ui.components.preferences.PrefActionRow
-import io.nekohasekai.sagernet.ui.components.preferences.PrefCategory
-import io.nekohasekai.sagernet.ui.components.navigation.blurBackdropSource
-import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
-import androidx.lifecycle.lifecycleScope
 import io.nekohasekai.sagernet.ui.components.dialogs.InstalledPluginOption
 import io.nekohasekai.sagernet.ui.components.dialogs.loadCachedInstalledPluginOptions
 import io.nekohasekai.sagernet.ui.components.dialogs.loadInstalledPluginOptions
+import io.nekohasekai.sagernet.ui.components.dialogs.parseApprovedPluginIds
+import io.nekohasekai.sagernet.ui.components.navigation.FloatingBarHeight
+import io.nekohasekai.sagernet.ui.components.navigation.FloatingGlassButton
+import io.nekohasekai.sagernet.ui.components.navigation.FloatingTopBar
+import io.nekohasekai.sagernet.ui.components.navigation.blurBackdropSource
+import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
+import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
+import io.nekohasekai.sagernet.ui.components.preferences.PrefActionRow
+import io.nekohasekai.sagernet.ui.components.preferences.PrefCategory
+import io.nekohasekai.sagernet.utils.PackageCache
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import io.nekohasekai.sagernet.ui.components.dialogs.parseApprovedPluginIds
-import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
-import io.nekohasekai.sagernet.utils.PackageCache
-import io.nekohasekai.sagernet.R
 
 class PluginManagerActivity : ThemedActivity() {
 
@@ -173,7 +173,7 @@ class PluginManagerActivity : ThemedActivity() {
                                                     Intent(
                                                         Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                                                         Uri.fromParts("package", plugin.packageName, null),
-                                                    )
+                                                    ),
                                                 )
                                             }
                                         },

@@ -1,10 +1,10 @@
 package io.nekohasekai.sagernet.group
 
-
 import android.annotation.SuppressLint
+import androidx.core.net.toUri
+import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.SubscriptionFilterMode
 import io.nekohasekai.sagernet.database.*
-import io.nekohasekai.sagernet.group.device.buildSubscriptionRequestFingerprint
 import io.nekohasekai.sagernet.fmt.AbstractBean
 import io.nekohasekai.sagernet.fmt.http.HttpBean
 import io.nekohasekai.sagernet.fmt.hysteria.HysteriaBean
@@ -27,7 +27,9 @@ import io.nekohasekai.sagernet.fmt.wireguard.WireGuardConfParser
 import io.nekohasekai.sagernet.fmt.wireguard.applyAmneziaWG3Options
 import io.nekohasekai.sagernet.fmt.wireguard.parseAmneziaWGJsonContainer
 import io.nekohasekai.sagernet.fmt.wireguard.parseAmneziaWGToggle
+import io.nekohasekai.sagernet.group.device.buildSubscriptionRequestFingerprint
 import io.nekohasekai.sagernet.ktx.*
+import java.io.StringReader
 import libcore.Libcore
 import moe.matsuri.nb4a.Protocols
 import moe.matsuri.nb4a.proxy.anytls.AnyTLSBean
@@ -40,9 +42,6 @@ import org.json.JSONTokener
 import org.yaml.snakeyaml.TypeDescription
 import org.yaml.snakeyaml.Yaml
 import org.yaml.snakeyaml.error.YAMLException
-import java.io.StringReader
-import androidx.core.net.toUri
-import io.nekohasekai.sagernet.R
 
 internal fun mergeCurrentSubscriptionSettings(
     current: SubscriptionBean,
@@ -74,9 +73,8 @@ object RawUpdater : GroupUpdater() {
         proxyGroup: ProxyGroup,
         subscription: SubscriptionBean,
         userInterface: GroupManager.Interface?,
-        byUser: Boolean
+        byUser: Boolean,
     ) {
-
         val link = subscription.link
         var proxies: List<AbstractBean>
         if (link.startsWith("content://")) {
@@ -87,7 +85,6 @@ object RawUpdater : GroupUpdater() {
             proxies = contentText?.let { parseRaw(contentText) }
                 ?: error(app.getString(R.string.no_proxies_found_in_subscription))
         } else {
-
             val client = Libcore.newHttpClient().apply {
                 trySocks5(DataStore.mixedPort)
                 tryH3Direct()
@@ -212,9 +209,13 @@ object RawUpdater : GroupUpdater() {
         val toDelete = ArrayList<ProxyEntity>()
         val toReplace = exists.mapNotNull { entity ->
             val name = entity.displayName()
-            if (nameMap.contains(name)) name to entity else let {
-                toDelete.add(entity)
-                null
+            if (nameMap.contains(name)) {
+                name to entity
+            } else {
+                let {
+                    toDelete.add(entity)
+                    null
+                }
             }
         }.toMap()
 
@@ -261,10 +262,12 @@ object RawUpdater : GroupUpdater() {
                 changed++
                 SagerDatabase.proxyDao.addProxy(
                     ProxyEntity(
-                        groupId = proxyGroup.id, userOrder = userOrder
+                        groupId = proxyGroup.id,
+                        userOrder = userOrder,
                     ).apply {
                         putBean(bean)
-                    })
+                    },
+                )
                 added.add(name)
                 Logs.d("Inserted profile: $name")
             }
@@ -293,13 +296,17 @@ object RawUpdater : GroupUpdater() {
         finishUpdate(proxyGroup)
 
         userInterface?.onUpdateSuccess(
-            proxyGroup, changed, added, updated, deleted, duplicate, byUser
+            proxyGroup,
+            changed,
+            added,
+            updated,
+            deleted,
+            duplicate,
+            byUser,
         )
     }
 
-    fun findBodyHeader(content: String, name: String): String? {
-        return Regex("(?m)^\\s*#$name:\\s*(.+)$", RegexOption.IGNORE_CASE).find(content)?.groupValues?.get(1)?.trim()
-    }
+    fun findBodyHeader(content: String, name: String): String? = Regex("(?m)^\\s*#$name:\\s*(.+)$", RegexOption.IGNORE_CASE).find(content)?.groupValues?.get(1)?.trim()
 
     fun parseBodyProfileTitle(content: String): String {
         var title = findBodyHeader(content, "profile-title") ?: ""
@@ -313,48 +320,51 @@ object RawUpdater : GroupUpdater() {
 
     @Suppress("UNCHECKED_CAST")
     suspend fun parseRaw(text: String, fileName: String = ""): List<AbstractBean>? {
-
         val proxies = mutableListOf<AbstractBean>()
 
         if (text.contains("proxies:")) {
-
             // clash & meta
 
             try {
-
                 val yaml = Yaml().apply {
                     addTypeDescription(TypeDescription(String::class.java, "str"))
                 }.loadAs(text, Map::class.java)
 
                 val globalClientFingerprint = yaml["global-client-fingerprint"]?.toString() ?: ""
 
-                for (proxy in (yaml["proxies"] as? (List<Map<String, Any?>>) ?: error(
-                    app.getString(R.string.no_proxies_found_in_file)
-                ))) {
+                for (proxy in (
+                    yaml["proxies"] as? (List<Map<String, Any?>>) ?: error(
+                        app.getString(R.string.no_proxies_found_in_file),
+                    )
+                    )) {
                     // Note: YAML numbers parsed as "Long"
 
                     when (proxy["type"] as String) {
                         "socks5" -> {
-                            proxies.add(SOCKSBean().apply {
-                                serverAddress = proxy["server"] as String
-                                serverPort = proxy["port"].toString().toInt()
-                                username = proxy["username"]?.toString()
-                                password = proxy["password"]?.toString()
-                                name = proxy["name"]?.toString()
-                            })
+                            proxies.add(
+                                SOCKSBean().apply {
+                                    serverAddress = proxy["server"] as String
+                                    serverPort = proxy["port"].toString().toInt()
+                                    username = proxy["username"]?.toString()
+                                    password = proxy["password"]?.toString()
+                                    name = proxy["name"]?.toString()
+                                },
+                            )
                         }
 
                         "http" -> {
-                            proxies.add(HttpBean().apply {
-                                serverAddress = proxy["server"] as String
-                                serverPort = proxy["port"].toString().toInt()
-                                username = proxy["username"]?.toString()
-                                password = proxy["password"]?.toString()
-                                setTLS(proxy["tls"]?.toString() == "true")
-                                sni = proxy["sni"]?.toString()
-                                name = proxy["name"]?.toString()
-                                allowInsecure = proxy["skip-cert-verify"]?.toString() == "true"
-                            })
+                            proxies.add(
+                                HttpBean().apply {
+                                    serverAddress = proxy["server"] as String
+                                    serverPort = proxy["port"].toString().toInt()
+                                    username = proxy["username"]?.toString()
+                                    password = proxy["password"]?.toString()
+                                    setTLS(proxy["tls"]?.toString() == "true")
+                                    sni = proxy["sni"]?.toString()
+                                    name = proxy["name"]?.toString()
+                                    allowInsecure = proxy["skip-cert-verify"]?.toString() == "true"
+                                },
+                            )
                         }
 
                         "ss" -> {
@@ -382,19 +392,22 @@ object RawUpdater : GroupUpdater() {
                                     }
                                 }
                             }
-                            proxies.add(ShadowsocksBean().apply {
-                                serverAddress = proxy["server"] as String
-                                serverPort = proxy["port"].toString().toInt()
-                                password = proxy["password"]?.toString()
-                                method = clashCipher(proxy["cipher"] as String)
-                                plugin = ssPlugin.joinToString(";")
-                                name = proxy["name"]?.toString()
-                            })
+                            proxies.add(
+                                ShadowsocksBean().apply {
+                                    serverAddress = proxy["server"] as String
+                                    serverPort = proxy["port"].toString().toInt()
+                                    password = proxy["password"]?.toString()
+                                    method = clashCipher(proxy["cipher"] as String)
+                                    plugin = ssPlugin.joinToString(";")
+                                    name = proxy["name"]?.toString()
+                                },
+                            )
                         }
 
                         "vmess", "vless", "trojan" -> {
                             val bean = when (proxy["type"] as String) {
                                 "vmess" -> VMessBean()
+
                                 "vless" -> VMessBean().apply {
                                     alterId = -1 // make it VLESS
                                     packetEncoding = 2 // clash meta default XUDP
@@ -413,17 +426,26 @@ object RawUpdater : GroupUpdater() {
                             for (opt in proxy) {
                                 when (opt.key) {
                                     "name" -> bean.name = opt.value?.toString()
-                                    "password" -> if (bean is TrojanBean) bean.password =
-                                        opt.value?.toString()
 
-                                    "uuid" -> if (bean is VMessBean) bean.uuid =
-                                        opt.value?.toString()
+                                    "password" -> if (bean is TrojanBean) {
+                                        bean.password =
+                                            opt.value?.toString()
+                                    }
 
-                                    "alterId" -> if (bean is VMessBean && !bean.isVLESS) bean.alterId =
-                                        opt.value?.toString()?.toIntOrNull()
+                                    "uuid" -> if (bean is VMessBean) {
+                                        bean.uuid =
+                                            opt.value?.toString()
+                                    }
 
-                                    "cipher" -> if (bean is VMessBean && !bean.isVLESS) bean.encryption =
-                                        (opt.value as? String)
+                                    "alterId" -> if (bean is VMessBean && !bean.isVLESS) {
+                                        bean.alterId =
+                                            opt.value?.toString()?.toIntOrNull()
+                                    }
+
+                                    "cipher" -> if (bean is VMessBean && !bean.isVLESS) {
+                                        bean.encryption =
+                                            (opt.value as? String)
+                                    }
 
                                     "flow" -> if (bean is VMessBean && bean.isVLESS) {
                                         (opt.value as? String)?.let {
@@ -448,25 +470,30 @@ object RawUpdater : GroupUpdater() {
 
                                     "servername", "sni" -> bean.sni = opt.value?.toString()
 
-                                    "alpn" -> bean.alpn =
-                                        (opt.value as? List<Any>)?.joinToString("\n")
+                                    "alpn" ->
+                                        bean.alpn =
+                                            (opt.value as? List<Any>)?.joinToString("\n")
 
-                                    "skip-cert-verify" -> bean.allowInsecure =
-                                        opt.value as? Boolean == true
+                                    "skip-cert-verify" ->
+                                        bean.allowInsecure =
+                                            opt.value as? Boolean == true
 
-                                    "client-fingerprint" -> bean.utlsFingerprint =
-                                        opt.value as String
+                                    "client-fingerprint" ->
+                                        bean.utlsFingerprint =
+                                            opt.value as String
 
                                     "reality-opts" -> (opt.value as? Map<String, Any?>)?.also {
                                         for (realityOpt in it) {
                                             bean.security = "tls"
 
                                             when (realityOpt.key) {
-                                                "public-key" -> bean.realityPubKey =
-                                                    realityOpt.value?.toString()
+                                                "public-key" ->
+                                                    bean.realityPubKey =
+                                                        realityOpt.value?.toString()
 
-                                                "short-id" -> bean.realityShortId =
-                                                    realityOpt.value?.toString()
+                                                "short-id" ->
+                                                    bean.realityShortId =
+                                                        realityOpt.value?.toString()
                                             }
                                         }
                                     }
@@ -515,8 +542,9 @@ object RawUpdater : GroupUpdater() {
                                     "h2-opts" -> (opt.value as? Map<String, Any?>)?.also {
                                         for (h2Opt in it) {
                                             when (h2Opt.key) {
-                                                "host" -> bean.host =
-                                                    (h2Opt.value as? List<Any>)?.joinToString("\n")
+                                                "host" ->
+                                                    bean.host =
+                                                        (h2Opt.value as? List<Any>)?.joinToString("\n")
 
                                                 "path" -> bean.path = h2Opt.value?.toString()
                                             }
@@ -526,8 +554,9 @@ object RawUpdater : GroupUpdater() {
                                     "http-opts" -> (opt.value as? Map<String, Any?>)?.also {
                                         for (httpOpt in it) {
                                             when (httpOpt.key) {
-                                                "path" -> bean.path =
-                                                    (httpOpt.value as? List<Any>)?.joinToString("\n")
+                                                "path" ->
+                                                    bean.path =
+                                                        (httpOpt.value as? List<Any>)?.joinToString("\n")
 
                                                 "headers" -> {
                                                     (httpOpt.value as? Map<Any, List<Any>>)?.forEach { (key, value) ->
@@ -545,25 +574,27 @@ object RawUpdater : GroupUpdater() {
                                     "grpc-opts" -> (opt.value as? Map<String, Any?>)?.also {
                                         for (grpcOpt in it) {
                                             when (grpcOpt.key) {
-                                                "grpc-service-name" -> bean.path =
-                                                    grpcOpt.value?.toString()
+                                                "grpc-service-name" ->
+                                                    bean.path =
+                                                        grpcOpt.value?.toString()
                                             }
                                         }
                                     }
 
-
-
                                     "smux" -> (opt.value as? Map<String, Any?>)?.also {
                                         for (smuxOpt in it) {
                                             when (smuxOpt.key) {
-                                                "enabled" -> bean.enableMux =
-                                                    smuxOpt.value.toString() == "true"
+                                                "enabled" ->
+                                                    bean.enableMux =
+                                                        smuxOpt.value.toString() == "true"
 
-                                                "max-streams" -> bean.muxConcurrency =
-                                                    smuxOpt.value.toString().toInt()
+                                                "max-streams" ->
+                                                    bean.muxConcurrency =
+                                                        smuxOpt.value.toString().toInt()
 
-                                                "padding" -> bean.muxPadding =
-                                                    smuxOpt.value.toString() == "true"
+                                                "padding" ->
+                                                    bean.muxPadding =
+                                                        smuxOpt.value.toString() == "true"
                                             }
                                         }
                                     }
@@ -571,11 +602,13 @@ object RawUpdater : GroupUpdater() {
                                     "ech-opts" -> (opt.value as? Map<String, Any?>)?.also {
                                         for (echOpt in it) {
                                             when (echOpt.key) {
-                                                "enable" -> bean.enableECH =
-                                                    echOpt.value.toString() == "true"
+                                                "enable" ->
+                                                    bean.enableECH =
+                                                        echOpt.value.toString() == "true"
 
-                                                "config" -> bean.echConfig =
-                                                    echOpt.value?.toString()
+                                                "config" ->
+                                                    bean.echConfig =
+                                                        echOpt.value?.toString()
                                             }
                                         }
                                     }
@@ -590,24 +623,35 @@ object RawUpdater : GroupUpdater() {
                                 if (opt.value == null) continue
                                 when (opt.key.replace("_", "-")) {
                                     "name" -> bean.name = opt.value.toString()
+
                                     "server" -> bean.serverAddress = opt.value as String
+
                                     "port" -> bean.serverPort = opt.value.toString().toInt()
+
                                     "password" -> bean.password = opt.value.toString()
-                                    "client-fingerprint" -> bean.utlsFingerprint =
-                                        opt.value as String
+
+                                    "client-fingerprint" ->
+                                        bean.utlsFingerprint =
+                                            opt.value as String
 
                                     "sni" -> bean.sni = opt.value.toString()
-                                    "skip-cert-verify" -> bean.allowInsecure =
-                                        opt.value.toString() == "true"
+
+                                    "skip-cert-verify" ->
+                                        bean.allowInsecure =
+                                            opt.value.toString() == "true"
 
                                     "alpn" -> {
                                         val alpn = (opt.value as? (List<String>))
                                         bean.alpn = alpn?.joinToString("\n")
                                     }
-                                    "reality-pub-key", "public-key" -> bean.realityPubKey =
-                                        opt.value.toString()
-                                    "reality-short-id", "short-id" -> bean.realityShortId =
-                                        opt.value.toString()
+
+                                    "reality-pub-key", "public-key" ->
+                                        bean.realityPubKey =
+                                            opt.value.toString()
+
+                                    "reality-short-id", "short-id" ->
+                                        bean.realityShortId =
+                                            opt.value.toString()
                                 }
                             }
                             proxies.add(bean)
@@ -620,11 +664,16 @@ object RawUpdater : GroupUpdater() {
                                 putAll(proxy)
                                 putAll(configToUse)
                             }
+
                             @Suppress("UNCHECKED_CAST")
-                            val awgOptions = (proxy["amnezia-wg-option"] ?: configToUse["amnezia-wg-option"]
-                                ?: proxy["amnezia_wg_option"] ?: configToUse["amnezia_wg_option"]) as? Map<String, Any?>
-                            val keepaliveStr = (merged["persistent-keepalive"] ?: merged["persistent_keepalive"]
-                                ?: merged["persistent-keepalive-interval"] ?: merged["persistent_keepalive_interval"])
+                            val awgOptions = (
+                                proxy["amnezia-wg-option"] ?: configToUse["amnezia-wg-option"]
+                                    ?: proxy["amnezia_wg_option"] ?: configToUse["amnezia_wg_option"]
+                                ) as? Map<String, Any?>
+                            val keepaliveStr = (
+                                merged["persistent-keepalive"] ?: merged["persistent_keepalive"]
+                                    ?: merged["persistent-keepalive-interval"] ?: merged["persistent_keepalive_interval"]
+                                )
                                 ?.toString().orEmpty()
                             val isAwg = awgOptions != null || keepaliveStr.contains('-')
 
@@ -635,21 +684,30 @@ object RawUpdater : GroupUpdater() {
                                         if (value == null) continue
                                         when (key.replace("_", "-")) {
                                             "server" -> serverAddress = value.toString()
+
                                             "port" -> serverPort = value.toString().toIntOrNull() ?: 0
+
                                             "mtu" -> mtu = value.toString().toIntOrNull() ?: 1280
+
                                             "ip" -> {
                                                 val ipValue = value.toString()
                                                 localAddress = if (!ipValue.contains("/")) "$ipValue/32" else ipValue
                                             }
+
                                             "ipv6" -> {
                                                 val ipv6Value = value.toString()
                                                 val processedIPv6Value = if (!ipv6Value.contains("/")) "$ipv6Value/128" else ipv6Value
                                                 localAddress = if (localAddress.isNullOrEmpty()) processedIPv6Value else "$localAddress\n$processedIPv6Value"
                                             }
+
                                             "private-key" -> privateKey = value.toString()
+
                                             "public-key" -> peerPublicKey = value.toString()
+
                                             "pre-shared-key", "preshared-key" -> peerPreSharedKey = value.toString()
+
                                             "persistent-keepalive", "persistent-keepalive-interval" -> peerPersistentKeepalive = value.toString()
+
                                             "reserved" -> {
                                                 reserved = when (value) {
                                                     is List<*> -> value.joinToString(",") { it.toString().trim() }
@@ -698,8 +756,11 @@ object RawUpdater : GroupUpdater() {
                                     for ((key, value) in configToUse) {
                                         when (key.replace("_", "-")) {
                                             "server" -> serverAddress = value.toString()
+
                                             "port" -> serverPort = value.toString().toIntOrNull() ?: 0
+
                                             "mtu" -> mtu = value.toString().toIntOrNull() ?: 0
+
                                             "ip" -> {
                                                 val ipValue = value.toString()
                                                 localAddress = if (!ipValue.contains("/")) {
@@ -708,6 +769,7 @@ object RawUpdater : GroupUpdater() {
                                                     ipValue
                                                 }
                                             }
+
                                             "ipv6" -> {
                                                 val ipv6Value = value.toString()
                                                 val processedIPv6Value = if (!ipv6Value.contains("/")) {
@@ -721,9 +783,13 @@ object RawUpdater : GroupUpdater() {
                                                     localAddress += "\n$processedIPv6Value"
                                                 }
                                             }
+
                                             "private-key" -> privateKey = value.toString()
+
                                             "public-key" -> peerPublicKey = value.toString()
+
                                             "pre-shared-key", "preshared-key" -> peerPreSharedKey = value.toString()
+
                                             "reserved" -> {
                                                 val reservedValue = value
                                                 when (reservedValue) {
@@ -734,6 +800,7 @@ object RawUpdater : GroupUpdater() {
                                                             reserved = reservedValue.joinToString("\n") { it.toString() }
                                                         }
                                                     }
+
                                                     else -> {
                                                         reserved = reservedValue.toString().replace("[\\[\\] ]".toRegex(), "")
                                                     }
@@ -754,8 +821,11 @@ object RawUpdater : GroupUpdater() {
                                 if (opt.value == null) continue
                                 when (opt.key.replace("_", "-")) {
                                     "name" -> bean.name = opt.value.toString()
+
                                     "server" -> bean.serverAddress = opt.value as String
+
                                     "port" -> bean.serverPorts = opt.value.toString()
+
                                     "ports" -> hopPorts = opt.value.toString()
 
                                     "obfs" -> bean.obfuscation = opt.value.toString()
@@ -767,25 +837,31 @@ object RawUpdater : GroupUpdater() {
 
                                     "sni" -> bean.sni = opt.value.toString()
 
-                                    "skip-cert-verify" -> bean.allowInsecure =
-                                        opt.value.toString() == "true"
+                                    "skip-cert-verify" ->
+                                        bean.allowInsecure =
+                                            opt.value.toString() == "true"
 
-                                    "up" -> bean.uploadMbps =
-                                        opt.value.toString().substringBefore(" ").toIntOrNull()
-                                            ?: 100
+                                    "up" ->
+                                        bean.uploadMbps =
+                                            opt.value.toString().substringBefore(" ").toIntOrNull()
+                                                ?: 100
 
-                                    "down" -> bean.downloadMbps =
-                                        opt.value.toString().substringBefore(" ").toIntOrNull()
-                                            ?: 100
+                                    "down" ->
+                                        bean.downloadMbps =
+                                            opt.value.toString().substringBefore(" ").toIntOrNull()
+                                                ?: 100
 
-                                    "recv-window-conn" -> bean.connectionReceiveWindow =
-                                        opt.value.toString().toIntOrNull() ?: 0
+                                    "recv-window-conn" ->
+                                        bean.connectionReceiveWindow =
+                                            opt.value.toString().toIntOrNull() ?: 0
 
-                                    "recv-window" -> bean.streamReceiveWindow =
-                                        opt.value.toString().toIntOrNull() ?: 0
+                                    "recv-window" ->
+                                        bean.streamReceiveWindow =
+                                            opt.value.toString().toIntOrNull() ?: 0
 
-                                    "disable-mtu-discovery" -> bean.disableMtuDiscovery =
-                                        opt.value.toString() == "true" || opt.value.toString() == "1"
+                                    "disable-mtu-discovery" ->
+                                        bean.disableMtuDiscovery =
+                                            opt.value.toString() == "true" || opt.value.toString() == "1"
 
                                     "alpn" -> {
                                         val alpn = (opt.value as? (List<String>))
@@ -807,8 +883,11 @@ object RawUpdater : GroupUpdater() {
                                 if (opt.value == null) continue
                                 when (opt.key.replace("_", "-")) {
                                     "name" -> bean.name = opt.value.toString()
+
                                     "server" -> bean.serverAddress = opt.value as String
+
                                     "port" -> bean.serverPorts = opt.value.toString()
+
                                     "ports" -> hopPorts = opt.value.toString()
 
                                     "obfs-password" -> bean.obfuscation = opt.value.toString()
@@ -817,14 +896,17 @@ object RawUpdater : GroupUpdater() {
 
                                     "sni" -> bean.sni = opt.value.toString()
 
-                                    "skip-cert-verify" -> bean.allowInsecure =
-                                        opt.value.toString() == "true"
+                                    "skip-cert-verify" ->
+                                        bean.allowInsecure =
+                                            opt.value.toString() == "true"
 
-                                    "up" -> bean.uploadMbps =
-                                        opt.value.toString().substringBefore(" ").toIntOrNull() ?: 0
+                                    "up" ->
+                                        bean.uploadMbps =
+                                            opt.value.toString().substringBefore(" ").toIntOrNull() ?: 0
 
-                                    "down" -> bean.downloadMbps =
-                                        opt.value.toString().substringBefore(" ").toIntOrNull() ?: 0
+                                    "down" ->
+                                        bean.downloadMbps =
+                                            opt.value.toString().substringBefore(" ").toIntOrNull() ?: 0
                                 }
                             }
                             if (hopPorts.isNotBlank()) {
@@ -840,8 +922,11 @@ object RawUpdater : GroupUpdater() {
                                 if (opt.value == null) continue
                                 when (opt.key.replace("_", "-")) {
                                     "name" -> bean.name = opt.value.toString()
+
                                     "server" -> bean.serverAddress = opt.value.toString()
+
                                     "ip" -> ip = opt.value.toString()
+
                                     "port" -> bean.serverPort = opt.value.toString().toInt()
 
                                     "token" -> {
@@ -853,14 +938,17 @@ object RawUpdater : GroupUpdater() {
 
                                     "password" -> bean.token = opt.value.toString()
 
-                                    "skip-cert-verify" -> bean.allowInsecure =
-                                        opt.value.toString() == "true"
+                                    "skip-cert-verify" ->
+                                        bean.allowInsecure =
+                                            opt.value.toString() == "true"
 
-                                    "disable-sni" -> bean.disableSNI =
-                                        opt.value.toString() == "true"
+                                    "disable-sni" ->
+                                        bean.disableSNI =
+                                            opt.value.toString() == "true"
 
-                                    "reduce-rtt" -> bean.reduceRTT =
-                                        opt.value.toString() == "true"
+                                    "reduce-rtt" ->
+                                        bean.reduceRTT =
+                                            opt.value.toString() == "true"
 
                                     "sni" -> bean.sni = opt.value.toString()
 
@@ -869,11 +957,11 @@ object RawUpdater : GroupUpdater() {
                                         bean.alpn = alpn?.joinToString("\n")
                                     }
 
-                                    "congestion-controller" -> bean.congestionController =
-                                        opt.value.toString()
+                                    "congestion-controller" ->
+                                        bean.congestionController =
+                                            opt.value.toString()
 
                                     "udp-relay-mode" -> bean.udpRelayMode = opt.value.toString()
-
                                 }
                             }
                             if (ip.isNotBlank()) {
@@ -916,10 +1004,12 @@ object RawUpdater : GroupUpdater() {
             try {
                 val document = WireGuardConfParser.parse(text)
                 val parsed = if (document.isAmneziaWG) parseAmneziaWG(document) else parseWireGuard(document)
-                proxies.addAll(parsed.map {
-                    if (fileName.isNotBlank()) it.name = fileName.removeSuffix(".conf")
-                    it
-                })
+                proxies.addAll(
+                    parsed.map {
+                        if (fileName.isNotBlank()) it.name = fileName.removeSuffix(".conf")
+                        it
+                    },
+                )
                 return proxies
             } catch (e: Exception) {
                 Logs.w(e)
@@ -950,15 +1040,12 @@ object RawUpdater : GroupUpdater() {
         return null
     }
 
-    fun clashCipher(cipher: String): String {
-        return when (cipher) {
-            "dummy" -> "none"
-            else -> cipher
-        }
+    fun clashCipher(cipher: String): String = when (cipher) {
+        "dummy" -> "none"
+        else -> cipher
     }
 
-    private fun parseWireGuardAddresses(values: List<String>): String =
-        values.flatMap { it.split(",") }.map(String::trim).filter(String::isNotEmpty).joinToString("\n")
+    private fun parseWireGuardAddresses(values: List<String>): String = values.flatMap { it.split(",") }.map(String::trim).filter(String::isNotEmpty).joinToString("\n")
 
     private fun parseWireGuardEndpoint(endpoint: String): Pair<String, Int>? {
         val trimmed = endpoint.trim()
@@ -981,8 +1068,7 @@ object RawUpdater : GroupUpdater() {
         return host to port
     }
 
-    fun parseWireGuard(conf: String): List<WireGuardBean> =
-        parseWireGuard(WireGuardConfParser.parse(conf))
+    fun parseWireGuard(conf: String): List<WireGuardBean> = parseWireGuard(WireGuardConfParser.parse(conf))
 
     private fun parseWireGuard(document: WireGuardConfDocument): List<WireGuardBean> {
         val iface = document.interfaceOptions
@@ -1010,8 +1096,7 @@ object RawUpdater : GroupUpdater() {
         return beans
     }
 
-    fun parseAmneziaWG(conf: String): List<AmneziaWGBean> =
-        parseAmneziaWG(WireGuardConfParser.parse(conf))
+    fun parseAmneziaWG(conf: String): List<AmneziaWGBean> = parseAmneziaWG(WireGuardConfParser.parse(conf))
 
     private fun parseAmneziaWG(document: WireGuardConfDocument): List<AmneziaWGBean> {
         val iface = document.interfaceOptions
@@ -1069,6 +1154,7 @@ object RawUpdater : GroupUpdater() {
                 json.optString("type") == "amneziawg" -> {
                     return parseAmneziaWGJsonContainer(json)
                 }
+
                 json.has("server") && (json.has("up") || json.has("up_mbps")) -> {
                     return listOf(json.parseHysteria1Json())
                 }
@@ -1104,10 +1190,12 @@ object RawUpdater : GroupUpdater() {
                 }
 
                 json.has("server") && json.has("server_port") -> {
-                    return listOf(ConfigBean().applyDefaultValues().apply {
-                        type = 1
-                        config = json.toStringPretty()
-                    })
+                    return listOf(
+                        ConfigBean().applyDefaultValues().apply {
+                            type = 1
+                            config = json.toStringPretty()
+                        },
+                    )
                 }
             }
         } else {
@@ -1122,5 +1210,4 @@ object RawUpdater : GroupUpdater() {
         proxies.forEach { it.initializeDefaultValues() }
         return proxies
     }
-
 }

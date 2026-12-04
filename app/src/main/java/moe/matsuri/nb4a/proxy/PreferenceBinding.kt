@@ -21,25 +21,15 @@ class PreferenceBinding(
     var cacheName = fieldName
     var disable = false
 
-    fun readStringFromCache(): String {
-        return DataStore.profileCacheStore.getString(cacheName) ?: ""
-    }
+    fun readStringFromCache(): String = DataStore.profileCacheStore.getString(cacheName) ?: ""
 
-    fun readBoolFromCache(): Boolean {
-        return DataStore.profileCacheStore.getBoolean(cacheName, false)
-    }
+    fun readBoolFromCache(): Boolean = DataStore.profileCacheStore.getBoolean(cacheName, false)
 
-    fun readIntFromCache(): Int {
-        return DataStore.profileCacheStore.getInt(cacheName, 0)
-    }
+    fun readIntFromCache(): Int = DataStore.profileCacheStore.getInt(cacheName, 0)
 
-    fun readStringToIntFromCache(): Int {
-        return DataStore.profileCacheStore.getString(cacheName)?.toIntOrNull() ?: 0
-    }
+    fun readStringToIntFromCache(): Int = DataStore.profileCacheStore.getString(cacheName)?.toIntOrNull() ?: 0
 
-    fun readStringToDoubleFromCache(): Double {
-        return DataStore.profileCacheStore.getString(cacheName)?.trim()?.replace(',', '.')?.toDoubleOrNull() ?: 0.0
-    }
+    fun readStringToDoubleFromCache(): Double = DataStore.profileCacheStore.getString(cacheName)?.trim()?.replace(',', '.')?.toDoubleOrNull() ?: 0.0
 
     fun fromCache() {
         if (disable) return
@@ -73,21 +63,25 @@ class PreferenceBinding(
                     DataStore.profileCacheStore.putString(cacheName, value)
                 }
             }
+
             Type.TextToInt -> {
                 if (value is Int) {
                     DataStore.profileCacheStore.putString(cacheName, value.toString())
                 }
             }
+
             Type.Int -> {
                 if (value is Int) {
                     DataStore.profileCacheStore.putInt(cacheName, value)
                 }
             }
+
             Type.Bool -> {
                 if (value is Boolean) {
                     DataStore.profileCacheStore.putBoolean(cacheName, value)
                 }
             }
+
             Type.TextToDouble -> {
                 if (value is Double) {
                     DataStore.profileCacheStore.putString(cacheName, value.toString())

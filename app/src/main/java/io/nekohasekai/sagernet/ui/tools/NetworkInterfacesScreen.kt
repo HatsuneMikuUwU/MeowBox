@@ -39,13 +39,14 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.ui.background.screenContainerColor
 import io.nekohasekai.sagernet.ui.components.ExpressiveGroupPosition
 import io.nekohasekai.sagernet.ui.components.ExpressiveSurfaceItem
+import io.nekohasekai.sagernet.ui.components.hapticClick
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingTopBar
 import io.nekohasekai.sagernet.ui.components.navigation.blurBackdropSource
 import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
-import io.nekohasekai.sagernet.ui.components.hapticClick
 import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
 import io.nekohasekai.sagernet.utils.network.HotspotKind
 import io.nekohasekai.sagernet.utils.network.InterfaceKind
@@ -54,7 +55,6 @@ import io.nekohasekai.sagernet.utils.network.NetworkInterfacesPolicy
 import io.nekohasekai.sagernet.utils.network.NetworkInterfacesSnapshot
 import io.nekohasekai.sagernet.utils.network.ProxyListenerInfo
 import io.nekohasekai.sagernet.utils.network.SharingWarning
-import io.nekohasekai.sagernet.R
 
 @Composable
 internal fun NetworkInterfacesScreen(
@@ -339,7 +339,11 @@ private fun InterfaceCard(
                             InterfaceKind.OTHER -> if (info.loopback) "Loopback" else "Other"
                         },
                     )
-                    if (info.up == true) add("UP") else if (info.up == false) add("DOWN")
+                    if (info.up == true) {
+                        add("UP")
+                    } else if (info.up == false) {
+                        add("DOWN")
+                    }
                 }.joinToString(" • ")
                 Text(
                     text = tags,
@@ -367,7 +371,9 @@ private fun InterfaceCard(
                     listeners.filter { NetworkInterfacesPolicy.matches(it, info, ip) }
                         .map { NetworkInterfacesPolicy.endpoint(ip.address, it.port) }
                         .distinct()
-                } else emptyList()
+                } else {
+                    emptyList()
+                }
 
                 Row(
                     modifier = Modifier

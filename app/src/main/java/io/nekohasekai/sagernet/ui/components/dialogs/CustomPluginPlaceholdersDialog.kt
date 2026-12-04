@@ -33,6 +33,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.fmt.plugin.PLACEHOLDER_CACHE_DIR
 import io.nekohasekai.sagernet.fmt.plugin.PLACEHOLDER_CA_CONTENT
 import io.nekohasekai.sagernet.fmt.plugin.PLACEHOLDER_CA_CONTENT_JSON
@@ -51,7 +52,6 @@ import io.nekohasekai.sagernet.fmt.plugin.PLACEHOLDER_SERVER_PORT
 import io.nekohasekai.sagernet.ui.components.ExpressiveGroupPosition
 import io.nekohasekai.sagernet.ui.components.ExpressiveSurfaceItem
 import io.nekohasekai.sagernet.ui.components.hapticClick
-import io.nekohasekai.sagernet.R
 
 private data class CustomPluginPlaceholderDoc(
     val token: String,

@@ -1,20 +1,18 @@
 package io.nekohasekai.sagernet.fmt.hysteria
 
-
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.fmt.LOCALHOST
 import io.nekohasekai.sagernet.ktx.*
+import java.io.File
 import moe.matsuri.nb4a.SingBoxOptions
 import moe.matsuri.nb4a.utils.listByLineOrComma
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import org.json.JSONObject
-import java.io.File
-
 
 // hysteria://host:port?auth=123456&peer=sni.domain&insecure=1|0&upmbps=100&downmbps=100&alpn=hysteria&obfs=xplus&obfsParam=123456#remarks
 fun parseHysteria1(url: String): HysteriaBean {
     val link = url.replace("hysteria://", "https://").toHttpUrlOrNull() ?: error(
-        "invalid hysteria link $url"
+        "invalid hysteria link $url",
     )
     return HysteriaBean().apply {
         protocolVersion = 1
@@ -221,11 +219,12 @@ fun HysteriaBean.buildHysteria1Config(port: Int, cacheFile: (() -> File)?): Stri
         put("up_mbps", uploadMbps)
         put("down_mbps", downloadMbps)
         put(
-            "socks5", JSONObject(
+            "socks5",
+            JSONObject(
                 mapOf(
                     "listen" to "$LOCALHOST:$port",
-                )
-            )
+                ),
+            ),
         )
         put("retry", 5)
         put("fast_open", true)
@@ -264,9 +263,7 @@ fun isMultiPort(hyAddr: String): Boolean {
     return false
 }
 
-fun getFirstPort(portStr: String): Int {
-    return portStr.substringBefore(":").substringBefore(",").toIntOrNull() ?: 443
-}
+fun getFirstPort(portStr: String): Int = portStr.substringBefore(":").substringBefore(",").toIntOrNull() ?: 443
 
 fun HysteriaBean.canUseSingBox(): Boolean {
     if (protocolVersion == 2 && io.nekohasekai.sagernet.database.DataStore.providerHysteria2 == 1) return false
@@ -274,140 +271,139 @@ fun HysteriaBean.canUseSingBox(): Boolean {
     return true
 }
 
-fun buildSingBoxOutboundHysteriaBean(bean: HysteriaBean): SingBoxOptions.SingBoxOption {
-    return when (bean.protocolVersion) {
-        1 -> SingBoxOptions.Outbound_HysteriaOptions().apply {
-            type = "hysteria"
-            server = bean.serverAddress
-            val port = bean.serverPorts.toIntOrNull()
-            if (port != null) {
-                server_port = port
-            } else {
-                server_ports = hopPortsToSingboxList(bean.serverPorts)
-            }
-            hop_interval = "${bean.hopInterval}s"
-            up_mbps = bean.uploadMbps
-            down_mbps = bean.downloadMbps
-            obfs = bean.obfuscation
-            if (bean.disableMtuDiscovery) {
-                _hack_config_map["disable_path_mtu_discovery"] = true
-            }
-            when (bean.authPayloadType) {
-                HysteriaBean.TYPE_BASE64 -> auth = bean.authPayload
-                HysteriaBean.TYPE_STRING -> auth_str = bean.authPayload
-            }
-            if (bean.streamReceiveWindow > 0) {
-                _hack_config_map["stream_receive_window"] = bean.streamReceiveWindow.toLong()
-            }
-            if (bean.connectionReceiveWindow > 0) {
-                _hack_config_map["connection_receive_window"] = bean.connectionReceiveWindow.toLong()
-            }
-            tls = SingBoxOptions.OutboundTLSOptions().apply {
-                if (bean.sni.isNotBlank()) {
-                    server_name = bean.sni
-                }
-                if (bean.alpn.isNotBlank()) {
-                    alpn = bean.alpn.listByLineOrComma()
-                }
-                if (bean.caText.isNotBlank()) {
-                    certificate = bean.caText
-                }
-                insecure = bean.allowInsecure || DataStore.globalAllowInsecure
-                enabled = true
-            }
+fun buildSingBoxOutboundHysteriaBean(bean: HysteriaBean): SingBoxOptions.SingBoxOption = when (bean.protocolVersion) {
+    1 -> SingBoxOptions.Outbound_HysteriaOptions().apply {
+        type = "hysteria"
+        server = bean.serverAddress
+        val port = bean.serverPorts.toIntOrNull()
+        if (port != null) {
+            server_port = port
+        } else {
+            server_ports = hopPortsToSingboxList(bean.serverPorts)
         }
-
-        2 -> SingBoxOptions.Outbound_Hysteria2Options().apply {
-            type = "hysteria2"
-            server = bean.serverAddress
-            val port = bean.serverPorts.toIntOrNull()
-            if (port != null) {
-                server_port = port
-            } else {
-                server_ports = hopPortsToSingboxList(bean.serverPorts)
-            }
-            hop_interval = "${bean.hopInterval}s"
-            up_mbps = bean.uploadMbps
-            down_mbps = bean.downloadMbps
-            val resolvedObfsType = bean.obfsType?.trim()?.takeIf { it.isNotEmpty() } ?: "salamander"
-            if (bean.obfuscation.isNotBlank() || resolvedObfsType == "gecko") {
-                obfs = SingBoxOptions.Hysteria2Obfs().apply {
-                    type = resolvedObfsType
-                    if (bean.obfuscation.isNotBlank()) {
-                        password = bean.obfuscation
-                    }
-                    if (resolvedObfsType == "gecko") {
-                        if ((bean.obfsMinPacketSize ?: 0) > 0) {
-                            _hack_config_map["min_packet_size"] = bean.obfsMinPacketSize
-                        }
-                        if ((bean.obfsMaxPacketSize ?: 0) > 0) {
-                            _hack_config_map["max_packet_size"] = bean.obfsMaxPacketSize
-                        }
-                    }
-                }
-            }
-//            disable_mtu_discovery = bean.disableMtuDiscovery
-            password = bean.authPayload
-            if (!bean.realmServerUrl.isNullOrBlank() || !bean.realmId.isNullOrBlank()) {
-                realm = SingBoxOptions.Hysteria2Realm().apply {
-                    if (!bean.realmServerUrl.isNullOrBlank()) server_url = bean.realmServerUrl.trim()
-                    if (!bean.realmToken.isNullOrBlank()) token = bean.realmToken.trim()
-                    if (!bean.realmId.isNullOrBlank()) realm_id = bean.realmId.trim()
-                    val stuns = bean.realmStunServers.orEmpty().listByLineOrComma()
-                    if (stuns.isNotEmpty()) stun_servers = stuns
-                    if ((bean.realmIpVersion ?: 0) > 0) ip_version = bean.realmIpVersion
-                }
-            }
-            bean.bbrProfile?.takeIf { it.isNotBlank() }?.let { bbr_profile = it }
-            bean.hopIntervalMax?.trim()?.takeIf { it.isNotEmpty() }?.let { hop_interval_max = it }
-            if (bean.disableChromeParrot == true) disable_chrome_parrot = true
-            bean.idleTimeout?.takeIf { it.isNotBlank() }?.let { idle_timeout = it }
-            bean.keepAlivePeriod?.takeIf { it.isNotBlank() }?.let { keep_alive_period = it }
-            if ((bean.initialPacketSize ?: 0) > 0) initial_packet_size = bean.initialPacketSize
-            if ((bean.maxConcurrentStreams ?: 0) > 0) max_concurrent_streams = bean.maxConcurrentStreams
-            if (bean.disableMtuDiscovery == true) disable_path_mtu_discovery = true
-            if ((bean.streamReceiveWindow ?: 0) > 0) stream_receive_window = bean.streamReceiveWindow.toLong()
-            if ((bean.connectionReceiveWindow ?: 0) > 0) connection_receive_window = bean.connectionReceiveWindow.toLong()
-            tls = SingBoxOptions.OutboundTLSOptions().apply {
-                if (bean.sni.isNotBlank()) {
-                    server_name = bean.sni
-                }
-                alpn = if (bean.alpn.isNotBlank()) bean.alpn.listByLineOrComma() else listOf("h3")
-                if (bean.caText.isNotBlank()) {
-                    certificate = bean.caText
-                }
-                if (bean.disableSNI == true) disable_sni = true
-                bean.clientCert?.takeIf { it.isNotBlank() }?.let { client_certificate = it.lines() }
-                bean.clientKey?.takeIf { it.isNotBlank() }?.let { client_key = it.lines() }
-                bean.certPublicKeySha256?.takeIf { it.isNotBlank() }?.let { certificate_public_key_sha256 = it.listByLineOrComma() }
-                bean.certificateSha256?.takeIf { it.isNotBlank() }?.let { certificate_sha256 = it.listByLineOrComma() }
-                if (bean.enableECH == true) {
-                    ech = SingBoxOptions.OutboundECHOptions().apply {
-                        enabled = true
-                        if (!bean.echConfig.isNullOrBlank()) {
-                            config = if (bean.echConfig.contains("BEGIN ECH CONFIGS")) bean.echConfig.lines()
-                            else listOf("-----BEGIN ECH CONFIGS-----", bean.echConfig.trim(), "-----END ECH CONFIGS-----")
-                        }
-                        bean.echQueryServerName?.takeIf { it.isNotBlank() }?.let { query_server_name = it }
-                    }
-                }
-                insecure = bean.allowInsecure || DataStore.globalAllowInsecure
-                enabled = true
-            }
+        hop_interval = "${bean.hopInterval}s"
+        up_mbps = bean.uploadMbps
+        down_mbps = bean.downloadMbps
+        obfs = bean.obfuscation
+        if (bean.disableMtuDiscovery) {
+            _hack_config_map["disable_path_mtu_discovery"] = true
         }
-
-        else -> error("error_version $bean.protocolVersion")
+        when (bean.authPayloadType) {
+            HysteriaBean.TYPE_BASE64 -> auth = bean.authPayload
+            HysteriaBean.TYPE_STRING -> auth_str = bean.authPayload
+        }
+        if (bean.streamReceiveWindow > 0) {
+            _hack_config_map["stream_receive_window"] = bean.streamReceiveWindow.toLong()
+        }
+        if (bean.connectionReceiveWindow > 0) {
+            _hack_config_map["connection_receive_window"] = bean.connectionReceiveWindow.toLong()
+        }
+        tls = SingBoxOptions.OutboundTLSOptions().apply {
+            if (bean.sni.isNotBlank()) {
+                server_name = bean.sni
+            }
+            if (bean.alpn.isNotBlank()) {
+                alpn = bean.alpn.listByLineOrComma()
+            }
+            if (bean.caText.isNotBlank()) {
+                certificate = bean.caText
+            }
+            insecure = bean.allowInsecure || DataStore.globalAllowInsecure
+            enabled = true
+        }
     }
+
+    2 -> SingBoxOptions.Outbound_Hysteria2Options().apply {
+        type = "hysteria2"
+        server = bean.serverAddress
+        val port = bean.serverPorts.toIntOrNull()
+        if (port != null) {
+            server_port = port
+        } else {
+            server_ports = hopPortsToSingboxList(bean.serverPorts)
+        }
+        hop_interval = "${bean.hopInterval}s"
+        up_mbps = bean.uploadMbps
+        down_mbps = bean.downloadMbps
+        val resolvedObfsType = bean.obfsType?.trim()?.takeIf { it.isNotEmpty() } ?: "salamander"
+        if (bean.obfuscation.isNotBlank() || resolvedObfsType == "gecko") {
+            obfs = SingBoxOptions.Hysteria2Obfs().apply {
+                type = resolvedObfsType
+                if (bean.obfuscation.isNotBlank()) {
+                    password = bean.obfuscation
+                }
+                if (resolvedObfsType == "gecko") {
+                    if ((bean.obfsMinPacketSize ?: 0) > 0) {
+                        _hack_config_map["min_packet_size"] = bean.obfsMinPacketSize
+                    }
+                    if ((bean.obfsMaxPacketSize ?: 0) > 0) {
+                        _hack_config_map["max_packet_size"] = bean.obfsMaxPacketSize
+                    }
+                }
+            }
+        }
+//            disable_mtu_discovery = bean.disableMtuDiscovery
+        password = bean.authPayload
+        if (!bean.realmServerUrl.isNullOrBlank() || !bean.realmId.isNullOrBlank()) {
+            realm = SingBoxOptions.Hysteria2Realm().apply {
+                if (!bean.realmServerUrl.isNullOrBlank()) server_url = bean.realmServerUrl.trim()
+                if (!bean.realmToken.isNullOrBlank()) token = bean.realmToken.trim()
+                if (!bean.realmId.isNullOrBlank()) realm_id = bean.realmId.trim()
+                val stuns = bean.realmStunServers.orEmpty().listByLineOrComma()
+                if (stuns.isNotEmpty()) stun_servers = stuns
+                if ((bean.realmIpVersion ?: 0) > 0) ip_version = bean.realmIpVersion
+            }
+        }
+        bean.bbrProfile?.takeIf { it.isNotBlank() }?.let { bbr_profile = it }
+        bean.hopIntervalMax?.trim()?.takeIf { it.isNotEmpty() }?.let { hop_interval_max = it }
+        if (bean.disableChromeParrot == true) disable_chrome_parrot = true
+        bean.idleTimeout?.takeIf { it.isNotBlank() }?.let { idle_timeout = it }
+        bean.keepAlivePeriod?.takeIf { it.isNotBlank() }?.let { keep_alive_period = it }
+        if ((bean.initialPacketSize ?: 0) > 0) initial_packet_size = bean.initialPacketSize
+        if ((bean.maxConcurrentStreams ?: 0) > 0) max_concurrent_streams = bean.maxConcurrentStreams
+        if (bean.disableMtuDiscovery == true) disable_path_mtu_discovery = true
+        if ((bean.streamReceiveWindow ?: 0) > 0) stream_receive_window = bean.streamReceiveWindow.toLong()
+        if ((bean.connectionReceiveWindow ?: 0) > 0) connection_receive_window = bean.connectionReceiveWindow.toLong()
+        tls = SingBoxOptions.OutboundTLSOptions().apply {
+            if (bean.sni.isNotBlank()) {
+                server_name = bean.sni
+            }
+            alpn = if (bean.alpn.isNotBlank()) bean.alpn.listByLineOrComma() else listOf("h3")
+            if (bean.caText.isNotBlank()) {
+                certificate = bean.caText
+            }
+            if (bean.disableSNI == true) disable_sni = true
+            bean.clientCert?.takeIf { it.isNotBlank() }?.let { client_certificate = it.lines() }
+            bean.clientKey?.takeIf { it.isNotBlank() }?.let { client_key = it.lines() }
+            bean.certPublicKeySha256?.takeIf { it.isNotBlank() }?.let { certificate_public_key_sha256 = it.listByLineOrComma() }
+            bean.certificateSha256?.takeIf { it.isNotBlank() }?.let { certificate_sha256 = it.listByLineOrComma() }
+            if (bean.enableECH == true) {
+                ech = SingBoxOptions.OutboundECHOptions().apply {
+                    enabled = true
+                    if (!bean.echConfig.isNullOrBlank()) {
+                        config = if (bean.echConfig.contains("BEGIN ECH CONFIGS")) {
+                            bean.echConfig.lines()
+                        } else {
+                            listOf("-----BEGIN ECH CONFIGS-----", bean.echConfig.trim(), "-----END ECH CONFIGS-----")
+                        }
+                    }
+                    bean.echQueryServerName?.takeIf { it.isNotBlank() }?.let { query_server_name = it }
+                }
+            }
+            insecure = bean.allowInsecure || DataStore.globalAllowInsecure
+            enabled = true
+        }
+    }
+
+    else -> error("error_version $bean.protocolVersion")
 }
 
-fun hopPortsToSingboxList(s: String): List<String> {
-    return s.split(",").mapNotNull {
-        val pRange = it.replace("-", ":")
-        if (pRange.split(":").size == 2) {
-            pRange
-        } else {
-            null
-        }
+fun hopPortsToSingboxList(s: String): List<String> = s.split(",").mapNotNull {
+    val pRange = it.replace("-", ":")
+    if (pRange.split(":").size == 2) {
+        pRange
+    } else {
+        null
     }
 }
 
@@ -445,48 +441,72 @@ fun HysteriaBean.buildHysteria2Config(
         put("fastOpen", true)
         put("lazy", true)
         if (obfuscation.isNotBlank()) {
-            put("obfs", JSONObject().apply {
-                put("type", "salamander")
-                put("salamander", JSONObject().apply {
-                    put("password", obfuscation)
-                })
-            })
+            put(
+                "obfs",
+                JSONObject().apply {
+                    put("type", "salamander")
+                    put(
+                        "salamander",
+                        JSONObject().apply {
+                            put("password", obfuscation)
+                        },
+                    )
+                },
+            )
         }
         val quicObj = JSONObject().apply {
             if (streamReceiveWindow > 0) put("initStreamReceiveWindow", streamReceiveWindow)
             if (connectionReceiveWindow > 0) put("initConnReceiveWindow", connectionReceiveWindow)
             if (disableMtuDiscovery) put("disablePathMTUDiscovery", true)
-            put("sockopts", JSONObject().apply {
-                put("fdControlUnixSocket", "protect_path")
-            })
+            put(
+                "sockopts",
+                JSONObject().apply {
+                    put("fdControlUnixSocket", "protect_path")
+                },
+            )
         }
         put("quic", quicObj)
-        put("socks5", JSONObject().apply {
-            put("listen", "$LOCALHOST:$port")
-        })
-        put("tls", JSONObject().apply {
-            if (sni.isNotBlank()) put("sni", sni)
-            if (allowInsecure) put("insecure", true)
-            caPath?.let { put("ca", it) }
-            certPath?.let { put("clientCert", it) }
-            keyPath?.let { put("clientKey", it) }
-            if (!certificateSha256.isNullOrBlank()) {
-                put("pinSHA256", certificateSha256.trim())
-            }
-        })
+        put(
+            "socks5",
+            JSONObject().apply {
+                put("listen", "$LOCALHOST:$port")
+            },
+        )
+        put(
+            "tls",
+            JSONObject().apply {
+                if (sni.isNotBlank()) put("sni", sni)
+                if (allowInsecure) put("insecure", true)
+                caPath?.let { put("ca", it) }
+                certPath?.let { put("clientCert", it) }
+                keyPath?.let { put("clientKey", it) }
+                if (!certificateSha256.isNullOrBlank()) {
+                    put("pinSHA256", certificateSha256.trim())
+                }
+            },
+        )
         if (up > 0 || down > 0) {
-            put("bandwidth", JSONObject().apply {
-                if (up > 0) put("up", "$up mbps")
-                if (down > 0) put("down", "$down mbps")
-            })
+            put(
+                "bandwidth",
+                JSONObject().apply {
+                    if (up > 0) put("up", "$up mbps")
+                    if (down > 0) put("down", "$down mbps")
+                },
+            )
         }
         if ((hopInterval ?: 0) > 0) {
-            put("transport", JSONObject().apply {
-                put("type", "udp")
-                put("udp", JSONObject().apply {
-                    put("hopInterval", "${hopInterval}s")
-                })
-            })
+            put(
+                "transport",
+                JSONObject().apply {
+                    put("type", "udp")
+                    put(
+                        "udp",
+                        JSONObject().apply {
+                            put("hopInterval", "${hopInterval}s")
+                        },
+                    )
+                },
+            )
         }
     }.toStringPretty()
 }

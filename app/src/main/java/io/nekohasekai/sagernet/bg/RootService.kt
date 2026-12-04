@@ -20,15 +20,16 @@ import kotlinx.coroutines.withContext
 /**
  * Foreground service for Root transparent proxy mode.
  */
-class RootService : Service(), BaseService.Interface {
+class RootService :
+    Service(),
+    BaseService.Interface {
     override val data = BaseService.Data(this)
     override val tag: String get() = "SagerNetRootService"
 
     private val watchdogScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var watchdogJob: Job? = null
 
-    override fun createNotification(profileName: String): ServiceNotification =
-        ServiceNotification(this, profileName, "service-proxy", true)
+    override fun createNotification(profileName: String): ServiceNotification = ServiceNotification(this, profileName, "service-proxy", true)
 
     override var wakeLock: PowerManager.WakeLock? = null
     override var upstreamInterfaceName: String? = null
@@ -97,6 +98,5 @@ class RootService : Service(), BaseService.Interface {
 
     override fun onBind(intent: Intent) = super.onBind(intent)
 
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int =
-        super<BaseService.Interface>.onStartCommand(intent, flags, startId)
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = super<BaseService.Interface>.onStartCommand(intent, flags, startId)
 }

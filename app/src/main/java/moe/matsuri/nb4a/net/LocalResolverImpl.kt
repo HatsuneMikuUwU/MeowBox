@@ -11,14 +11,14 @@ import androidx.annotation.RequiresApi
 import io.nekohasekai.sagernet.SagerNet
 import io.nekohasekai.sagernet.ktx.Logs
 import io.nekohasekai.sagernet.ktx.runOnIoDispatcher
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.asExecutor
-import libcore.ExchangeContext
-import libcore.LocalDNSTransport
 import java.net.Inet4Address
 import java.net.Inet6Address
 import java.net.InetAddress
 import java.net.UnknownHostException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.asExecutor
+import libcore.ExchangeContext
+import libcore.LocalDNSTransport
 
 object LocalResolverImpl : LocalDNSTransport {
 
@@ -26,16 +26,13 @@ object LocalResolverImpl : LocalDNSTransport {
 
     private const val RCODE_NXDOMAIN = 3
 
-    override fun raw(): Boolean {
-        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
-    }
+    override fun raw(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
 
-    private fun resolveActiveNetwork() =
-        SagerNet.underlyingNetwork ?: if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            SagerNet.connectivity.activeNetwork
-        } else {
-            null
-        }
+    private fun resolveActiveNetwork() = SagerNet.underlyingNetwork ?: if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        SagerNet.connectivity.activeNetwork
+    } else {
+        null
+    }
 
     override fun networkHandle(): Long {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -85,7 +82,7 @@ object LocalResolverImpl : LocalDNSTransport {
             DnsResolver.FLAG_NO_RETRY,
             Dispatchers.IO.asExecutor(),
             signal,
-            callback
+            callback,
         )
     }
 
@@ -137,7 +134,7 @@ object LocalResolverImpl : LocalDNSTransport {
                     DnsResolver.FLAG_NO_RETRY,
                     Dispatchers.IO.asExecutor(),
                     signal,
-                    callback
+                    callback,
                 )
             } else {
                 DnsResolver.getInstance().query(
@@ -146,7 +143,7 @@ object LocalResolverImpl : LocalDNSTransport {
                     DnsResolver.FLAG_NO_RETRY,
                     Dispatchers.IO.asExecutor(),
                     signal,
-                    callback
+                    callback,
                 )
             }
         } else {
@@ -178,5 +175,4 @@ object LocalResolverImpl : LocalDNSTransport {
             }
         }
     }
-
 }

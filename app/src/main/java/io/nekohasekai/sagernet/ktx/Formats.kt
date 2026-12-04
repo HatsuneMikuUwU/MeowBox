@@ -1,25 +1,24 @@
 package io.nekohasekai.sagernet.ktx
 
-
 import com.google.gson.JsonParser
 import io.nekohasekai.sagernet.fmt.AbstractBean
 import io.nekohasekai.sagernet.fmt.Serializable
 import io.nekohasekai.sagernet.fmt.http.parseHttp
 import io.nekohasekai.sagernet.fmt.hysteria.parseHysteria1
 import io.nekohasekai.sagernet.fmt.hysteria.parseHysteria2
+import io.nekohasekai.sagernet.fmt.juicity.parseJuicity
+import io.nekohasekai.sagernet.fmt.masterdns.parseStormDns
 import io.nekohasekai.sagernet.fmt.naive.parseNaive
 import io.nekohasekai.sagernet.fmt.parseUniversal
+import io.nekohasekai.sagernet.fmt.shadowquic.parseShadowQUIC
 import io.nekohasekai.sagernet.fmt.shadowsocks.parseShadowsocks
 import io.nekohasekai.sagernet.fmt.snell.parseSnell
 import io.nekohasekai.sagernet.fmt.socks.parseSOCKS
 import io.nekohasekai.sagernet.fmt.trojan.parseTrojan
-import io.nekohasekai.sagernet.fmt.tuic.parseTuic
-import io.nekohasekai.sagernet.fmt.juicity.parseJuicity
 import io.nekohasekai.sagernet.fmt.trojan_go.parseTrojanGo
-import io.nekohasekai.sagernet.fmt.v2ray.parseV2Ray
-import io.nekohasekai.sagernet.fmt.shadowquic.parseShadowQUIC
 import io.nekohasekai.sagernet.fmt.trusttunnel.parseTrustTunnel
-import io.nekohasekai.sagernet.fmt.masterdns.parseStormDns
+import io.nekohasekai.sagernet.fmt.tuic.parseTuic
+import io.nekohasekai.sagernet.fmt.v2ray.parseV2Ray
 import io.nekohasekai.sagernet.fmt.wireguard.AmneziaWGBean
 import io.nekohasekai.sagernet.fmt.wireguard.WireGuardBean
 import io.nekohasekai.sagernet.fmt.wireguard.applyAmneziaWG3Options
@@ -38,9 +37,7 @@ import org.json.JSONObject
 
 // JSON & Base64
 
-fun JSONObject.toStringPretty(): String {
-    return gson.toJson(JsonParser.parseString(this.toString()))
-}
+fun JSONObject.toStringPretty(): String = gson.toJson(JsonParser.parseString(this.toString()))
 
 inline fun <reified T : Any> JSONArray.filterIsInstance(): List<T> {
     val list = mutableListOf<T>()
@@ -90,37 +87,27 @@ fun JSONObject.getStr(name: String): String? {
     }
 }
 
-fun JSONObject.getBool(name: String): Boolean? {
-    return try {
-        getBoolean(name)
-    } catch (ignored: Exception) {
-        null
-    }
+fun JSONObject.getBool(name: String): Boolean? = try {
+    getBoolean(name)
+} catch (ignored: Exception) {
+    null
 }
-
 
 // 重名了喵
-fun JSONObject.getIntNya(name: String): Int? {
-    return try {
-        getInt(name)
-    } catch (ignored: Exception) {
-        null
-    }
+fun JSONObject.getIntNya(name: String): Int? = try {
+    getInt(name)
+} catch (ignored: Exception) {
+    null
 }
 
-
-fun String.decodeBase64UrlSafe(): String {
-    return String(Util.b64Decode(this))
-}
+fun String.decodeBase64UrlSafe(): String = String(Util.b64Decode(this))
 
 // Sub
 
 class SubscriptionFoundException(val link: String) : RuntimeException()
 class AmneziaApiKeyUnsupportedException : RuntimeException("Amnezia API VPN keys are not supported")
 
-fun String.linesNoComments(): List<String> {
-    return split('\n').map { it.trim() }.filterNot { it.startsWith("#") }
-}
+fun String.linesNoComments(): List<String> = split('\n').map { it.trim() }.filterNot { it.startsWith("#") }
 
 suspend fun parseProxies(text: String): List<AbstractBean> {
     val lines = text.linesNoComments()
@@ -143,7 +130,7 @@ suspend fun parseProxies(text: String): List<AbstractBean> {
                 Logs.w(it)
             }
         } else if (startsWith("socks://") || startsWith("socks4://") || startsWith("socks4a://") || startsWith(
-                "socks5://"
+                "socks5://",
             )
         ) {
             Logs.d("Try parse socks link: $this")
@@ -202,7 +189,6 @@ suspend fun parseProxies(text: String): List<AbstractBean> {
             }.onFailure {
                 Logs.w(it)
             }
-       
         } else if (startsWith("naive+")) {
             Logs.d("Try parse naive link: $this")
             runCatching {
@@ -266,7 +252,6 @@ suspend fun parseProxies(text: String): List<AbstractBean> {
             }.onFailure {
                 Logs.w(it)
             }
-        
         } else if (startsWith("stormdns://", ignoreCase = true)) {
             Logs.d("Try parse stormdns link: $this")
             runCatching {
@@ -310,12 +295,14 @@ suspend fun parseProxies(text: String): List<AbstractBean> {
         link.parseLink(entitiesByLine)
     }
 //    var isBadLink = false
-    if (entities.onEach { it.initializeDefaultValues() }.size == entitiesByLine.onEach { it.initializeDefaultValues() }.size) run test@{
-        entities.forEachIndexed { index, bean ->
-            val lineBean = entitiesByLine[index]
-            if (bean == lineBean && bean.displayName() != lineBean.displayName()) {
+    if (entities.onEach { it.initializeDefaultValues() }.size == entitiesByLine.onEach { it.initializeDefaultValues() }.size) {
+        run test@{
+            entities.forEachIndexed { index, bean ->
+                val lineBean = entitiesByLine[index]
+                if (bean == lineBean && bean.displayName() != lineBean.displayName()) {
 //                isBadLink = true
-                return@test
+                    return@test
+                }
             }
         }
     }
@@ -335,10 +322,10 @@ fun parseAmneziaVpnLink(link: String): List<AbstractBean> {
 fun parseAmneziaVpnPayload(decoded: ByteArray): List<AbstractBean> {
     if (decoded.size < 4) error("vpn:// link too short")
 
-    val isApiKey = decoded[0] == 0.toByte()
-        && decoded[1] == 0.toByte()
-        && decoded[2] == 0.toByte()
-        && decoded[3] == 0xff.toByte()
+    val isApiKey = decoded[0] == 0.toByte() &&
+        decoded[1] == 0.toByte() &&
+        decoded[2] == 0.toByte() &&
+        decoded[3] == 0xff.toByte()
 
     val compressed = decoded.copyOfRange(4, decoded.size)
 
@@ -362,6 +349,7 @@ fun parseAmneziaVpnPayload(decoded: ByteArray): List<AbstractBean> {
                 val wgConfig = container.optJSONObject("wireguard") ?: continue
                 results.addAll(parseAmneziaWireGuardContainer(wgConfig))
             }
+
             "amnezia-awg" -> {
                 val awgConfig = container.optJSONObject("awg")
                     ?: container.optJSONObject("awg2")
@@ -370,6 +358,7 @@ fun parseAmneziaVpnPayload(decoded: ByteArray): List<AbstractBean> {
                     ?: continue
                 results.addAll(parseAmneziaAwgLastConfig(lastConfig))
             }
+
             "amnezia-awg2" -> {
                 val awgConfig = container.optJSONObject("awg") ?: continue
                 val lastConfigStr = awgConfig.optString("last_config").takeIf { it.isNotBlank() } ?: continue

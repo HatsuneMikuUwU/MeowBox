@@ -89,11 +89,11 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.ui.components.AppMotion
 import io.nekohasekai.sagernet.ui.components.hapticClick
-import kotlinx.coroutines.launch
 import kotlin.math.absoluteValue
-import io.nekohasekai.sagernet.R
+import kotlinx.coroutines.launch
 
 private data class OnboardPage(
     val icon: ImageVector,
@@ -110,12 +110,11 @@ private data class CtaState(
 
 private enum class Palette { Primary, Secondary, Tertiary }
 
-private fun paletteFor(page: Int) =
-    when (page % 3) {
-        0 -> Palette.Primary
-        1 -> Palette.Tertiary
-        else -> Palette.Secondary
-    }
+private fun paletteFor(page: Int) = when (page % 3) {
+    0 -> Palette.Primary
+    1 -> Palette.Tertiary
+    else -> Palette.Secondary
+}
 
 @Composable
 fun OnboardingScreen(
@@ -192,12 +191,15 @@ fun OnboardingScreen(
     val cta =
         when {
             current != null && !current.granted -> CtaState(current.cta, current.icon)
+
             !isLast -> CtaState(stringResource(R.string.onboarding_next), Icons.AutoMirrored.Filled.ArrowForward)
+
             setup.allGranted ->
                 CtaState(
                     stringResource(if (permissionsOnly) R.string.onboarding_ready else R.string.onboarding_start),
                     Icons.Filled.Check,
                 )
+
             else -> CtaState(stringResource(R.string.onboarding_complete_permissions), Icons.AutoMirrored.Filled.ArrowBack)
         }
 
@@ -291,11 +293,14 @@ fun OnboardingScreen(
                         onClick = hapticClick {
                             when {
                                 current != null && !current.granted -> current.onGrant()
+
                                 !isLast ->
                                     scope.launch {
                                         pagerState.animateScrollToPage(pagerState.currentPage + 1)
                                     }
+
                                 setup.allGranted -> onFinish()
+
                                 else ->
                                     scope.launch {
                                         pagerState.animateScrollToPage(
@@ -359,12 +364,14 @@ private fun OnboardingHero(
             accentContainer = cs.tertiaryContainer
             onAccent = cs.onTertiaryContainer
         }
+
         Palette.Secondary -> {
             heroContainer = cs.secondaryContainer
             onHero = cs.onSecondaryContainer
             accentContainer = cs.primaryContainer
             onAccent = cs.onPrimaryContainer
         }
+
         Palette.Tertiary -> {
             heroContainer = cs.tertiaryContainer
             onHero = cs.onTertiaryContainer

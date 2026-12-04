@@ -11,14 +11,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.LocalContext
+import io.nekohasekai.sagernet.ui.background.rememberAnimatedTime
+import io.nekohasekai.sagernet.ui.background.rememberParallaxState
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.sin
 import kotlin.math.sqrt
-import io.nekohasekai.sagernet.ui.background.rememberAnimatedTime
-import io.nekohasekai.sagernet.ui.background.rememberParallaxState
 
 @Composable
 fun ShapesBackground(
@@ -237,12 +237,14 @@ fun ShapesBackground(
                     py = c.cy + c.ampY * sin(t * twoPi * c.fy1 / base + 0.8f) +
                         c.ampY * 0.20f * cos(t * twoPi * c.fy2 / base + 0.3f)
                 }
+
                 SolidMotion.ORBIT_CLOCKWISE, SolidMotion.ORBIT_COUNTERCLOCKWISE -> {
                     val direction = if (c.motion == SolidMotion.ORBIT_CLOCKWISE) 1f else -1f
                     val angle = direction * twoPi * t / c.motionPeriod + c.phase
                     px = c.cx + c.ampX * 1.3f * cos(angle)
                     py = c.cy + c.ampY * 1.6f * sin(angle)
                 }
+
                 SolidMotion.DRIFT_LEFT, SolidMotion.DRIFT_RIGHT -> {
                     val direction = if (c.motion == SolidMotion.DRIFT_RIGHT) 1f else -1f
                     val span = 1f + DRIFT_MARGIN * 2f
@@ -482,134 +484,133 @@ private enum class SolidType {
 
     val def: SolidDef by lazy { buildDef() }
 
-    private fun buildDef(): SolidDef =
-        when (this) {
-            CUBE -> SolidDef.build(
-                vertices = listOf(
-                    Vec3(-1f, -1f, -1f),
-                    Vec3(1f, -1f, -1f),
-                    Vec3(1f, 1f, -1f),
-                    Vec3(-1f, 1f, -1f),
-                    Vec3(-1f, -1f, 1f),
-                    Vec3(1f, -1f, 1f),
-                    Vec3(1f, 1f, 1f),
-                    Vec3(-1f, 1f, 1f),
-                ),
-                faces = listOf(
-                    listOf(0, 3, 2, 1),
-                    listOf(4, 5, 6, 7),
-                    listOf(0, 1, 5, 4),
-                    listOf(3, 7, 6, 2),
-                    listOf(0, 4, 7, 3),
-                    listOf(1, 2, 6, 5),
-                ),
-            )
+    private fun buildDef(): SolidDef = when (this) {
+        CUBE -> SolidDef.build(
+            vertices = listOf(
+                Vec3(-1f, -1f, -1f),
+                Vec3(1f, -1f, -1f),
+                Vec3(1f, 1f, -1f),
+                Vec3(-1f, 1f, -1f),
+                Vec3(-1f, -1f, 1f),
+                Vec3(1f, -1f, 1f),
+                Vec3(1f, 1f, 1f),
+                Vec3(-1f, 1f, 1f),
+            ),
+            faces = listOf(
+                listOf(0, 3, 2, 1),
+                listOf(4, 5, 6, 7),
+                listOf(0, 1, 5, 4),
+                listOf(3, 7, 6, 2),
+                listOf(0, 4, 7, 3),
+                listOf(1, 2, 6, 5),
+            ),
+        )
 
-            TETRAHEDRON -> {
-                val s = sqrt(2f / 3f)
-                val t = sqrt(2f) / 3f
-                val h = 1f / 3f
-                SolidDef.build(
-                    vertices = listOf(
-                        Vec3(0f, 1f, 0f),
-                        Vec3(2f * s, -h, 0f),
-                        Vec3(-s, -h, sqrt(3f) * t),
-                        Vec3(-s, -h, -sqrt(3f) * t),
-                    ),
-                    faces = listOf(
-                        listOf(0, 1, 2),
-                        listOf(0, 2, 3),
-                        listOf(0, 3, 1),
-                        listOf(1, 3, 2),
-                    ),
-                )
-            }
-
-            OCTAHEDRON -> SolidDef.build(
+        TETRAHEDRON -> {
+            val s = sqrt(2f / 3f)
+            val t = sqrt(2f) / 3f
+            val h = 1f / 3f
+            SolidDef.build(
                 vertices = listOf(
                     Vec3(0f, 1f, 0f),
-                    Vec3(1f, 0f, 0f),
-                    Vec3(0f, 0f, 1f),
-                    Vec3(-1f, 0f, 0f),
-                    Vec3(0f, 0f, -1f),
-                    Vec3(0f, -1f, 0f),
+                    Vec3(2f * s, -h, 0f),
+                    Vec3(-s, -h, sqrt(3f) * t),
+                    Vec3(-s, -h, -sqrt(3f) * t),
                 ),
                 faces = listOf(
                     listOf(0, 1, 2),
                     listOf(0, 2, 3),
-                    listOf(0, 3, 4),
-                    listOf(0, 4, 1),
-                    listOf(5, 2, 1),
-                    listOf(5, 3, 2),
-                    listOf(5, 4, 3),
-                    listOf(5, 1, 4),
+                    listOf(0, 3, 1),
+                    listOf(1, 3, 2),
                 ),
             )
-
-            ICOSAHEDRON -> {
-                val phi = (1f + sqrt(5f)) / 2f
-                val n = 1f / sqrt(1f + phi * phi)
-                val b = n * phi
-                SolidDef.build(
-                    vertices = listOf(
-                        Vec3(0f, n, b),
-                        Vec3(0f, -n, b),
-                        Vec3(0f, n, -b),
-                        Vec3(0f, -n, -b),
-                        Vec3(n, b, 0f),
-                        Vec3(-n, b, 0f),
-                        Vec3(n, -b, 0f),
-                        Vec3(-n, -b, 0f),
-                        Vec3(b, 0f, n),
-                        Vec3(-b, 0f, n),
-                        Vec3(b, 0f, -n),
-                        Vec3(-b, 0f, -n),
-                    ),
-                    faces = listOf(
-                        listOf(4, 0, 5),
-                        listOf(4, 5, 2),
-                        listOf(4, 2, 10),
-                        listOf(4, 10, 8),
-                        listOf(4, 8, 0),
-                        listOf(0, 8, 1),
-                        listOf(0, 1, 9),
-                        listOf(0, 9, 5),
-                        listOf(5, 9, 11),
-                        listOf(5, 11, 2),
-                        listOf(2, 11, 3),
-                        listOf(2, 3, 10),
-                        listOf(10, 3, 6),
-                        listOf(10, 6, 8),
-                        listOf(8, 6, 1),
-                        listOf(7, 1, 6),
-                        listOf(7, 6, 3),
-                        listOf(7, 3, 11),
-                        listOf(7, 11, 9),
-                        listOf(7, 9, 1),
-                    ),
-                )
-            }
-
-            PRISM -> {
-                val r = 1f
-                val h = 0.9f
-                val verts: List<Vec3> = List(6) { i ->
-                    val ang = i % 3 * 2f * PI.toFloat() / 3f - PI.toFloat() / 6f
-                    val y = if (i < 3) -h else h
-                    Vec3(cos(ang) * r, y, sin(ang) * r)
-                }
-                SolidDef.build(
-                    vertices = verts,
-                    faces = listOf(
-                        listOf(2, 1, 0),
-                        listOf(3, 4, 5),
-                        listOf(0, 1, 4, 3),
-                        listOf(1, 2, 5, 4),
-                        listOf(2, 0, 3, 5),
-                    ),
-                )
-            }
         }
+
+        OCTAHEDRON -> SolidDef.build(
+            vertices = listOf(
+                Vec3(0f, 1f, 0f),
+                Vec3(1f, 0f, 0f),
+                Vec3(0f, 0f, 1f),
+                Vec3(-1f, 0f, 0f),
+                Vec3(0f, 0f, -1f),
+                Vec3(0f, -1f, 0f),
+            ),
+            faces = listOf(
+                listOf(0, 1, 2),
+                listOf(0, 2, 3),
+                listOf(0, 3, 4),
+                listOf(0, 4, 1),
+                listOf(5, 2, 1),
+                listOf(5, 3, 2),
+                listOf(5, 4, 3),
+                listOf(5, 1, 4),
+            ),
+        )
+
+        ICOSAHEDRON -> {
+            val phi = (1f + sqrt(5f)) / 2f
+            val n = 1f / sqrt(1f + phi * phi)
+            val b = n * phi
+            SolidDef.build(
+                vertices = listOf(
+                    Vec3(0f, n, b),
+                    Vec3(0f, -n, b),
+                    Vec3(0f, n, -b),
+                    Vec3(0f, -n, -b),
+                    Vec3(n, b, 0f),
+                    Vec3(-n, b, 0f),
+                    Vec3(n, -b, 0f),
+                    Vec3(-n, -b, 0f),
+                    Vec3(b, 0f, n),
+                    Vec3(-b, 0f, n),
+                    Vec3(b, 0f, -n),
+                    Vec3(-b, 0f, -n),
+                ),
+                faces = listOf(
+                    listOf(4, 0, 5),
+                    listOf(4, 5, 2),
+                    listOf(4, 2, 10),
+                    listOf(4, 10, 8),
+                    listOf(4, 8, 0),
+                    listOf(0, 8, 1),
+                    listOf(0, 1, 9),
+                    listOf(0, 9, 5),
+                    listOf(5, 9, 11),
+                    listOf(5, 11, 2),
+                    listOf(2, 11, 3),
+                    listOf(2, 3, 10),
+                    listOf(10, 3, 6),
+                    listOf(10, 6, 8),
+                    listOf(8, 6, 1),
+                    listOf(7, 1, 6),
+                    listOf(7, 6, 3),
+                    listOf(7, 3, 11),
+                    listOf(7, 11, 9),
+                    listOf(7, 9, 1),
+                ),
+            )
+        }
+
+        PRISM -> {
+            val r = 1f
+            val h = 0.9f
+            val verts: List<Vec3> = List(6) { i ->
+                val ang = i % 3 * 2f * PI.toFloat() / 3f - PI.toFloat() / 6f
+                val y = if (i < 3) -h else h
+                Vec3(cos(ang) * r, y, sin(ang) * r)
+            }
+            SolidDef.build(
+                vertices = verts,
+                faces = listOf(
+                    listOf(2, 1, 0),
+                    listOf(3, 4, 5),
+                    listOf(0, 1, 4, 3),
+                    listOf(1, 2, 5, 4),
+                    listOf(2, 0, 3, 5),
+                ),
+            )
+        }
+    }
 }
 
 private data class SolidConfig(

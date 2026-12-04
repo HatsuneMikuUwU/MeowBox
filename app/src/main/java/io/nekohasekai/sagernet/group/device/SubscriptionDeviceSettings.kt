@@ -37,5 +37,4 @@ internal fun regenerateSubscriptionDeviceSettings(
     ),
 )
 
-internal fun isSubscriptionHwidValid(enabled: Boolean, hwid: String): Boolean =
-    !enabled || hwid.isNotBlank()
+internal fun isSubscriptionHwidValid(enabled: Boolean, hwid: String): Boolean = !enabled || hwid.isNotBlank()

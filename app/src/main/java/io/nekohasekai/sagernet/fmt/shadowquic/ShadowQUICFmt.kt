@@ -9,11 +9,11 @@ import io.nekohasekai.sagernet.ktx.toLink
 import io.nekohasekai.sagernet.ktx.toStringPretty
 import io.nekohasekai.sagernet.ktx.urlSafe
 import io.nekohasekai.sagernet.ktx.wrapIPV6Host
+import java.io.File
 import moe.matsuri.nb4a.utils.listByLineOrComma
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import org.json.JSONArray
 import org.json.JSONObject
-import java.io.File
 
 private const val DEFAULT_SHARE_MTU = 1280
 
@@ -124,62 +124,77 @@ fun ShadowQUICBean.buildShadowQUICConfig(
     }
 
     return JSONObject().apply {
-        put("inbound", JSONObject().apply {
-            put("type", "socks")
-            put("bind-addr", "$LOCALHOST:$port")
-        })
-        put("outbound", JSONObject().apply {
-            put("type", if (isSunny) "sunnyquic" else "shadowquic")
-            put("addr", "${finalAddress.wrapIPV6Host()}:$finalPort")
-            if (!isSunny && !hopInterval.isNullOrBlank()) {
-                val intervalMs = parseDurationMs(hopInterval)
-                if (intervalMs > 0) {
-                    put("port-hopping", JSONObject().apply {
-                        put("enable", true)
-                        put("interval", intervalMs)
-                        hopIntervalJitter.blankAsNull()?.let { j ->
-                            val jitterMs = parseDurationMs(j)
-                            if (jitterMs > 0) put("interval-jitter", jitterMs)
-                        }
-                    })
+        put(
+            "inbound",
+            JSONObject().apply {
+                put("type", "socks")
+                put("bind-addr", "$LOCALHOST:$port")
+            },
+        )
+        put(
+            "outbound",
+            JSONObject().apply {
+                put("type", if (isSunny) "sunnyquic" else "shadowquic")
+                put("addr", "${finalAddress.wrapIPV6Host()}:$finalPort")
+                if (!isSunny && !hopInterval.isNullOrBlank()) {
+                    val intervalMs = parseDurationMs(hopInterval)
+                    if (intervalMs > 0) {
+                        put(
+                            "port-hopping",
+                            JSONObject().apply {
+                                put("enable", true)
+                                put("interval", intervalMs)
+                                hopIntervalJitter.blankAsNull()?.let { j ->
+                                    val jitterMs = parseDurationMs(j)
+                                    if (jitterMs > 0) put("interval-jitter", jitterMs)
+                                }
+                            },
+                        )
+                    }
                 }
-            }
-            put("username", username)
-            put("password", password)
-            put("server-name", sni.blankAsNull() ?: serverAddress)
-            alpn.blankAsNull()?.listByLineOrComma()?.takeIf { it.isNotEmpty() }?.let { alpns ->
-                put("alpn", JSONArray().apply { alpns.forEach { put(it) } })
-            }
-            if ((initialMTU ?: 0) > 0) put("initial-mtu", initialMTU)
-            if ((minimumMTU ?: 0) > 0) put("min-mtu", minimumMTU)
-            if (congestionControl == ShadowQUICBean.CONGESTION_CONTROL_BRUTAL) {
-                put("congestion-control", JSONObject().apply {
-                    put("brutal", JSONObject().apply {
-                        val upMbps = DataStore.uploadSpeed
-                        if (upMbps > 0) put("bandwidth", upMbps.toLong() * 1_000_000L)
-                    })
-                })
-            } else {
-                congestionControl.blankAsNull()?.let { put("congestion-control", it) }
-            }
-            if ((keepAliveInterval ?: 0) > 0) put("keep-alive-interval", keepAliveInterval)
-            paths?.let { list ->
-                put("extra-paths", JSONArray().apply { list.forEach { put(it) } })
-                val mp = (maxPaths ?: 0).coerceIn(0, list.size)
-                if (mp > 0) put("max-path-num", mp)
-            }
-            certPath?.let { put("cert-path", it) }
-            if (zeroRTT == true) put("zero-rtt", true)
-            if (udpOverStream == true) put("over-stream", true)
-            if (mtuDiscovery == true) {
-                put("mtu-discovery", true)
-                if (!isSunny && blackholeDetection == true) {
-                    put("blackhole-detection", true)
+                put("username", username)
+                put("password", password)
+                put("server-name", sni.blankAsNull() ?: serverAddress)
+                alpn.blankAsNull()?.listByLineOrComma()?.takeIf { it.isNotEmpty() }?.let { alpns ->
+                    put("alpn", JSONArray().apply { alpns.forEach { put(it) } })
                 }
-            }
-            put("gso", gso == true)
-            put("protect-path", "protect_path")
-        })
+                if ((initialMTU ?: 0) > 0) put("initial-mtu", initialMTU)
+                if ((minimumMTU ?: 0) > 0) put("min-mtu", minimumMTU)
+                if (congestionControl == ShadowQUICBean.CONGESTION_CONTROL_BRUTAL) {
+                    put(
+                        "congestion-control",
+                        JSONObject().apply {
+                            put(
+                                "brutal",
+                                JSONObject().apply {
+                                    val upMbps = DataStore.uploadSpeed
+                                    if (upMbps > 0) put("bandwidth", upMbps.toLong() * 1_000_000L)
+                                },
+                            )
+                        },
+                    )
+                } else {
+                    congestionControl.blankAsNull()?.let { put("congestion-control", it) }
+                }
+                if ((keepAliveInterval ?: 0) > 0) put("keep-alive-interval", keepAliveInterval)
+                paths?.let { list ->
+                    put("extra-paths", JSONArray().apply { list.forEach { put(it) } })
+                    val mp = (maxPaths ?: 0).coerceIn(0, list.size)
+                    if (mp > 0) put("max-path-num", mp)
+                }
+                certPath?.let { put("cert-path", it) }
+                if (zeroRTT == true) put("zero-rtt", true)
+                if (udpOverStream == true) put("over-stream", true)
+                if (mtuDiscovery == true) {
+                    put("mtu-discovery", true)
+                    if (!isSunny && blackholeDetection == true) {
+                        put("blackhole-detection", true)
+                    }
+                }
+                put("gso", gso == true)
+                put("protect-path", "protect_path")
+            },
+        )
         put(
             "log-level",
             when (DataStore.logLevel) {
@@ -188,7 +203,7 @@ fun ShadowQUICBean.buildShadowQUICConfig(
                 4 -> "info"
                 5 -> "debug"
                 else -> "trace"
-            }
+            },
         )
     }.toStringPretty()
 }

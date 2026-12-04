@@ -39,7 +39,7 @@ abstract class SagerDatabase : RoomDatabase() {
                     "wgBean", "awgBean", "masterDnsVPNBean", "byeDPIBean", "shadowTLSBean", "anyTLSBean",
                     "chainBean", "nekoBean", "configBean", "snellBean", "directBean", "tailscaleBean",
                     "tailcatBean", "masqueBean", "openVPNBean", "openConnectBean", "proxySetBean",
-                    "trustTunnelBean", "shadowQUICBean", "customPluginBean"
+                    "trustTunnelBean", "shadowQUICBean", "customPluginBean",
                 ).joinToString(", ") { "`$it`" }
 
                 db.execSQL(
@@ -88,10 +88,10 @@ abstract class SagerDatabase : RoomDatabase() {
                         `shadowQUICBean` BLOB,
                         `customPluginBean` BLOB
                     )
-                    """.trimIndent()
+                    """.trimIndent(),
                 )
                 db.execSQL(
-                    "INSERT INTO `proxy_entities_new` ($proxyColumns) SELECT $proxyColumns FROM `proxy_entities` WHERE `type` != 3"
+                    "INSERT INTO `proxy_entities_new` ($proxyColumns) SELECT $proxyColumns FROM `proxy_entities` WHERE `type` != 3",
                 )
                 db.execSQL("DROP TABLE `proxy_entities`")
                 db.execSQL("ALTER TABLE `proxy_entities_new` RENAME TO `proxy_entities`")
@@ -124,5 +124,4 @@ abstract class SagerDatabase : RoomDatabase() {
     abstract fun proxyDao(): ProxyEntity.Dao
     abstract fun rulesDao(): RuleEntity.Dao
     abstract fun assetDao(): AssetEntity.Dao
-
 }

@@ -11,15 +11,16 @@ import android.os.Build
 import android.text.format.Formatter
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
-import androidx.core.content.ContextCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
+import androidx.core.content.ContextCompat
 import io.nekohasekai.sagernet.Action
+import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.SagerNet
 import io.nekohasekai.sagernet.aidl.SpeedDisplayData
 import io.nekohasekai.sagernet.database.DataStore
-import io.nekohasekai.sagernet.database.SagerDatabase
 import io.nekohasekai.sagernet.database.ProxyEntity
+import io.nekohasekai.sagernet.database.SagerDatabase
 import io.nekohasekai.sagernet.ktx.app
 import io.nekohasekai.sagernet.ktx.getColorAttr
 import io.nekohasekai.sagernet.ktx.runOnMainDispatcher
@@ -29,7 +30,6 @@ import io.nekohasekai.sagernet.ui.theme.resolveNotificationColors
 import io.nekohasekai.sagernet.utils.Theme
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import io.nekohasekai.sagernet.R
 
 /**
  * User can customize visibility of notification since Android 8.
@@ -42,8 +42,10 @@ import io.nekohasekai.sagernet.R
  * See also: https://github.com/aosp-mirror/platform_frameworks_base/commit/070d142993403cc2c42eca808ff3fafcee220ac4
  */
 class ServiceNotification(
-    private val service: BaseService.Interface, title: String,
-    channel: String, visible: Boolean = false,
+    private val service: BaseService.Interface,
+    title: String,
+    channel: String,
+    visible: Boolean = false,
 ) : BroadcastReceiver() {
     companion object {
         const val notificationId = 1
@@ -66,27 +68,37 @@ class ServiceNotification(
         useBuilder {
             if (showDirectSpeed) {
                 val speedDetail = (service as Context).getString(
-                    R.string.speed_detail, service.getString(
-                        R.string.speed, Formatter.formatFileSize(service, stats.txRateProxy)
-                    ), service.getString(
-                        R.string.speed, Formatter.formatFileSize(service, stats.rxRateProxy)
-                    ), service.getString(
+                    R.string.speed_detail,
+                    service.getString(
                         R.string.speed,
-                        Formatter.formatFileSize(service, stats.txRateDirect)
-                    ), service.getString(
+                        Formatter.formatFileSize(service, stats.txRateProxy),
+                    ),
+                    service.getString(
                         R.string.speed,
-                        Formatter.formatFileSize(service, stats.rxRateDirect)
-                    )
+                        Formatter.formatFileSize(service, stats.rxRateProxy),
+                    ),
+                    service.getString(
+                        R.string.speed,
+                        Formatter.formatFileSize(service, stats.txRateDirect),
+                    ),
+                    service.getString(
+                        R.string.speed,
+                        Formatter.formatFileSize(service, stats.rxRateDirect),
+                    ),
                 )
                 it.setStyle(NotificationCompat.BigTextStyle().bigText(speedDetail))
                 it.setContentText(speedDetail)
             } else {
                 val speedSimple = (service as Context).getString(
-                    R.string.traffic, service.getString(
-                        R.string.speed, Formatter.formatFileSize(service, stats.txRateProxy)
-                    ), service.getString(
-                        R.string.speed, Formatter.formatFileSize(service, stats.rxRateProxy)
-                    )
+                    R.string.traffic,
+                    service.getString(
+                        R.string.speed,
+                        Formatter.formatFileSize(service, stats.txRateProxy),
+                    ),
+                    service.getString(
+                        R.string.speed,
+                        Formatter.formatFileSize(service, stats.rxRateProxy),
+                    ),
                 )
                 it.setContentText(speedSimple)
             }
@@ -94,8 +106,8 @@ class ServiceNotification(
                 service.getString(
                     R.string.traffic,
                     Formatter.formatFileSize(service, stats.txTotal),
-                    Formatter.formatFileSize(service, stats.rxTotal)
-                )
+                    Formatter.formatFileSize(service, stats.rxTotal),
+                ),
             )
         }
         update()
@@ -171,24 +183,38 @@ class ServiceNotification(
             it.clearActions()
 
             val closeAction = NotificationCompat.Action.Builder(
-                0, service.getText(R.string.stop), PendingIntent.getBroadcast(
-                    service, 0, Intent(Action.CLOSE).setPackage(service.packageName), flags
-                )
+                0,
+                service.getText(R.string.stop),
+                PendingIntent.getBroadcast(
+                    service,
+                    0,
+                    Intent(Action.CLOSE).setPackage(service.packageName),
+                    flags,
+                ),
             ).setShowsUserInterface(false).build()
             it.addAction(closeAction)
 
             val switchAction = NotificationCompat.Action.Builder(
-                0, service.getString(R.string.action_switch), PendingIntent.getActivity(
-                    service, 0, Intent(service, SwitchActivity::class.java), flags
-                )
+                0,
+                service.getString(R.string.action_switch),
+                PendingIntent.getActivity(
+                    service,
+                    0,
+                    Intent(service, SwitchActivity::class.java),
+                    flags,
+                ),
             ).setShowsUserInterface(false).build()
             it.addAction(switchAction)
 
             val resetUpstreamAction = NotificationCompat.Action.Builder(
-                0, service.getString(R.string.reset_connections),
+                0,
+                service.getString(R.string.reset_connections),
                 PendingIntent.getBroadcast(
-                    service, 0, Intent(Action.RESET_UPSTREAM_CONNECTIONS), flags
-                )
+                    service,
+                    0,
+                    Intent(Action.RESET_UPSTREAM_CONNECTIONS),
+                    flags,
+                ),
             ).setShowsUserInterface(false).build()
             it.addAction(resetUpstreamAction)
         }
@@ -218,27 +244,25 @@ class ServiceNotification(
         }
     }
 
-
-    private suspend fun show() =
-        useBuilder {
-            try {
-                if (Build.VERSION.SDK_INT >= 34) {
-                    (service as Service).startForeground(
-                        notificationId,
-                        it.build(),
-                        FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED
-                    )
-                } else {
-                    (service as Service).startForeground(notificationId, it.build())
-                }
-            } catch (e: Exception) {
-                Toast.makeText(
-                    SagerNet.application,
-                    "startForeground: $e",
-                    Toast.LENGTH_LONG
-                ).show()
+    private suspend fun show() = useBuilder {
+        try {
+            if (Build.VERSION.SDK_INT >= 34) {
+                (service as Service).startForeground(
+                    notificationId,
+                    it.build(),
+                    FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED,
+                )
+            } else {
+                (service as Service).startForeground(notificationId, it.build())
             }
+        } catch (e: Exception) {
+            Toast.makeText(
+                SagerNet.application,
+                "startForeground: $e",
+                Toast.LENGTH_LONG,
+            ).show()
         }
+    }
 
     private suspend fun update() = useBuilder {
         NotificationManagerCompat.from(service as Service).notify(notificationId, it.build())

@@ -1,11 +1,9 @@
 package io.nekohasekai.sagernet.ui.profile
 
 import io.nekohasekai.sagernet.Key
-
-import io.nekohasekai.sagernet.ui.components.preferences.ComposePreferenceStore
-
 import io.nekohasekai.sagernet.fmt.tailscale.TailscaleBean
 import io.nekohasekai.sagernet.ktx.applyDefaultValues
+import io.nekohasekai.sagernet.ui.components.preferences.ComposePreferenceStore
 import io.nekohasekai.sagernet.ui.components.preferences.PrefSectionSpec
 import io.nekohasekai.sagernet.ui.components.preferences.ProtocolPreferenceSchemas
 import moe.matsuri.nb4a.proxy.PreferenceBinding
@@ -47,10 +45,8 @@ class TailscaleSettingsActivity : ProfileSettingsActivity<TailscaleBean>() {
     override val preferenceSchema: List<PrefSectionSpec> = ProtocolPreferenceSchemas.Tailscale
     override val passwordKeys: Set<String> = setOf("authKey")
 
-    override fun isPreferenceVisible(key: String, store: ComposePreferenceStore): Boolean {
-        return when (key) {
-            "exitNodeAllowLANAccess" -> store.getString("exitNode", "").isNotBlank()
-            else -> true
-        }
+    override fun isPreferenceVisible(key: String, store: ComposePreferenceStore): Boolean = when (key) {
+        "exitNodeAllowLANAccess" -> store.getString("exitNode", "").isNotBlank()
+        else -> true
     }
 }

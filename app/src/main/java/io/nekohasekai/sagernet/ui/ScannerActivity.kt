@@ -1,7 +1,5 @@
 package io.nekohasekai.sagernet.ui
 
-import io.nekohasekai.sagernet.ui.components.hapticClick
-
 import android.Manifest
 import android.content.pm.PackageManager
 import android.graphics.ImageDecoder
@@ -27,10 +25,6 @@ import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
-import io.nekohasekai.sagernet.ui.components.navigation.FloatingTopBar
-import io.nekohasekai.sagernet.ui.components.navigation.blurBackdropSource
-import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
-import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
 import androidx.compose.material3.Text
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -49,15 +43,20 @@ import com.google.zxing.MultiFormatReader
 import com.google.zxing.PlanarYUVLuminanceSource
 import com.google.zxing.RGBLuminanceSource
 import com.google.zxing.common.HybridBinarizer
+import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.database.ProfileManager
 import io.nekohasekai.sagernet.ktx.onMainDispatcher
 import io.nekohasekai.sagernet.ktx.parseProxies
 import io.nekohasekai.sagernet.ktx.readableMessage
 import io.nekohasekai.sagernet.ktx.runOnDefaultDispatcher
+import io.nekohasekai.sagernet.ui.components.hapticClick
+import io.nekohasekai.sagernet.ui.components.navigation.FloatingTopBar
+import io.nekohasekai.sagernet.ui.components.navigation.blurBackdropSource
+import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
+import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
-import io.nekohasekai.sagernet.R
 
 class ScannerActivity : ThemedActivity() {
 
@@ -73,16 +72,16 @@ class ScannerActivity : ThemedActivity() {
 
             var hasCameraPermission by remember {
                 mutableStateOf(
-                    ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+                    ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED,
                 )
             }
 
             val permissionLauncher = rememberLauncherForActivityResult(
-                ActivityResultContracts.RequestPermission()
+                ActivityResultContracts.RequestPermission(),
             ) { granted -> hasCameraPermission = granted }
 
             val galleryLauncher = rememberLauncherForActivityResult(
-                ActivityResultContracts.GetContent()
+                ActivityResultContracts.GetContent(),
             ) { uri ->
                 if (uri != null) {
                     runOnDefaultDispatcher {
@@ -187,10 +186,12 @@ class ScannerActivity : ThemedActivity() {
                         onBack = { finish() },
                         backdrop = backdrop,
                         actions = {
-                            IconButton(onClick = hapticClick {
-                                torchOn = !torchOn
-                                cameraRef?.cameraControl?.enableTorch(torchOn)
-                            }) {
+                            IconButton(
+                                onClick = hapticClick {
+                                    torchOn = !torchOn
+                                    cameraRef?.cameraControl?.enableTorch(torchOn)
+                                },
+                            ) {
                                 Icon(
                                     imageVector = if (torchOn) Icons.Rounded.FlashOff else Icons.Rounded.FlashOn,
                                     contentDescription = "Flashlight",

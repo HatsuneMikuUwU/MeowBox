@@ -11,7 +11,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 fun parseTuic(url: String): TuicBean {
     // https://github.com/daeuniverse/dae/discussions/182
     val link = url.replace("tuic://", "https://").toHttpUrlOrNull() ?: error(
-        "invalid tuic link $url"
+        "invalid tuic link $url",
     )
     return TuicBean().apply {
         protocolVersion = 5
@@ -108,8 +108,11 @@ fun buildSingBoxOutboundTuicBean(bean: TuicBean): SingBoxOptions.Outbound_TUICOp
                 ech = SingBoxOptions.OutboundECHOptions().apply {
                     enabled = true
                     if (!bean.echConfig.isNullOrBlank()) {
-                        config = if (bean.echConfig.contains("BEGIN ECH CONFIGS")) bean.echConfig.lines()
-                        else listOf("-----BEGIN ECH CONFIGS-----", bean.echConfig.trim(), "-----END ECH CONFIGS-----")
+                        config = if (bean.echConfig.contains("BEGIN ECH CONFIGS")) {
+                            bean.echConfig.lines()
+                        } else {
+                            listOf("-----BEGIN ECH CONFIGS-----", bean.echConfig.trim(), "-----END ECH CONFIGS-----")
+                        }
                     }
                     bean.echQueryServerName?.takeIf { it.isNotBlank() }?.let { query_server_name = it }
                 }

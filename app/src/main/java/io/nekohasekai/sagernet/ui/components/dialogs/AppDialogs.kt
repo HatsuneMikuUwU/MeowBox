@@ -60,12 +60,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.nekohasekai.sagernet.ui.theme.Appearance
-import io.nekohasekai.sagernet.ui.theme.UiScaled
-import java.util.function.Consumer
 import io.nekohasekai.sagernet.ui.components.hapticClick
 import io.nekohasekai.sagernet.ui.components.hapticToggle
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingGlassMenu
+import io.nekohasekai.sagernet.ui.theme.Appearance
+import io.nekohasekai.sagernet.ui.theme.UiScaled
+import java.util.function.Consumer
 
 private const val DefaultWindowBlurRadius = 10
 

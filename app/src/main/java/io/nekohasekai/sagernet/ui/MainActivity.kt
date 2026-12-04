@@ -1,6 +1,8 @@
 package io.nekohasekai.sagernet.ui
 
 import android.Manifest.permission.POST_NOTIFICATIONS
+import android.animation.AnimatorSet
+import android.animation.ObjectAnimator
 import android.app.ActivityManager
 import android.content.Context
 import android.content.Intent
@@ -10,29 +12,36 @@ import android.os.Build
 import android.os.Bundle
 import android.os.RemoteException
 import android.text.format.Formatter
+import android.view.View
+import android.view.animation.PathInterpolator
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -40,7 +49,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.rounded.AccountTree
 import androidx.compose.material.icons.rounded.Build
+import androidx.compose.material.icons.rounded.CloudDownload
 import androidx.compose.material.icons.rounded.Dashboard
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.FolderCopy
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -59,42 +71,43 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.animation.doOnEnd
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import android.animation.AnimatorSet
-import android.animation.ObjectAnimator
-import android.view.View
-import android.view.animation.PathInterpolator
-import androidx.core.animation.doOnEnd
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.nekohasekai.sagernet.BuildConfig
 import io.nekohasekai.sagernet.GroupType
 import io.nekohasekai.sagernet.Key
+import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.SagerNet
+import io.nekohasekai.sagernet.aidl.ISagerNetService
 import io.nekohasekai.sagernet.aidl.SpeedDisplayData
 import io.nekohasekai.sagernet.aidl.TrafficDataBatch
 import io.nekohasekai.sagernet.bg.BaseService
 import io.nekohasekai.sagernet.bg.SagerConnection
 import io.nekohasekai.sagernet.database.DataStore
-import kotlinx.coroutines.delay
 import io.nekohasekai.sagernet.database.GroupManager
 import io.nekohasekai.sagernet.database.ProfileManager
 import io.nekohasekai.sagernet.database.ProxyGroup
@@ -113,33 +126,38 @@ import io.nekohasekai.sagernet.ktx.onMainDispatcher
 import io.nekohasekai.sagernet.ktx.parseProxies
 import io.nekohasekai.sagernet.ktx.readableMessage
 import io.nekohasekai.sagernet.ktx.runOnDefaultDispatcher
-import androidx.compose.ui.graphics.Color
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.ui.graphics.graphicsLayer
+import io.nekohasekai.sagernet.ui.background.AnimatedBackground
+import io.nekohasekai.sagernet.ui.background.BackgroundType
+import io.nekohasekai.sagernet.ui.background.LocalAnimatedBackgroundActive
+import io.nekohasekai.sagernet.ui.background.presets.rememberActiveBackground
+import io.nekohasekai.sagernet.ui.components.AppMotion
+import io.nekohasekai.sagernet.ui.components.dialogs.AppDialog
+import io.nekohasekai.sagernet.ui.components.dialogs.DialogCancelButton
+import io.nekohasekai.sagernet.ui.components.dialogs.DialogConfirmButton
+import io.nekohasekai.sagernet.ui.components.hapticClick
+import io.nekohasekai.sagernet.ui.components.navigation.AnimatedNavIcon
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingBarHeight
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingBarHorizontalPadding
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingBarTopPadding
-import io.nekohasekai.sagernet.ui.components.navigation.FloatingGlassButton
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingBulletinHost
+import io.nekohasekai.sagernet.ui.components.navigation.FloatingGlassButton
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingTabBar
-import io.nekohasekai.sagernet.ui.components.navigation.RollingNumberText
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingTabBarMargin
 import io.nekohasekai.sagernet.ui.components.navigation.LocalBlurBackdrop
 import io.nekohasekai.sagernet.ui.components.navigation.LocalBottomInset
 import io.nekohasekai.sagernet.ui.components.navigation.LocalTopInset
-import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
-import io.nekohasekai.sagernet.ui.components.navigation.stableNavBarBottomPadding
-import io.nekohasekai.sagernet.ui.components.navigation.stableStatusBarTopPadding
+import io.nekohasekai.sagernet.ui.components.navigation.RollingNumberText
 import io.nekohasekai.sagernet.ui.components.navigation.barGlass
-import io.nekohasekai.sagernet.ui.components.navigation.bottomScrim
-import io.nekohasekai.sagernet.ui.components.navigation.floatingTabBarSpace
-import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
 import io.nekohasekai.sagernet.ui.components.navigation.blurBackdropSource
 import io.nekohasekai.sagernet.ui.components.navigation.blurEffect
+import io.nekohasekai.sagernet.ui.components.navigation.bottomScrim
+import io.nekohasekai.sagernet.ui.components.navigation.floatingTabBarSpace
+import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
+import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
+import io.nekohasekai.sagernet.ui.components.navigation.stableNavBarBottomPadding
+import io.nekohasekai.sagernet.ui.components.navigation.stableStatusBarTopPadding
+import io.nekohasekai.sagernet.ui.onboarding.Onboarding
+import io.nekohasekai.sagernet.ui.onboarding.OnboardingScreen
 import io.nekohasekai.sagernet.ui.screens.AboutScreen
 import io.nekohasekai.sagernet.ui.screens.ConfigurationScreen
 import io.nekohasekai.sagernet.ui.screens.GroupScreen
@@ -148,31 +166,13 @@ import io.nekohasekai.sagernet.ui.screens.RouteScreen
 import io.nekohasekai.sagernet.ui.screens.SettingsScreen
 import io.nekohasekai.sagernet.ui.screens.ToolsScreen
 import io.nekohasekai.sagernet.ui.screens.WebviewScreen
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.launch
-import moe.matsuri.nb4a.utils.Util
-import androidx.compose.material.icons.rounded.CloudDownload
-import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.Extension
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.nekohasekai.sagernet.ui.background.AnimatedBackground
-import io.nekohasekai.sagernet.ui.background.BackgroundType
-import io.nekohasekai.sagernet.ui.background.LocalAnimatedBackgroundActive
-import io.nekohasekai.sagernet.ui.background.presets.rememberActiveBackground
-import io.nekohasekai.sagernet.ui.components.dialogs.AppDialog
-import io.nekohasekai.sagernet.ui.components.hapticClick
-import io.nekohasekai.sagernet.ui.components.navigation.AnimatedNavIcon
-import io.nekohasekai.sagernet.ui.components.AppMotion
-import io.nekohasekai.sagernet.ui.onboarding.Onboarding
-import io.nekohasekai.sagernet.ui.onboarding.OnboardingScreen
 import io.nekohasekai.sagernet.ui.settings.AppearanceSettingsSheet
 import io.nekohasekai.sagernet.ui.theme.Appearance
 import io.nekohasekai.sagernet.ui.theme.NavigationBarStyle
-import io.nekohasekai.sagernet.ui.components.dialogs.DialogCancelButton
-import io.nekohasekai.sagernet.ui.components.dialogs.DialogConfirmButton
-import io.nekohasekai.sagernet.BuildConfig
-import io.nekohasekai.sagernet.R
-import io.nekohasekai.sagernet.aidl.ISagerNetService
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
+import moe.matsuri.nb4a.utils.Util
 
 enum class MainDestination(
     val titleRes: Int,
@@ -189,7 +189,8 @@ enum class MainDestination(
     ABOUT(R.string.menu_about, Icons.Rounded.Info),
 }
 
-class MainActivity : ThemedActivity(),
+class MainActivity :
+    ThemedActivity(),
     SagerConnection.Callback,
     OnPreferenceDataStoreChangeListener {
 
@@ -322,249 +323,256 @@ class MainActivity : ThemedActivity(),
             LocalBlurBackdrop provides backdrop,
             LocalAnimatedBackgroundActive provides backgroundActive,
         ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background),
-        ) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .blurBackdropSource(backdrop),
-            ) {
-                AnimatedVisibility(
-                    visible = backgroundActive,
-                    enter = AppMotion.fadeEnter(),
-                    exit = AppMotion.fadeExit(),
-                ) {
-                    AnimatedBackground(
-                        type = rememberActiveBackground(),
-                        enableParallax = appearance.backgroundParallax,
-                    )
-                }
-                val backToSettings: () -> Unit = { currentDestination.value = MainDestination.SETTINGS }
-                val density = LocalDensity.current
-                val slidePx = remember(density) {
-                    with(density) { AppMotion.SHARED_AXIS_SLIDE_DP.dp.roundToPx() }
-                }
-                AnimatedContent(
-                    targetState = destination,
-                    transitionSpec = {
-                        if (targetState.inBottomBar != initialState.inBottomBar) {
-                            AppMotion.sharedAxisX(
-                                forward = !targetState.inBottomBar,
-                                slidePx = slidePx,
-                            )
-                        } else {
-                            AppMotion.fadeThrough()
-                        }
-                    },
-                    label = "mainDestinationTransition",
-                    modifier = Modifier.fillMaxSize(),
-                ) { target ->
-                    when (target) {
-                        MainDestination.CONFIGURATION -> ConfigurationScreen(
-                            refreshSignal = refreshTick,
-                            onShowMessage = { showComposeSnackbar(it) },
-                            onSearchActiveChanged = { configSearchActive = it },
-                        )
-                        MainDestination.GROUP -> GroupScreen(
-                            onShowMessage = { showComposeSnackbar(it) },
-                        )
-                        MainDestination.ROUTE -> RouteScreen(
-                            onShowMessage = { showComposeSnackbar(it) },
-                        )
-                        MainDestination.SETTINGS -> SettingsScreen(
-                            clashApiEnabled = clashApiEnabled,
-                            onOpenTools = { currentDestination.value = MainDestination.TOOLS },
-                            onOpenLogcat = { currentDestination.value = MainDestination.LOGCAT },
-                            onOpenDashboard = { currentDestination.value = MainDestination.TRAFFIC },
-                            onOpenAbout = { currentDestination.value = MainDestination.ABOUT },
-                            onClashApiChanged = { enableClashApiFlow.value = it },
-                            onHideFromRecentAppsChanged = { applyHideFromRecentApps(it) },
-                            onShowMessage = { msg, actionLabel, onAction ->
-                                showComposeSnackbar(msg, actionLabel = actionLabel, onAction = onAction)
-                            },
-                        )
-                        MainDestination.TRAFFIC -> CompositionLocalProvider(LocalBottomInset provides navBarInset) {
-                            WebviewScreen(onBack = backToSettings)
-                        }
-                        MainDestination.TOOLS -> CompositionLocalProvider(LocalBottomInset provides navBarInset) {
-                            ToolsScreen(
-                                onBack = backToSettings,
-                                onShowMessage = { showComposeSnackbar(it) },
-                            )
-                        }
-                        MainDestination.LOGCAT -> CompositionLocalProvider(LocalBottomInset provides navBarInset) {
-                            LogcatScreen(
-                                onBack = backToSettings,
-                                onShowMessage = { showComposeSnackbar(it) },
-                            )
-                        }
-                        MainDestination.ABOUT -> CompositionLocalProvider(LocalBottomInset provides navBarInset) {
-                            AboutScreen(
-                                onBack = backToSettings,
-                                onShowMessage = { showComposeSnackbar(it) },
-                            )
-                        }
-                    }
-                }
-            }
-
-            val bg = MaterialTheme.colorScheme.background
-            val fadeBrush = remember(bg) { bottomScrim(bg) }
-            val scrimHeight = if (isMaterialNav) {
-                navBarInset + 80.dp + 104.dp
-            } else {
-                floatingTabBarSpace() + 104.dp
-            }
-            AnimatedVisibility(
-                visible = !isSettingsSubScreen,
-                enter = AppMotion.fadeEnter(),
-                exit = AppMotion.fadeExit(),
-                modifier = Modifier.align(Alignment.BottomCenter),
+                    .background(MaterialTheme.colorScheme.background),
             ) {
                 Box(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .height(scrimHeight)
-                        .background(fadeBrush),
-                )
-            }
-
-            AnimatedVisibility(
-                visible = !isSettingsSubScreen,
-                enter = AppMotion.slideInBottom(),
-                exit = AppMotion.slideOutBottom(),
-                modifier = Modifier.align(Alignment.BottomCenter),
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .then(
-                            if (isMaterialNav) {
-                                Modifier
-                            } else {
-                                Modifier
-                                    .padding(bottom = navBarInset + FloatingTabBarMargin)
-                            },
-                        ),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                        .fillMaxSize()
+                        .blurBackdropSource(backdrop),
                 ) {
-                    ExpressiveConnectionDock(
-                        state = serviceState,
-                        txRate = txRate,
-                        rxRate = rxRate,
-                        onToggleConnection = {
-                            if (DataStore.serviceState.canStop) {
-                                SagerNet.stopService()
+                    AnimatedVisibility(
+                        visible = backgroundActive,
+                        enter = AppMotion.fadeEnter(),
+                        exit = AppMotion.fadeExit(),
+                    ) {
+                        AnimatedBackground(
+                            type = rememberActiveBackground(),
+                            enableParallax = appearance.backgroundParallax,
+                        )
+                    }
+                    val backToSettings: () -> Unit = { currentDestination.value = MainDestination.SETTINGS }
+                    val density = LocalDensity.current
+                    val slidePx = remember(density) {
+                        with(density) { AppMotion.SHARED_AXIS_SLIDE_DP.dp.roundToPx() }
+                    }
+                    AnimatedContent(
+                        targetState = destination,
+                        transitionSpec = {
+                            if (targetState.inBottomBar != initialState.inBottomBar) {
+                                AppMotion.sharedAxisX(
+                                    forward = !targetState.inBottomBar,
+                                    slidePx = slidePx,
+                                )
                             } else {
-                                connect.launch(null)
+                                AppMotion.fadeThrough()
                             }
                         },
-                        onUrlTest = { urlTest() },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp),
-                    )
-                    if (isMaterialNav) {
-                        NavigationBar(
-                            modifier = Modifier.blurEffect(
-                                backdrop = backdrop,
-                                blendColor = MaterialTheme.colorScheme.surfaceContainer,
-                            ),
-                            containerColor = if (backdrop != null) {
-                                Color.Transparent
-                            } else {
-                                MaterialTheme.colorScheme.surfaceContainer
-                            },
-                        ) {
-                            bottomTabs.forEach { dest ->
-                                NavigationBarItem(
-                                    selected = destination == dest,
-                                    onClick = hapticClick { currentDestination.value = dest },
-                                    icon = {
-                                        AnimatedNavIcon(
-                                            selected = destination == dest,
-                                            icon = dest.icon,
-                                            contentDescription = stringResource(dest.titleRes),
-                                        )
-                                    },
-                                    label = {
-                                        Text(
-                                            text = stringResource(dest.titleRes),
-                                            maxLines = 1,
-                                            softWrap = false,
-                                            overflow = TextOverflow.Ellipsis,
-                                        )
-                                    },
+                        label = "mainDestinationTransition",
+                        modifier = Modifier.fillMaxSize(),
+                    ) { target ->
+                        when (target) {
+                            MainDestination.CONFIGURATION -> ConfigurationScreen(
+                                refreshSignal = refreshTick,
+                                onShowMessage = { showComposeSnackbar(it) },
+                                onSearchActiveChanged = { configSearchActive = it },
+                            )
+
+                            MainDestination.GROUP -> GroupScreen(
+                                onShowMessage = { showComposeSnackbar(it) },
+                            )
+
+                            MainDestination.ROUTE -> RouteScreen(
+                                onShowMessage = { showComposeSnackbar(it) },
+                            )
+
+                            MainDestination.SETTINGS -> SettingsScreen(
+                                clashApiEnabled = clashApiEnabled,
+                                onOpenTools = { currentDestination.value = MainDestination.TOOLS },
+                                onOpenLogcat = { currentDestination.value = MainDestination.LOGCAT },
+                                onOpenDashboard = { currentDestination.value = MainDestination.TRAFFIC },
+                                onOpenAbout = { currentDestination.value = MainDestination.ABOUT },
+                                onClashApiChanged = { enableClashApiFlow.value = it },
+                                onHideFromRecentAppsChanged = { applyHideFromRecentApps(it) },
+                                onShowMessage = { msg, actionLabel, onAction ->
+                                    showComposeSnackbar(msg, actionLabel = actionLabel, onAction = onAction)
+                                },
+                            )
+
+                            MainDestination.TRAFFIC -> CompositionLocalProvider(LocalBottomInset provides navBarInset) {
+                                WebviewScreen(onBack = backToSettings)
+                            }
+
+                            MainDestination.TOOLS -> CompositionLocalProvider(LocalBottomInset provides navBarInset) {
+                                ToolsScreen(
+                                    onBack = backToSettings,
+                                    onShowMessage = { showComposeSnackbar(it) },
+                                )
+                            }
+
+                            MainDestination.LOGCAT -> CompositionLocalProvider(LocalBottomInset provides navBarInset) {
+                                LogcatScreen(
+                                    onBack = backToSettings,
+                                    onShowMessage = { showComposeSnackbar(it) },
+                                )
+                            }
+
+                            MainDestination.ABOUT -> CompositionLocalProvider(LocalBottomInset provides navBarInset) {
+                                AboutScreen(
+                                    onBack = backToSettings,
+                                    onShowMessage = { showComposeSnackbar(it) },
                                 )
                             }
                         }
-                    } else {
-                        FloatingTabBar(
-                            items = bottomTabs,
-                            selectedIndex = { bottomTabs.indexOf(destination).coerceAtLeast(0) },
-                            onSelected = { idx -> currentDestination.value = bottomTabs[idx] },
-                            iconContent = { dest, _ ->
-                                AnimatedNavIcon(
-                                    selected = destination == dest,
-                                    icon = dest.icon,
-                                    contentDescription = null,
-                                    iconModifier = Modifier.size(22.dp),
-                                )
+                    }
+                }
+
+                val bg = MaterialTheme.colorScheme.background
+                val fadeBrush = remember(bg) { bottomScrim(bg) }
+                val scrimHeight = if (isMaterialNav) {
+                    navBarInset + 80.dp + 104.dp
+                } else {
+                    floatingTabBarSpace() + 104.dp
+                }
+                AnimatedVisibility(
+                    visible = !isSettingsSubScreen,
+                    enter = AppMotion.fadeEnter(),
+                    exit = AppMotion.fadeExit(),
+                    modifier = Modifier.align(Alignment.BottomCenter),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(scrimHeight)
+                            .background(fadeBrush),
+                    )
+                }
+
+                AnimatedVisibility(
+                    visible = !isSettingsSubScreen,
+                    enter = AppMotion.slideInBottom(),
+                    exit = AppMotion.slideOutBottom(),
+                    modifier = Modifier.align(Alignment.BottomCenter),
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .then(
+                                if (isMaterialNav) {
+                                    Modifier
+                                } else {
+                                    Modifier
+                                        .padding(bottom = navBarInset + FloatingTabBarMargin)
+                                },
+                            ),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        ExpressiveConnectionDock(
+                            state = serviceState,
+                            txRate = txRate,
+                            rxRate = rxRate,
+                            onToggleConnection = {
+                                if (DataStore.serviceState.canStop) {
+                                    SagerNet.stopService()
+                                } else {
+                                    connect.launch(null)
+                                }
                             },
-                            labelContent = { dest, _ ->
-                                Text(
-                                    text = stringResource(dest.titleRes),
-                                    fontSize = 11.sp,
-                                    lineHeight = 14.sp,
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            },
+                            onUrlTest = { urlTest() },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp),
+                        )
+                        if (isMaterialNav) {
+                            NavigationBar(
+                                modifier = Modifier.blurEffect(
+                                    backdrop = backdrop,
+                                    blendColor = MaterialTheme.colorScheme.surfaceContainer,
+                                ),
+                                containerColor = if (backdrop != null) {
+                                    Color.Transparent
+                                } else {
+                                    MaterialTheme.colorScheme.surfaceContainer
+                                },
+                            ) {
+                                bottomTabs.forEach { dest ->
+                                    NavigationBarItem(
+                                        selected = destination == dest,
+                                        onClick = hapticClick { currentDestination.value = dest },
+                                        icon = {
+                                            AnimatedNavIcon(
+                                                selected = destination == dest,
+                                                icon = dest.icon,
+                                                contentDescription = stringResource(dest.titleRes),
+                                            )
+                                        },
+                                        label = {
+                                            Text(
+                                                text = stringResource(dest.titleRes),
+                                                maxLines = 1,
+                                                softWrap = false,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
+                                        },
+                                    )
+                                }
+                            }
+                        } else {
+                            FloatingTabBar(
+                                items = bottomTabs,
+                                selectedIndex = { bottomTabs.indexOf(destination).coerceAtLeast(0) },
+                                onSelected = { idx -> currentDestination.value = bottomTabs[idx] },
+                                iconContent = { dest, _ ->
+                                    AnimatedNavIcon(
+                                        selected = destination == dest,
+                                        icon = dest.icon,
+                                        contentDescription = null,
+                                        iconModifier = Modifier.size(22.dp),
+                                    )
+                                },
+                                labelContent = { dest, _ ->
+                                    Text(
+                                        text = stringResource(dest.titleRes),
+                                        fontSize = 11.sp,
+                                        lineHeight = 14.sp,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                },
+                            )
+                        }
+                    }
+                }
+
+                AnimatedVisibility(
+                    visible = !isSettingsSubScreen && !(destination == MainDestination.CONFIGURATION && configSearchActive),
+                    enter = AppMotion.fadeEnter(),
+                    exit = AppMotion.fadeExit(),
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .padding(start = FloatingBarHorizontalPadding, top = statusBarInset + FloatingBarTopPadding),
+                ) {
+                    FloatingGlassButton(
+                        contentDescription = stringResource(R.string.ui_customization),
+                        onClick = { showAppearanceSheet = true },
+                        backdrop = backdrop,
+                        size = FloatingBarHeight,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Palette,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurface,
                         )
                     }
                 }
-            }
 
-            AnimatedVisibility(
-                visible = !isSettingsSubScreen && !(destination == MainDestination.CONFIGURATION && configSearchActive),
-                enter = AppMotion.fadeEnter(),
-                exit = AppMotion.fadeExit(),
-                modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .padding(start = FloatingBarHorizontalPadding, top = statusBarInset + FloatingBarTopPadding),
-            ) {
-                FloatingGlassButton(
-                    contentDescription = stringResource(R.string.ui_customization),
-                    onClick = { showAppearanceSheet = true },
+                AppearanceSettingsSheet(
+                    visible = showAppearanceSheet,
+                    onDismiss = { showAppearanceSheet = false },
+                )
+
+                FloatingBulletinHost(
+                    hostState = composeSnackbarHostState,
                     backdrop = backdrop,
-                    size = FloatingBarHeight,
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Palette,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurface,
-                    )
-                }
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = bottomInset + 12.dp),
+                )
             }
-
-            AppearanceSettingsSheet(
-                visible = showAppearanceSheet,
-                onDismiss = { showAppearanceSheet = false },
-            )
-
-            FloatingBulletinHost(
-                hostState = composeSnackbarHostState,
-                backdrop = backdrop,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = bottomInset + 12.dp),
-            )
-        }
         }
 
         subImport?.let { group ->
@@ -861,11 +869,13 @@ class MainActivity : ThemedActivity(),
                                 modifier = Modifier.size(28.dp),
                                 color = fabContentColor,
                             )
+
                             1 -> Icon(
                                 imageVector = Icons.Rounded.Stop,
                                 contentDescription = stringResource(R.string.stop),
                                 modifier = Modifier.size(28.dp),
                             )
+
                             else -> Icon(
                                 imageVector = Icons.Rounded.PlayArrow,
                                 contentDescription = stringResource(R.string.connect),
@@ -937,7 +947,13 @@ class MainActivity : ThemedActivity(),
         return if (parts.size == 2) {
             val flag = countryCodeToFlag(parts[0])
             val ip = parts[1].trim()
-            if (ip.isEmpty()) null else if (flag.isNotEmpty()) "$flag $ip" else ip
+            if (ip.isEmpty()) {
+                null
+            } else if (flag.isNotEmpty()) {
+                "$flag $ip"
+            } else {
+                ip
+            }
         } else {
             raw
         }
@@ -956,7 +972,8 @@ class MainActivity : ThemedActivity(),
             val data = uri.encodedQuery.takeIf { !it.isNullOrBlank() } ?: return
             try {
                 group = KryoConverters.deserialize(
-                    ProxyGroup().apply { export = true }, Util.zlibDecompress(Util.b64Decode(data))
+                    ProxyGroup().apply { export = true },
+                    Util.zlibDecompress(Util.b64Decode(data)),
                 ).apply { export = false }
             } catch (e: Exception) {
                 onMainDispatcher { showComposeSnackbar(e.readableMessage) }
@@ -1031,7 +1048,7 @@ class MainActivity : ThemedActivity(),
             BaseService.State.values()[service.state]
         } catch (_: RemoteException) {
             BaseService.State.Idle
-        }
+        },
     )
 
     override fun onServiceDisconnected() = changeState(BaseService.State.Idle)
@@ -1064,7 +1081,9 @@ class MainActivity : ThemedActivity(),
     override fun onPreferenceDataStoreChanged(store: PreferenceDataStore, key: String) {
         when (key) {
             Key.SERVICE_MODE -> onBinderDied()
+
             Key.ENABLE_CLASH_API -> enableClashApiFlow.value = DataStore.enableClashAPI
+
             Key.PROXY_APPS, Key.BYPASS_MODE, Key.INDIVIDUAL -> {
                 if (DataStore.serviceState.canStop) {
                     showComposeSnackbar(

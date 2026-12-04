@@ -67,6 +67,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.nekohasekai.sagernet.GroupType
 import io.nekohasekai.sagernet.Key
+import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.SpoofApp
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.database.GroupManager
@@ -87,26 +88,25 @@ import io.nekohasekai.sagernet.ktx.applyDefaultValues
 import io.nekohasekai.sagernet.ktx.onMainDispatcher
 import io.nekohasekai.sagernet.ktx.runOnDefaultDispatcher
 import io.nekohasekai.sagernet.ui.background.screenContainerColor
+import io.nekohasekai.sagernet.ui.components.ExpressiveGroupPosition
 import io.nekohasekai.sagernet.ui.components.dialogs.AppDialog
 import io.nekohasekai.sagernet.ui.components.dialogs.DialogCancelButton
 import io.nekohasekai.sagernet.ui.components.dialogs.DialogConfirmButton
 import io.nekohasekai.sagernet.ui.components.dialogs.DialogDestructiveButton
 import io.nekohasekai.sagernet.ui.components.dialogs.DialogOptionRow
-import io.nekohasekai.sagernet.ui.components.ExpressiveGroupPosition
+import io.nekohasekai.sagernet.ui.components.hapticClick
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingTopBar
+import io.nekohasekai.sagernet.ui.components.navigation.blurBackdropSource
+import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
+import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
+import io.nekohasekai.sagernet.ui.components.navigation.rememberFabExpanded
 import io.nekohasekai.sagernet.ui.components.preferences.PrefActionRow
 import io.nekohasekai.sagernet.ui.components.preferences.PrefCategory
 import io.nekohasekai.sagernet.ui.components.preferences.StoreEditTextPref
 import io.nekohasekai.sagernet.ui.components.preferences.StoreListPref
 import io.nekohasekai.sagernet.ui.components.preferences.StoreSwitchPref
-import io.nekohasekai.sagernet.ui.components.navigation.blurBackdropSource
-import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
-import io.nekohasekai.sagernet.ui.components.hapticClick
-import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
 import io.nekohasekai.sagernet.ui.components.preferences.rememberComposePreferenceStore
-import io.nekohasekai.sagernet.ui.components.navigation.rememberFabExpanded
 import org.json.JSONObject
-import io.nekohasekai.sagernet.R
 
 class GroupSettingsActivity : ThemedActivity() {
 
@@ -197,7 +197,7 @@ class GroupSettingsActivity : ThemedActivity() {
             var editingHeader by remember { mutableStateOf<Triple<String, Int, String>?>(null) }
 
             val frontProxyLauncher = rememberLauncherForActivityResult(
-                ActivityResultContracts.StartActivityForResult()
+                ActivityResultContracts.StartActivityForResult(),
             ) { result ->
                 if (result.resultCode == Activity.RESULT_OK) {
                     val id = result.data?.getLongExtra(ProfileSelectActivity.EXTRA_PROFILE_ID, -1L) ?: -1L
@@ -209,7 +209,7 @@ class GroupSettingsActivity : ThemedActivity() {
                 }
             }
             val landingProxyLauncher = rememberLauncherForActivityResult(
-                ActivityResultContracts.StartActivityForResult()
+                ActivityResultContracts.StartActivityForResult(),
             ) { result ->
                 if (result.resultCode == Activity.RESULT_OK) {
                     val id = result.data?.getLongExtra(ProfileSelectActivity.EXTRA_PROFILE_ID, -1L) ?: -1L
@@ -265,7 +265,9 @@ class GroupSettingsActivity : ThemedActivity() {
                 val activeSpoofApp = store.getString(Key.SUBSCRIPTION_SPOOF_APP, "0").toIntOrNull() ?: SpoofApp.NONE
                 val profile = when (id) {
                     null -> SubscriptionDeviceProfiles.randomForApp(activeSpoofApp)
+
                     "" -> null
+
                     else -> SubscriptionDeviceProfiles.forApp(activeSpoofApp).firstOrNull { it.id == id }
                         ?: return
                 }
@@ -320,7 +322,7 @@ class GroupSettingsActivity : ThemedActivity() {
                             entity.type == GroupType.SUBSCRIPTION &&
                             DataStore.groupType == GroupType.SUBSCRIPTION &&
                             entity.subscription?.link == DataStore.subscriptionLink
-                    )
+                        )
                     if (!keepUserInfo) {
                         entity.subscription?.subscriptionUserinfo = ""
                     }
@@ -631,7 +633,9 @@ class GroupSettingsActivity : ThemedActivity() {
                                 Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.delete))
                             }
                         }
-                    } else null,
+                    } else {
+                        null
+                    },
                     modifier = Modifier.align(Alignment.TopCenter),
                 )
 

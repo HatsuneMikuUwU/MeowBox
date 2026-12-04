@@ -17,8 +17,7 @@ internal object SubscriptionDeviceProfiles {
     val all: List<SubscriptionDeviceProfile> = buildProfiles()
     private val random = SecureRandom()
 
-    fun forApp(spoofApp: Int): List<SubscriptionDeviceProfile> =
-        all.filter { spoofApp == SpoofApp.HAPP || it.os == "Android" }
+    fun forApp(spoofApp: Int): List<SubscriptionDeviceProfile> = all.filter { spoofApp == SpoofApp.HAPP || it.os == "Android" }
 
     fun randomForApp(spoofApp: Int): SubscriptionDeviceProfile {
         val profiles = forApp(spoofApp)
@@ -31,7 +30,10 @@ internal object SubscriptionDeviceProfiles {
                 add(
                     SubscriptionDeviceProfile(
                         "android_${model.replace(Regex("[^A-Za-z0-9]"), "_")}_$version",
-                        manufacturer, model, "Android", version.toString(),
+                        manufacturer,
+                        model,
+                        "Android",
+                        version.toString(),
                     ),
                 )
             }
@@ -107,7 +109,10 @@ internal object SubscriptionDeviceProfiles {
                 add(
                     SubscriptionDeviceProfile(
                         "ios_${model.replace(',', '_')}_$version",
-                        "Apple", model, "iOS", "$version.0",
+                        "Apple",
+                        model,
+                        "iOS",
+                        "$version.0",
                     ),
                 )
             }

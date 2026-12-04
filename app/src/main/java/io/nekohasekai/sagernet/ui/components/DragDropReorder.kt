@@ -1,13 +1,13 @@
 package io.nekohasekai.sagernet.ui.components
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListItemInfo
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -166,8 +166,10 @@ class DragDropState internal constructor(
         return when {
             endOffset > bottomThreshold && listState.canScrollForward ->
                 ((endOffset - bottomThreshold) * 0.25f).coerceIn(4f, 28f)
+
             startOffset < topThreshold && listState.canScrollBackward ->
                 ((startOffset - topThreshold) * 0.25f).coerceIn(-28f, -4f)
+
             else -> 0f
         }
     }
@@ -176,22 +178,21 @@ class DragDropState internal constructor(
 fun Modifier.dragContainer(
     dragDropState: DragDropState,
     enabled: Boolean = true,
-): Modifier =
-    if (!enabled) {
-        this
-    } else {
-        pointerInput(dragDropState) {
-            detectDragGesturesAfterLongPress(
-                onDragStart = { offset -> dragDropState.onDragStart(offset) },
-                onDrag = { change, offset ->
-                    change.consume()
-                    dragDropState.onDrag(offset)
-                },
-                onDragEnd = { dragDropState.onDragInterrupted() },
-                onDragCancel = { dragDropState.onDragInterrupted() },
-            )
-        }
+): Modifier = if (!enabled) {
+    this
+} else {
+    pointerInput(dragDropState) {
+        detectDragGesturesAfterLongPress(
+            onDragStart = { offset -> dragDropState.onDragStart(offset) },
+            onDrag = { change, offset ->
+                change.consume()
+                dragDropState.onDrag(offset)
+            },
+            onDragEnd = { dragDropState.onDragInterrupted() },
+            onDragCancel = { dragDropState.onDragInterrupted() },
+        )
     }
+}
 
 @Composable
 fun LazyItemScope.DraggableItem(

@@ -5,6 +5,7 @@ import android.content.Intent
 import android.os.Build
 import android.util.Log
 import com.jakewharton.processphoenix.ProcessPhoenix
+import io.nekohasekai.sagernet.BuildConfig
 import io.nekohasekai.sagernet.SagerNet
 import io.nekohasekai.sagernet.database.preference.PublicDatabase
 import io.nekohasekai.sagernet.ktx.Logs
@@ -16,7 +17,6 @@ import java.io.InputStreamReader
 import java.text.SimpleDateFormat
 import java.util.*
 import java.util.regex.Pattern
-import io.nekohasekai.sagernet.BuildConfig
 
 object CrashHandler : Thread.UncaughtExceptionHandler {
 
@@ -35,9 +35,12 @@ object CrashHandler : Thread.UncaughtExceptionHandler {
         } catch (e: Exception) {
         }
 
-        ProcessPhoenix.triggerRebirth(app, Intent(app, BlankActivity::class.java).apply {
-            putExtra("sendLog", "MeowBox Crash")
-        })
+        ProcessPhoenix.triggerRebirth(
+            app,
+            Intent(app, BlankActivity::class.java).apply {
+                putExtra("sendLog", "MeowBox Crash")
+            },
+        )
     }
 
     fun formatThrowable(throwable: Throwable): String {
@@ -96,7 +99,6 @@ object CrashHandler : Thread.UncaughtExceptionHandler {
             Build.SUPPORTED_ABIS.filter { it.isNotBlank() }.joinToString(", ")
         }\n\n"
 
-
         try {
             report += "Settings: \n"
             for (pair in PublicDatabase.kvPairDao.all()) {
@@ -144,23 +146,22 @@ object CrashHandler : Thread.UncaughtExceptionHandler {
             process.destroy()
         } catch (e: IOException) {
             Logs.e(
-                "Failed to get run \"/system/bin/getprop\" to get system properties.", e
+                "Failed to get run \"/system/bin/getprop\" to get system properties.",
+                e,
             )
         }
 
-        //for (String key : systemProperties.stringPropertyNames()) {
+        // for (String key : systemProperties.stringPropertyNames()) {
         //    Logger.logVerbose(key + ": " +  systemProperties.get(key));
-        //}
+        // }
         return systemProperties
     }
 
-    private fun getSystemPropertyWithAndroidAPI(property: String): String? {
-        return try {
-            System.getProperty(property)
-        } catch (e: Exception) {
-            Logs.e("Failed to get system property \"" + property + "\":" + e.message)
-            null
-        }
+    private fun getSystemPropertyWithAndroidAPI(property: String): String? = try {
+        System.getProperty(property)
+    } catch (e: Exception) {
+        Logs.e("Failed to get system property \"" + property + "\":" + e.message)
+        null
     }
 
     @SuppressLint("SimpleDateFormat")
@@ -169,5 +170,4 @@ object CrashHandler : Thread.UncaughtExceptionHandler {
         df.timeZone = TimeZone.getTimeZone("UTC")
         return df.format(Date())
     }
-
 }

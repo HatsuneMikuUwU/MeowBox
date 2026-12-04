@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.ui.background.presets.CirclesBackground
 import io.nekohasekai.sagernet.ui.background.presets.FireworksBackground
 import io.nekohasekai.sagernet.ui.background.presets.GridBackground
@@ -21,7 +22,6 @@ import io.nekohasekai.sagernet.ui.background.presets.RingsBackground
 import io.nekohasekai.sagernet.ui.background.presets.ShapesBackground
 import io.nekohasekai.sagernet.ui.background.presets.SnowBackground
 import io.nekohasekai.sagernet.ui.background.presets.SpaceBackground
-import io.nekohasekai.sagernet.R
 
 enum class BackgroundType(
     @StringRes val labelRes: Int,
@@ -52,8 +52,7 @@ enum class BackgroundType(
 val LocalAnimatedBackgroundActive = staticCompositionLocalOf { false }
 
 @Composable
-fun screenContainerColor(): Color =
-    if (LocalAnimatedBackgroundActive.current) Color.Transparent else MaterialTheme.colorScheme.background
+fun screenContainerColor(): Color = if (LocalAnimatedBackgroundActive.current) Color.Transparent else MaterialTheme.colorScheme.background
 
 @Composable
 fun AnimatedBackground(

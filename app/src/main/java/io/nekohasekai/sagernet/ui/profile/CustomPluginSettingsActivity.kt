@@ -1,18 +1,17 @@
 package io.nekohasekai.sagernet.ui.profile
 
 import io.nekohasekai.sagernet.Key
-
+import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.fmt.plugin.CustomPluginBean
 import io.nekohasekai.sagernet.ktx.applyDefaultValues
+import io.nekohasekai.sagernet.ui.components.dialogs.parseApprovedPluginIds
 import io.nekohasekai.sagernet.ui.components.preferences.ComposePreferenceStore
 import io.nekohasekai.sagernet.ui.components.preferences.PrefSectionSpec
 import io.nekohasekai.sagernet.ui.components.preferences.ProtocolPreferenceSchemas
-import io.nekohasekai.sagernet.ui.components.dialogs.parseApprovedPluginIds
 import moe.matsuri.nb4a.proxy.PreferenceBinding
 import moe.matsuri.nb4a.proxy.PreferenceBindingManager
 import moe.matsuri.nb4a.proxy.Type
-import io.nekohasekai.sagernet.R
 
 class CustomPluginSettingsActivity : ProfileSettingsActivity<CustomPluginBean>() {
 

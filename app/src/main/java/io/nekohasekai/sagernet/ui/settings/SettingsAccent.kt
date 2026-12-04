@@ -44,11 +44,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.ui.components.dialogs.AppModalBottomSheet
 import io.nekohasekai.sagernet.ui.components.dialogs.WindowBlurEffect
 import io.nekohasekai.sagernet.ui.components.hapticClick
@@ -56,10 +57,9 @@ import io.nekohasekai.sagernet.ui.theme.AccentPalette
 import io.nekohasekai.sagernet.ui.theme.Appearance
 import io.nekohasekai.sagernet.ui.theme.paletteColorScheme
 import io.nekohasekai.sagernet.ui.theme.seedColor
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.util.concurrent.ConcurrentHashMap
-import io.nekohasekai.sagernet.R
 
 @Composable
 fun ColorSchemePreview() {

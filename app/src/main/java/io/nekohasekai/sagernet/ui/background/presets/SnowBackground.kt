@@ -11,6 +11,9 @@ import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import io.nekohasekai.sagernet.ui.background.isDarkTheme
+import io.nekohasekai.sagernet.ui.background.rememberAnimatedTime
+import io.nekohasekai.sagernet.ui.background.rememberParallaxState
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -19,9 +22,6 @@ import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.random.Random
-import io.nekohasekai.sagernet.ui.background.isDarkTheme
-import io.nekohasekai.sagernet.ui.background.rememberAnimatedTime
-import io.nekohasekai.sagernet.ui.background.rememberParallaxState
 
 @Composable
 fun SnowBackground(
@@ -130,7 +130,7 @@ fun SnowBackground(
             val rotation = (
                 flake.rotationDirection * timeProgress * 360000f / flake.rotationSpeed +
                     flake.initialRotation
-            ) % 360f
+                ) % 360f
 
             val parallaxStrength = flake.depth * 40f
             val parallaxX = tiltX * parallaxStrength

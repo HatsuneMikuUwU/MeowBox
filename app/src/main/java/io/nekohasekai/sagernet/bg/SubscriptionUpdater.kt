@@ -8,6 +8,7 @@ import androidx.work.ExistingPeriodicWorkPolicy.UPDATE
 import androidx.work.PeriodicWorkRequest
 import androidx.work.WorkerParameters
 import androidx.work.multiprocess.RemoteWorkManager
+import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.database.SagerDatabase
 import io.nekohasekai.sagernet.group.GroupUpdater
@@ -16,7 +17,6 @@ import io.nekohasekai.sagernet.ktx.app
 import io.nekohasekai.sagernet.ui.theme.Appearance
 import io.nekohasekai.sagernet.ui.theme.resolveNotificationColors
 import java.util.concurrent.TimeUnit
-import io.nekohasekai.sagernet.R
 
 object SubscriptionUpdater {
 
@@ -46,12 +46,13 @@ object SubscriptionUpdater {
                 .apply {
                     if (minInitDelay > 0) setInitialDelay(minInitDelay, TimeUnit.SECONDS)
                 }
-                .build()
+                .build(),
         )
     }
 
     class UpdateTask(
-        appContext: Context, params: WorkerParameters
+        appContext: Context,
+        params: WorkerParameters,
     ) : CoroutineWorker(appContext, params) {
 
         val nm = NotificationManagerCompat.from(applicationContext)
@@ -78,23 +79,26 @@ object SubscriptionUpdater {
                 subscriptions = subscriptions.filter { !it.subscription!!.updateWhenConnectedOnly }
             }
 
-            if (subscriptions.isNotEmpty()) for (profile in subscriptions) {
-                val subscription = profile.subscription!!
+            if (subscriptions.isNotEmpty()) {
+                for (profile in subscriptions) {
+                    val subscription = profile.subscription!!
 
-                if (((System.currentTimeMillis() / 1000).toInt() - subscription.lastUpdated) < subscription.autoUpdateDelay * 60) {
-                    Logs.d("work: not updating " + profile.displayName())
-                    continue
-                }
-                Logs.d("work: updating " + profile.displayName())
+                    if (((System.currentTimeMillis() / 1000).toInt() - subscription.lastUpdated) < subscription.autoUpdateDelay * 60) {
+                        Logs.d("work: not updating " + profile.displayName())
+                        continue
+                    }
+                    Logs.d("work: updating " + profile.displayName())
 
-                notification.setContentText(
-                    applicationContext.getString(
-                        R.string.subscription_update_message, profile.displayName()
+                    notification.setContentText(
+                        applicationContext.getString(
+                            R.string.subscription_update_message,
+                            profile.displayName(),
+                        ),
                     )
-                )
-                nm.notify(2, notification.build())
+                    nm.notify(2, notification.build())
 
-                GroupUpdater.executeUpdate(profile, false)
+                    GroupUpdater.executeUpdate(profile, false)
+                }
             }
 
             nm.cancel(2)
@@ -102,5 +106,4 @@ object SubscriptionUpdater {
             return Result.success()
         }
     }
-
 }

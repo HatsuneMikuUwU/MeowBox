@@ -1,16 +1,5 @@
 package io.nekohasekai.sagernet.ui.apps
 
-import io.nekohasekai.sagernet.ui.components.AppMotion
-import io.nekohasekai.sagernet.ui.components.ExpressiveEmptyState
-import io.nekohasekai.sagernet.ui.components.animateItemExpressive
-import io.nekohasekai.sagernet.ui.components.rememberHeldPhase
-
-import androidx.compose.material.icons.rounded.SearchOff
-
-import io.nekohasekai.sagernet.ui.background.screenContainerColor
-
-import io.nekohasekai.sagernet.ui.components.hapticClick
-
 import android.content.pm.ApplicationInfo
 import android.os.Bundle
 import androidx.compose.animation.AnimatedContent
@@ -31,19 +20,21 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.ClearAll
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.ContentPaste
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.SearchOff
+import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import io.nekohasekai.sagernet.ui.components.navigation.FloatingGlassMenu
-import io.nekohasekai.sagernet.ui.components.navigation.FloatingGlassMenuItem
-import io.nekohasekai.sagernet.ui.components.navigation.FloatingTopBar
-import io.nekohasekai.sagernet.ui.components.navigation.blurBackdropSource
-import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
-import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
 import androidx.compose.material3.Text
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -58,22 +49,27 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.nekohasekai.sagernet.R
+import io.nekohasekai.sagernet.SagerNet
 import io.nekohasekai.sagernet.database.DataStore
+import io.nekohasekai.sagernet.ui.ThemedActivity
+import io.nekohasekai.sagernet.ui.background.screenContainerColor
+import io.nekohasekai.sagernet.ui.components.AppMotion
+import io.nekohasekai.sagernet.ui.components.ExpressiveEmptyState
 import io.nekohasekai.sagernet.ui.components.ExpressiveGroupPosition
 import io.nekohasekai.sagernet.ui.components.ExpressiveSearchField
 import io.nekohasekai.sagernet.ui.components.ExpressiveSurfaceItem
+import io.nekohasekai.sagernet.ui.components.animateItemExpressive
+import io.nekohasekai.sagernet.ui.components.hapticClick
+import io.nekohasekai.sagernet.ui.components.navigation.FloatingGlassMenu
+import io.nekohasekai.sagernet.ui.components.navigation.FloatingGlassMenuItem
+import io.nekohasekai.sagernet.ui.components.navigation.FloatingTopBar
+import io.nekohasekai.sagernet.ui.components.navigation.blurBackdropSource
+import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
+import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
+import io.nekohasekai.sagernet.ui.components.rememberHeldPhase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import androidx.compose.material.icons.rounded.ClearAll
-import androidx.compose.material.icons.rounded.ContentCopy
-import androidx.compose.material.icons.rounded.ContentPaste
-import androidx.compose.material.icons.rounded.MoreVert
-import androidx.compose.material.icons.rounded.SwapHoriz
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import io.nekohasekai.sagernet.SagerNet
-import io.nekohasekai.sagernet.ui.ThemedActivity
-import io.nekohasekai.sagernet.R
 
 class AppListActivity : ThemedActivity() {
 
@@ -86,7 +82,7 @@ class AppListActivity : ThemedActivity() {
             var apps by remember { mutableStateOf<List<InstalledAppItem>>(emptyList()) }
             var selectedPackages by remember {
                 mutableStateOf(
-                    DataStore.routePackages.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.toSet()
+                    DataStore.routePackages.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.toSet(),
                 )
             }
             var showSystem by remember { mutableStateOf(false) }
@@ -106,7 +102,7 @@ class AppListActivity : ThemedActivity() {
                         }
                         .sortedWith(
                             compareByDescending<InstalledAppItem> { it.packageName in selectedPackages }
-                                .thenBy { it.label.lowercase() }
+                                .thenBy { it.label.lowercase() },
                         )
                 }
                 loading = false
@@ -115,9 +111,11 @@ class AppListActivity : ThemedActivity() {
             val filtered = remember(apps, query, showSystem, selectedPackages) {
                 apps.filter { app ->
                     (showSystem || !app.isSystem || app.packageName in selectedPackages) &&
-                        (query.isBlank() ||
-                            app.label.contains(query, ignoreCase = true) ||
-                            app.packageName.contains(query, ignoreCase = true))
+                        (
+                            query.isBlank() ||
+                                app.label.contains(query, ignoreCase = true) ||
+                                app.packageName.contains(query, ignoreCase = true)
+                            )
                 }
             }
 
@@ -133,116 +131,118 @@ class AppListActivity : ThemedActivity() {
                             .blurBackdropSource(backdrop)
                             .padding(top = topSpace + 16.dp),
                     ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        ExpressiveSearchField(
-                            query = query,
-                            onQueryChange = { query = it },
-                            placeholder = stringResource(R.string.search),
-                            modifier = Modifier.weight(1f),
-                        )
-                        FilterChip(
-                            selected = showSystem,
-                            onClick = hapticClick { showSystem = !showSystem },
-                            label = { Text("System") },
-                            shape = CircleShape,
-                        )
-                    }
-
-                    val phase = rememberHeldPhase(
-                        target = when {
-                            loading -> 0
-                            filtered.isEmpty() -> 1
-                            else -> 2
-                        },
-                        loadingPhase = 0,
-                    )
-                    AnimatedContent(
-                        targetState = phase,
-                        transitionSpec = { AppMotion.fadeThrough() },
-                        label = "appListPhase",
-                        modifier = Modifier.weight(1f),
-                    ) { currentPhase ->
-                        when (currentPhase) {
-                            0 -> Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                LoadingIndicator()
-                            }
-                            1 -> ExpressiveEmptyState(
-                                icon = Icons.Rounded.SearchOff,
-                                title = stringResource(R.string.search),
-                                modifier = Modifier.fillMaxSize(),
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            ExpressiveSearchField(
+                                query = query,
+                                onQueryChange = { query = it },
+                                placeholder = stringResource(R.string.search),
+                                modifier = Modifier.weight(1f),
                             )
-                            else -> LazyColumn(
-                                contentPadding = PaddingValues(
-                                    start = 16.dp,
-                                    end = 16.dp,
-                                    top = 8.dp,
-                                    bottom = padding.calculateBottomPadding() + 16.dp,
-                                ),
-                                verticalArrangement = Arrangement.spacedBy(4.dp),
-                            ) {
-                                itemsIndexed(filtered, key = { _, item -> item.packageName }) { idx, item ->
-                                    val checked = item.packageName in selectedPackages
-                                    val pos = when {
-                                        filtered.size == 1 -> ExpressiveGroupPosition.SINGLE
-                                        idx == 0 -> ExpressiveGroupPosition.TOP
-                                        idx == filtered.lastIndex -> ExpressiveGroupPosition.BOTTOM
-                                        else -> ExpressiveGroupPosition.MIDDLE
-                                    }
-                                    ExpressiveSurfaceItem(
-                                        position = pos,
-                                        selected = checked,
-                                        modifier = animateItemExpressive(),
-                                    onClick = {
-                                        selectedPackages = if (checked) {
-                                            selectedPackages - item.packageName
-                                        } else {
-                                            selectedPackages + item.packageName
-                                        }
-                                        DataStore.routePackages = selectedPackages.joinToString("\n")
-                                    },
+                            FilterChip(
+                                selected = showSystem,
+                                onClick = hapticClick { showSystem = !showSystem },
+                                label = { Text("System") },
+                                shape = CircleShape,
+                            )
+                        }
+
+                        val phase = rememberHeldPhase(
+                            target = when {
+                                loading -> 0
+                                filtered.isEmpty() -> 1
+                                else -> 2
+                            },
+                            loadingPhase = 0,
+                        )
+                        AnimatedContent(
+                            targetState = phase,
+                            transitionSpec = { AppMotion.fadeThrough() },
+                            label = "appListPhase",
+                            modifier = Modifier.weight(1f),
+                        ) { currentPhase ->
+                            when (currentPhase) {
+                                0 -> Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                    LoadingIndicator()
+                                }
+
+                                1 -> ExpressiveEmptyState(
+                                    icon = Icons.Rounded.SearchOff,
+                                    title = stringResource(R.string.search),
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+
+                                else -> LazyColumn(
+                                    contentPadding = PaddingValues(
+                                        start = 16.dp,
+                                        end = 16.dp,
+                                        top = 8.dp,
+                                        bottom = padding.calculateBottomPadding() + 16.dp,
+                                    ),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp),
                                 ) {
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(horizontal = 14.dp, vertical = 10.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                    ) {
-                                        if (item.iconBitmap != null) {
-                                            Image(
-                                                bitmap = item.iconBitmap.asImageBitmap(),
-                                                contentDescription = null,
-                                                modifier = Modifier.size(38.dp),
-                                            )
-                                            Spacer(Modifier.width(12.dp))
+                                    itemsIndexed(filtered, key = { _, item -> item.packageName }) { idx, item ->
+                                        val checked = item.packageName in selectedPackages
+                                        val pos = when {
+                                            filtered.size == 1 -> ExpressiveGroupPosition.SINGLE
+                                            idx == 0 -> ExpressiveGroupPosition.TOP
+                                            idx == filtered.lastIndex -> ExpressiveGroupPosition.BOTTOM
+                                            else -> ExpressiveGroupPosition.MIDDLE
                                         }
-                                        Column(modifier = Modifier.weight(1f)) {
-                                            Text(
-                                                text = item.label,
-                                                style = MaterialTheme.typography.titleSmall,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis,
-                                            )
-                                            Text(
-                                                text = item.packageName,
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis,
-                                            )
+                                        ExpressiveSurfaceItem(
+                                            position = pos,
+                                            selected = checked,
+                                            modifier = animateItemExpressive(),
+                                            onClick = {
+                                                selectedPackages = if (checked) {
+                                                    selectedPackages - item.packageName
+                                                } else {
+                                                    selectedPackages + item.packageName
+                                                }
+                                                DataStore.routePackages = selectedPackages.joinToString("\n")
+                                            },
+                                        ) {
+                                            Row(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                            ) {
+                                                if (item.iconBitmap != null) {
+                                                    Image(
+                                                        bitmap = item.iconBitmap.asImageBitmap(),
+                                                        contentDescription = null,
+                                                        modifier = Modifier.size(38.dp),
+                                                    )
+                                                    Spacer(Modifier.width(12.dp))
+                                                }
+                                                Column(modifier = Modifier.weight(1f)) {
+                                                    Text(
+                                                        text = item.label,
+                                                        style = MaterialTheme.typography.titleSmall,
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis,
+                                                    )
+                                                    Text(
+                                                        text = item.packageName,
+                                                        style = MaterialTheme.typography.bodySmall,
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis,
+                                                    )
+                                                }
+                                                Checkbox(checked = checked, onCheckedChange = null)
+                                            }
                                         }
-                                        Checkbox(checked = checked, onCheckedChange = null)
                                     }
                                 }
                             }
                         }
-                        }
-                    }
                     }
                     FloatingTopBar(
                         title = stringResource(R.string.apps),
@@ -250,11 +250,13 @@ class AppListActivity : ThemedActivity() {
                         backdrop = backdrop,
                         actions = {
                             var moreOpen by remember { mutableStateOf(false) }
-                            IconButton(onClick = hapticClick {
-                                DataStore.routePackages = selectedPackages.joinToString("\n")
-                                setResult(RESULT_OK)
-                                finish()
-                            }) {
+                            IconButton(
+                                onClick = hapticClick {
+                                    DataStore.routePackages = selectedPackages.joinToString("\n")
+                                    setResult(RESULT_OK)
+                                    finish()
+                                },
+                            ) {
                                 Icon(Icons.Rounded.Check, contentDescription = stringResource(R.string.apply))
                             }
                             Box {

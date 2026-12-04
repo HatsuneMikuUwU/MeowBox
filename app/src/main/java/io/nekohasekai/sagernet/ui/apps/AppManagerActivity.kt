@@ -56,31 +56,31 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.SagerNet
 import io.nekohasekai.sagernet.database.DataStore
+import io.nekohasekai.sagernet.ui.ThemedActivity
 import io.nekohasekai.sagernet.ui.background.screenContainerColor
 import io.nekohasekai.sagernet.ui.components.AppMotion
-import io.nekohasekai.sagernet.ui.components.navigation.BlurContentBox
 import io.nekohasekai.sagernet.ui.components.ExpressiveEmptyState
 import io.nekohasekai.sagernet.ui.components.ExpressiveGroupPosition
 import io.nekohasekai.sagernet.ui.components.ExpressiveSurfaceItem
-import io.nekohasekai.sagernet.ui.components.navigation.FloatingSearchBar
+import io.nekohasekai.sagernet.ui.components.animateItemExpressive
+import io.nekohasekai.sagernet.ui.components.hapticBooleanChange
+import io.nekohasekai.sagernet.ui.components.hapticClick
+import io.nekohasekai.sagernet.ui.components.navigation.BlurContentBox
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingGlassMenu
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingGlassMenuItem
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingMorphTopBar
+import io.nekohasekai.sagernet.ui.components.navigation.FloatingSearchBar
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingTopBar
 import io.nekohasekai.sagernet.ui.components.navigation.LocalBottomInset
 import io.nekohasekai.sagernet.ui.components.navigation.LocalTopInset
-import io.nekohasekai.sagernet.ui.components.animateItemExpressive
 import io.nekohasekai.sagernet.ui.components.navigation.contentTopPadding
-import io.nekohasekai.sagernet.ui.components.hapticBooleanChange
-import io.nekohasekai.sagernet.ui.components.hapticClick
 import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
 import io.nekohasekai.sagernet.ui.components.rememberHeldPhase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import io.nekohasekai.sagernet.ui.ThemedActivity
-import io.nekohasekai.sagernet.R
 
 data class InstalledAppItem(
     val packageName: String,
@@ -156,9 +156,11 @@ class AppManagerActivity : ThemedActivity() {
             val filtered = remember(apps, query, showSystemApps, selectedPackages) {
                 apps.filter { app ->
                     (showSystemApps || !app.isSystem || app.packageName in selectedPackages) &&
-                        (query.isBlank() ||
-                            app.label.contains(query, ignoreCase = true) ||
-                            app.packageName.contains(query, ignoreCase = true))
+                        (
+                            query.isBlank() ||
+                                app.label.contains(query, ignoreCase = true) ||
+                                app.packageName.contains(query, ignoreCase = true)
+                            )
                 }
             }
 
@@ -184,44 +186,44 @@ class AppManagerActivity : ThemedActivity() {
                         onBack = { finish() },
                         backdrop = backdrop,
                         actions = {
-                                    IconButton(onClick = hapticClick { searchActive = true }) {
-                                        Icon(Icons.Rounded.Search, contentDescription = stringResource(R.string.search))
-                                    }
-                                    Box {
-                                        IconButton(onClick = hapticClick { menuOpen = true }) {
-                                            Icon(Icons.Rounded.MoreVert, contentDescription = "More")
-                                        }
-                                        FloatingGlassMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }, backdrop = backdrop) {
-                                            FloatingGlassMenuItem(
-                                                text = { Text(stringResource(R.string.action_invert_selections)) },
-                                                leadingIcon = { Icon(Icons.Rounded.SwapHoriz, null) },
-                                                onClick = hapticClick {
-                                                    menuOpen = false
-                                                    val allVisible = filtered.map { it.packageName }.toSet()
-                                                    val next = (selectedPackages - allVisible) + (allVisible - selectedPackages)
-                                                    persist(next)
-                                                },
-                                            )
-                                            FloatingGlassMenuItem(
-                                                text = { Text(stringResource(R.string.clear_selections)) },
-                                                leadingIcon = { Icon(Icons.Rounded.Deselect, null) },
-                                                onClick = hapticClick {
-                                                    menuOpen = false
-                                                    persist(emptySet())
-                                                },
-                                            )
-                                            FloatingGlassMenuItem(
-                                                text = { Text(stringResource(R.string.action_copy)) },
-                                                leadingIcon = { Icon(Icons.Rounded.ContentCopy, null) },
-                                                onClick = hapticClick {
-                                                    menuOpen = false
-                                                    SagerNet.trySetPrimaryClip(selectedPackages.joinToString("\n"))
-                                                    showComposeSnackbar(getString(R.string.copy_success))
-                                                },
-                                            )
-                                        }
-                                    }
-                                },
+                            IconButton(onClick = hapticClick { searchActive = true }) {
+                                Icon(Icons.Rounded.Search, contentDescription = stringResource(R.string.search))
+                            }
+                            Box {
+                                IconButton(onClick = hapticClick { menuOpen = true }) {
+                                    Icon(Icons.Rounded.MoreVert, contentDescription = "More")
+                                }
+                                FloatingGlassMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }, backdrop = backdrop) {
+                                    FloatingGlassMenuItem(
+                                        text = { Text(stringResource(R.string.action_invert_selections)) },
+                                        leadingIcon = { Icon(Icons.Rounded.SwapHoriz, null) },
+                                        onClick = hapticClick {
+                                            menuOpen = false
+                                            val allVisible = filtered.map { it.packageName }.toSet()
+                                            val next = (selectedPackages - allVisible) + (allVisible - selectedPackages)
+                                            persist(next)
+                                        },
+                                    )
+                                    FloatingGlassMenuItem(
+                                        text = { Text(stringResource(R.string.clear_selections)) },
+                                        leadingIcon = { Icon(Icons.Rounded.Deselect, null) },
+                                        onClick = hapticClick {
+                                            menuOpen = false
+                                            persist(emptySet())
+                                        },
+                                    )
+                                    FloatingGlassMenuItem(
+                                        text = { Text(stringResource(R.string.action_copy)) },
+                                        leadingIcon = { Icon(Icons.Rounded.ContentCopy, null) },
+                                        onClick = hapticClick {
+                                            menuOpen = false
+                                            SagerNet.trySetPrimaryClip(selectedPackages.joinToString("\n"))
+                                            showComposeSnackbar(getString(R.string.copy_success))
+                                        },
+                                    )
+                                }
+                            }
+                        },
                     )
                 },
             ) { pad ->

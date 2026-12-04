@@ -4,18 +4,18 @@ package io.nekohasekai.sagernet.ui.screens
 
 import android.annotation.SuppressLint
 import android.view.ViewGroup
-import android.webkit.WebSettings
 import android.webkit.CookieManager
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
+import android.webkit.WebSettings
 import android.webkit.WebStorage
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -44,18 +44,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import io.nekohasekai.sagernet.BuildConfig
+import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.database.DataStore
+import io.nekohasekai.sagernet.ui.components.ExpressiveEmptyState
 import io.nekohasekai.sagernet.ui.components.dialogs.AppDialog
 import io.nekohasekai.sagernet.ui.components.dialogs.DialogCancelButton
 import io.nekohasekai.sagernet.ui.components.dialogs.DialogConfirmButton
-import io.nekohasekai.sagernet.ui.components.ExpressiveEmptyState
+import io.nekohasekai.sagernet.ui.components.hapticClick
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingTopBar
 import io.nekohasekai.sagernet.ui.components.navigation.LocalBottomInset
 import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
-import io.nekohasekai.sagernet.ui.components.hapticClick
 import moe.matsuri.nb4a.utils.WebViewUtil
-import io.nekohasekai.sagernet.BuildConfig
-import io.nekohasekai.sagernet.R
 
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
@@ -111,10 +111,12 @@ fun WebviewScreen(
                 title = null,
                 onBack = onBack,
                 actions = {
-                    IconButton(onClick = hapticClick {
-                        mainFrameError = null
-                        reloadNonce++
-                    }) {
+                    IconButton(
+                        onClick = hapticClick {
+                            mainFrameError = null
+                            reloadNonce++
+                        },
+                    ) {
                         Icon(Icons.Rounded.Refresh, contentDescription = stringResource(R.string.dashboard_retry))
                     }
                     IconButton(onClick = hapticClick { showCleanupDialog = true }) {
@@ -129,91 +131,90 @@ fun WebviewScreen(
     ) { pad ->
         val topInset = pad.calculateTopPadding()
         Box(modifier = Modifier.fillMaxSize()) {
-        if (showDisconnected) {
-            ExpressiveEmptyState(
-                icon = Icons.Rounded.CloudOff,
-                title = stringResource(R.string.dashboard_not_connected),
-                subtitle = stringResource(R.string.dashboard_not_connected_sum),
-                actionLabel = stringResource(R.string.dashboard_retry),
-                onAction = { reloadNonce++ },
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(top = topInset, bottom = bottomInset),
-            )
-        } else {
-            // Keep WebView outside hardware layerBackdrop/RenderEffect to prevent Chromium surface crashes.
-            // Explicit MATCH_PARENT LayoutParams ensures metacubexd's flex/h-dvh container fills the viewport instead of collapsing.
-            AndroidView(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(top = topInset + 16.dp, bottom = bottomInset + 16.dp),
-                factory = { ctx ->
-                    runCatching { WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG) }
-                    WebView(ctx).apply {
-                        layoutParams = ViewGroup.LayoutParams(
-                            ViewGroup.LayoutParams.MATCH_PARENT,
-                            ViewGroup.LayoutParams.MATCH_PARENT,
-                        )
-                        settings.domStorageEnabled = true
-                        settings.javaScriptEnabled = true
-                        settings.databaseEnabled = true
-                        settings.useWideViewPort = true
-                        settings.loadWithOverviewMode = true
-                        settings.mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
-                        settings.allowFileAccess = false
-                        webChromeClient = WebChromeClient()
-                        webViewClient = object : WebViewClient() {
-                            override fun onPageFinished(view: WebView?, url: String?) {
-                                super.onPageFinished(view, url)
-                                if (url != "about:blank") {
-                                    mainFrameError = null
-                                }
-                            }
-
-                            override fun onReceivedError(
-                                view: WebView?,
-                                request: WebResourceRequest?,
-                                error: WebResourceError?,
-                            ) {
-                                WebViewUtil.onReceivedError(view, request, error)
-                                if (request?.isForMainFrame == true) {
-                                    mainFrameError = error?.description?.toString()
-                                        ?: ctx.getString(R.string.dashboard_load_failed)
-                                }
-                            }
-                        }
-                        lastLoadedUrl = currentUrl
-                        loadUrl(currentUrl)
-                        webViewRef = this
-                    }
-                },
-                update = { view ->
-                    webViewRef = view
-                },
-            )
-
-            mainFrameError?.let { err ->
-                Box(
+            if (showDisconnected) {
+                ExpressiveEmptyState(
+                    icon = Icons.Rounded.CloudOff,
+                    title = stringResource(R.string.dashboard_not_connected),
+                    subtitle = stringResource(R.string.dashboard_not_connected_sum),
+                    actionLabel = stringResource(R.string.dashboard_retry),
+                    onAction = { reloadNonce++ },
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(top = topInset + 16.dp, bottom = bottomInset + 16.dp)
-                        .background(MaterialTheme.colorScheme.background),
-                ) {
-                    ExpressiveEmptyState(
-                        icon = Icons.Rounded.CloudOff,
-                        title = stringResource(R.string.dashboard_load_failed),
-                        subtitle = err,
-                        actionLabel = stringResource(R.string.dashboard_retry),
-                        onAction = {
-                            mainFrameError = null
-                            reloadNonce++
-                        },
-                        modifier = Modifier.fillMaxSize(),
-                    )
+                        .padding(top = topInset, bottom = bottomInset),
+                )
+            } else {
+                // Keep WebView outside hardware layerBackdrop/RenderEffect to prevent Chromium surface crashes.
+                // Explicit MATCH_PARENT LayoutParams ensures metacubexd's flex/h-dvh container fills the viewport instead of collapsing.
+                AndroidView(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(top = topInset + 16.dp, bottom = bottomInset + 16.dp),
+                    factory = { ctx ->
+                        runCatching { WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG) }
+                        WebView(ctx).apply {
+                            layoutParams = ViewGroup.LayoutParams(
+                                ViewGroup.LayoutParams.MATCH_PARENT,
+                                ViewGroup.LayoutParams.MATCH_PARENT,
+                            )
+                            settings.domStorageEnabled = true
+                            settings.javaScriptEnabled = true
+                            settings.databaseEnabled = true
+                            settings.useWideViewPort = true
+                            settings.loadWithOverviewMode = true
+                            settings.mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+                            settings.allowFileAccess = false
+                            webChromeClient = WebChromeClient()
+                            webViewClient = object : WebViewClient() {
+                                override fun onPageFinished(view: WebView?, url: String?) {
+                                    super.onPageFinished(view, url)
+                                    if (url != "about:blank") {
+                                        mainFrameError = null
+                                    }
+                                }
+
+                                override fun onReceivedError(
+                                    view: WebView?,
+                                    request: WebResourceRequest?,
+                                    error: WebResourceError?,
+                                ) {
+                                    WebViewUtil.onReceivedError(view, request, error)
+                                    if (request?.isForMainFrame == true) {
+                                        mainFrameError = error?.description?.toString()
+                                            ?: ctx.getString(R.string.dashboard_load_failed)
+                                    }
+                                }
+                            }
+                            lastLoadedUrl = currentUrl
+                            loadUrl(currentUrl)
+                            webViewRef = this
+                        }
+                    },
+                    update = { view ->
+                        webViewRef = view
+                    },
+                )
+
+                mainFrameError?.let { err ->
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(top = topInset + 16.dp, bottom = bottomInset + 16.dp)
+                            .background(MaterialTheme.colorScheme.background),
+                    ) {
+                        ExpressiveEmptyState(
+                            icon = Icons.Rounded.CloudOff,
+                            title = stringResource(R.string.dashboard_load_failed),
+                            subtitle = err,
+                            actionLabel = stringResource(R.string.dashboard_retry),
+                            onAction = {
+                                mainFrameError = null
+                                reloadNonce++
+                            },
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
                 }
             }
-        }
-
         }
     }
 

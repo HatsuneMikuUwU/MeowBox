@@ -15,11 +15,11 @@ import io.nekohasekai.sagernet.fmt.trojan_go.TrojanGoBean
 import io.nekohasekai.sagernet.fmt.v2ray.StandardV2RayBean
 import io.nekohasekai.sagernet.fmt.v2ray.isTLS
 import io.nekohasekai.sagernet.ktx.*
-import kotlinx.coroutines.*
 import java.net.Inet4Address
 import java.net.InetAddress
 import java.util.*
 import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.*
 
 @Suppress("EXPERIMENTAL_API_USAGE")
 abstract class GroupUpdater {
@@ -28,17 +28,18 @@ abstract class GroupUpdater {
         proxyGroup: ProxyGroup,
         subscription: SubscriptionBean,
         userInterface: GroupManager.Interface?,
-        byUser: Boolean
+        byUser: Boolean,
     )
 
     data class Progress(
-        var max: Int
+        var max: Int,
     ) {
         var progress by AtomicInteger()
     }
 
     protected suspend fun forceResolve(
-        profiles: List<AbstractBean>, groupId: Long?
+        profiles: List<AbstractBean>,
+        groupId: Long?,
     ) {
         val ipv6Mode = DataStore.ipv6Mode
         val lookupPool = newFixedThreadPoolContext(5, "DNS Lookup")
@@ -58,32 +59,34 @@ abstract class GroupUpdater {
 
             if (profile.serverAddress.isIpAddress()) continue
 
-            lookupJobs.add(GlobalScope.launch(lookupPool) {
-                try {
-                    val results = if (
-                        SagerNet.underlyingNetwork != null &&
-                        DataStore.enableFakeDns &&
-                        DataStore.serviceState.started &&
-                        DataStore.serviceMode == Key.MODE_VPN
-                    ) {
-                        // FakeDNS
-                        SagerNet.underlyingNetwork!!
-                            .getAllByName(profile.serverAddress)
-                            .filterNotNull()
-                    } else {
-                        // System DNS is enough (when VPN connected, it uses v2ray-core)
-                        InetAddress.getAllByName(profile.serverAddress).filterNotNull()
+            lookupJobs.add(
+                GlobalScope.launch(lookupPool) {
+                    try {
+                        val results = if (
+                            SagerNet.underlyingNetwork != null &&
+                            DataStore.enableFakeDns &&
+                            DataStore.serviceState.started &&
+                            DataStore.serviceMode == Key.MODE_VPN
+                        ) {
+                            // FakeDNS
+                            SagerNet.underlyingNetwork!!
+                                .getAllByName(profile.serverAddress)
+                                .filterNotNull()
+                        } else {
+                            // System DNS is enough (when VPN connected, it uses v2ray-core)
+                            InetAddress.getAllByName(profile.serverAddress).filterNotNull()
+                        }
+                        if (results.isEmpty()) error("empty response")
+                        rewriteAddress(profile, results, ipv6First)
+                    } catch (e: Exception) {
+                        Logs.d("Lookup ${profile.serverAddress} failed: ${e.readableMessage}", e)
                     }
-                    if (results.isEmpty()) error("empty response")
-                    rewriteAddress(profile, results, ipv6First)
-                } catch (e: Exception) {
-                    Logs.d("Lookup ${profile.serverAddress} failed: ${e.readableMessage}", e)
-                }
-                if (groupId != null) {
-                    progress.progress++
-                    GroupManager.postReload(groupId)
-                }
-            })
+                    if (groupId != null) {
+                        progress.progress++
+                        GroupManager.postReload(groupId)
+                    }
+                },
+            )
         }
 
         lookupJobs.joinAll()
@@ -91,7 +94,9 @@ abstract class GroupUpdater {
     }
 
     protected fun rewriteAddress(
-        bean: AbstractBean, addresses: List<InetAddress>, ipv6First: Boolean
+        bean: AbstractBean,
+        addresses: List<InetAddress>,
+        ipv6First: Boolean,
     ) {
         val address = addresses.sortedBy { (it is Inet4Address) xor ipv6First }[0].hostAddress
 
@@ -100,17 +105,21 @@ abstract class GroupUpdater {
                 is HttpBean -> {
                     if (isTLS() && sni.isBlank()) sni = bean.serverAddress
                 }
+
                 is StandardV2RayBean -> {
                     when (security) {
                         "tls" -> if (sni.isBlank()) sni = bean.serverAddress
                     }
                 }
+
                 is TrojanBean -> {
                     if (sni.isBlank()) sni = bean.serverAddress
                 }
+
                 is TrojanGoBean -> {
                     if (sni.isBlank()) sni = bean.serverAddress
                 }
+
                 is HysteriaBean -> {
                     if (sni.isBlank()) sni = bean.serverAddress
                 }
@@ -161,13 +170,10 @@ abstract class GroupUpdater {
             }
         }
 
-
         suspend fun finishUpdate(proxyGroup: ProxyGroup) {
             updating.remove(proxyGroup.id)
             progress.remove(proxyGroup.id)
             GroupManager.postUpdate(proxyGroup)
         }
-
     }
-
 }

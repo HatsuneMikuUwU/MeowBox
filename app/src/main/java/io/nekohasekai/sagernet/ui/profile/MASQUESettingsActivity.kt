@@ -1,7 +1,6 @@
 package io.nekohasekai.sagernet.ui.profile
 
 import io.nekohasekai.sagernet.Key
-
 import io.nekohasekai.sagernet.fmt.masque.MASQUEBean
 import io.nekohasekai.sagernet.ktx.applyDefaultValues
 import io.nekohasekai.sagernet.ui.components.preferences.ComposePreferenceStore
@@ -67,14 +66,22 @@ class MASQUESettingsActivity : ProfileSettingsActivity<MASQUEBean>() {
         val recFragOn = store.getBoolean("tlsRecordFragment", false)
         return when (key) {
             "sni" -> tlsOn && !disableSni
+
             "allowInsecure", "disableSNI", "alpn", "certificates",
             "clientCert", "clientKey", "certPublicKeySha256", "utlsFingerprint",
-            "enableECH", "tlsSpoof" -> tlsOn
+            "enableECH", "tlsSpoof",
+            -> tlsOn
+
             "echConfig", "echQueryServerName" -> tlsOn && store.getBoolean("enableECH", false)
+
             "tlsFragment" -> tlsOn && !recFragOn
+
             "tlsFragmentFallbackDelay" -> tlsOn && fragOn
+
             "tlsRecordFragment" -> tlsOn && !fragOn
+
             "tlsSpoofMethod" -> tlsOn && store.getString("tlsSpoof", "").isNotBlank()
+
             else -> true
         }
     }

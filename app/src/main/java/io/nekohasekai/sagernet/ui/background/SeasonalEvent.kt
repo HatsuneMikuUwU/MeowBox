@@ -1,11 +1,11 @@
 package io.nekohasekai.sagernet.ui.background
 
 import androidx.annotation.StringRes
+import io.nekohasekai.sagernet.R
 import java.text.DateFormat
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
-import io.nekohasekai.sagernet.R
 
 enum class SeasonalEvent(
     @StringRes val labelRes: Int,

@@ -7,17 +7,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
+import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.SagerNet
+import io.nekohasekai.sagernet.aidl.ISagerNetService
 import io.nekohasekai.sagernet.aidl.SpeedTestData
 import io.nekohasekai.sagernet.bg.BaseService
 import io.nekohasekai.sagernet.bg.SagerConnection
 import io.nekohasekai.sagernet.database.DataStore
-import kotlinx.coroutines.launch
 import io.nekohasekai.sagernet.ui.ThemedActivity
-import io.nekohasekai.sagernet.R
-import io.nekohasekai.sagernet.aidl.ISagerNetService
+import kotlinx.coroutines.launch
 
-class SpeedTestActivity : ThemedActivity(), SagerConnection.Callback {
+class SpeedTestActivity :
+    ThemedActivity(),
+    SagerConnection.Callback {
     companion object {
         private const val STATE_RUN_ID = "speed_test_run_id"
     }
@@ -35,28 +37,28 @@ class SpeedTestActivity : ThemedActivity(), SagerConnection.Callback {
         super.onCreate(savedInstanceState)
         runId = savedInstanceState?.getLong(STATE_RUN_ID) ?: 0L
         setComposeContent {
-                SpeedTestScreen(
-                    status = status,
-                    actionEnabled = serviceConnected,
-                    settings = settingsDialog,
-                    showMeteredConfirmation = showMeteredConfirmation,
-                    snackbarHostState = snackbarHostState,
-                    onBack = ::finish,
-                    onShowSettings = { settingsDialog = loadSettings() },
-                    onDismissSettings = { settingsDialog = null },
-                    onSaveSettings = {
-                        saveSettings(it)
-                        settingsDialog = null
-                    },
-                    onAction = {
-                        if (status.isRunning) stopTest() else confirmAndStartTest()
-                    },
-                    onDismissMeteredConfirmation = { showMeteredConfirmation = false },
-                    onConfirmMetered = {
-                        showMeteredConfirmation = false
-                        startTest()
-                    },
-                )
+            SpeedTestScreen(
+                status = status,
+                actionEnabled = serviceConnected,
+                settings = settingsDialog,
+                showMeteredConfirmation = showMeteredConfirmation,
+                snackbarHostState = snackbarHostState,
+                onBack = ::finish,
+                onShowSettings = { settingsDialog = loadSettings() },
+                onDismissSettings = { settingsDialog = null },
+                onSaveSettings = {
+                    saveSettings(it)
+                    settingsDialog = null
+                },
+                onAction = {
+                    if (status.isRunning) stopTest() else confirmAndStartTest()
+                },
+                onDismissMeteredConfirmation = { showMeteredConfirmation = false },
+                onConfirmMetered = {
+                    showMeteredConfirmation = false
+                    startTest()
+                },
+            )
         }
     }
 

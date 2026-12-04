@@ -17,11 +17,14 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import io.nekohasekai.sagernet.LocalNetworkPermission
+import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.SagerNet
+import io.nekohasekai.sagernet.aidl.ISagerNetService
 import io.nekohasekai.sagernet.bg.BaseService
 import io.nekohasekai.sagernet.bg.SagerConnection
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.database.ProfileManager
+import io.nekohasekai.sagernet.ui.ThemedActivity
 import io.nekohasekai.sagernet.utils.network.NetworkInterfacesPolicy
 import io.nekohasekai.sagernet.utils.network.NetworkInterfacesRepository
 import io.nekohasekai.sagernet.utils.network.NetworkInterfacesSnapshot
@@ -38,11 +41,10 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import moe.matsuri.nb4a.proxy.config.ConfigBean
-import io.nekohasekai.sagernet.ui.ThemedActivity
-import io.nekohasekai.sagernet.R
-import io.nekohasekai.sagernet.aidl.ISagerNetService
 
-class NetworkInterfacesActivity : ThemedActivity(), SagerConnection.Callback {
+class NetworkInterfacesActivity :
+    ThemedActivity(),
+    SagerConnection.Callback {
     private val connection = SagerConnection(SagerConnection.CONNECTION_ID_NETWORK_INTERFACES, listenForDeath = true)
     private val repository by lazy { NetworkInterfacesRepository(SagerNet.connectivity) }
     private val refreshMutex = Mutex()
@@ -72,7 +74,9 @@ class NetworkInterfacesActivity : ThemedActivity(), SagerConnection.Callback {
     private val permissionRequest = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (awaitingPermission) {
             awaitingPermission = false
-            if (granted) requestApplySharing() else {
+            if (granted) {
+                requestApplySharing()
+            } else {
                 sharingBusy = false
                 requestedEnabled = null
                 status = R.string.network_interfaces_permission_denied
@@ -108,21 +112,28 @@ class NetworkInterfacesActivity : ThemedActivity(), SagerConnection.Callback {
                 sharingEnabled = configurable && !sharingBusy &&
                     serviceState !in listOf(BaseService.State.Connecting, BaseService.State.Stopping),
                 sharingBusy = sharingBusy,
-                warnings = if (loading || sharingBusy) emptyList() else NetworkSharingPolicy.warnings(
-                    settings = settings,
-                    localNetworkAllowed = localNetworkAllowed,
-                    customConfig = customConfig,
-                    connected = serviceState == BaseService.State.Connected,
-                    active = NetworkSharingPolicy.hasExternalListener(listeners),
-                ),
+                warnings = if (loading || sharingBusy) {
+                    emptyList()
+                } else {
+                    NetworkSharingPolicy.warnings(
+                        settings = settings,
+                        localNetworkAllowed = localNetworkAllowed,
+                        customConfig = customConfig,
+                        connected = serviceState == BaseService.State.Connected,
+                        active = NetworkSharingPolicy.hasExternalListener(listeners),
+                    )
+                },
                 status = status,
                 snackbar = snackbar,
                 onBack = ::finish,
                 onRefresh = ::refresh,
                 onSharingChanged = ::setSharing,
                 onCopy = { value ->
-                    val message = if (SagerNet.trySetPrimaryClip(value)) R.string.network_interfaces_copied
-                    else R.string.network_interfaces_copy_failed
+                    val message = if (SagerNet.trySetPrimaryClip(value)) {
+                        R.string.network_interfaces_copied
+                    } else {
+                        R.string.network_interfaces_copy_failed
+                    }
                     lifecycleScope.launch { snackbar.showSnackbar(getString(message)) }
                 },
             )
@@ -200,16 +211,26 @@ class NetworkInterfacesActivity : ThemedActivity(), SagerConnection.Callback {
             val interfaces = repository.collect(tetheredSnapshot)
             val state = runCatching { service?.state?.let { BaseService.State.entries.getOrNull(it) } }
                 .getOrNull() ?: BaseService.State.Idle
-            val active = if (state == BaseService.State.Connected) runCatching {
-                NetworkInterfacesPolicy.listenersFromJson(service!!.activeProxyListeners())
-            }.getOrDefault(emptyList()) else emptyList()
-            val profile = if (state != BaseService.State.Connected) runCatching {
-                ProfileManager.getProfile(DataStore.selectedProxy)
-            }.getOrNull() else null
+            val active = if (state == BaseService.State.Connected) {
+                runCatching {
+                    NetworkInterfacesPolicy.listenersFromJson(service!!.activeProxyListeners())
+                }.getOrDefault(emptyList())
+            } else {
+                emptyList()
+            }
+            val profile = if (state != BaseService.State.Connected) {
+                runCatching {
+                    ProfileManager.getProfile(DataStore.selectedProxy)
+                }.getOrNull()
+            } else {
+                null
+            }
             val raw = (profile?.requireBean() as? ConfigBean)?.type == 0
             val canConfigure = if (state == BaseService.State.Connected) {
                 runCatching { service!!.isNetworkSharingConfigurable }.getOrDefault(false)
-            } else profile != null && !raw && service != null
+            } else {
+                profile != null && !raw && service != null
+            }
             Collected(
                 snapshot = interfaces,
                 state = state,
@@ -243,9 +264,13 @@ class NetworkInterfacesActivity : ThemedActivity(), SagerConnection.Callback {
                     expectedChange = null
                     requestedEnabled = null
                     sharingBusy = false
-                    status = if (change.enabled) R.string.network_interfaces_sharing_enabled
-                    else R.string.network_interfaces_sharing_disabled
+                    status = if (change.enabled) {
+                        R.string.network_interfaces_sharing_enabled
+                    } else {
+                        R.string.network_interfaces_sharing_disabled
+                    }
                 }
+
                 result.state == BaseService.State.Connected || SystemClock.elapsedRealtime() >= sharingDeadline -> {
                     expectedChange = null
                     requestedEnabled = null
@@ -274,14 +299,18 @@ class NetworkInterfacesActivity : ThemedActivity(), SagerConnection.Callback {
         if (NetworkSharingPolicy.permissionRequired(enabled, Build.VERSION.SDK_INT, granted)) {
             awaitingPermission = true
             permissionRequest.launch(LocalNetworkPermission.NAME)
-        } else requestApplySharing()
+        } else {
+            requestApplySharing()
+        }
     }
 
     private fun requestApplySharing() {
         if (connection.service == null) {
             applyOnConnection = true
             connectionDeadline = SystemClock.elapsedRealtime() + 10_000
-        } else applySharing()
+        } else {
+            applySharing()
+        }
     }
 
     private fun applySharing() {
@@ -325,11 +354,13 @@ class NetworkInterfacesActivity : ThemedActivity(), SagerConnection.Callback {
                     expectedChange = change
                     sharingDeadline = SystemClock.elapsedRealtime() + 30_000
                 }
+
                 SharingAction.SAVE -> {
                     sharingBusy = false
                     requestedEnabled = null
                     status = R.string.network_interfaces_saved
                 }
+
                 SharingAction.UNAVAILABLE -> {
                     sharingBusy = false
                     requestedEnabled = null

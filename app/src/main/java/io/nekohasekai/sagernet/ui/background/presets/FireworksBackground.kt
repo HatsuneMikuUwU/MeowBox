@@ -11,15 +11,15 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
+import io.nekohasekai.sagernet.ui.background.BackgroundStepEffect
+import io.nekohasekai.sagernet.ui.background.isDarkTheme
+import io.nekohasekai.sagernet.ui.background.rememberParallaxState
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlin.random.Random
-import io.nekohasekai.sagernet.ui.background.BackgroundStepEffect
-import io.nekohasekai.sagernet.ui.background.isDarkTheme
-import io.nekohasekai.sagernet.ui.background.rememberParallaxState
 
 private const val MAX_ROCKETS = 6
 

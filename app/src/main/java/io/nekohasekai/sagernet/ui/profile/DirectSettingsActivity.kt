@@ -1,7 +1,6 @@
 package io.nekohasekai.sagernet.ui.profile
 
 import io.nekohasekai.sagernet.Key
-
 import io.nekohasekai.sagernet.fmt.direct.DirectBean
 import io.nekohasekai.sagernet.ktx.applyDefaultValues
 import io.nekohasekai.sagernet.ui.components.preferences.PrefSectionSpec

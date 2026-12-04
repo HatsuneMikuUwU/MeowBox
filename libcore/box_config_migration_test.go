@@ -286,7 +286,6 @@ func TestMigrateConfigExport(t *testing.T) {
 	}
 }
 
-
 func TestMigrateLegacyECHDirectOverrideFallbackDelayAndRuleSetDetour(t *testing.T) {
 	_, _, m := parseMigrated(t, `{
 		"dns": {

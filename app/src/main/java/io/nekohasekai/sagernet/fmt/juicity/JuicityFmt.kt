@@ -5,15 +5,15 @@ import io.nekohasekai.sagernet.ktx.linkBuilder
 import io.nekohasekai.sagernet.ktx.toLink
 import io.nekohasekai.sagernet.ktx.urlSafe
 import io.nekohasekai.sagernet.ktx.wrapIPV6Host
+import java.util.Base64
 import moe.matsuri.nb4a.SingBoxOptions
 import moe.matsuri.nb4a.SingBoxOptions.Outbound_JuicityOptions
 import moe.matsuri.nb4a.utils.listByLineOrComma
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
-import java.util.Base64
 
 fun parseJuicity(url: String): JuicityBean {
     val link = url.replace("juicity://", "https://").toHttpUrlOrNull() ?: error(
-        "invalid juicity link $url"
+        "invalid juicity link $url",
     )
     return JuicityBean().apply {
         name = link.fragment
@@ -57,27 +57,25 @@ fun JuicityBean.toUri(): String {
     return builder.toLink("juicity")
 }
 
-fun buildSingBoxOutboundJuicityBean(bean: JuicityBean): Outbound_JuicityOptions {
-    return Outbound_JuicityOptions().apply {
-        type = "juicity"
-        server = bean.serverAddress
-        server_port = bean.serverPort
-        uuid = bean.uuid
-        password = bean.password
+fun buildSingBoxOutboundJuicityBean(bean: JuicityBean): Outbound_JuicityOptions = Outbound_JuicityOptions().apply {
+    type = "juicity"
+    server = bean.serverAddress
+    server_port = bean.serverPort
+    uuid = bean.uuid
+    password = bean.password
 
-        // Create TLS options object
-        tls = SingBoxOptions.OutboundTLSOptions().apply {
-            enabled = true
-            if (bean.sni.isNotBlank()) {
-                server_name = bean.sni
-            }
-            insecure = bean.allowInsecure || DataStore.globalAllowInsecure || bean.pinnedCertchainSha256.isNotBlank()
+    // Create TLS options object
+    tls = SingBoxOptions.OutboundTLSOptions().apply {
+        enabled = true
+        if (bean.sni.isNotBlank()) {
+            server_name = bean.sni
         }
+        insecure = bean.allowInsecure || DataStore.globalAllowInsecure || bean.pinnedCertchainSha256.isNotBlank()
+    }
 
-        if (bean.pinnedCertchainSha256.isNotBlank()) {
-            normalizePinnedCertChainHash(bean.pinnedCertchainSha256.listByLineOrComma().firstOrNull())?.let {
-                pin_cert_sha256 = it
-            }
+    if (bean.pinnedCertchainSha256.isNotBlank()) {
+        normalizePinnedCertChainHash(bean.pinnedCertchainSha256.listByLineOrComma().firstOrNull())?.let {
+            pin_cert_sha256 = it
         }
     }
 }
@@ -87,6 +85,7 @@ private fun normalizePinnedCertChainHash(rawHash: String?): String? {
     return when {
         certChainHash.length == 64 -> Base64.getUrlEncoder()
             .encodeToString(certChainHash.chunked(2).map { chunk -> chunk.toInt(16).toByte() }.toByteArray())
+
         else -> certChainHash.replace('/', '_').replace('+', '-')
     }
 }
@@ -111,7 +110,7 @@ fun JuicityBean.buildJuicityConfig(port: Int): String {
                 3 -> "warn"
                 4 -> "info"
                 else -> "debug"
-            }
+            },
         )
     }
     return obj.toString(2)

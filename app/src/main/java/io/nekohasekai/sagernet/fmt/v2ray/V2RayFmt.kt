@@ -1,6 +1,5 @@
 package io.nekohasekai.sagernet.fmt.v2ray
 
-
 import android.text.TextUtils
 import com.google.gson.Gson
 import io.nekohasekai.sagernet.database.DataStore
@@ -15,7 +14,13 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.json.JSONObject
 
 private val supportedKcpHeaderType = arrayOf(
-    "none", "srtp", "utp", "wechat-video", "dtls", "wireguard", "dns"
+    "none",
+    "srtp",
+    "utp",
+    "wechat-video",
+    "dtls",
+    "wireguard",
+    "dns",
 )
 
 data class VmessQRCode(
@@ -36,9 +41,7 @@ data class VmessQRCode(
     var fp: String = "",
 )
 
-fun StandardV2RayBean.isTLS(): Boolean {
-    return security == "tls"
-}
+fun StandardV2RayBean.isTLS(): Boolean = security == "tls"
 
 fun StandardV2RayBean.setTLS(boolean: Boolean) {
     security = if (boolean) "tls" else ""
@@ -131,7 +134,6 @@ fun parseV2Ray(link: String): StandardV2RayBean {
                     bean.host = it
                 }
             }
-
         }
     } else {
         // also vless format
@@ -203,7 +205,6 @@ fun StandardV2RayBean.parseDuckSoft(url: HttpUrl) {
             }
         }
 
-
         "ws" -> {
             url.queryParameter("host")?.let {
                 host = it
@@ -234,7 +235,6 @@ fun StandardV2RayBean.parseDuckSoft(url: HttpUrl) {
                 path = it
             }
         }
-
     }
 
     // maybe from matsuri vmess exoprt
@@ -333,10 +333,10 @@ fun parseV2RayN(link: String): VMessBean {
     val vmessQRCode = Gson().fromJson(result, VmessQRCode::class.java)
 
     // Although VmessQRCode fields are non null, looks like Gson may still create null fields
-    if (TextUtils.isEmpty(vmessQRCode.add)
-        || TextUtils.isEmpty(vmessQRCode.port)
-        || TextUtils.isEmpty(vmessQRCode.id)
-        || TextUtils.isEmpty(vmessQRCode.net)
+    if (TextUtils.isEmpty(vmessQRCode.add) ||
+        TextUtils.isEmpty(vmessQRCode.port) ||
+        TextUtils.isEmpty(vmessQRCode.id) ||
+        TextUtils.isEmpty(vmessQRCode.net)
     ) {
         throw Exception("invalid VmessQRCode")
     }
@@ -373,7 +373,6 @@ fun parseV2RayN(link: String): VMessBean {
 }
 
 private fun parseCsvVMess(csv: String): VMessBean {
-
     val args = csv.split(",")
 
     val bean = VMessBean()
@@ -384,11 +383,13 @@ private fun parseCsvVMess(csv: String): VMessBean {
     bean.uuid = args[4].replace("\"", "")
 
     args.subList(5, args.size).forEach {
-
         when {
             it == "over-tls=true" -> bean.security = "tls"
+
             it.startsWith("tls-host=") -> bean.host = it.substringAfter("=")
+
             it.startsWith("obfs=") -> bean.type = it.substringAfter("=")
+
             it.startsWith("obfs-path=") || it.contains("Host:") -> {
                 runCatching {
                     bean.path = it.substringAfter("obfs-path=\"").substringBefore("\"obfs")
@@ -396,15 +397,11 @@ private fun parseCsvVMess(csv: String): VMessBean {
                 runCatching {
                     bean.host = it.substringAfter("Host:").substringBefore("[")
                 }
-
             }
-
         }
-
     }
 
     return bean
-
 }
 
 fun VMessBean.toV2rayN(): String {
@@ -466,6 +463,7 @@ fun StandardV2RayBean.toUriVMessVLESSTrojan(isTrojan: Boolean): String {
 
     when (type) {
         "tcp" -> {}
+
         "ws", "http", "httpupgrade" -> {
             if (host.isNotBlank()) {
                 builder.addQueryParameter("host", host)
@@ -485,8 +483,6 @@ fun StandardV2RayBean.toUriVMessVLESSTrojan(isTrojan: Boolean): String {
                 builder.addQueryParameter("headerType", "http")
             }
         }
-
-
 
         "grpc" -> {
             if (path.isNotBlank()) {
@@ -573,7 +569,6 @@ fun buildSingBoxOutboundStreamSettings(bean: StandardV2RayBean): V2RayTransportO
             }
         }
 
-
         "http" -> {
             return V2RayTransportOptions_HTTPOptions().apply {
                 type = "http"
@@ -605,7 +600,6 @@ fun buildSingBoxOutboundStreamSettings(bean: StandardV2RayBean): V2RayTransportO
                 path = bean.path
             }
         }
-
     }
 
     return null
@@ -695,21 +689,23 @@ fun buildSingBoxOutboundStandardV2RayBean(bean: StandardV2RayBean): Outbound {
         }
 
         is VMessBean -> {
-            if (bean.isVLESS) return Outbound_VLESSOptions().apply {
-                type = "vless"
-                server = bean.serverAddress
-                server_port = bean.serverPort
-                uuid = bean.uuid
-                if (bean.encryption.isNotBlank() && bean.encryption != "auto") {
-                    flow = bean.encryption
+            if (bean.isVLESS) {
+                return Outbound_VLESSOptions().apply {
+                    type = "vless"
+                    server = bean.serverAddress
+                    server_port = bean.serverPort
+                    uuid = bean.uuid
+                    if (bean.encryption.isNotBlank() && bean.encryption != "auto") {
+                        flow = bean.encryption
+                    }
+                    when (bean.packetEncoding) {
+                        0 -> packet_encoding = ""
+                        1 -> packet_encoding = "packetaddr"
+                        2 -> packet_encoding = "xudp"
+                    }
+                    tls = buildSingBoxOutboundTLS(bean)
+                    transport = buildSingBoxOutboundStreamSettings(bean)
                 }
-                when (bean.packetEncoding) {
-                    0 -> packet_encoding = ""
-                    1 -> packet_encoding = "packetaddr"
-                    2 -> packet_encoding = "xudp"
-                }
-                tls = buildSingBoxOutboundTLS(bean)
-                transport = buildSingBoxOutboundStreamSettings(bean)
             }
             return Outbound_VMessOptions().apply {
                 type = "vmess"

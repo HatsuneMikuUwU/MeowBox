@@ -56,17 +56,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import io.nekohasekai.sagernet.ui.components.dialogs.AppDialog
+import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.ui.components.AppMotion
+import io.nekohasekai.sagernet.ui.components.dialogs.AppDialog
 import io.nekohasekai.sagernet.ui.components.dialogs.DialogCancelButton
 import io.nekohasekai.sagernet.ui.components.dialogs.DialogConfirmButton
 import io.nekohasekai.sagernet.ui.components.dialogs.DialogOptionRow
 import io.nekohasekai.sagernet.ui.components.hapticClick
 import io.nekohasekai.sagernet.ui.components.toggleHaptic
-import io.nekohasekai.sagernet.R
 
 private val ItemOuter = 19.dp
 
@@ -79,13 +79,12 @@ internal val GroupCorner = 28.dp
 internal fun itemShape(
     index: Int,
     count: Int,
-): Shape =
-    RoundedCornerShape(
-        topStart = if (index == 0) ItemOuter else ItemInner,
-        topEnd = if (index == 0) ItemOuter else ItemInner,
-        bottomStart = if (index == count - 1) ItemOuter else ItemInner,
-        bottomEnd = if (index == count - 1) ItemOuter else ItemInner,
-    )
+): Shape = RoundedCornerShape(
+    topStart = if (index == 0) ItemOuter else ItemInner,
+    topEnd = if (index == 0) ItemOuter else ItemInner,
+    bottomStart = if (index == count - 1) ItemOuter else ItemInner,
+    bottomEnd = if (index == count - 1) ItemOuter else ItemInner,
+)
 
 @Composable
 internal fun <T> OptionDialog(

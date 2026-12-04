@@ -270,6 +270,7 @@ object Key {
     const val CONNECTION_TEST_IGNORE_HANDSHAKE_TIME = "connectionTestIgnoreHandshakeTime"
     const val IP_TEST_SERVERS = "ipTestServers"
     const val AUTO_DETECT_IP = "autoDetectIP"
+
     // Profile, Protocol & Extended Preference Keys
     const val ACCEPT_ROUTES = "acceptRoutes"
     const val ADVERTISE_EXIT_NODE = "advertiseExitNode"

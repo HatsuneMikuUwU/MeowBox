@@ -15,13 +15,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.LocalContext
+import io.nekohasekai.sagernet.ui.background.isDarkTheme
+import io.nekohasekai.sagernet.ui.background.rememberAnimatedTime
+import io.nekohasekai.sagernet.ui.background.rememberParallaxState
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
-import io.nekohasekai.sagernet.ui.background.isDarkTheme
-import io.nekohasekai.sagernet.ui.background.rememberAnimatedTime
-import io.nekohasekai.sagernet.ui.background.rememberParallaxState
 
 private const val LAVA_SHADER = """
 uniform float4 blobs[8];

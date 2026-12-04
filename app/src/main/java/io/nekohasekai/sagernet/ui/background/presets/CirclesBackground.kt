@@ -8,10 +8,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import kotlin.math.PI
-import kotlin.math.sin
 import io.nekohasekai.sagernet.ui.background.rememberAnimatedTime
 import io.nekohasekai.sagernet.ui.background.rememberParallaxState
+import kotlin.math.PI
+import kotlin.math.sin
 
 @Composable
 fun CirclesBackground(

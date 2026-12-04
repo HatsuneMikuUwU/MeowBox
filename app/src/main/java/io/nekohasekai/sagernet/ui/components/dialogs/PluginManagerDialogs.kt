@@ -37,16 +37,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.plugin.PluginManager.loadString
+import io.nekohasekai.sagernet.ui.components.ExpressiveGroupPosition
+import io.nekohasekai.sagernet.ui.components.ExpressiveIconBadge
+import io.nekohasekai.sagernet.ui.components.ExpressiveSurfaceItem
 import io.nekohasekai.sagernet.utils.PackageCache
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import moe.matsuri.nb4a.plugin.Plugins
-import io.nekohasekai.sagernet.ui.components.ExpressiveGroupPosition
-import io.nekohasekai.sagernet.ui.components.ExpressiveIconBadge
-import io.nekohasekai.sagernet.ui.components.ExpressiveSurfaceItem
-import io.nekohasekai.sagernet.R
 
 data class InstalledPluginOption(
     val pluginId: String,
@@ -60,13 +60,16 @@ fun loadCachedInstalledPluginOptions(): List<InstalledPluginOption> {
     return PackageCache.installedPluginPackages.mapNotNull { (packageName, pkg) ->
         runCatching {
             val id = pkg.providers?.firstOrNull()?.loadString(Plugins.METADATA_KEY_ID)
-            if (id.isNullOrBlank()) null
-            else InstalledPluginOption(
-                pluginId = id,
-                packageName = packageName,
-                provider = Plugins.displayExeProvider(packageName),
-                version = pkg.versionName ?: "unknown",
-            )
+            if (id.isNullOrBlank()) {
+                null
+            } else {
+                InstalledPluginOption(
+                    pluginId = id,
+                    packageName = packageName,
+                    provider = Plugins.displayExeProvider(packageName),
+                    version = pkg.versionName ?: "unknown",
+                )
+            }
         }.getOrNull()
     }.sortedBy { it.pluginId }
 }
@@ -76,13 +79,11 @@ fun loadInstalledPluginOptions(): List<InstalledPluginOption> {
     return loadCachedInstalledPluginOptions()
 }
 
-fun parseApprovedPluginIds(raw: String): Set<String> {
-    return raw.lines()
-        .flatMap { it.split(",") }
-        .map { it.trim() }
-        .filter { it.isNotEmpty() }
-        .toCollection(LinkedHashSet())
-}
+fun parseApprovedPluginIds(raw: String): Set<String> = raw.lines()
+    .flatMap { it.split(",") }
+    .map { it.trim() }
+    .filter { it.isNotEmpty() }
+    .toCollection(LinkedHashSet())
 
 private fun positionForIndex(index: Int, total: Int): ExpressiveGroupPosition = when {
     total <= 1 -> ExpressiveGroupPosition.SINGLE

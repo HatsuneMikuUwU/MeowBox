@@ -2,18 +2,18 @@ package io.nekohasekai.sagernet.ui.theme
 
 import android.content.Context
 import android.content.Intent
-import io.nekohasekai.sagernet.Action
-import io.nekohasekai.sagernet.database.DataStore
 import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.Color
+import io.nekohasekai.sagernet.Action
+import io.nekohasekai.sagernet.R
+import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.ui.background.BackgroundType
 import io.nekohasekai.sagernet.ui.background.presets.RandomInterval
+import java.util.Locale
+import kotlin.math.abs
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import java.util.Locale
-import kotlin.math.abs
-import io.nekohasekai.sagernet.R
 
 enum class SchemePlatform(
     @StringRes val labelRes: Int,
@@ -133,28 +133,26 @@ enum class PaletteRole(
     ERROR(R.string.ui_role_error),
 }
 
-fun RoleOverrides.get(role: PaletteRole): Int =
-    when (role) {
-        PaletteRole.PRIMARY -> primary
-        PaletteRole.SECONDARY -> secondary
-        PaletteRole.TERTIARY -> tertiary
-        PaletteRole.NEUTRAL -> neutral
-        PaletteRole.NEUTRAL_VARIANT -> neutralVariant
-        PaletteRole.ERROR -> error
-    }
+fun RoleOverrides.get(role: PaletteRole): Int = when (role) {
+    PaletteRole.PRIMARY -> primary
+    PaletteRole.SECONDARY -> secondary
+    PaletteRole.TERTIARY -> tertiary
+    PaletteRole.NEUTRAL -> neutral
+    PaletteRole.NEUTRAL_VARIANT -> neutralVariant
+    PaletteRole.ERROR -> error
+}
 
 fun RoleOverrides.withRole(
     role: PaletteRole,
     argb: Int,
-): RoleOverrides =
-    when (role) {
-        PaletteRole.PRIMARY -> copy(primary = argb)
-        PaletteRole.SECONDARY -> copy(secondary = argb)
-        PaletteRole.TERTIARY -> copy(tertiary = argb)
-        PaletteRole.NEUTRAL -> copy(neutral = argb)
-        PaletteRole.NEUTRAL_VARIANT -> copy(neutralVariant = argb)
-        PaletteRole.ERROR -> copy(error = argb)
-    }
+): RoleOverrides = when (role) {
+    PaletteRole.PRIMARY -> copy(primary = argb)
+    PaletteRole.SECONDARY -> copy(secondary = argb)
+    PaletteRole.TERTIARY -> copy(tertiary = argb)
+    PaletteRole.NEUTRAL -> copy(neutral = argb)
+    PaletteRole.NEUTRAL_VARIANT -> copy(neutralVariant = argb)
+    PaletteRole.ERROR -> copy(error = argb)
+}
 
 enum class ContrastPreset(
     @StringRes val labelRes: Int,
@@ -170,10 +168,9 @@ const val CONTRAST_MIN = -1f
 const val CONTRAST_MAX = 1f
 const val CONTRAST_STEP = 0.1f
 
-fun Float.coerceToContrast(): Float =
-    (Math.round(coerceIn(CONTRAST_MIN, CONTRAST_MAX) / CONTRAST_STEP) * CONTRAST_STEP).let {
-        if (abs(it) < 0.01f) 0f else it
-    }
+fun Float.coerceToContrast(): Float = (Math.round(coerceIn(CONTRAST_MIN, CONTRAST_MAX) / CONTRAST_STEP) * CONTRAST_STEP).let {
+    if (abs(it) < 0.01f) 0f else it
+}
 
 fun Float.contrastLabel(context: Context): String {
     ContrastPreset.entries.firstOrNull { abs(it.value - this) < 0.01f }?.let { return context.getString(it.labelRes) }
@@ -376,8 +373,7 @@ object Appearance {
 
     fun setSeasonalThemes(enabled: Boolean) = update { it.copy(seasonalThemes = enabled) }
 
-    fun lastRandomBackground(): String? =
-        DataStore.configurationStore.getString(AppearancePrefKeys.LAST_RANDOM)
+    fun lastRandomBackground(): String? = DataStore.configurationStore.getString(AppearancePrefKeys.LAST_RANDOM)
 
     fun setLastRandomBackground(name: String) {
         DataStore.configurationStore.putString(AppearancePrefKeys.LAST_RANDOM, name)

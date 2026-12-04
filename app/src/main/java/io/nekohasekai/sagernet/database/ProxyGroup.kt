@@ -5,10 +5,10 @@ import com.esotericsoftware.kryo.io.ByteBufferInput
 import com.esotericsoftware.kryo.io.ByteBufferOutput
 import io.nekohasekai.sagernet.GroupOrder
 import io.nekohasekai.sagernet.GroupType
+import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.fmt.Serializable
 import io.nekohasekai.sagernet.ktx.app
 import io.nekohasekai.sagernet.ktx.applyDefaultValues
-import io.nekohasekai.sagernet.R
 
 @Entity(tableName = "proxy_groups")
 data class ProxyGroup(
@@ -34,13 +34,11 @@ data class ProxyGroup(
 
     override fun serializeToBuffer(output: ByteBufferOutput) {
         if (export) {
-
             output.writeInt(0)
             output.writeString(name)
             output.writeInt(type)
             val subscription = subscription!!
             subscription.serializeForShare(output)
-
         } else {
             output.writeInt(0)
             output.writeLong(id)
@@ -85,9 +83,7 @@ data class ProxyGroup(
         }
     }
 
-    fun displayName(): String {
-        return name.takeIf { !it.isNullOrBlank() } ?: app.getString(R.string.group_default)
-    }
+    fun displayName(): String = name.takeIf { !it.isNullOrBlank() } ?: app.getString(R.string.group_default)
 
     @androidx.room.Dao
     interface Dao {
@@ -133,21 +129,15 @@ data class ProxyGroup(
 
         @Insert
         fun insert(groupList: List<ProxyGroup>)
-
     }
 
     companion object {
         @JvmField
         val CREATOR = object : Serializable.CREATOR<ProxyGroup>() {
 
-            override fun newInstance(): ProxyGroup {
-                return ProxyGroup()
-            }
+            override fun newInstance(): ProxyGroup = ProxyGroup()
 
-            override fun newArray(size: Int): Array<ProxyGroup?> {
-                return arrayOfNulls(size)
-            }
+            override fun newArray(size: Int): Array<ProxyGroup?> = arrayOfNulls(size)
         }
     }
-
 }

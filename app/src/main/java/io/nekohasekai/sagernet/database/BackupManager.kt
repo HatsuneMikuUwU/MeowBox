@@ -8,6 +8,11 @@ import io.nekohasekai.sagernet.database.preference.PublicDatabase
 import io.nekohasekai.sagernet.fmt.KryoConverters
 import io.nekohasekai.sagernet.ktx.unmarshall
 import io.nekohasekai.sagernet.ui.theme.Appearance
+import java.io.StringReader
+import java.net.URLDecoder
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import libcore.HTTPClient
 import libcore.Libcore
 import moe.matsuri.nb4a.utils.Util
@@ -15,11 +20,6 @@ import org.json.JSONArray
 import org.json.JSONObject
 import org.xmlpull.v1.XmlPullParser
 import org.xmlpull.v1.XmlPullParserFactory
-import java.io.StringReader
-import java.net.URLDecoder
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 object BackupManager {
 
@@ -51,24 +51,20 @@ object BackupManager {
         RuleEntity::class.java.getField("CREATOR").get(null) as Parcelable.Creator<RuleEntity>
     }
 
-    fun fileNameTimestamp(): String =
-        SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.US).format(Date())
+    fun fileNameTimestamp(): String = SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.US).format(Date())
 
     fun defaultBackupFileName(): String = "$BACKUP_PREFIX${fileNameTimestamp()}.json"
 
-    fun isBackupFileName(name: String): Boolean =
-        (name.startsWith(BACKUP_PREFIX) || name.startsWith(HUSI_BACKUP_PREFIX)) &&
-            name.endsWith(".json", ignoreCase = true)
+    fun isBackupFileName(name: String): Boolean = (name.startsWith(BACKUP_PREFIX) || name.startsWith(HUSI_BACKUP_PREFIX)) &&
+        name.endsWith(".json", ignoreCase = true)
 
-    private fun encodeUrlSafe(bytes: ByteArray): String =
-        Base64.encodeToString(bytes, Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
+    private fun encodeUrlSafe(bytes: ByteArray): String = Base64.encodeToString(bytes, Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
 
-    private fun decodeFlexibleBase64(text: String): ByteArray =
-        try {
-            Base64.decode(text, Base64.URL_SAFE)
-        } catch (_: IllegalArgumentException) {
-            Base64.decode(text, Base64.DEFAULT)
-        }
+    private fun decodeFlexibleBase64(text: String): ByteArray = try {
+        Base64.decode(text, Base64.URL_SAFE)
+    } catch (_: IllegalArgumentException) {
+        Base64.decode(text, Base64.DEFAULT)
+    }
 
     fun exportBackup(
         backupGroupsAndConfig: Boolean,
@@ -172,11 +168,14 @@ object BackupManager {
 
         val settings: List<KeyValuePair>? = when (val rawSettings = root.opt("settings")) {
             is JSONObject -> importSettingsJson(rawSettings)
+
             is JSONArray -> List(rawSettings.length()) { i ->
                 decodeFlexibleBase64(rawSettings.getString(i))
                     .unmarshall(KeyValuePair.CREATOR::createFromParcel)
             }
+
             null -> null
+
             else -> null
         }
 
@@ -267,12 +266,11 @@ object BackupManager {
         }
     }
 
-    internal fun webDavAuthHeader(user: String, pass: String): String? =
-        if (user.isNotBlank()) {
-            "Basic " + Base64.encodeToString("$user:$pass".toByteArray(Charsets.UTF_8), Base64.NO_WRAP)
-        } else {
-            null
-        }
+    internal fun webDavAuthHeader(user: String, pass: String): String? = if (user.isNotBlank()) {
+        "Basic " + Base64.encodeToString("$user:$pass".toByteArray(Charsets.UTF_8), Base64.NO_WRAP)
+    } else {
+        null
+    }
 
     fun webDavUpload(
         dirUrl: String,
@@ -422,6 +420,7 @@ object BackupManager {
                         isCollection = true
                     }
                 }
+
                 XmlPullParser.TEXT -> {
                     if (inResponse) {
                         val text = parser.text.orEmpty().trim()
@@ -434,6 +433,7 @@ object BackupManager {
                         }
                     }
                 }
+
                 XmlPullParser.END_TAG -> {
                     val local = parser.name.lowercase(Locale.US)
                     if (local == "response" && inResponse) {
@@ -593,10 +593,15 @@ object BackupManager {
             if (raw is JSONObject && raw.has("type")) {
                 when (raw.optInt("type")) {
                     KeyValuePair.TYPE_BOOLEAN -> kv.put(raw.optBoolean("value", false))
+
                     KeyValuePair.TYPE_FLOAT -> kv.put(raw.optDouble("value", 0.0).toFloat())
+
                     KeyValuePair.TYPE_INT -> kv.put(raw.optInt("value", 0))
+
                     KeyValuePair.TYPE_LONG -> kv.put(raw.optLong("value", 0L))
+
                     KeyValuePair.TYPE_STRING -> kv.put(raw.optString("value", ""))
+
                     KeyValuePair.TYPE_STRING_SET -> {
                         val set = mutableSetOf<String>()
                         raw.optJSONArray("value")?.let { arr ->
@@ -604,6 +609,7 @@ object BackupManager {
                         }
                         kv.put(set)
                     }
+
                     else -> {
                         kv.valueType = raw.optInt("type")
                         kv.value = decodeFlexibleBase64(raw.optString("value", ""))
@@ -613,16 +619,23 @@ object BackupManager {
                 // Plain husi-style flat JSON values (Boolean / Number / String / Array)
                 when (raw) {
                     is Boolean -> kv.put(raw)
+
                     is Int -> kv.put(raw.toLong())
+
                     is Long -> kv.put(raw)
+
                     is Double -> kv.put(raw.toFloat())
+
                     is String -> kv.put(raw)
+
                     is JSONArray -> {
                         val set = mutableSetOf<String>()
                         for (i in 0 until raw.length()) set.add(raw.getString(i))
                         kv.put(set)
                     }
+
                     null -> continue
+
                     else -> continue
                 }
             }

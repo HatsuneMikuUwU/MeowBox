@@ -1,8 +1,7 @@
 package io.nekohasekai.sagernet.fmt.snell
 
-
-import io.nekohasekai.sagernet.ktx.urlSafe
 import io.nekohasekai.sagernet.ktx.unUrlSafe
+import io.nekohasekai.sagernet.ktx.urlSafe
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 // URI 格式: snell://base64(psk)@server:port?version=6&userkey=base64(userkey)&mode=default&reuse=true&network=tcp#name
@@ -54,28 +53,26 @@ fun SnellBean.toUri(): String {
     return builder.toString()
 }
 
-fun parseClashSnell(proxy: Map<String, Any?>): SnellBean {
-    return SnellBean().apply {
-        name = proxy["name"] as? String ?: ""
-        serverAddress = proxy["server"] as? String ?: ""
-        serverPort = (proxy["port"] as? Number)?.toInt() ?: 443
-        psk = proxy["psk"] as? String ?: ""
+fun parseClashSnell(proxy: Map<String, Any?>): SnellBean = SnellBean().apply {
+    name = proxy["name"] as? String ?: ""
+    serverAddress = proxy["server"] as? String ?: ""
+    serverPort = (proxy["port"] as? Number)?.toInt() ?: 443
+    psk = proxy["psk"] as? String ?: ""
 
-        version = if ((proxy["version"] as? Number)?.toInt() == 6) 6 else 4
+    version = if ((proxy["version"] as? Number)?.toInt() == 6) 6 else 4
 
-        reuse = proxy["reuse"] as? Boolean ?: false
+    reuse = proxy["reuse"] as? Boolean ?: false
 
-        val udpEnabled = proxy["udp"] as? Boolean ?: false
-        network = if (udpEnabled) {
-            ""
-        } else {
-            "tcp"
-        }
+    val udpEnabled = proxy["udp"] as? Boolean ?: false
+    network = if (udpEnabled) {
+        ""
+    } else {
+        "tcp"
+    }
 
-        // obfs-opts
-        (proxy["obfs-opts"] as? Map<*, *>)?.let { obfsOpts ->
-            obfsMode = obfsOpts["mode"] as? String ?: ""
-            obfsHost = obfsOpts["host"] as? String ?: ""
-        }
+    // obfs-opts
+    (proxy["obfs-opts"] as? Map<*, *>)?.let { obfsOpts ->
+        obfsMode = obfsOpts["mode"] as? String ?: ""
+        obfsHost = obfsOpts["host"] as? String ?: ""
     }
 }

@@ -1,12 +1,12 @@
 package io.nekohasekai.sagernet.ui
 
 import android.content.res.Configuration
+import android.graphics.Color as AndroidColor
 import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
-import androidx.activity.compose.setContent
-import android.graphics.Color as AndroidColor
 import androidx.activity.SystemBarStyle
+import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
@@ -25,22 +25,22 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.core.app.ActivityCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.nekohasekai.sagernet.R
+import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.ui.background.AnimatedBackground
 import io.nekohasekai.sagernet.ui.background.BackgroundType
 import io.nekohasekai.sagernet.ui.background.LocalAnimatedBackgroundActive
 import io.nekohasekai.sagernet.ui.background.presets.rememberActiveBackground
 import io.nekohasekai.sagernet.ui.components.AppMotion
 import io.nekohasekai.sagernet.ui.theme.Appearance
-import io.nekohasekai.sagernet.ui.theme.ThemeMode
 import io.nekohasekai.sagernet.ui.theme.MeowBoxTheme
+import io.nekohasekai.sagernet.ui.theme.ThemeMode
 import io.nekohasekai.sagernet.ui.theme.UiScaled
-import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.utils.Theme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import io.nekohasekai.sagernet.R
 
 val LocalSnackbarHostState = staticCompositionLocalOf { SnackbarHostState() }
 
@@ -219,6 +219,5 @@ abstract class ThemedActivity : AppCompatActivity() {
 
     fun snackbar(@StringRes resId: Int): ComposeSnackbarHandle = snackbar(getString(resId))
 
-    fun snackbar(text: CharSequence): ComposeSnackbarHandle =
-        ComposeSnackbarHandle { showComposeSnackbar(text.toString()) }
+    fun snackbar(text: CharSequence): ComposeSnackbarHandle = ComposeSnackbarHandle { showComposeSnackbar(text.toString()) }
 }

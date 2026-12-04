@@ -5,48 +5,48 @@ import android.content.Intent
 import androidx.room.*
 import com.esotericsoftware.kryo.io.ByteBufferInput
 import com.esotericsoftware.kryo.io.ByteBufferOutput
+import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.fmt.*
+import io.nekohasekai.sagernet.fmt.direct.DirectBean
 import io.nekohasekai.sagernet.fmt.http.HttpBean
 import io.nekohasekai.sagernet.fmt.http.toUri
 import io.nekohasekai.sagernet.fmt.hysteria.*
 import io.nekohasekai.sagernet.fmt.internal.ChainBean
 import io.nekohasekai.sagernet.fmt.internal.ProxySetBean
+import io.nekohasekai.sagernet.fmt.juicity.JuicityBean
+import io.nekohasekai.sagernet.fmt.juicity.toUri
+import io.nekohasekai.sagernet.fmt.masque.MASQUEBean
+import io.nekohasekai.sagernet.fmt.masterdns.MasterDnsVPNBean
+import io.nekohasekai.sagernet.fmt.masterdns.toUri
 import io.nekohasekai.sagernet.fmt.mieru.MieruBean
 import io.nekohasekai.sagernet.fmt.mieru.buildMieruConfig
 import io.nekohasekai.sagernet.fmt.naive.NaiveBean
 import io.nekohasekai.sagernet.fmt.naive.buildNaiveConfig
 import io.nekohasekai.sagernet.fmt.naive.toUri
-import io.nekohasekai.sagernet.fmt.shadowsocks.*
-import moe.matsuri.nb4a.proxy.shadowtls.ShadowTLSBean
-import io.nekohasekai.sagernet.fmt.direct.DirectBean
-import io.nekohasekai.sagernet.fmt.masque.MASQUEBean
 import io.nekohasekai.sagernet.fmt.openconnect.OpenConnectBean
+import io.nekohasekai.sagernet.fmt.openvpn.OpenVPNBean
 import io.nekohasekai.sagernet.fmt.plugin.CustomPluginBean
 import io.nekohasekai.sagernet.fmt.plugin.buildCustomPluginConfig
 import io.nekohasekai.sagernet.fmt.shadowquic.ShadowQUICBean
 import io.nekohasekai.sagernet.fmt.shadowquic.buildShadowQUICConfig
 import io.nekohasekai.sagernet.fmt.shadowquic.toUri
-import io.nekohasekai.sagernet.fmt.trusttunnel.TrustTunnelBean
-import io.nekohasekai.sagernet.fmt.trusttunnel.toUri
-import io.nekohasekai.sagernet.fmt.openvpn.OpenVPNBean
+import io.nekohasekai.sagernet.fmt.shadowsocks.*
 import io.nekohasekai.sagernet.fmt.snell.SnellBean
-import io.nekohasekai.sagernet.fmt.tailscale.TailcatBean
-import io.nekohasekai.sagernet.fmt.tailscale.TailscaleBean
 import io.nekohasekai.sagernet.fmt.snell.toUri
 import io.nekohasekai.sagernet.fmt.socks.SOCKSBean
 import io.nekohasekai.sagernet.fmt.socks.toUri
 import io.nekohasekai.sagernet.fmt.ssh.SSHBean
+import io.nekohasekai.sagernet.fmt.tailscale.TailcatBean
+import io.nekohasekai.sagernet.fmt.tailscale.TailscaleBean
 import io.nekohasekai.sagernet.fmt.trojan.TrojanBean
 import io.nekohasekai.sagernet.fmt.trojan_go.TrojanGoBean
 import io.nekohasekai.sagernet.fmt.trojan_go.buildTrojanGoConfig
 import io.nekohasekai.sagernet.fmt.trojan_go.toUri
+import io.nekohasekai.sagernet.fmt.trusttunnel.TrustTunnelBean
+import io.nekohasekai.sagernet.fmt.trusttunnel.toUri
 import io.nekohasekai.sagernet.fmt.tuic.TuicBean
 import io.nekohasekai.sagernet.fmt.tuic.toUri
-import io.nekohasekai.sagernet.fmt.juicity.JuicityBean
-import io.nekohasekai.sagernet.fmt.juicity.toUri
 import io.nekohasekai.sagernet.fmt.v2ray.*
-import io.nekohasekai.sagernet.fmt.masterdns.MasterDnsVPNBean
-import io.nekohasekai.sagernet.fmt.masterdns.toUri
 import io.nekohasekai.sagernet.fmt.wireguard.AmneziaWGBean
 import io.nekohasekai.sagernet.fmt.wireguard.WireGuardBean
 import io.nekohasekai.sagernet.fmt.wireguard.buildAmneziaWGConfig
@@ -54,23 +54,24 @@ import io.nekohasekai.sagernet.fmt.wireguard.hasAmneziaWG31Options
 import io.nekohasekai.sagernet.fmt.wireguard.hasAmneziaWG3Options
 import io.nekohasekai.sagernet.fmt.wireguard.toAmneziaWGUri
 import io.nekohasekai.sagernet.ktx.app
-import kotlinx.coroutines.flow.Flow
 import io.nekohasekai.sagernet.ui.profile.*
+import kotlinx.coroutines.flow.Flow
 import moe.matsuri.nb4a.SingBoxOptions.BrutalOptions
 import moe.matsuri.nb4a.SingBoxOptions.MultiplexOptions
 import moe.matsuri.nb4a.proxy.anytls.AnyTLSBean
 import moe.matsuri.nb4a.proxy.anytls.AnyTLSSettingsActivity
+import moe.matsuri.nb4a.proxy.anytls.toUri
 import moe.matsuri.nb4a.proxy.byedpi.ByeDPIBean
 import moe.matsuri.nb4a.proxy.byedpi.ByeDPISettingsActivity
-import moe.matsuri.nb4a.proxy.anytls.toUri
 import moe.matsuri.nb4a.proxy.config.ConfigBean
 import moe.matsuri.nb4a.proxy.config.ConfigSettingActivity
 import moe.matsuri.nb4a.proxy.neko.*
+import moe.matsuri.nb4a.proxy.shadowtls.ShadowTLSBean
 import moe.matsuri.nb4a.proxy.shadowtls.ShadowTLSSettingsActivity
-import io.nekohasekai.sagernet.R
 
 @Entity(
-    tableName = "proxy_entities", indices = [Index("groupId", name = "groupId")]
+    tableName = "proxy_entities",
+    indices = [Index("groupId", name = "groupId")],
 )
 data class ProxyEntity(
     @PrimaryKey(autoGenerate = true) var id: Long = 0L,
@@ -160,13 +161,9 @@ data class ProxyEntity(
         @JvmField
         val CREATOR = object : CREATOR<ProxyEntity>() {
 
-            override fun newInstance(): ProxyEntity {
-                return ProxyEntity()
-            }
+            override fun newInstance(): ProxyEntity = ProxyEntity()
 
-            override fun newArray(size: Int): Array<ProxyEntity?> {
-                return arrayOfNulls(size)
-            }
+            override fun newArray(size: Int): Array<ProxyEntity?> = arrayOfNulls(size)
         }
     }
 
@@ -216,7 +213,6 @@ data class ProxyEntity(
         dirty = input.readBoolean()
     }
 
-
     fun putByteArray(byteArray: ByteArray) {
         when (type) {
             TYPE_SOCKS -> socksBean = KryoConverters.socksDeserialize(byteArray)
@@ -256,109 +252,135 @@ data class ProxyEntity(
 
     fun displayType(): String = when (type) {
         TYPE_SOCKS -> socksBean!!.protocolName()
+
         TYPE_HTTP -> if (httpBean!!.isTLS()) "HTTPS" else "HTTP"
+
         TYPE_SS -> "Shadowsocks"
+
         TYPE_VMESS -> if (vmessBean!!.isVLESS) "VLESS" else "VMess"
+
         TYPE_TROJAN -> "Trojan"
+
         TYPE_TROJAN_GO -> "Trojan-Go"
+
         TYPE_MIERU -> "Mieru"
+
         TYPE_NAIVE -> "Naïve"
+
         TYPE_HYSTERIA -> "Hysteria" + hysteriaBean!!.protocolVersion
+
         TYPE_SSH -> "SSH"
+
         TYPE_WG -> "WireGuard"
+
         TYPE_AWG -> when {
             awgBean?.hasAmneziaWG31Options() == true -> "AmneziaWG 3.1"
             awgBean?.hasAmneziaWG3Options() == true -> "AmneziaWG 3.0"
             else -> "AmneziaWG"
         }
+
         TYPE_MASTERDNSVPN -> "MasterDnsVPN"
+
         TYPE_BYEDPI -> "ByeDPI"
+
         TYPE_TUIC -> "TUIC"
+
         TYPE_JUICITY -> "Juicity"
+
         TYPE_SHADOWTLS -> "ShadowTLS"
+
         TYPE_ANYTLS -> "AnyTLS"
+
         TYPE_CHAIN -> chainName
+
         TYPE_NEKO -> nekoBean!!.displayType()
+
         TYPE_CONFIG -> configBean!!.displayType()
+
         TYPE_SNELL -> "Snell"
+
         TYPE_DIRECT -> "Direct"
+
         TYPE_TAILSCALE -> "Tailscale"
+
         TYPE_TAILCAT -> "Tailcat"
+
         TYPE_MASQUE -> "MASQUE"
+
         TYPE_OPENVPN -> "OpenVPN"
+
         TYPE_OPENCONNECT -> "OpenConnect"
+
         TYPE_PROXY_SET -> proxySetBean?.displayType() ?: "Proxy Set"
+
         TYPE_TRUST_TUNNEL -> "TrustTunnel"
+
         TYPE_SHADOWQUIC -> if (shadowQUICBean?.subProtocol == ShadowQUICBean.SUB_PROTOCOL_SUNNY_QUIC) "SunnyQUIC" else "ShadowQUIC"
+
         TYPE_CUSTOM_PLUGIN -> "Custom Plugin"
+
         else -> "Undefined type $type"
     }
 
     fun displayName() = requireBean().displayName()
     fun displayAddress() = requireBean().displayAddress()
 
-    fun requireBean(): AbstractBean {
-        return when (type) {
-            TYPE_SOCKS -> socksBean
-            TYPE_HTTP -> httpBean
-            TYPE_SS -> ssBean
-            TYPE_VMESS -> vmessBean
-            TYPE_TROJAN -> trojanBean
-            TYPE_TROJAN_GO -> trojanGoBean
-            TYPE_MIERU -> mieruBean
-            TYPE_NAIVE -> naiveBean
-            TYPE_HYSTERIA -> hysteriaBean
-            TYPE_SSH -> sshBean
-            TYPE_WG -> wgBean
-            TYPE_AWG -> awgBean
-            TYPE_MASTERDNSVPN -> masterDnsVPNBean
-            TYPE_BYEDPI -> byeDPIBean
-            TYPE_TUIC -> tuicBean
-            TYPE_JUICITY -> juicityBean
-            TYPE_SHADOWTLS -> shadowTLSBean
-            TYPE_ANYTLS -> anyTLSBean
-            TYPE_CHAIN -> chainBean
-            TYPE_NEKO -> nekoBean
-            TYPE_CONFIG -> configBean
-            TYPE_SNELL -> snellBean
-            TYPE_DIRECT -> directBean
-            TYPE_TAILSCALE -> tailscaleBean
-            TYPE_TAILCAT -> tailcatBean
-            TYPE_MASQUE -> masqueBean
-            TYPE_OPENVPN -> openVPNBean
-            TYPE_OPENCONNECT -> openConnectBean
-            TYPE_PROXY_SET -> proxySetBean
-            TYPE_TRUST_TUNNEL -> trustTunnelBean
-            TYPE_SHADOWQUIC -> shadowQUICBean
-            TYPE_CUSTOM_PLUGIN -> customPluginBean
-            else -> error("Undefined type $type")
-        } ?: error("Null ${displayType()} profile")
+    fun requireBean(): AbstractBean = when (type) {
+        TYPE_SOCKS -> socksBean
+        TYPE_HTTP -> httpBean
+        TYPE_SS -> ssBean
+        TYPE_VMESS -> vmessBean
+        TYPE_TROJAN -> trojanBean
+        TYPE_TROJAN_GO -> trojanGoBean
+        TYPE_MIERU -> mieruBean
+        TYPE_NAIVE -> naiveBean
+        TYPE_HYSTERIA -> hysteriaBean
+        TYPE_SSH -> sshBean
+        TYPE_WG -> wgBean
+        TYPE_AWG -> awgBean
+        TYPE_MASTERDNSVPN -> masterDnsVPNBean
+        TYPE_BYEDPI -> byeDPIBean
+        TYPE_TUIC -> tuicBean
+        TYPE_JUICITY -> juicityBean
+        TYPE_SHADOWTLS -> shadowTLSBean
+        TYPE_ANYTLS -> anyTLSBean
+        TYPE_CHAIN -> chainBean
+        TYPE_NEKO -> nekoBean
+        TYPE_CONFIG -> configBean
+        TYPE_SNELL -> snellBean
+        TYPE_DIRECT -> directBean
+        TYPE_TAILSCALE -> tailscaleBean
+        TYPE_TAILCAT -> tailcatBean
+        TYPE_MASQUE -> masqueBean
+        TYPE_OPENVPN -> openVPNBean
+        TYPE_OPENCONNECT -> openConnectBean
+        TYPE_PROXY_SET -> proxySetBean
+        TYPE_TRUST_TUNNEL -> trustTunnelBean
+        TYPE_SHADOWQUIC -> shadowQUICBean
+        TYPE_CUSTOM_PLUGIN -> customPluginBean
+        else -> error("Undefined type $type")
+    } ?: error("Null ${displayType()} profile")
+
+    fun haveLink(): Boolean = when (type) {
+        TYPE_CHAIN -> false
+        else -> true
     }
 
-    fun haveLink(): Boolean {
-        return when (type) {
-            TYPE_CHAIN -> false
-            else -> true
-        }
-    }
-
-    fun haveStandardLink(): Boolean {
-        return when (requireBean()) {
-            is SSHBean -> false
-            is WireGuardBean -> false
-            is ShadowTLSBean -> false
-            is NekoBean -> false
-            is ConfigBean -> false
-            is DirectBean -> false
-            is TailscaleBean -> false
-            is TailcatBean -> false
-            is MASQUEBean -> false
-            is OpenVPNBean -> false
-            is OpenConnectBean -> false
-            is CustomPluginBean -> false
-            is ByeDPIBean -> false
-            else -> true
-        }
+    fun haveStandardLink(): Boolean = when (requireBean()) {
+        is SSHBean -> false
+        is WireGuardBean -> false
+        is ShadowTLSBean -> false
+        is NekoBean -> false
+        is ConfigBean -> false
+        is DirectBean -> false
+        is TailscaleBean -> false
+        is TailcatBean -> false
+        is MASQUEBean -> false
+        is OpenVPNBean -> false
+        is OpenConnectBean -> false
+        is CustomPluginBean -> false
+        is ByeDPIBean -> false
+        else -> true
     }
 
     fun toStdLink(compact: Boolean = false): String = with(requireBean()) {
@@ -439,96 +461,92 @@ data class ProxyEntity(
         } to name
     }
 
-    fun needExternal(): Boolean {
-        return when (type) {
-            TYPE_TROJAN_GO -> true
-            TYPE_MIERU -> true
-            TYPE_SHADOWQUIC -> true
-            TYPE_JUICITY -> DataStore.providerJuicity == 1
-            TYPE_CUSTOM_PLUGIN -> true
-            TYPE_NAIVE -> DataStore.providerNaive != 0
-            TYPE_HYSTERIA -> !hysteriaBean!!.canUseSingBox()
-            TYPE_NEKO -> true
-            else -> false
-        }
+    fun needExternal(): Boolean = when (type) {
+        TYPE_TROJAN_GO -> true
+        TYPE_MIERU -> true
+        TYPE_SHADOWQUIC -> true
+        TYPE_JUICITY -> DataStore.providerJuicity == 1
+        TYPE_CUSTOM_PLUGIN -> true
+        TYPE_NAIVE -> DataStore.providerNaive != 0
+        TYPE_HYSTERIA -> !hysteriaBean!!.canUseSingBox()
+        TYPE_NEKO -> true
+        else -> false
     }
 
-    fun singMux(): MultiplexOptions? {
-        return when (type) {
-            TYPE_VMESS -> MultiplexOptions().apply {
-                enabled = vmessBean!!.enableMux
-                padding = vmessBean!!.muxPadding
-                protocol = when (vmessBean!!.muxType) {
-                    1 -> "smux"
-                    2 -> "yamux"
-                    else -> "h2mux"
-                }
-                // muxMode 0: max_streams mode, 1: connections mode
-                if (vmessBean!!.muxMode == 1) {
-                    max_connections = vmessBean!!.muxMaxConnections
-                    min_streams = vmessBean!!.muxMinStreams
-                } else {
-                    max_streams = vmessBean!!.muxConcurrency
-                }
-                if (vmessBean!!.muxBrutal == true) {
-                    brutal = BrutalOptions().apply {
-                        enabled = true
-                        up_mbps = vmessBean!!.muxBrutalUpMbps
-                        down_mbps = vmessBean!!.muxBrutalDownMbps
-                    }
+    fun singMux(): MultiplexOptions? = when (type) {
+        TYPE_VMESS -> MultiplexOptions().apply {
+            enabled = vmessBean!!.enableMux
+            padding = vmessBean!!.muxPadding
+            protocol = when (vmessBean!!.muxType) {
+                1 -> "smux"
+                2 -> "yamux"
+                else -> "h2mux"
+            }
+            // muxMode 0: max_streams mode, 1: connections mode
+            if (vmessBean!!.muxMode == 1) {
+                max_connections = vmessBean!!.muxMaxConnections
+                min_streams = vmessBean!!.muxMinStreams
+            } else {
+                max_streams = vmessBean!!.muxConcurrency
+            }
+            if (vmessBean!!.muxBrutal == true) {
+                brutal = BrutalOptions().apply {
+                    enabled = true
+                    up_mbps = vmessBean!!.muxBrutalUpMbps
+                    down_mbps = vmessBean!!.muxBrutalDownMbps
                 }
             }
-
-            TYPE_TROJAN -> MultiplexOptions().apply {
-                enabled = trojanBean!!.enableMux
-                padding = trojanBean!!.muxPadding
-                protocol = when (trojanBean!!.muxType) {
-                    1 -> "smux"
-                    2 -> "yamux"
-                    else -> "h2mux"
-                }
-                // muxMode 0: max_streams mode, 1: connections mode
-                if (trojanBean!!.muxMode == 1) {
-                    max_connections = trojanBean!!.muxMaxConnections
-                    min_streams = trojanBean!!.muxMinStreams
-                } else {
-                    max_streams = trojanBean!!.muxConcurrency
-                }
-                if (trojanBean!!.muxBrutal == true) {
-                    brutal = BrutalOptions().apply {
-                        enabled = true
-                        up_mbps = trojanBean!!.muxBrutalUpMbps
-                        down_mbps = trojanBean!!.muxBrutalDownMbps
-                    }
-                }
-            }
-
-            TYPE_SS -> MultiplexOptions().apply {
-                enabled = ssBean!!.enableMux
-                padding = ssBean!!.muxPadding
-                protocol = when (ssBean!!.muxType) {
-                    1 -> "smux"
-                    2 -> "yamux"
-                    else -> "h2mux"
-                }
-                // muxMode 0: max_streams mode, 1: connections mode
-                if (ssBean!!.muxMode == 1) {
-                    max_connections = ssBean!!.muxMaxConnections
-                    min_streams = ssBean!!.muxMinStreams
-                } else {
-                    max_streams = ssBean!!.muxConcurrency
-                }
-                if (ssBean!!.muxBrutal == true) {
-                    brutal = BrutalOptions().apply {
-                        enabled = true
-                        up_mbps = ssBean!!.muxBrutalUpMbps
-                        down_mbps = ssBean!!.muxBrutalDownMbps
-                    }
-                }
-            }
-
-            else -> null
         }
+
+        TYPE_TROJAN -> MultiplexOptions().apply {
+            enabled = trojanBean!!.enableMux
+            padding = trojanBean!!.muxPadding
+            protocol = when (trojanBean!!.muxType) {
+                1 -> "smux"
+                2 -> "yamux"
+                else -> "h2mux"
+            }
+            // muxMode 0: max_streams mode, 1: connections mode
+            if (trojanBean!!.muxMode == 1) {
+                max_connections = trojanBean!!.muxMaxConnections
+                min_streams = trojanBean!!.muxMinStreams
+            } else {
+                max_streams = trojanBean!!.muxConcurrency
+            }
+            if (trojanBean!!.muxBrutal == true) {
+                brutal = BrutalOptions().apply {
+                    enabled = true
+                    up_mbps = trojanBean!!.muxBrutalUpMbps
+                    down_mbps = trojanBean!!.muxBrutalDownMbps
+                }
+            }
+        }
+
+        TYPE_SS -> MultiplexOptions().apply {
+            enabled = ssBean!!.enableMux
+            padding = ssBean!!.muxPadding
+            protocol = when (ssBean!!.muxType) {
+                1 -> "smux"
+                2 -> "yamux"
+                else -> "h2mux"
+            }
+            // muxMode 0: max_streams mode, 1: connections mode
+            if (ssBean!!.muxMode == 1) {
+                max_connections = ssBean!!.muxMaxConnections
+                min_streams = ssBean!!.muxMinStreams
+            } else {
+                max_streams = ssBean!!.muxConcurrency
+            }
+            if (ssBean!!.muxBrutal == true) {
+                brutal = BrutalOptions().apply {
+                    enabled = true
+                    up_mbps = ssBean!!.muxBrutalUpMbps
+                    down_mbps = ssBean!!.muxBrutalDownMbps
+                }
+            }
+        }
+
+        else -> null
     }
 
     fun putBean(bean: AbstractBean): ProxyEntity {
@@ -723,46 +741,45 @@ data class ProxyEntity(
         return this
     }
 
-    fun settingIntent(ctx: Context, isSubscription: Boolean): Intent {
-        return Intent(
-            ctx, when (type) {
-                TYPE_SOCKS -> SocksSettingsActivity::class.java
-                TYPE_HTTP -> HttpSettingsActivity::class.java
-                TYPE_SS -> ShadowsocksSettingsActivity::class.java
-                TYPE_VMESS -> VMessSettingsActivity::class.java
-                TYPE_TROJAN -> TrojanSettingsActivity::class.java
-                TYPE_TROJAN_GO -> TrojanGoSettingsActivity::class.java
-                TYPE_MIERU -> MieruSettingsActivity::class.java
-                TYPE_NAIVE -> NaiveSettingsActivity::class.java
-                TYPE_HYSTERIA -> HysteriaSettingsActivity::class.java
-                TYPE_SSH -> SSHSettingsActivity::class.java
-                TYPE_WG -> WireGuardSettingsActivity::class.java
-                TYPE_AWG -> AmneziaWGSettingsActivity::class.java
-                TYPE_MASTERDNSVPN -> MasterDnsVPNSettingsActivity::class.java
-                TYPE_BYEDPI -> ByeDPISettingsActivity::class.java
-                TYPE_TUIC -> TuicSettingsActivity::class.java
-                TYPE_JUICITY -> JuicitySettingsActivity::class.java
-                TYPE_SHADOWTLS -> ShadowTLSSettingsActivity::class.java
-                TYPE_ANYTLS -> AnyTLSSettingsActivity::class.java
-                TYPE_CHAIN -> ChainSettingsActivity::class.java
-                TYPE_CONFIG -> ConfigSettingActivity::class.java
-                TYPE_SNELL -> SnellSettingsActivity::class.java
-                TYPE_DIRECT -> DirectSettingsActivity::class.java
-                TYPE_TAILSCALE -> TailscaleSettingsActivity::class.java
-                TYPE_TAILCAT -> TailcatSettingsActivity::class.java
-                TYPE_MASQUE -> MASQUESettingsActivity::class.java
-                TYPE_OPENVPN -> OpenVPNSettingsActivity::class.java
-                TYPE_OPENCONNECT -> OpenConnectSettingsActivity::class.java
-                TYPE_PROXY_SET -> ProxySetSettingsActivity::class.java
-                TYPE_TRUST_TUNNEL -> TrustTunnelSettingsActivity::class.java
-                TYPE_SHADOWQUIC -> ShadowQUICSettingsActivity::class.java
-                TYPE_CUSTOM_PLUGIN -> CustomPluginSettingsActivity::class.java
-                else -> throw IllegalArgumentException()
-            }
-        ).apply {
-            putExtra(ProfileSettingsActivity.EXTRA_PROFILE_ID, id)
-            putExtra(ProfileSettingsActivity.EXTRA_IS_SUBSCRIPTION, isSubscription)
-        }
+    fun settingIntent(ctx: Context, isSubscription: Boolean): Intent = Intent(
+        ctx,
+        when (type) {
+            TYPE_SOCKS -> SocksSettingsActivity::class.java
+            TYPE_HTTP -> HttpSettingsActivity::class.java
+            TYPE_SS -> ShadowsocksSettingsActivity::class.java
+            TYPE_VMESS -> VMessSettingsActivity::class.java
+            TYPE_TROJAN -> TrojanSettingsActivity::class.java
+            TYPE_TROJAN_GO -> TrojanGoSettingsActivity::class.java
+            TYPE_MIERU -> MieruSettingsActivity::class.java
+            TYPE_NAIVE -> NaiveSettingsActivity::class.java
+            TYPE_HYSTERIA -> HysteriaSettingsActivity::class.java
+            TYPE_SSH -> SSHSettingsActivity::class.java
+            TYPE_WG -> WireGuardSettingsActivity::class.java
+            TYPE_AWG -> AmneziaWGSettingsActivity::class.java
+            TYPE_MASTERDNSVPN -> MasterDnsVPNSettingsActivity::class.java
+            TYPE_BYEDPI -> ByeDPISettingsActivity::class.java
+            TYPE_TUIC -> TuicSettingsActivity::class.java
+            TYPE_JUICITY -> JuicitySettingsActivity::class.java
+            TYPE_SHADOWTLS -> ShadowTLSSettingsActivity::class.java
+            TYPE_ANYTLS -> AnyTLSSettingsActivity::class.java
+            TYPE_CHAIN -> ChainSettingsActivity::class.java
+            TYPE_CONFIG -> ConfigSettingActivity::class.java
+            TYPE_SNELL -> SnellSettingsActivity::class.java
+            TYPE_DIRECT -> DirectSettingsActivity::class.java
+            TYPE_TAILSCALE -> TailscaleSettingsActivity::class.java
+            TYPE_TAILCAT -> TailcatSettingsActivity::class.java
+            TYPE_MASQUE -> MASQUESettingsActivity::class.java
+            TYPE_OPENVPN -> OpenVPNSettingsActivity::class.java
+            TYPE_OPENCONNECT -> OpenConnectSettingsActivity::class.java
+            TYPE_PROXY_SET -> ProxySetSettingsActivity::class.java
+            TYPE_TRUST_TUNNEL -> TrustTunnelSettingsActivity::class.java
+            TYPE_SHADOWQUIC -> ShadowQUICSettingsActivity::class.java
+            TYPE_CUSTOM_PLUGIN -> CustomPluginSettingsActivity::class.java
+            else -> throw IllegalArgumentException()
+        },
+    ).apply {
+        putExtra(ProfileSettingsActivity.EXTRA_PROFILE_ID, id)
+        putExtra(ProfileSettingsActivity.EXTRA_IS_SUBSCRIPTION, isSubscription)
     }
 
     @androidx.room.Dao
@@ -830,10 +847,7 @@ data class ProxyEntity(
 
         @Query("DELETE FROM proxy_entities")
         fun reset()
-
     }
 
-    override fun describeContents(): Int {
-        return 0
-    }
+    override fun describeContents(): Int = 0
 }

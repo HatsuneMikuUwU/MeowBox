@@ -46,9 +46,7 @@ enum class PluginPublisher(
     ;
 
     companion object {
-        fun ofAuthority(authority: String): PluginPublisher? {
-            return values().firstOrNull { authority.startsWith(it.authoritiesPrefix) }
-        }
+        fun ofAuthority(authority: String): PluginPublisher? = values().firstOrNull { authority.startsWith(it.authoritiesPrefix) }
     }
 }
 
@@ -160,13 +158,16 @@ object Plugins {
             flags = flags or PackageManager.MATCH_DIRECT_BOOT_UNAWARE or PackageManager.MATCH_DIRECT_BOOT_AWARE
         }
         val listHusi = SagerNet.application.packageManager.queryIntentContentProviders(
-            Intent(ACTION_NATIVE_PLUGIN, buildUri(pluginId, "fr.husi")), flags
+            Intent(ACTION_NATIVE_PLUGIN, buildUri(pluginId, "fr.husi")),
+            flags,
         )
         val list1 = SagerNet.application.packageManager.queryIntentContentProviders(
-            Intent(ACTION_NATIVE_PLUGIN, buildUri(pluginId, "io.nekohasekai.sagernet")), flags
+            Intent(ACTION_NATIVE_PLUGIN, buildUri(pluginId, "io.nekohasekai.sagernet")),
+            flags,
         )
         val list2 = SagerNet.application.packageManager.queryIntentContentProviders(
-            Intent(ACTION_NATIVE_PLUGIN, buildUri(pluginId, "moe.matsuri.lite")), flags
+            Intent(ACTION_NATIVE_PLUGIN, buildUri(pluginId, "moe.matsuri.lite")),
+            flags,
         )
         return (listHusi + list1 + list2).mapNotNull {
             it.providerInfo

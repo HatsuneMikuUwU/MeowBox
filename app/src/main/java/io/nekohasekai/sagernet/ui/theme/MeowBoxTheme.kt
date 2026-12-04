@@ -3,7 +3,6 @@ package io.nekohasekai.sagernet.ui.theme
 import android.app.Activity
 import android.content.Context
 import android.content.res.Configuration
-import androidx.core.content.ContextCompat
 import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import androidx.compose.animation.core.tween
@@ -28,6 +27,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.materialkolor.PaletteStyle as KolorPaletteStyle
@@ -135,48 +135,53 @@ val MeowBoxExpressiveTypography = Typography(
 val DynamicColorSupported: Boolean
     get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
-fun PaletteStyle.toKolor(cmfTertiarySeed: Int = 0): KolorPaletteStyle =
-    when (this) {
-        PaletteStyle.TonalSpot -> KolorPaletteStyle.TonalSpot
-        PaletteStyle.Neutral -> KolorPaletteStyle.Neutral
-        PaletteStyle.Vibrant -> KolorPaletteStyle.Vibrant
-        PaletteStyle.Expressive -> KolorPaletteStyle.Expressive
-        PaletteStyle.Rainbow -> KolorPaletteStyle.Rainbow
-        PaletteStyle.FruitSalad -> KolorPaletteStyle.FruitSalad
-        PaletteStyle.Monochrome -> KolorPaletteStyle.Monochrome
-        PaletteStyle.Fidelity -> KolorPaletteStyle.Fidelity
-        PaletteStyle.Content -> KolorPaletteStyle.Content
-        PaletteStyle.Cmf -> KolorPaletteStyle.Cmf(
-            tertiarySeedColor = cmfTertiarySeed.takeIf { it != 0 }?.let { Color(it) },
-        )
-    }
+fun PaletteStyle.toKolor(cmfTertiarySeed: Int = 0): KolorPaletteStyle = when (this) {
+    PaletteStyle.TonalSpot -> KolorPaletteStyle.TonalSpot
 
-fun SchemePlatform.toKolor(): KolorDynamicScheme.Platform =
-    when (this) {
-        SchemePlatform.PHONE -> KolorDynamicScheme.Platform.PHONE
-        SchemePlatform.WATCH -> KolorDynamicScheme.Platform.WATCH
-    }
+    PaletteStyle.Neutral -> KolorPaletteStyle.Neutral
+
+    PaletteStyle.Vibrant -> KolorPaletteStyle.Vibrant
+
+    PaletteStyle.Expressive -> KolorPaletteStyle.Expressive
+
+    PaletteStyle.Rainbow -> KolorPaletteStyle.Rainbow
+
+    PaletteStyle.FruitSalad -> KolorPaletteStyle.FruitSalad
+
+    PaletteStyle.Monochrome -> KolorPaletteStyle.Monochrome
+
+    PaletteStyle.Fidelity -> KolorPaletteStyle.Fidelity
+
+    PaletteStyle.Content -> KolorPaletteStyle.Content
+
+    PaletteStyle.Cmf -> KolorPaletteStyle.Cmf(
+        tertiarySeedColor = cmfTertiarySeed.takeIf { it != 0 }?.let { Color(it) },
+    )
+}
+
+fun SchemePlatform.toKolor(): KolorDynamicScheme.Platform = when (this) {
+    SchemePlatform.PHONE -> KolorDynamicScheme.Platform.PHONE
+    SchemePlatform.WATCH -> KolorDynamicScheme.Platform.WATCH
+}
 
 fun resolveSpecVersion(
     style: PaletteStyle,
     spec: ColorSpec,
-): KolorColorSpec.SpecVersion =
-    when {
-        spec == ColorSpec.SPEC_2026 -> KolorColorSpec.SpecVersion.SPEC_2026
-        spec == ColorSpec.SPEC_2025 && style.supportsSpec2025 -> KolorColorSpec.SpecVersion.SPEC_2025
-        else -> KolorColorSpec.SpecVersion.SPEC_2021
-    }
+): KolorColorSpec.SpecVersion = when {
+    spec == ColorSpec.SPEC_2026 -> KolorColorSpec.SpecVersion.SPEC_2026
+    spec == ColorSpec.SPEC_2025 && style.supportsSpec2025 -> KolorColorSpec.SpecVersion.SPEC_2025
+    else -> KolorColorSpec.SpecVersion.SPEC_2021
+}
 
 fun effectiveSpec(
     style: PaletteStyle,
     spec: ColorSpec,
-): ColorSpec =
-    when {
-        style.forcesSpec2026 -> ColorSpec.SPEC_2026
-        !style.supportsSpec2025 -> ColorSpec.SPEC_2021
-        spec == ColorSpec.SPEC_2026 -> ColorSpec.SPEC_2025
-        else -> spec
-    }
+): ColorSpec = when {
+    style.forcesSpec2026 -> ColorSpec.SPEC_2026
+    !style.supportsSpec2025 -> ColorSpec.SPEC_2021
+    spec == ColorSpec.SPEC_2026 -> ColorSpec.SPEC_2025
+    else -> spec
+}
 
 fun paletteColorScheme(
     seed: Color,
@@ -188,32 +193,30 @@ fun paletteColorScheme(
     cmfTertiarySeed: Int = 0,
     amoled: Boolean = false,
     platform: SchemePlatform = SchemePlatform.PHONE,
-): ColorScheme =
-    kolorScheme(
-        seedColor = seed,
-        isDark = dark,
-        isAmoled = dark && amoled,
-        primary = overrides.primary.toColorOrNull(),
-        secondary = overrides.secondary.toColorOrNull(),
-        tertiary = overrides.tertiary.toColorOrNull(),
-        neutral = overrides.neutral.toColorOrNull(),
-        neutralVariant = overrides.neutralVariant.toColorOrNull(),
-        error = overrides.error.toColorOrNull(),
-        style = style.toKolor(cmfTertiarySeed),
-        contrastLevel = contrast.toDouble().coerceIn(-1.0, 1.0),
-        specVersion = resolveSpecVersion(style, spec),
-        platform = platform.toKolor(),
-    )
+): ColorScheme = kolorScheme(
+    seedColor = seed,
+    isDark = dark,
+    isAmoled = dark && amoled,
+    primary = overrides.primary.toColorOrNull(),
+    secondary = overrides.secondary.toColorOrNull(),
+    tertiary = overrides.tertiary.toColorOrNull(),
+    neutral = overrides.neutral.toColorOrNull(),
+    neutralVariant = overrides.neutralVariant.toColorOrNull(),
+    error = overrides.error.toColorOrNull(),
+    style = style.toKolor(cmfTertiarySeed),
+    contrastLevel = contrast.toDouble().coerceIn(-1.0, 1.0),
+    specVersion = resolveSpecVersion(style, spec),
+    platform = platform.toKolor(),
+)
 
 private fun Int.toColorOrNull(): Color? = if (this == 0) null else Color(this)
 
 @Composable
-fun rememberAppDarkTheme(mode: ThemeMode): Boolean =
-    when (mode) {
-        ThemeMode.SYSTEM -> isSystemInDarkTheme()
-        ThemeMode.LIGHT -> false
-        ThemeMode.DARK -> true
-    }
+fun rememberAppDarkTheme(mode: ThemeMode): Boolean = when (mode) {
+    ThemeMode.SYSTEM -> isSystemInDarkTheme()
+    ThemeMode.LIGHT -> false
+    ThemeMode.DARK -> true
+}
 
 @Composable
 fun MeowBoxTheme(
@@ -292,7 +295,9 @@ fun resolveThemeColorScheme(
             ThemeMode.SYSTEM ->
                 (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
                     Configuration.UI_MODE_NIGHT_YES
+
             ThemeMode.LIGHT -> false
+
             ThemeMode.DARK -> true
         }
     val seed =

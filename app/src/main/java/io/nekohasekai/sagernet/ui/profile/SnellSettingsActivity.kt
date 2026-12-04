@@ -1,16 +1,15 @@
 package io.nekohasekai.sagernet.ui.profile
-import io.nekohasekai.sagernet.ui.components.preferences.PrefSectionSpec
-import io.nekohasekai.sagernet.ui.components.preferences.ProtocolPreferenceSchemas
-import io.nekohasekai.sagernet.ui.components.preferences.ComposePreferenceStore
-
 import android.os.Bundle
 import io.nekohasekai.sagernet.Key
+import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.fmt.snell.SnellBean
 import io.nekohasekai.sagernet.ktx.applyDefaultValues
+import io.nekohasekai.sagernet.ui.components.preferences.ComposePreferenceStore
+import io.nekohasekai.sagernet.ui.components.preferences.PrefSectionSpec
+import io.nekohasekai.sagernet.ui.components.preferences.ProtocolPreferenceSchemas
 import moe.matsuri.nb4a.proxy.PreferenceBinding
 import moe.matsuri.nb4a.proxy.PreferenceBindingManager
 import moe.matsuri.nb4a.proxy.Type
-import io.nekohasekai.sagernet.R
 
 class SnellSettingsActivity : ProfileSettingsActivity<SnellBean>() {
 
@@ -45,12 +44,14 @@ class SnellSettingsActivity : ProfileSettingsActivity<SnellBean>() {
         val obfsMode = store.getString("obfsMode", "")
         return when (key) {
             "mode" -> isV6
+
             "obfsMode" -> !isV6
+
             "obfsHost" -> !isV6 && obfsMode.isNotBlank() &&
                 !obfsMode.equals("none", ignoreCase = true) &&
                 !obfsMode.equals("off", ignoreCase = true)
+
             else -> true
         }
     }
-
 }

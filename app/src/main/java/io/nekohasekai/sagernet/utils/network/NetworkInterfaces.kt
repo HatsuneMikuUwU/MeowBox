@@ -1,9 +1,9 @@
 package io.nekohasekai.sagernet.utils.network
 
-import org.json.JSONArray
-import org.json.JSONObject
 import java.net.Inet4Address
 import java.net.InetAddress
+import org.json.JSONArray
+import org.json.JSONObject
 
 internal enum class InterfaceKind { WIFI, ETHERNET, CELLULAR, VPN, OTHER }
 internal enum class HotspotKind { NONE, POSSIBLE, CONFIRMED }
@@ -72,36 +72,38 @@ internal object NetworkInterfacesPolicy {
         return runCatching { InetAddress.getByName(address) }.getOrNull()
     }
 
-    fun listenersFromConfig(config: String): List<ProxyListenerInfo> =
-        parseListeners(JSONObject(config).optJSONArray("inbounds") ?: JSONArray(), configFormat = true)
+    fun listenersFromConfig(config: String): List<ProxyListenerInfo> = parseListeners(JSONObject(config).optJSONArray("inbounds") ?: JSONArray(), configFormat = true)
 
-    fun listenersFromJson(json: String): List<ProxyListenerInfo> =
-        parseListeners(JSONArray(json), configFormat = false)
+    fun listenersFromJson(json: String): List<ProxyListenerInfo> = parseListeners(JSONArray(json), configFormat = false)
 
-    private fun parseListeners(array: JSONArray, configFormat: Boolean): List<ProxyListenerInfo> =
-        (0 until array.length()).mapNotNull { index ->
-            val item = array.optJSONObject(index) ?: return@mapNotNull null
-            val type = item.optString("type")
-            val port = item.optInt(if (configFormat) "listen_port" else "port")
-            if (type !in listOf("mixed", "http") || port !in 1..65535) return@mapNotNull null
-            val listen = item.optString("listen").ifBlank { "127.0.0.1" }
-            if (literal(listen) == null) return@mapNotNull null
-            ProxyListenerInfo(
-                type = type,
-                tag = item.optString("tag"),
-                listen = listen,
-                port = port,
-                tls = if (configFormat) item.optJSONObject("tls")?.optBoolean("enabled") == true
-                    else item.optBoolean("tls"),
-                authentication = if (configFormat) (item.optJSONArray("users")?.length() ?: 0) > 0
-                    else item.optBoolean("authentication"),
-                bindInterface = item.optString("bind_interface"),
-                networkNamespace = item.optString("netns"),
-            )
-        }
+    private fun parseListeners(array: JSONArray, configFormat: Boolean): List<ProxyListenerInfo> = (0 until array.length()).mapNotNull { index ->
+        val item = array.optJSONObject(index) ?: return@mapNotNull null
+        val type = item.optString("type")
+        val port = item.optInt(if (configFormat) "listen_port" else "port")
+        if (type !in listOf("mixed", "http") || port !in 1..65535) return@mapNotNull null
+        val listen = item.optString("listen").ifBlank { "127.0.0.1" }
+        if (literal(listen) == null) return@mapNotNull null
+        ProxyListenerInfo(
+            type = type,
+            tag = item.optString("tag"),
+            listen = listen,
+            port = port,
+            tls = if (configFormat) {
+                item.optJSONObject("tls")?.optBoolean("enabled") == true
+            } else {
+                item.optBoolean("tls")
+            },
+            authentication = if (configFormat) {
+                (item.optJSONArray("users")?.length() ?: 0) > 0
+            } else {
+                item.optBoolean("authentication")
+            },
+            bindInterface = item.optString("bind_interface"),
+            networkNamespace = item.optString("netns"),
+        )
+    }
 
-    fun listenersJson(listeners: List<ProxyListenerInfo>): String =
-        JSONArray().apply { listeners.forEach { put(it.toJson()) } }.toString()
+    fun listenersJson(listeners: List<ProxyListenerInfo>): String = JSONArray().apply { listeners.forEach { put(it.toJson()) } }.toString()
 
     fun matches(listener: ProxyListenerInfo, info: NetworkInterfaceInfo, ip: InterfaceIp): Boolean {
         if (info.up != true || listener.networkNamespace.isNotBlank()) return false
@@ -115,18 +117,16 @@ internal object NetworkInterfacesPolicy {
         return bind.isAnyLocalAddress || bind.address.contentEquals(address.address)
     }
 
-    fun endpoint(address: String, port: Int): String =
-        if (address.contains(':')) "[$address]:$port" else "$address:$port"
+    fun endpoint(address: String, port: Int): String = if (address.contains(':')) "[$address]:$port" else "$address:$port"
 
     fun isLinkLocal(address: String): Boolean = literal(address)?.isLinkLocalAddress == true
     fun isLoopback(address: String): Boolean = literal(address)?.isLoopbackAddress == true
 
-    fun canShare(info: NetworkInterfaceInfo, ip: InterfaceIp): Boolean =
-        info.up == true && !info.loopback && info.kind !in listOf(InterfaceKind.VPN, InterfaceKind.CELLULAR) &&
-            literal(ip.address)?.let {
-                !it.isLoopbackAddress && !it.isLinkLocalAddress &&
-                    !it.isAnyLocalAddress && !it.isMulticastAddress
-            } == true
+    fun canShare(info: NetworkInterfaceInfo, ip: InterfaceIp): Boolean = info.up == true && !info.loopback && info.kind !in listOf(InterfaceKind.VPN, InterfaceKind.CELLULAR) &&
+        literal(ip.address)?.let {
+            !it.isLoopbackAddress && !it.isLinkLocalAddress &&
+                !it.isAnyLocalAddress && !it.isMulticastAddress
+        } == true
 
     fun classifyHotspot(name: String, tethered: Set<String>?): HotspotKind = when {
         tethered != null -> if (name in tethered) HotspotKind.CONFIRMED else HotspotKind.NONE
@@ -140,14 +140,13 @@ internal object NetworkInterfacesPolicy {
         else -> InterfaceKind.OTHER
     }
 
-    fun mergeAddresses(first: List<InterfaceIp>, second: List<InterfaceIp>): List<InterfaceIp> =
-        (first + second).groupBy { it.address.substringBefore('%') }.values.map { candidates ->
-            val primary = candidates.first()
-            primary.copy(
-                prefixLength = candidates.firstNotNullOfOrNull { it.prefixLength },
-                broadcast = candidates.firstNotNullOfOrNull { it.broadcast },
-            )
-        }.sortedWith(compareBy<InterfaceIp> { it.ipv6 }.thenBy { it.address })
+    fun mergeAddresses(first: List<InterfaceIp>, second: List<InterfaceIp>): List<InterfaceIp> = (first + second).groupBy { it.address.substringBefore('%') }.values.map { candidates ->
+        val primary = candidates.first()
+        primary.copy(
+            prefixLength = candidates.firstNotNullOfOrNull { it.prefixLength },
+            broadcast = candidates.firstNotNullOfOrNull { it.broadcast },
+        )
+    }.sortedWith(compareBy<InterfaceIp> { it.ipv6 }.thenBy { it.address })
 }
 
 internal enum class SharingAction { SAVE, RESTART, UNAVAILABLE }
@@ -170,18 +169,15 @@ internal object NetworkSharingPolicy {
 
     fun needsPermission(sdkInt: Int, granted: Boolean): Boolean = sdkInt >= 37 && !granted
 
-    fun permissionRequired(enabled: Boolean, sdkInt: Int, granted: Boolean): Boolean =
-        enabled && needsPermission(sdkInt, granted)
+    fun permissionRequired(enabled: Boolean, sdkInt: Int, granted: Boolean): Boolean = enabled && needsPermission(sdkInt, granted)
 
-    fun change(settings: NetworkSharingSettings, enabled: Boolean): NetworkSharingSettings =
-        settings.copy(allowAccess = enabled)
+    fun change(settings: NetworkSharingSettings, enabled: Boolean): NetworkSharingSettings = settings.copy(allowAccess = enabled)
 
     fun hasExternalListener(listeners: List<ProxyListenerInfo>): Boolean = listeners.any {
         it.networkNamespace.isEmpty() && !NetworkInterfacesPolicy.isLoopback(it.listen)
     }
 
-    fun applied(enabled: Boolean, listeners: List<ProxyListenerInfo>, port: Int): Boolean =
-        if (enabled) applied(listeners, port) else !hasExternalListener(listeners)
+    fun applied(enabled: Boolean, listeners: List<ProxyListenerInfo>, port: Int): Boolean = if (enabled) applied(listeners, port) else !hasExternalListener(listeners)
 
     fun warnings(
         settings: NetworkSharingSettings,

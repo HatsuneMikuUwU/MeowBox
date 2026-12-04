@@ -47,12 +47,17 @@ object RootProxyManager {
         "0.0.0.0/8", "10.0.0.0/8", "100.64.0.0/10", "127.0.0.0/8",
         "169.254.0.0/16", "172.16.0.0/12", "192.0.0.0/24", "192.0.2.0/24",
         "192.88.99.0/24", "192.168.0.0/16", "198.51.100.0/24", "203.0.113.0/24",
-        "224.0.0.0/4", "240.0.0.0/4", "255.255.255.255/32"
+        "224.0.0.0/4", "240.0.0.0/4", "255.255.255.255/32",
     )
 
     private val bypassCidrsV6 = listOf(
-        "::/128", "::1/128", "::ffff:0:0/96", "100::/64",
-        "fe80::/10", "fc00::/7", "ff00::/8"
+        "::/128",
+        "::1/128",
+        "::ffff:0:0/96",
+        "100::/64",
+        "fe80::/10",
+        "fc00::/7",
+        "ff00::/8",
     )
 
     private val lanInterfaces = listOf("ap+", "wlan+", "rndis+", "swlan+", "ncm+", "eth+")
@@ -139,14 +144,12 @@ object RootProxyManager {
         return uids.toList()
     }
 
-    private fun remoteDnsIps(): List<String> {
-        return DataStore.remoteDns.lineSequence()
-            .map { it.trim() }
-            .filter { it.isNotEmpty() && !it.startsWith("#") }
-            .map { it.substringAfter("://").substringBefore('/').substringBefore(':').trim('[', ']') }
-            .filter { it.isIpAddress() }
-            .toList()
-    }
+    private fun remoteDnsIps(): List<String> = DataStore.remoteDns.lineSequence()
+        .map { it.trim() }
+        .filter { it.isNotEmpty() && !it.startsWith("#") }
+        .map { it.substringAfter("://").substringBefore('/').substringBefore(':').trim('[', ']') }
+        .filter { it.isIpAddress() }
+        .toList()
 
     private fun iptInitPreamble(): String = buildString {
         appendLine("IPT='iptables -w 5'")

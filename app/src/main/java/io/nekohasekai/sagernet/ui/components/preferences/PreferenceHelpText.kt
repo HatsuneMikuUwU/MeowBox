@@ -174,5 +174,4 @@ fun resolvePreferenceHelpRes(key: String): Int? = when (key) {
 }
 
 @Composable
-fun resolvePreferenceHelpText(key: String): String? =
-    resolvePreferenceHelpRes(key)?.let { stringResource(it) }
+fun resolvePreferenceHelpText(key: String): String? = resolvePreferenceHelpRes(key)?.let { stringResource(it) }
