@@ -142,6 +142,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material.icons.rounded.NewReleases
+import io.nekohasekai.sagernet.utils.AppUpdateManager
 
 @Composable
 fun SettingsScreen(
@@ -347,6 +349,22 @@ fun SettingsScreen(
                             titleRes = R.string.security_advisory,
                             summaryRes = R.string.security_advisory_summary,
                             defaultValue = true,
+                        )
+                        StoreSwitchPref(
+                            store = store,
+                            key = AppUpdateManager.KEY_AUTO_CHECK,
+                            icon = Icons.Rounded.Update,
+                            titleRes = R.string.app_update_auto_check,
+                            summaryRes = R.string.app_update_auto_check_summary,
+                            defaultValue = true,
+                        )
+                        StoreSwitchPref(
+                            store = store,
+                            key = AppUpdateManager.KEY_INCLUDE_PREVIEW,
+                            icon = Icons.Rounded.NewReleases,
+                            titleRes = R.string.app_update_include_preview,
+                            summaryRes = R.string.app_update_include_preview_summary,
+                            defaultValue = AppUpdateManager.defaultIncludePreview,
                             position = ExpressiveGroupPosition.BOTTOM,
                         )
                     }

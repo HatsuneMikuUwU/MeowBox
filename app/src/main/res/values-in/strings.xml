@@ -1585,4 +1585,26 @@
     <string name="cag_core_debug">Core &amp; Debug</string>
     <string name="cag_maintenance">Pemeliharaan</string>
     <string name="proxy_set_rotate_interval">Interval Rotasi</string>
+    <string name="app_update_available">Pembaruan tersedia</string>
+    <string name="app_update_channel_stable">Stabil</string>
+    <string name="app_update_channel_preview">Preview</string>
+    <string name="app_update_apk_size">Ukuran paket: %1$s</string>
+    <string name="app_update_downloading">Mengunduh pembaruan…</string>
+    <string name="app_update_downloading_progress">Mengunduh %1$d%% (%2$s / %3$s)</string>
+    <string name="app_update_download_failed">Gagal mengunduh: %1$s</string>
+    <string name="app_update_download_now">Perbarui</string>
+    <string name="app_update_install_now">Pasang</string>
+    <string name="app_update_install_permission_hint">Izinkan pemasangan dari sumber ini, lalu ketuk Pasang lagi</string>
+    <string name="app_update_later">Nanti</string>
+    <string name="app_update_skip_version">Lewati versi</string>
+    <string name="app_update_open_github">GitHub</string>
+    <string name="app_update_check">Cek pembaruan</string>
+    <string name="app_update_checking">Mengecek pembaruan…</string>
+    <string name="app_update_check_desc">Saat ini: %1$s • Kanal: %2$s</string>
+    <string name="app_update_up_to_date">Aplikasi sudah versi terbaru</string>
+    <string name="app_update_check_failed">Gagal mengecek pembaruan: %1$s</string>
+    <string name="app_update_auto_check">Cek pembaruan otomatis</string>
+    <string name="app_update_auto_check_summary">Tampilkan dialog pembaruan saat ada rilis baru</string>
+    <string name="app_update_include_preview">Sertakan update preview</string>
+    <string name="app_update_include_preview_summary">Ikut cek build preview (pre-release) selain rilis stabil</string>
 </resources>

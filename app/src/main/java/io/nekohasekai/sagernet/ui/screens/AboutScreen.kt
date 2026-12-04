@@ -46,6 +46,8 @@ import androidx.compose.material.icons.filled.Hub
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.NewReleases
+import androidx.compose.material.icons.filled.Update
+import androidx.compose.material.icons.filled.Update
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Router
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -60,6 +62,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -103,6 +106,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import libcore.Libcore
 import moe.matsuri.nb4a.plugin.Plugins
+import android.widget.Toast
+import io.nekohasekai.sagernet.ui.components.dialogs.AppUpdateDialog
+import io.nekohasekai.sagernet.utils.AppReleaseInfo
+import io.nekohasekai.sagernet.utils.AppUpdateManager
+import io.nekohasekai.sagernet.utils.UpdateCheckResult
+import kotlinx.coroutines.launch
 
 private const val REPO_URL = "https://github.com/HatsuneMikuUwU/MeowBox"
 private const val UPSTREAM_URL = "https://github.com/MatsuriDayo/NekoBoxForAndroid"
@@ -154,6 +163,9 @@ fun AboutScreen(
     val context = LocalContext.current
     var licenseText by remember { mutableStateOf("") }
     var showLicense by remember { mutableStateOf(false) }
+    var checkingUpdate by remember { mutableStateOf(false) }
+    var availableUpdate by remember { mutableStateOf<AppReleaseInfo?>(null) }
+    val updateScope = rememberCoroutineScope()
 
     LaunchedEffect(Unit) {
         licenseText = withContext(Dispatchers.IO) {
@@ -163,6 +175,48 @@ fun AboutScreen(
     }
 
     val links = buildList {
+        add(
+            AboutLink(
+                icon = Icons.Filled.Update,
+                title = stringResource(R.string.app_update_check),
+                subtitle =
+                    if (checkingUpdate) {
+                        stringResource(R.string.app_update_checking)
+                    } else {
+                        stringResource(
+                            R.string.app_update_check_desc,
+                            AppUpdateManager.currentDisplayVersion,
+                            stringResource(
+                                if (AppUpdateManager.includePreview) {
+                                    R.string.app_update_channel_preview
+                                } else {
+                                    R.string.app_update_channel_stable
+                                },
+                            ),
+                        )
+                    },
+                onClick = {
+                    if (checkingUpdate) return@AboutLink
+                    checkingUpdate = true
+                    updateScope.launch {
+                        when (val result = AppUpdateManager.checkForUpdate(respectIgnored = false)) {
+                            is UpdateCheckResult.Available -> availableUpdate = result.release
+                            UpdateCheckResult.UpToDate -> {
+                                Toast.makeText(context, R.string.app_update_up_to_date, Toast.LENGTH_SHORT).show()
+                            }
+                            is UpdateCheckResult.Error -> {
+                                Toast.makeText(
+                                    context,
+                                    context.getString(R.string.app_update_check_failed, result.message),
+                                    Toast.LENGTH_SHORT,
+                                ).show()
+                            }
+                        }
+                        checkingUpdate = false
+                    }
+                },
+            ),
+        )
         add(
             AboutLink(
                 icon = Icons.Filled.Code,
@@ -271,6 +325,13 @@ fun AboutScreen(
                 Spacer(Modifier.height(16.dp + bottomInset))
             }
         }
+    }
+    availableUpdate?.let { release ->
+        AppUpdateDialog(
+            release = release,
+            showSkipButton = false,
+            onDismiss = { availableUpdate = null },
+        )
     }
 }
 

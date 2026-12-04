@@ -132,6 +132,7 @@ import io.nekohasekai.sagernet.ui.background.LocalAnimatedBackgroundActive
 import io.nekohasekai.sagernet.ui.background.presets.rememberActiveBackground
 import io.nekohasekai.sagernet.ui.components.AppMotion
 import io.nekohasekai.sagernet.ui.components.dialogs.AppDialog
+import io.nekohasekai.sagernet.ui.components.dialogs.AppUpdateDialog
 import io.nekohasekai.sagernet.ui.components.dialogs.DialogCancelButton
 import io.nekohasekai.sagernet.ui.components.dialogs.DialogConfirmButton
 import io.nekohasekai.sagernet.ui.components.hapticClick
@@ -169,6 +170,9 @@ import io.nekohasekai.sagernet.ui.screens.WebviewScreen
 import io.nekohasekai.sagernet.ui.settings.AppearanceSettingsSheet
 import io.nekohasekai.sagernet.ui.theme.Appearance
 import io.nekohasekai.sagernet.ui.theme.NavigationBarStyle
+import io.nekohasekai.sagernet.utils.AppReleaseInfo
+import io.nekohasekai.sagernet.utils.AppUpdateManager
+import io.nekohasekai.sagernet.utils.UpdateCheckResult
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
@@ -303,6 +307,17 @@ class MainActivity :
         val appearance by Appearance.settings.collectAsStateWithLifecycle()
         val backgroundActive = appearance.backgroundType != BackgroundType.NONE
         var showAppearanceSheet by rememberSaveable { mutableStateOf(false) }
+        var pendingAppUpdate by remember { mutableStateOf<AppReleaseInfo?>(null) }
+
+        LaunchedEffect(Unit) {
+            if (AppUpdateManager.autoCheckEnabled) {
+                delay(1500L)
+                val result = AppUpdateManager.checkForUpdate(respectIgnored = true)
+                if (result is UpdateCheckResult.Available) {
+                    pendingAppUpdate = result.release
+                }
+            }
+        }
         var configSearchActive by remember { mutableStateOf(false) }
         val bottomTabs = remember { MainDestination.entries.filter { it.inBottomBar } }
         val backdrop = rememberBlurBackdrop()
@@ -573,6 +588,14 @@ class MainActivity :
                         .padding(bottom = bottomInset + 12.dp),
                 )
             }
+        }
+
+        pendingAppUpdate?.let { release ->
+            AppUpdateDialog(
+                release = release,
+                showSkipButton = true,
+                onDismiss = { pendingAppUpdate = null },
+            )
         }
 
         subImport?.let { group ->

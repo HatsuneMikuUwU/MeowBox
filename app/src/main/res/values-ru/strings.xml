@@ -1594,4 +1594,26 @@
     <string name="cag_core_debug">Ядро и отладка</string>
     <string name="cag_maintenance">Обслуживание</string>
     <string name="proxy_set_rotate_interval">Интервал ротации</string>
+    <string name="app_update_available">Доступно обновление</string>
+    <string name="app_update_channel_stable">Стабильная</string>
+    <string name="app_update_channel_preview">Превью</string>
+    <string name="app_update_apk_size">Размер пакета: %1$s</string>
+    <string name="app_update_downloading">Загрузка обновления…</string>
+    <string name="app_update_downloading_progress">Загрузка %1$d%% (%2$s / %3$s)</string>
+    <string name="app_update_download_failed">Ошибка загрузки: %1$s</string>
+    <string name="app_update_download_now">Обновить</string>
+    <string name="app_update_install_now">Установить</string>
+    <string name="app_update_install_permission_hint">Разрешите установку из этого источника и нажмите «Установить» снова</string>
+    <string name="app_update_later">Позже</string>
+    <string name="app_update_skip_version">Пропустить версию</string>
+    <string name="app_update_open_github">GitHub</string>
+    <string name="app_update_check">Проверить обновления</string>
+    <string name="app_update_checking">Проверка обновлений…</string>
+    <string name="app_update_check_desc">Текущая: %1$s • Канал: %2$s</string>
+    <string name="app_update_up_to_date">Установлена последняя версия</string>
+    <string name="app_update_check_failed">Ошибка проверки обновлений: %1$s</string>
+    <string name="app_update_auto_check">Автопроверка обновлений</string>
+    <string name="app_update_auto_check_summary">Показывать диалог при выходе новой версии</string>
+    <string name="app_update_include_preview">Включить превью-сборки</string>
+    <string name="app_update_include_preview_summary">Проверять также предварительные сборки вместе со стабильными</string>
 </resources>
