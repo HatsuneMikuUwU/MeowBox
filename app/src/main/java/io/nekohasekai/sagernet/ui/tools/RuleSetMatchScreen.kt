@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -109,7 +108,6 @@ internal fun RuleSetMatchScreen(
                         Button(
                             onClick = hapticClick { submit() },
                             enabled = !state.isRunning && keywordState.text.isNotBlank(),
-                            shape = CircleShape,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(52.dp),

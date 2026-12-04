@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.HelpOutline
@@ -107,7 +106,6 @@ class ConfigEditActivity : ThemedActivity() {
                             items(quickSymbols) { sym ->
                                 FilledTonalButton(
                                     onClick = hapticClick { content += sym },
-                                    shape = CircleShape,
                                     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
                                     shapes = ButtonDefaults.shapes(),
                                 ) {

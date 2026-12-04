@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ArrowDownward
@@ -284,7 +283,6 @@ class ProxySetSettingsActivity : ProfileSettingsActivity<ProxySetBean>() {
                         onClick = hapticClick {
                             selectLauncher.launch(Intent(context, ProfileSelectActivity::class.java))
                         },
-                        shape = CircleShape,
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp, vertical = 6.dp),
