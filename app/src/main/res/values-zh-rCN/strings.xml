@@ -1676,4 +1676,6 @@
     <string name="ui_custom_font_pick">从存储中选择 .ttf 或 .otf 文件</string>
     <string name="ui_custom_font_imported">已应用字体：%1$s</string>
     <string name="ui_custom_font_invalid">无效或不支持的字体文件</string>
+    <string name="ui_profile_dual_column">双列配置列表</string>
+    <string name="ui_profile_dual_column_desc">以双列网格布局显示代理配置</string>
 </resources>

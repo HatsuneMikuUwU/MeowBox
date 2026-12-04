@@ -1770,4 +1770,6 @@
     <string name="ui_custom_font_pick">Choose a .ttf or .otf file from storage</string>
     <string name="ui_custom_font_imported">Font applied: %1$s</string>
     <string name="ui_custom_font_invalid">Invalid or unsupported font file</string>
+    <string name="ui_profile_dual_column">Dual-column profiles</string>
+    <string name="ui_profile_dual_column_desc">Display proxy profiles in a 2-column grid</string>
 </resources>

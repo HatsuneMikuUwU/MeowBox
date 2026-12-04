@@ -192,6 +192,7 @@ data class AppearanceSettings(
     val iconShape: IconBadgeShape = IconBadgeShape.CLOVER_4_LEAF,
     val arrowShape: IconBadgeShape = IconBadgeShape.COOKIE_9_SIDED,
     val arrowIconStyle: ArrowIconStyle = ArrowIconStyle.CHEVRON,
+    val profileDualColumn: Boolean = false,
     val paletteStyle: PaletteStyle = PaletteStyle.TonalSpot,
     val colorSpec: ColorSpec = ColorSpec.SPEC_2025,
     val schemePlatform: SchemePlatform = SchemePlatform.PHONE,
@@ -228,6 +229,7 @@ private object AppearancePrefKeys {
     const val ICON_SHAPE = "ui_icon_shape"
     const val ARROW_SHAPE = "ui_arrow_shape"
     const val ARROW_ICON_STYLE = "ui_arrow_icon_style"
+    const val PROFILE_DUAL_COLUMN = "ui_profile_dual_column"
     const val PALETTE_STYLE = "ui_palette_style"
     const val COLOR_SPEC = "ui_color_spec"
     const val SCHEME_PLATFORM = "ui_scheme_platform"
@@ -307,6 +309,7 @@ object Appearance {
                     runCatching {
                         ArrowIconStyle.valueOf(store.getString(AppearancePrefKeys.ARROW_ICON_STYLE, null).orEmpty())
                     }.getOrDefault(d.arrowIconStyle),
+                profileDualColumn = store.getBoolean(AppearancePrefKeys.PROFILE_DUAL_COLUMN, d.profileDualColumn),
                 paletteStyle =
                     runCatching {
                         PaletteStyle.valueOf(store.getString(AppearancePrefKeys.PALETTE_STYLE, null).orEmpty())
@@ -386,6 +389,8 @@ object Appearance {
 
     fun setArrowIconStyle(style: ArrowIconStyle) = update { it.copy(arrowIconStyle = style) }
 
+    fun setProfileDualColumn(enabled: Boolean) = update { it.copy(profileDualColumn = enabled) }
+
     fun setPaletteStyle(style: PaletteStyle) = update { it.copy(paletteStyle = style) }
 
     fun setColorSpec(spec: ColorSpec) = update { it.copy(colorSpec = spec) }
@@ -446,6 +451,7 @@ object Appearance {
         store.putString(AppearancePrefKeys.ICON_SHAPE, next.iconShape.name)
         store.putString(AppearancePrefKeys.ARROW_SHAPE, next.arrowShape.name)
         store.putString(AppearancePrefKeys.ARROW_ICON_STYLE, next.arrowIconStyle.name)
+        store.putBoolean(AppearancePrefKeys.PROFILE_DUAL_COLUMN, next.profileDualColumn)
         store.putString(AppearancePrefKeys.PALETTE_STYLE, next.paletteStyle.name)
         store.putString(AppearancePrefKeys.COLOR_SPEC, next.colorSpec.name)
         store.putString(AppearancePrefKeys.SCHEME_PLATFORM, next.schemePlatform.name)

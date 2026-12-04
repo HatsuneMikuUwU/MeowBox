@@ -108,6 +108,7 @@ import androidx.compose.material.icons.filled.FileOpen
 import androidx.compose.material.icons.filled.Title
 import io.nekohasekai.sagernet.ui.theme.AppFontFamily
 import io.nekohasekai.sagernet.ui.theme.CustomFontStorage
+import androidx.compose.material.icons.filled.GridView
 
 @Composable
 internal fun UiScaleGroup() {
@@ -238,7 +239,7 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
         }
     val animExtra = if (settings.animateColorChange) 1 else 0
     val fontExtra = if (settings.fontFamily == AppFontFamily.CUSTOM) 1 else 0
-    val itemCount = 19 + animExtra + fontExtra
+    val itemCount = 20 + animExtra + fontExtra
     val barEffectEnabled = settings.blur && BlurSupported
     val arrowShapeEnabled = settings.arrowIconStyle != ArrowIconStyle.NONE
 
@@ -546,10 +547,19 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
             end = { ArrowBadgePreview(shape = settings.arrowShape, arrowStyle = settings.arrowIconStyle) },
         )
         SwitchItem(
+            icon = Icons.Filled.GridView,
+            title = stringResource(R.string.ui_profile_dual_column),
+            subtitle = stringResource(R.string.ui_profile_dual_column_desc),
+            shape = itemShape(18 + animExtra + fontExtra, itemCount),
+            checked = settings.profileDualColumn,
+            enabled = true,
+            onChange = Appearance::setProfileDualColumn,
+        )
+        SwitchItem(
             icon = Icons.Filled.TouchApp,
             title = stringResource(R.string.ui_haptics),
             subtitle = stringResource(R.string.ui_haptics_desc),
-            shape = itemShape(18 + animExtra + fontExtra, itemCount),
+            shape = itemShape(19 + animExtra + fontExtra, itemCount),
             checked = settings.hapticsEnabled,
             enabled = true,
             onChange = Appearance::setHapticsEnabled,

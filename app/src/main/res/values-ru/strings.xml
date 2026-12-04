@@ -1627,4 +1627,6 @@
     <string name="ui_custom_font_pick">Выберите файл .ttf или .otf из памяти</string>
     <string name="ui_custom_font_imported">Шрифт применён: %1$s</string>
     <string name="ui_custom_font_invalid">Некорректный или неподдерживаемый файл шрифта</string>
+    <string name="ui_profile_dual_column">Профили в 2 колонки</string>
+    <string name="ui_profile_dual_column_desc">Отображать список прокси-профилей сеткой в 2 колонки</string>
 </resources>

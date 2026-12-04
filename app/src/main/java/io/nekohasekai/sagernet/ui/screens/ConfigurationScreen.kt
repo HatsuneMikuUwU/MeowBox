@@ -178,6 +178,8 @@ import moe.matsuri.nb4a.proxy.byedpi.ByeDPISettingsActivity
 import moe.matsuri.nb4a.proxy.config.ConfigSettingActivity
 import moe.matsuri.nb4a.proxy.shadowtls.ShadowTLSSettingsActivity
 import androidx.compose.material3.IconButtonDefaults
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.nekohasekai.sagernet.ui.theme.Appearance
 
 @Composable
 fun ConfigurationScreen(
@@ -912,7 +914,9 @@ fun ConfigurationScreen(
                 )
             } else {
                 val listState = rememberLazyListState()
-                val canReorderProfiles = !selectMode && searchQuery.isBlank() && filteredProfiles.size > 1
+                val appearance by Appearance.settings.collectAsStateWithLifecycle()
+                val dualColumn = appearance.profileDualColumn
+                val canReorderProfiles = !dualColumn && !selectMode && searchQuery.isBlank() && filteredProfiles.size > 1
                 val dragDropState = rememberDragDropState(
                     listState = listState,
                     headerCount = if (groups.size > 1) 1 else 0,
@@ -1029,6 +1033,59 @@ fun ConfigurationScreen(
                                 modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
                             )
                         }
+                    } else if (dualColumn) {
+                        val rows = filteredProfiles.chunked(2)
+                        items(rows, key = { row -> row.joinToString("-") { it.id.toString() } }) { rowItems ->
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 2.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                rowItems.forEach { entity ->
+                                    val isSelected = entity.id == selectedProxyId
+                                    ProfileExpressiveCard(
+                                        entity = entity,
+                                        profileName = entity.displayName(),
+                                        profileAddress = entity.displayAddress(),
+                                        selected = isSelected,
+                                        position = ExpressiveGroupPosition.SINGLE,
+                                        selectMode = selectMode,
+                                        compact = true,
+                                        modifier = Modifier.weight(1f),
+                                        onSelect = {
+                                            if (selectMode) {
+                                                onProfileSelected?.invoke(entity)
+                                            } else {
+                                                val oldId = DataStore.selectedProxy
+                                                DataStore.selectedProxy = entity.id
+                                                selectedProxyId = entity.id
+                                                if (DataStore.serviceState.canStop && oldId != entity.id) {
+                                                    SagerNet.reloadService()
+                                                }
+                                            }
+                                        },
+                                        onEdit = { context.startActivity(entity.settingIntent(context, false)) },
+                                        onShareQr = { qrDialogData = entity.displayName() to entity.toStdLink() },
+                                        onCopyLink = {
+                                            SagerNet.trySetPrimaryClip(entity.toStdLink())
+                                            onShowMessage(context.getString(R.string.copy_success))
+                                        },
+                                        onDuplicate = {
+                                            runOnDefaultDispatcher {
+                                                ProfileManager.createProfile(entity.groupId, entity.requireBean())
+                                            }
+                                        },
+                                        onDelete = {
+                                            deleteConfirmEntity = entity
+                                        },
+                                    )
+                                }
+                                if (rowItems.size == 1) {
+                                    Spacer(modifier = Modifier.weight(1f))
+                                }
+                            }
+                        }
                     } else {
                         itemsIndexed(filteredProfiles, key = { _, p -> p.id }) { index, entity ->
                             val position = when {
@@ -1125,6 +1182,8 @@ private fun ProfileExpressiveCard(
     selected: Boolean,
     position: ExpressiveGroupPosition,
     selectMode: Boolean,
+    compact: Boolean = false,
+    modifier: Modifier = Modifier,
     onSelect: () -> Unit,
     onEdit: () -> Unit,
     onShareQr: () -> Unit,
@@ -1139,13 +1198,16 @@ private fun ProfileExpressiveCard(
         position = position,
         selected = selected,
         onClick = onSelect,
-        modifier = Modifier.animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec()),
+        modifier = modifier.animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec()),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
+                .padding(
+                    horizontal = if (compact) 12.dp else 16.dp,
+                    vertical = if (compact) 12.dp else 14.dp,
+                ),
+            verticalAlignment = if (compact) Alignment.Top else Alignment.CenterVertically,
         ) {
             val rawBean = runCatching { entity.requireBean() }.getOrNull()
             val showAddress = DataStore.alwaysShowAddress
@@ -1164,7 +1226,7 @@ private fun ProfileExpressiveCard(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = displayTitle,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = if (compact) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium,
                     fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
                     color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
@@ -1254,15 +1316,21 @@ private fun ProfileExpressiveCard(
             }
 
             if (!selectMode) {
-                IconButton(onClick = hapticClick(block = onEdit), shapes = IconButtonDefaults.shapes()) {
-                    Icon(
-                        imageVector = Icons.Rounded.Edit,
-                        contentDescription = stringResource(R.string.edit),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                if (!compact) {
+                    IconButton(onClick = hapticClick(block = onEdit), shapes = IconButtonDefaults.shapes()) {
+                        Icon(
+                            imageVector = Icons.Rounded.Edit,
+                            contentDescription = stringResource(R.string.edit),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
                 Box {
-                    IconButton(onClick = hapticClick { menuExpanded = true }, shapes = IconButtonDefaults.shapes()) {
+                    IconButton(
+                        onClick = hapticClick { menuExpanded = true },
+                        modifier = if (compact) Modifier.size(32.dp) else Modifier,
+                        shapes = IconButtonDefaults.shapes(),
+                    ) {
                         Icon(
                             imageVector = Icons.Rounded.MoreVert,
                             contentDescription = "Options",
@@ -1270,6 +1338,16 @@ private fun ProfileExpressiveCard(
                         )
                     }
                     FloatingGlassMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
+                        if (compact) {
+                            FloatingGlassMenuItem(
+                                text = { Text(stringResource(R.string.edit)) },
+                                leadingIcon = { Icon(Icons.Rounded.Edit, null) },
+                                onClick = hapticClick {
+                                    menuExpanded = false
+                                    onEdit()
+                                },
+                            )
+                        }
                         FloatingGlassMenuItem(
                             text = { Text(stringResource(R.string.share_qr_nfc)) },
                             leadingIcon = { Icon(Icons.Rounded.QrCode2, null) },

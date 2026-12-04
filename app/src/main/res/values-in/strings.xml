@@ -1618,4 +1618,6 @@
     <string name="ui_custom_font_pick">Pilih file .ttf atau .otf dari penyimpanan</string>
     <string name="ui_custom_font_imported">Font diterapkan: %1$s</string>
     <string name="ui_custom_font_invalid">File font tidak valid atau tidak didukung</string>
+    <string name="ui_profile_dual_column">Profil 2 kolom</string>
+    <string name="ui_profile_dual_column_desc">Tampilkan daftar profil proxy dalam tata letak 2 kolom</string>
 </resources>
