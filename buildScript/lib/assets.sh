@@ -7,9 +7,33 @@ rm -rf "$DIR"
 mkdir -p "$DIR"
 
 get_latest_release() {
-  curl --silent "https://api.github.com/repos/$1/releases/latest" |
-    grep '"tag_name":' |
-    sed -E 's/.*"([^"]+)".*/\1/'
+  local repo="$1"
+  local tag=""
+  local token="${GH_TOKEN:-${GITHUB_TOKEN:-}}"
+
+  # 1) Try GitHub REST API (authenticated when token is available)
+  local api_resp=""
+  if [ -n "$token" ]; then
+    api_resp="$(curl -fsSL --retry 3 --retry-delay 2       -H "Authorization: Bearer ${token}"       -H "Accept: application/vnd.github+json"       "https://api.github.com/repos/${repo}/releases/latest" 2>/dev/null || true)"
+  else
+    api_resp="$(curl -fsSL --retry 2 --retry-delay 1       -H "Accept: application/vnd.github+json"       "https://api.github.com/repos/${repo}/releases/latest" 2>/dev/null || true)"
+  fi
+  tag="$(printf '%s' "$api_resp" | grep -m1 '"tag_name":' | sed -E 's/.*"([^"]+)".*/\1/' || true)"
+
+  # 2) Fallback to web redirect (immune to unauthenticated GitHub REST API rate limits)
+  if [ -z "$tag" ]; then
+    local effective_url=""
+    effective_url="$(curl -fsSLI --retry 3 --retry-delay 2 -o /dev/null -w '%{url_effective}'       "https://github.com/${repo}/releases/latest" 2>/dev/null || true)"
+    if [[ "$effective_url" == *"/releases/tag/"* ]]; then
+      tag="${effective_url##*/releases/tag/}"
+    fi
+  fi
+
+  if [ -z "$tag" ]; then
+    echo "Error: failed to resolve latest release tag for ${repo}" >&2
+    exit 1
+  fi
+  printf '%s' "$tag"
 }
 
 pack_srs_branch() {
@@ -25,7 +49,7 @@ pack_srs_branch() {
   echo "${name^^}_VERSION=${version}"
   printf '%s' "$version" > "$DIR/${name}.version.txt"
 
-  curl -fLSs "https://codeload.github.com/${repo}/tar.gz/refs/heads/${branch}" -o "$workdir/src.tar.gz"
+  curl -fLSs --retry 3 --retry-delay 2 "https://codeload.github.com/${repo}/tar.gz/refs/heads/${branch}" -o "$workdir/src.tar.gz"
   mkdir -p "$workdir/extracted" "$workdir/flat"
   tar -xzf "$workdir/src.tar.gz" -C "$workdir/extracted"
   find "$workdir/extracted" -type f -name '*.srs' -exec cp -f {} "$workdir/flat/" \;
