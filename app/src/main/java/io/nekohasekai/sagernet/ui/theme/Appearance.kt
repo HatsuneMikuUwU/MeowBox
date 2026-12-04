@@ -185,6 +185,9 @@ data class AppearanceSettings(
     val blur: Boolean = true,
     val barEffect: BarEffect = BarEffect.BLUR,
     val navigationBarStyle: NavigationBarStyle = NavigationBarStyle.FLOATING,
+    val iconShape: IconBadgeShape = IconBadgeShape.CLOVER_4_LEAF,
+    val arrowShape: IconBadgeShape = IconBadgeShape.COOKIE_9_SIDED,
+    val arrowIconStyle: ArrowIconStyle = ArrowIconStyle.CHEVRON,
     val paletteStyle: PaletteStyle = PaletteStyle.TonalSpot,
     val colorSpec: ColorSpec = ColorSpec.SPEC_2025,
     val schemePlatform: SchemePlatform = SchemePlatform.PHONE,
@@ -215,6 +218,9 @@ private object AppearancePrefKeys {
     const val BLUR = "ui_blur"
     const val BAR_EFFECT = "ui_bar_effect"
     const val NAV_BAR_STYLE = "ui_navigation_bar_style"
+    const val ICON_SHAPE = "ui_icon_shape"
+    const val ARROW_SHAPE = "ui_arrow_shape"
+    const val ARROW_ICON_STYLE = "ui_arrow_icon_style"
     const val PALETTE_STYLE = "ui_palette_style"
     const val COLOR_SPEC = "ui_color_spec"
     const val SCHEME_PLATFORM = "ui_scheme_platform"
@@ -273,6 +279,18 @@ object Appearance {
                     runCatching {
                         NavigationBarStyle.valueOf(store.getString(AppearancePrefKeys.NAV_BAR_STYLE, null).orEmpty())
                     }.getOrDefault(d.navigationBarStyle),
+                iconShape =
+                    runCatching {
+                        IconBadgeShape.valueOf(store.getString(AppearancePrefKeys.ICON_SHAPE, null).orEmpty())
+                    }.getOrDefault(d.iconShape),
+                arrowShape =
+                    runCatching {
+                        IconBadgeShape.valueOf(store.getString(AppearancePrefKeys.ARROW_SHAPE, null).orEmpty())
+                    }.getOrDefault(d.arrowShape),
+                arrowIconStyle =
+                    runCatching {
+                        ArrowIconStyle.valueOf(store.getString(AppearancePrefKeys.ARROW_ICON_STYLE, null).orEmpty())
+                    }.getOrDefault(d.arrowIconStyle),
                 paletteStyle =
                     runCatching {
                         PaletteStyle.valueOf(store.getString(AppearancePrefKeys.PALETTE_STYLE, null).orEmpty())
@@ -334,6 +352,12 @@ object Appearance {
 
     fun setNavigationBarStyle(style: NavigationBarStyle) = update { it.copy(navigationBarStyle = style) }
 
+    fun setIconShape(shape: IconBadgeShape) = update { it.copy(iconShape = shape) }
+
+    fun setArrowShape(shape: IconBadgeShape) = update { it.copy(arrowShape = shape) }
+
+    fun setArrowIconStyle(style: ArrowIconStyle) = update { it.copy(arrowIconStyle = style) }
+
     fun setPaletteStyle(style: PaletteStyle) = update { it.copy(paletteStyle = style) }
 
     fun setColorSpec(spec: ColorSpec) = update { it.copy(colorSpec = spec) }
@@ -388,6 +412,9 @@ object Appearance {
         store.putBoolean(AppearancePrefKeys.BLUR, next.blur)
         store.putString(AppearancePrefKeys.BAR_EFFECT, next.barEffect.name)
         store.putString(AppearancePrefKeys.NAV_BAR_STYLE, next.navigationBarStyle.name)
+        store.putString(AppearancePrefKeys.ICON_SHAPE, next.iconShape.name)
+        store.putString(AppearancePrefKeys.ARROW_SHAPE, next.arrowShape.name)
+        store.putString(AppearancePrefKeys.ARROW_ICON_STYLE, next.arrowIconStyle.name)
         store.putString(AppearancePrefKeys.PALETTE_STYLE, next.paletteStyle.name)
         store.putString(AppearancePrefKeys.COLOR_SPEC, next.colorSpec.name)
         store.putString(AppearancePrefKeys.SCHEME_PLATFORM, next.schemePlatform.name)

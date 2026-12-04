@@ -24,7 +24,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Checklist
-import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Tune
@@ -33,12 +32,10 @@ import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Stable
@@ -67,6 +64,7 @@ import io.nekohasekai.sagernet.database.preference.PreferenceDataStore
 import io.nekohasekai.sagernet.database.preference.RoomPreferenceDataStore
 import io.nekohasekai.sagernet.ui.components.ExpressiveGroupPosition
 import io.nekohasekai.sagernet.ui.components.ExpressiveGroupedContainer
+import io.nekohasekai.sagernet.ui.components.ExpressiveArrowBadge
 import io.nekohasekai.sagernet.ui.components.ExpressiveIconBadge
 import io.nekohasekai.sagernet.ui.components.ExpressiveSectionHeader
 import io.nekohasekai.sagernet.ui.components.ExpressiveSurfaceItem
@@ -78,6 +76,8 @@ import io.nekohasekai.sagernet.ui.components.dialogs.DialogConfirmButton
 import io.nekohasekai.sagernet.ui.components.dialogs.DialogOptionRow
 import io.nekohasekai.sagernet.ui.components.hapticBooleanChange
 import io.nekohasekai.sagernet.ui.components.hapticClick
+import io.nekohasekai.sagernet.ui.theme.ArrowIconStyle
+import io.nekohasekai.sagernet.ui.theme.LocalArrowIconStyle
 
 /**
  * Reactive state bridge between RoomPreferenceDataStore and Jetpack Compose.
@@ -323,22 +323,9 @@ fun PrefActionRow(
             if (trailing != null) {
                 Spacer(modifier = Modifier.width(10.dp))
                 trailing()
-            } else if (showChevron) {
+            } else if (showChevron && LocalArrowIconStyle.current != ArrowIconStyle.NONE) {
                 Spacer(modifier = Modifier.width(10.dp))
-                Box(
-                    modifier = Modifier
-                        .size(24.dp)
-                        .clip(MaterialShapes.Cookie9Sided.toShape())
-                        .background(MaterialTheme.colorScheme.surfaceContainerHighest),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.ChevronRight,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.size(16.dp),
-                    )
-                }
+                ExpressiveArrowBadge()
             }
         }
     }

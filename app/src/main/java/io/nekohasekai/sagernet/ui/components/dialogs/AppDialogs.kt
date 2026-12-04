@@ -29,7 +29,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.RadioButton
@@ -38,7 +37,6 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -61,6 +59,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.nekohasekai.sagernet.ui.components.hapticClick
+import io.nekohasekai.sagernet.ui.theme.LocalIconBadgeShape
+import io.nekohasekai.sagernet.ui.theme.toComposeShape
 import io.nekohasekai.sagernet.ui.components.hapticToggle
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingGlassMenu
 import io.nekohasekai.sagernet.ui.theme.Appearance
@@ -349,11 +349,21 @@ fun ShapedIconBadge(
             BadgeStyle.Tertiary -> cs.tertiary to cs.onTertiary
             BadgeStyle.Error -> cs.error to cs.onError
         }
-    Box(
-        modifier.size(size).clip(MaterialShapes.Clover4Leaf.toShape()).background(container),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(icon, contentDescription = contentDescription, modifier = Modifier.size(iconSize), tint = tint)
+    val shape = LocalIconBadgeShape.current.toComposeShape()
+    if (shape != null) {
+        Box(
+            modifier.size(size).clip(shape).background(container),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(icon, contentDescription = contentDescription, modifier = Modifier.size(iconSize), tint = tint)
+        }
+    } else {
+        Box(
+            modifier.size(size),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(icon, contentDescription = contentDescription, modifier = Modifier.size(iconSize + 2.dp), tint = container)
+        }
     }
 }
 

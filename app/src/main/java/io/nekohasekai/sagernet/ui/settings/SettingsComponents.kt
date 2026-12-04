@@ -34,13 +34,11 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -67,6 +65,8 @@ import io.nekohasekai.sagernet.ui.components.dialogs.DialogConfirmButton
 import io.nekohasekai.sagernet.ui.components.dialogs.DialogOptionRow
 import io.nekohasekai.sagernet.ui.components.hapticClick
 import io.nekohasekai.sagernet.ui.components.toggleHaptic
+import io.nekohasekai.sagernet.ui.theme.LocalIconBadgeShape
+import io.nekohasekai.sagernet.ui.theme.toComposeShape
 
 private val ItemOuter = 19.dp
 
@@ -238,11 +238,21 @@ private fun IconBadge(
     container: Color,
     tint: Color,
 ) {
-    Box(
-        Modifier.size(40.dp).clip(MaterialShapes.Clover4Leaf.toShape()).background(container),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(22.dp), tint = tint)
+    val shape = LocalIconBadgeShape.current.toComposeShape()
+    if (shape != null) {
+        Box(
+            Modifier.size(40.dp).clip(shape).background(container),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(22.dp), tint = tint)
+        }
+    } else {
+        Box(
+            Modifier.size(40.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(24.dp), tint = container)
+        }
     }
 }
 

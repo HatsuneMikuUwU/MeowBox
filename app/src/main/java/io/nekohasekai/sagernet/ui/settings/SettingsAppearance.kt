@@ -20,7 +20,10 @@ import androidx.compose.material.icons.filled.Animation
 import androidx.compose.material.icons.filled.AspectRatio
 import androidx.compose.material.icons.filled.BlurOn
 import androidx.compose.material.icons.filled.BrightnessMedium
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.CallToAction
+import androidx.compose.material.icons.filled.Category
+import androidx.compose.material.icons.filled.Interests
 import androidx.compose.material.icons.filled.Celebration
 import androidx.compose.material.icons.filled.Colorize
 import androidx.compose.material.icons.filled.Contrast
@@ -41,6 +44,7 @@ import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.ZoomIn
 import androidx.compose.material.icons.rounded.RadioButtonChecked
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -75,6 +79,8 @@ import io.nekohasekai.sagernet.ui.components.dialogs.DialogCancelButton
 import io.nekohasekai.sagernet.ui.components.dialogs.DialogConfirmButton
 import io.nekohasekai.sagernet.ui.components.rememberStableHapticAction
 import io.nekohasekai.sagernet.ui.theme.Appearance
+import io.nekohasekai.sagernet.ui.theme.ArrowIconStyle
+import io.nekohasekai.sagernet.ui.theme.toImageVector
 import io.nekohasekai.sagernet.ui.theme.BarEffect
 import io.nekohasekai.sagernet.ui.theme.DynamicColorSupported
 import io.nekohasekai.sagernet.ui.theme.FONT_SCALE_MAX
@@ -205,9 +211,13 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
     var showContrastDialog by rememberSaveable { mutableStateOf(false) }
     var showRoleSheet by rememberSaveable { mutableStateOf(false) }
     var showColorAnimDialog by rememberSaveable { mutableStateOf(false) }
+    var showIconShapeSheet by rememberSaveable { mutableStateOf(false) }
+    var showArrowIconSheet by rememberSaveable { mutableStateOf(false) }
+    var showArrowShapeSheet by rememberSaveable { mutableStateOf(false) }
     val animExtra = if (settings.animateColorChange) 1 else 0
-    val itemCount = 14 + animExtra
+    val itemCount = 17 + animExtra
     val barEffectEnabled = settings.blur && BlurSupported
+    val arrowShapeEnabled = settings.arrowIconStyle != ArrowIconStyle.NONE
 
     SettingGroup(
         icon = Icons.Filled.DesignServices,
@@ -411,11 +421,56 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
             badge = cs.primary,
             badgeTint = cs.onPrimary,
         )
+        PrefItem(
+            icon = Icons.Filled.Category,
+            title = stringResource(R.string.ui_icon_shape),
+            subtitle = stringResource(settings.iconShape.labelRes),
+            shape = itemShape(13 + animExtra, itemCount),
+            container = itemContainer(),
+            content = cs.onSurface,
+            onClick = { showIconShapeSheet = true },
+            badge = cs.primary,
+            badgeTint = cs.onPrimary,
+            end = { IconShapePreview(shape = settings.iconShape, icon = Icons.Filled.Category) },
+        )
+        PrefItem(
+            icon = Icons.AutoMirrored.Filled.ArrowForward,
+            title = stringResource(R.string.ui_arrow_icon),
+            subtitle = stringResource(settings.arrowIconStyle.labelRes),
+            shape = itemShape(14 + animExtra, itemCount),
+            container = itemContainer(),
+            content = cs.onSurface,
+            onClick = { showArrowIconSheet = true },
+            badge = cs.primary,
+            badgeTint = cs.onPrimary,
+            end = { ArrowBadgePreview(shape = settings.arrowShape, arrowStyle = settings.arrowIconStyle) },
+        )
+        PrefItem(
+            icon = Icons.Filled.Interests,
+            title = stringResource(R.string.ui_arrow_shape),
+            subtitle =
+                if (arrowShapeEnabled) {
+                    stringResource(settings.arrowShape.labelRes)
+                } else {
+                    stringResource(R.string.ui_arrow_shape_enable_icon)
+                },
+            shape = itemShape(15 + animExtra, itemCount),
+            container = itemContainer(),
+            content = cs.onSurface,
+            enabled = arrowShapeEnabled,
+            onDisabledClick = {
+                Toast.makeText(ctx, R.string.ui_arrow_shape_enable_icon_toast, Toast.LENGTH_SHORT).show()
+            },
+            onClick = { showArrowShapeSheet = true },
+            badge = cs.primary,
+            badgeTint = cs.onPrimary,
+            end = { ArrowBadgePreview(shape = settings.arrowShape, arrowStyle = settings.arrowIconStyle) },
+        )
         SwitchItem(
             icon = Icons.Filled.TouchApp,
             title = stringResource(R.string.ui_haptics),
             subtitle = stringResource(R.string.ui_haptics_desc),
-            shape = itemShape(13 + animExtra, itemCount),
+            shape = itemShape(16 + animExtra, itemCount),
             checked = settings.hapticsEnabled,
             enabled = true,
             onChange = Appearance::setHapticsEnabled,
@@ -506,6 +561,36 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
             label = { ctx.getString(it.labelRes) },
             onSelect = Appearance::setSchemePlatform,
             onDismiss = { showPlatformDialog = false },
+        )
+    }
+
+    if (showIconShapeSheet) {
+        IconShapeSheet(
+            title = stringResource(R.string.ui_icon_shape),
+            previewIcon = Icons.Filled.Category,
+            selected = settings.iconShape,
+            onSelect = Appearance::setIconShape,
+            onDismiss = { showIconShapeSheet = false },
+        )
+    }
+
+    if (showArrowIconSheet) {
+        ArrowIconSheet(
+            title = stringResource(R.string.ui_arrow_icon),
+            arrowShape = settings.arrowShape,
+            selected = settings.arrowIconStyle,
+            onSelect = Appearance::setArrowIconStyle,
+            onDismiss = { showArrowIconSheet = false },
+        )
+    }
+
+    if (showArrowShapeSheet) {
+        IconShapeSheet(
+            title = stringResource(R.string.ui_arrow_shape),
+            previewIcon = settings.arrowIconStyle.toImageVector() ?: Icons.Rounded.ChevronRight,
+            selected = settings.arrowShape,
+            onSelect = Appearance::setArrowShape,
+            onDismiss = { showArrowShapeSheet = false },
         )
     }
 }

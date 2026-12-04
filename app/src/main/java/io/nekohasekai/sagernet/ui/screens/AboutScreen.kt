@@ -37,7 +37,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.AccountTree
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Code
@@ -52,12 +51,10 @@ import androidx.compose.material.icons.filled.Router
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -88,7 +85,12 @@ import io.nekohasekai.sagernet.ktx.launchCustomTab
 import io.nekohasekai.sagernet.plugin.PluginManager.loadString
 import io.nekohasekai.sagernet.ui.components.AppMotion
 import io.nekohasekai.sagernet.ui.components.RotatingCookieFrame
+import io.nekohasekai.sagernet.ui.components.ExpressiveArrowBadge
 import io.nekohasekai.sagernet.ui.components.hapticClick
+import io.nekohasekai.sagernet.ui.theme.ArrowIconStyle
+import io.nekohasekai.sagernet.ui.theme.LocalArrowIconStyle
+import io.nekohasekai.sagernet.ui.theme.LocalIconBadgeShape
+import io.nekohasekai.sagernet.ui.theme.toComposeShape
 import io.nekohasekai.sagernet.ui.components.navigation.BlurContentBox
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingTopBar
 import io.nekohasekai.sagernet.ui.components.navigation.LocalBottomInset
@@ -382,11 +384,21 @@ private fun HighlightTile(
         modifier.clip(shape).background(container).padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Box(
-            Modifier.size(48.dp).clip(MaterialShapes.Clover4Leaf.toShape()).background(content),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(item.icon, contentDescription = null, tint = container)
+        val iconShape = LocalIconBadgeShape.current.toComposeShape()
+        if (iconShape != null) {
+            Box(
+                Modifier.size(48.dp).clip(iconShape).background(content),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(item.icon, contentDescription = null, tint = container)
+            }
+        } else {
+            Box(
+                Modifier.size(48.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(item.icon, contentDescription = null, tint = content)
+            }
         }
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
@@ -439,11 +451,21 @@ private fun AboutLinkGroup(links: List<AboutLink>) {
                     Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Box(
-                        Modifier.size(48.dp).clip(MaterialShapes.Clover4Leaf.toShape()).background(cs.primary),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(link.icon, contentDescription = null, tint = cs.onPrimary)
+                    val iconShape = LocalIconBadgeShape.current.toComposeShape()
+                    if (iconShape != null) {
+                        Box(
+                            Modifier.size(48.dp).clip(iconShape).background(cs.primary),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(link.icon, contentDescription = null, tint = cs.onPrimary)
+                        }
+                    } else {
+                        Box(
+                            Modifier.size(48.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(link.icon, contentDescription = null, tint = cs.primary)
+                        }
                     }
                     Spacer(Modifier.width(16.dp))
                     Column(Modifier.weight(1f)) {
@@ -460,22 +482,9 @@ private fun AboutLinkGroup(links: List<AboutLink>) {
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
-                    if (link.showChevron) {
+                    if (link.showChevron && LocalArrowIconStyle.current != ArrowIconStyle.NONE) {
                         Spacer(Modifier.width(10.dp))
-                        Box(
-                            modifier = Modifier
-                                .size(24.dp)
-                                .clip(MaterialShapes.Cookie9Sided.toShape())
-                                .background(cs.surfaceContainerHighest),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                                contentDescription = null,
-                                tint = cs.onSurface,
-                                modifier = Modifier.size(16.dp),
-                            )
-                        }
+                        ExpressiveArrowBadge()
                     }
                 }
             }

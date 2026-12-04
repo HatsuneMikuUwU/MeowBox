@@ -99,6 +99,11 @@ import com.google.zxing.MultiFormatWriter
 import io.nekohasekai.sagernet.ui.components.dialogs.AppDialog
 import io.nekohasekai.sagernet.ui.components.dialogs.DialogCancelButton
 import io.nekohasekai.sagernet.ui.components.dialogs.DialogConfirmButton
+import io.nekohasekai.sagernet.ui.theme.LocalArrowBadgeShape
+import io.nekohasekai.sagernet.ui.theme.LocalArrowIconStyle
+import io.nekohasekai.sagernet.ui.theme.LocalIconBadgeShape
+import io.nekohasekai.sagernet.ui.theme.toComposeShape
+import io.nekohasekai.sagernet.ui.theme.toImageVector
 import java.nio.charset.StandardCharsets
 import kotlinx.coroutines.flow.Flow
 
@@ -498,19 +503,73 @@ fun ExpressiveIconBadge(
     contentColor: Color = MaterialTheme.colorScheme.onPrimary,
     modifier: Modifier = Modifier,
 ) {
-    Box(
-        modifier = modifier
-            .size(40.dp)
-            .clip(MaterialShapes.Clover4Leaf.toShape())
-            .background(containerColor),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = contentDescription,
-            tint = contentColor,
-            modifier = Modifier.size(20.dp),
-        )
+    val shape = LocalIconBadgeShape.current.toComposeShape()
+    if (shape != null) {
+        Box(
+            modifier = modifier
+                .size(40.dp)
+                .clip(shape)
+                .background(containerColor),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = contentDescription,
+                tint = contentColor,
+                modifier = Modifier.size(20.dp),
+            )
+        }
+    } else {
+        Box(
+            modifier = modifier.size(40.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = contentDescription,
+                tint = containerColor,
+                modifier = Modifier.size(24.dp),
+            )
+        }
+    }
+}
+
+@Composable
+fun ExpressiveArrowBadge(
+    modifier: Modifier = Modifier,
+    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHighest,
+    contentColor: Color = MaterialTheme.colorScheme.onSurface,
+    plainContentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+) {
+    val arrowVector = LocalArrowIconStyle.current.toImageVector() ?: return
+    val shape = LocalArrowBadgeShape.current.toComposeShape()
+    if (shape != null) {
+        Box(
+            modifier = modifier
+                .size(24.dp)
+                .clip(shape)
+                .background(containerColor),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = arrowVector,
+                contentDescription = null,
+                tint = contentColor,
+                modifier = Modifier.size(16.dp),
+            )
+        }
+    } else {
+        Box(
+            modifier = modifier.size(24.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = arrowVector,
+                contentDescription = null,
+                tint = plainContentColor,
+                modifier = Modifier.size(18.dp),
+            )
+        }
     }
 }
 

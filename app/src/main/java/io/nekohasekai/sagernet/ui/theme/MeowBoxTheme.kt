@@ -280,7 +280,12 @@ fun MeowBoxTheme(
                 }
             }
         }
-        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
+        CompositionLocalProvider(
+            LocalContentColor provides MaterialTheme.colorScheme.onBackground,
+            LocalIconBadgeShape provides active.iconShape,
+            LocalArrowBadgeShape provides active.arrowShape,
+            LocalArrowIconStyle provides active.arrowIconStyle,
+        ) {
             content()
         }
     }
