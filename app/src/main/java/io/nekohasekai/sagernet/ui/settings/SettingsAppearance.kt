@@ -109,6 +109,16 @@ import androidx.compose.material.icons.filled.Title
 import io.nekohasekai.sagernet.ui.theme.AppFontFamily
 import io.nekohasekai.sagernet.ui.theme.CustomFontStorage
 import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
+import io.nekohasekai.sagernet.Key
+import io.nekohasekai.sagernet.database.DataStore
+import io.nekohasekai.sagernet.ui.components.preferences.rememberComposePreferenceStore
+import androidx.compose.material.icons.filled.Language
+import androidx.compose.ui.res.stringArrayResource
+import io.nekohasekai.sagernet.utils.AppLocale
+import androidx.compose.material.icons.filled.BarChart
 
 @Composable
 internal fun UiScaleGroup() {
@@ -220,6 +230,7 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
     var showContrastDialog by rememberSaveable { mutableStateOf(false) }
     var showRoleSheet by rememberSaveable { mutableStateOf(false) }
     var showColorAnimDialog by rememberSaveable { mutableStateOf(false) }
+    var showLanguageDialog by rememberSaveable { mutableStateOf(false) }
     var showFontFamilyDialog by rememberSaveable { mutableStateOf(false) }
     var showIconStyleDialog by rememberSaveable { mutableStateOf(false) }
     var showIconShapeSheet by rememberSaveable { mutableStateOf(false) }
@@ -237,9 +248,25 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
                     Toast.makeText(ctx, R.string.ui_custom_font_invalid, Toast.LENGTH_SHORT).show()
                 }
         }
+    val prefStore = rememberComposePreferenceStore(DataStore.configurationStore)
+    val languageEntries = stringArrayResource(R.array.language_entries)
+    val languageValues = stringArrayResource(R.array.language_values)
+    val currentLanguage = prefStore.getString(Key.APP_LANGUAGE, "")
+    val currentLanguageLabel =
+        languageValues.indexOf(currentLanguage)
+            .takeIf { it in languageEntries.indices }
+            ?.let { languageEntries[it] }
+            ?: languageEntries.firstOrNull().orEmpty()
+    val alwaysShowAddress = prefStore.getBoolean(Key.ALWAYS_SHOW_ADDRESS, false)
+    val blurredAddress = prefStore.getBoolean(Key.BLURRED_ADDRESS, false)
+    val showGroupInNotification = prefStore.getBoolean(Key.SHOW_GROUP_IN_NOTIFICATION, false)
+    val speedInterval = prefStore.getString(Key.SPEED_INTERVAL, "1000")
+    val profileTrafficStats = prefStore.getBoolean(Key.PROFILE_TRAFFIC_STATISTICS, true)
     val animExtra = if (settings.animateColorChange) 1 else 0
     val fontExtra = if (settings.fontFamily == AppFontFamily.CUSTOM) 1 else 0
-    val itemCount = 20 + animExtra + fontExtra
+    val addrExtra = if (alwaysShowAddress) 1 else 0
+    val trafficExtra = if (speedInterval != "0") 1 else 0
+    val itemCount = 23 + animExtra + fontExtra + addrExtra + trafficExtra
     val barEffectEnabled = settings.blur && BlurSupported
     val arrowShapeEnabled = settings.arrowIconStyle != ArrowIconStyle.NONE
 
@@ -556,10 +583,61 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
             onChange = Appearance::setProfileDualColumn,
         )
         SwitchItem(
+            icon = Icons.Filled.Visibility,
+            title = stringResource(R.string.always_show_address),
+            subtitle = stringResource(R.string.always_show_address_summary),
+            shape = itemShape(19 + animExtra + fontExtra, itemCount),
+            checked = alwaysShowAddress,
+            enabled = true,
+            onChange = { prefStore.putBoolean(Key.ALWAYS_SHOW_ADDRESS, it) },
+        )
+        if (alwaysShowAddress) {
+            SwitchItem(
+                icon = Icons.Filled.VisibilityOff,
+                title = stringResource(R.string.blurred_address),
+                subtitle = stringResource(R.string.blurred_address_summary),
+                shape = itemShape(20 + animExtra + fontExtra, itemCount),
+                checked = blurredAddress,
+                enabled = true,
+                onChange = { prefStore.putBoolean(Key.BLURRED_ADDRESS, it) },
+            )
+        }
+        if (speedInterval != "0") {
+            SwitchItem(
+                icon = Icons.Filled.BarChart,
+                title = stringResource(R.string.profile_traffic_statistics),
+                subtitle = stringResource(R.string.profile_traffic_statistics_summary),
+                shape = itemShape(20 + animExtra + fontExtra + addrExtra, itemCount),
+                checked = profileTrafficStats,
+                enabled = true,
+                onChange = { prefStore.putBoolean(Key.PROFILE_TRAFFIC_STATISTICS, it) },
+            )
+        }
+        SwitchItem(
+            icon = Icons.Filled.Notifications,
+            title = stringResource(R.string.show_group_in_notification),
+            subtitle = stringResource(R.string.show_group_in_notification_summary),
+            shape = itemShape(20 + animExtra + fontExtra + addrExtra + trafficExtra, itemCount),
+            checked = showGroupInNotification,
+            enabled = true,
+            onChange = { prefStore.putBoolean(Key.SHOW_GROUP_IN_NOTIFICATION, it) },
+        )
+        PrefItem(
+            icon = Icons.Filled.Language,
+            title = stringResource(R.string.language),
+            subtitle = currentLanguageLabel,
+            shape = itemShape(21 + animExtra + fontExtra + addrExtra + trafficExtra, itemCount),
+            container = itemContainer(),
+            content = cs.onSurface,
+            onClick = { showLanguageDialog = true },
+            badge = cs.primary,
+            badgeTint = cs.onPrimary,
+        )
+        SwitchItem(
             icon = Icons.Filled.TouchApp,
             title = stringResource(R.string.ui_haptics),
             subtitle = stringResource(R.string.ui_haptics_desc),
-            shape = itemShape(19 + animExtra + fontExtra, itemCount),
+            shape = itemShape(22 + animExtra + fontExtra + addrExtra + trafficExtra, itemCount),
             checked = settings.hapticsEnabled,
             enabled = true,
             onChange = Appearance::setHapticsEnabled,
@@ -650,6 +728,26 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
             label = { ctx.getString(it.labelRes) },
             onSelect = Appearance::setSchemePlatform,
             onDismiss = { showPlatformDialog = false },
+        )
+    }
+
+    if (showLanguageDialog) {
+        OptionDialog(
+            icon = Icons.Filled.Language,
+            title = stringResource(R.string.language),
+            options = languageValues.toList(),
+            selected = currentLanguage,
+            label = { value ->
+                languageValues.indexOf(value)
+                    .takeIf { it in languageEntries.indices }
+                    ?.let { languageEntries[it] }
+                    ?: value
+            },
+            onSelect = { value ->
+                prefStore.putString(Key.APP_LANGUAGE, value)
+                AppLocale.apply(value)
+            },
+            onDismiss = { showLanguageDialog = false },
         )
     }
 

@@ -22,7 +22,6 @@ import androidx.compose.material.icons.rounded.AccountTree
 import androidx.compose.material.icons.rounded.AltRoute
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Badge
-import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.Bolt
@@ -46,14 +45,12 @@ import androidx.compose.material.icons.rounded.Http
 import androidx.compose.material.icons.rounded.Hub
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Lan
-import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LockOpen
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.NetworkCheck
-import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Numbers
 import androidx.compose.material.icons.rounded.Policy
 import androidx.compose.material.icons.rounded.PowerSettingsNew
@@ -81,7 +78,6 @@ import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Update
 import androidx.compose.material.icons.rounded.Upload
 import androidx.compose.material.icons.rounded.VerifiedUser
-import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material.icons.rounded.WifiTethering
@@ -136,7 +132,6 @@ import io.nekohasekai.sagernet.ui.components.preferences.StoreListPref
 import io.nekohasekai.sagernet.ui.components.preferences.StoreSwitchPref
 import io.nekohasekai.sagernet.ui.components.preferences.rememberComposePreferenceStore
 import io.nekohasekai.sagernet.ui.profile.ConfigEditActivity
-import io.nekohasekai.sagernet.utils.AppLocale
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -189,7 +184,6 @@ fun SettingsScreen(
     var showClearCacheConfirm by remember { mutableStateOf(false) }
 
     val enableHevTun = store.getBoolean(Key.ENABLE_HEV_TUN, false)
-    val speedInterval = store.getString(Key.SPEED_INTERVAL, "1000")
     val rulesProvider = store.getString(Key.RULES_PROVIDER, "0").toIntOrNull() ?: 0
     val appendHttpProxy = store.getBoolean(Key.APPEND_HTTP_PROXY, false)
 
@@ -232,9 +226,8 @@ fun SettingsScreen(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(top = topInset + 6.dp, bottom = bottomInset + 8.dp),
             ) {
-                // General Settings (App, Display, Privacy & Logs)
+                // General Settings (App, Privacy & Updates)
                 item {
-                    val alwaysShowAddr = store.getBoolean(Key.ALWAYS_SHOW_ADDRESS, false)
                     PrefCategory(titleRes = R.string.general_settings) {
                         StoreSwitchPref(
                             store = store,
@@ -246,16 +239,6 @@ fun SettingsScreen(
                         )
                         StoreListPref(
                             store = store,
-                            key = Key.APP_LANGUAGE,
-                            titleRes = R.string.language,
-                            entriesRes = R.array.language_entries,
-                            entryValuesRes = R.array.language_values,
-                            defaultValue = "",
-                            icon = Icons.Rounded.Language,
-                            onChanged = { AppLocale.apply(it) },
-                        )
-                        StoreListPref(
-                            store = store,
                             key = Key.SPEED_INTERVAL,
                             titleRes = R.string.speed_interval,
                             entriesRes = R.array.notification_entry,
@@ -264,16 +247,6 @@ fun SettingsScreen(
                             icon = Icons.Rounded.Speed,
                             onChanged = { notifyNeedReload() },
                         )
-                        if (speedInterval != "0") {
-                            StoreSwitchPref(
-                                store = store,
-                                key = Key.PROFILE_TRAFFIC_STATISTICS,
-                                icon = Icons.Rounded.BarChart,
-                                titleRes = R.string.profile_traffic_statistics,
-                                summaryRes = R.string.profile_traffic_statistics_summary,
-                                defaultValue = true,
-                            )
-                        }
                         StoreSwitchPref(
                             store = store,
                             key = Key.SHOW_DIRECT_SPEED,
@@ -286,29 +259,6 @@ fun SettingsScreen(
                                 true
                             },
                         )
-                        StoreSwitchPref(
-                            store = store,
-                            key = Key.SHOW_GROUP_IN_NOTIFICATION,
-                            icon = Icons.Rounded.Notifications,
-                            titleRes = R.string.show_group_in_notification,
-                            summaryRes = R.string.show_group_in_notification_summary,
-                        )
-                        StoreSwitchPref(
-                            store = store,
-                            key = Key.ALWAYS_SHOW_ADDRESS,
-                            icon = Icons.Rounded.Visibility,
-                            titleRes = R.string.always_show_address,
-                            summaryRes = R.string.always_show_address_summary,
-                        )
-                        if (alwaysShowAddr) {
-                            StoreSwitchPref(
-                                store = store,
-                                key = Key.BLURRED_ADDRESS,
-                                icon = Icons.Rounded.VisibilityOff,
-                                titleRes = R.string.blurred_address,
-                                summaryRes = R.string.blurred_address_summary,
-                            )
-                        }
                         StoreSwitchPref(
                             store = store,
                             key = Key.PRIVACY_MODE,
