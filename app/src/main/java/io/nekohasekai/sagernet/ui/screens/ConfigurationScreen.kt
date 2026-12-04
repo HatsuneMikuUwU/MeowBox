@@ -1200,38 +1200,180 @@ private fun ProfileExpressiveCard(
         onClick = onSelect,
         modifier = modifier.animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec()),
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(
-                    horizontal = if (compact) 12.dp else 16.dp,
-                    vertical = if (compact) 12.dp else 14.dp,
-                ),
-            verticalAlignment = if (compact) Alignment.Top else Alignment.CenterVertically,
-        ) {
-            val rawBean = runCatching { entity.requireBean() }.getOrNull()
-            val showAddress = DataStore.alwaysShowAddress
-            val blurAddr = DataStore.blurredAddress
-            val isInsecureProfile = if (!DataStore.securityAdvisory || rawBean == null) false else isBeanInsecure(rawBean)
-            val displayTitle = if (rawBean?.name.isNullOrBlank() && blurAddr) {
-                blurProxyAddress(profileAddress)
-            } else {
-                profileName
-            }
-            val displayAddr = if (!showAddress) {
-                null
-            } else {
-                if (blurAddr) blurProxyAddress(profileAddress) else profileAddress
-            }
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = displayTitle,
-                    style = if (compact) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium,
-                    fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
-                    color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+        val rawBean = runCatching { entity.requireBean() }.getOrNull()
+        val showAddress = DataStore.alwaysShowAddress
+        val blurAddr = DataStore.blurredAddress
+        val isInsecureProfile = if (!DataStore.securityAdvisory || rawBean == null) false else isBeanInsecure(rawBean)
+        val displayTitle = if (rawBean?.name.isNullOrBlank() && blurAddr) {
+            blurProxyAddress(profileAddress)
+        } else {
+            profileName
+        }
+        val displayAddr = if (!showAddress) {
+            null
+        } else {
+            if (blurAddr) blurProxyAddress(profileAddress) else profileAddress
+        }
+
+        val badgesContent: @Composable () -> Unit = {
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                ExpressivePillBadge(
+                    text = entity.displayType(),
+                    containerColor = if (selected) {
+                        MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
+                    } else {
+                        MaterialTheme.colorScheme.surfaceContainerHighest
+                    },
+                    contentColor = if (selected) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
                 )
+
+                if (entity.status == 1 && entity.ping > 0) {
+                    val pingColor = when {
+                        entity.ping < 200 -> Color(0xFF2E7D32)
+                        entity.ping < 500 -> Color(0xFFEF6C00)
+                        else -> MaterialTheme.colorScheme.error
+                    }
+                    Surface(
+                        shape = CircleShape,
+                        color = pingColor.copy(alpha = 0.14f),
+                    ) {
+                        RollingNumberText(
+                            text = "${entity.ping} ms",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = pingColor,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                        )
+                    }
+                } else if (entity.status == 2 || entity.status == 3) {
+                    ExpressivePillBadge(
+                        text = entity.error?.take(16) ?: "Error",
+                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                    )
+                }
+
+                if (isInsecureProfile) {
+                    ExpressivePillBadge(
+                        text = stringResource(R.string.insecure),
+                        containerColor = Color(0xFFEF6C00).copy(alpha = 0.16f),
+                        contentColor = Color(0xFFEF6C00),
+                    )
+                }
+
+                if (DataStore.profileTrafficStatistics && (entity.tx > 0 || entity.rx > 0)) {
+                    val txStr = Formatter.formatShortFileSize(context, entity.tx)
+                    val rxStr = Formatter.formatShortFileSize(context, entity.rx)
+                    ExpressivePillBadge(
+                        text = "↑$txStr ↓$rxStr",
+                        containerColor = if (selected) {
+                            MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
+                        } else {
+                            MaterialTheme.colorScheme.surfaceContainerHighest
+                        },
+                        contentColor = if (selected) {
+                            MaterialTheme.colorScheme.onPrimaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                    )
+                }
+            }
+        }
+
+        val optionsMenuButton: @Composable () -> Unit = {
+            Box {
+                IconButton(
+                    onClick = hapticClick { menuExpanded = true },
+                    modifier = if (compact) Modifier.size(28.dp) else Modifier,
+                    shapes = IconButtonDefaults.shapes(),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.MoreVert,
+                        contentDescription = "Options",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                FloatingGlassMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
+                    if (compact) {
+                        FloatingGlassMenuItem(
+                            text = { Text(stringResource(R.string.edit)) },
+                            leadingIcon = { Icon(Icons.Rounded.Edit, null) },
+                            onClick = hapticClick {
+                                menuExpanded = false
+                                onEdit()
+                            },
+                        )
+                    }
+                    FloatingGlassMenuItem(
+                        text = { Text(stringResource(R.string.share_qr_nfc)) },
+                        leadingIcon = { Icon(Icons.Rounded.QrCode2, null) },
+                        onClick = hapticClick {
+                            menuExpanded = false
+                            onShareQr()
+                        },
+                    )
+                    FloatingGlassMenuItem(
+                        text = { Text(stringResource(R.string.action_export_clipboard)) },
+                        leadingIcon = { Icon(Icons.Rounded.ContentCopy, null) },
+                        onClick = hapticClick {
+                            menuExpanded = false
+                            onCopyLink()
+                        },
+                    )
+                    FloatingGlassMenuItem(
+                        text = { Text(stringResource(R.string.duplicate)) },
+                        leadingIcon = { Icon(Icons.Rounded.FileCopy, null) },
+                        onClick = hapticClick {
+                            menuExpanded = false
+                            onDuplicate()
+                        },
+                    )
+                    FloatingGlassMenuItem(
+                        text = { Text(stringResource(R.string.delete)) },
+                        leadingIcon = { Icon(Icons.Rounded.Delete, null) },
+                        isDestructive = true,
+                        onClick = hapticClick {
+                            menuExpanded = false
+                            onDelete()
+                        },
+                    )
+                }
+            }
+        }
+
+        if (compact) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 12.dp),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = displayTitle,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
+                        color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (!selectMode) {
+                        Spacer(modifier = Modifier.width(4.dp))
+                        optionsMenuButton()
+                    }
+                }
                 if (!displayAddr.isNullOrBlank()) {
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
@@ -1240,83 +1382,42 @@ private fun ProfileExpressiveCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.fillMaxWidth(),
                     )
                 }
-                Spacer(modifier = Modifier.height(6.dp))
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    ExpressivePillBadge(
-                        text = entity.displayType(),
-                        containerColor = if (selected) {
-                            MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
-                        } else {
-                            MaterialTheme.colorScheme.surfaceContainerHighest
-                        },
-                        contentColor = if (selected) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                    )
-
-                    if (entity.status == 1 && entity.ping > 0) {
-                        val pingColor = when {
-                            entity.ping < 200 -> Color(0xFF2E7D32)
-                            entity.ping < 500 -> Color(0xFFEF6C00)
-                            else -> MaterialTheme.colorScheme.error
-                        }
-                        Surface(
-                            shape = CircleShape,
-                            color = pingColor.copy(alpha = 0.14f),
-                        ) {
-                            RollingNumberText(
-                                text = "${entity.ping} ms",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                color = pingColor,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                            )
-                        }
-                    } else if (entity.status == 2 || entity.status == 3) {
-                        ExpressivePillBadge(
-                            text = entity.error?.take(16) ?: "Error",
-                            containerColor = MaterialTheme.colorScheme.errorContainer,
-                            contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                        )
-                    }
-
-                    if (isInsecureProfile) {
-                        ExpressivePillBadge(
-                            text = stringResource(R.string.insecure),
-                            containerColor = Color(0xFFEF6C00).copy(alpha = 0.16f),
-                            contentColor = Color(0xFFEF6C00),
-                        )
-                    }
-
-                    if (DataStore.profileTrafficStatistics && (entity.tx > 0 || entity.rx > 0)) {
-                        val txStr = Formatter.formatShortFileSize(context, entity.tx)
-                        val rxStr = Formatter.formatShortFileSize(context, entity.rx)
-                        ExpressivePillBadge(
-                            text = "↑$txStr ↓$rxStr",
-                            containerColor = if (selected) {
-                                MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
-                            } else {
-                                MaterialTheme.colorScheme.surfaceContainerHighest
-                            },
-                            contentColor = if (selected) {
-                                MaterialTheme.colorScheme.onPrimaryContainer
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            },
-                        )
-                    }
-                }
+                Spacer(modifier = Modifier.height(8.dp))
+                badgesContent()
             }
-
-            if (!selectMode) {
-                if (!compact) {
+        } else {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = displayTitle,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
+                        color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    if (!displayAddr.isNullOrBlank()) {
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = displayAddr,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(6.dp))
+                    badgesContent()
+                }
+                if (!selectMode) {
                     IconButton(onClick = hapticClick(block = onEdit), shapes = IconButtonDefaults.shapes()) {
                         Icon(
                             imageVector = Icons.Rounded.Edit,
@@ -1324,64 +1425,7 @@ private fun ProfileExpressiveCard(
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                }
-                Box {
-                    IconButton(
-                        onClick = hapticClick { menuExpanded = true },
-                        modifier = if (compact) Modifier.size(32.dp) else Modifier,
-                        shapes = IconButtonDefaults.shapes(),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.MoreVert,
-                            contentDescription = "Options",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    FloatingGlassMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
-                        if (compact) {
-                            FloatingGlassMenuItem(
-                                text = { Text(stringResource(R.string.edit)) },
-                                leadingIcon = { Icon(Icons.Rounded.Edit, null) },
-                                onClick = hapticClick {
-                                    menuExpanded = false
-                                    onEdit()
-                                },
-                            )
-                        }
-                        FloatingGlassMenuItem(
-                            text = { Text(stringResource(R.string.share_qr_nfc)) },
-                            leadingIcon = { Icon(Icons.Rounded.QrCode2, null) },
-                            onClick = hapticClick {
-                                menuExpanded = false
-                                onShareQr()
-                            },
-                        )
-                        FloatingGlassMenuItem(
-                            text = { Text(stringResource(R.string.action_export_clipboard)) },
-                            leadingIcon = { Icon(Icons.Rounded.ContentCopy, null) },
-                            onClick = hapticClick {
-                                menuExpanded = false
-                                onCopyLink()
-                            },
-                        )
-                        FloatingGlassMenuItem(
-                            text = { Text(stringResource(R.string.duplicate)) },
-                            leadingIcon = { Icon(Icons.Rounded.FileCopy, null) },
-                            onClick = hapticClick {
-                                menuExpanded = false
-                                onDuplicate()
-                            },
-                        )
-                        FloatingGlassMenuItem(
-                            text = { Text(stringResource(R.string.delete)) },
-                            leadingIcon = { Icon(Icons.Rounded.Delete, null) },
-                            isDestructive = true,
-                            onClick = hapticClick {
-                                menuExpanded = false
-                                onDelete()
-                            },
-                        )
-                    }
+                    optionsMenuButton()
                 }
             }
         }
