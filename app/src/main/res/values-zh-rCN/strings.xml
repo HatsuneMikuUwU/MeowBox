@@ -1678,4 +1678,8 @@
     <string name="ui_custom_font_invalid">无效或不支持的字体文件</string>
     <string name="ui_profile_dual_column">双列配置列表</string>
     <string name="ui_profile_dual_column_desc">以双列网格布局显示代理配置</string>
+    <string name="ui_group_colors">颜色与主题</string>
+    <string name="ui_group_icons_font">图标与字体</string>
+    <string name="ui_group_layout">布局与显示</string>
+    <string name="ui_group_general">语言与反馈</string>
 </resources>

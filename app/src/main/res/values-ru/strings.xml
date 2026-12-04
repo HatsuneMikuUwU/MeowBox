@@ -1629,4 +1629,8 @@
     <string name="ui_custom_font_invalid">Некорректный или неподдерживаемый файл шрифта</string>
     <string name="ui_profile_dual_column">Профили в 2 колонки</string>
     <string name="ui_profile_dual_column_desc">Отображать список прокси-профилей сеткой в 2 колонки</string>
+    <string name="ui_group_colors">Цвета и тема</string>
+    <string name="ui_group_icons_font">Значки и шрифт</string>
+    <string name="ui_group_layout">Макет и отображение</string>
+    <string name="ui_group_general">Язык и отклик</string>
 </resources>

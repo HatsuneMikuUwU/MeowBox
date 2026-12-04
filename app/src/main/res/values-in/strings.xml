@@ -1620,4 +1620,8 @@
     <string name="ui_custom_font_invalid">File font tidak valid atau tidak didukung</string>
     <string name="ui_profile_dual_column">Profil 2 kolom</string>
     <string name="ui_profile_dual_column_desc">Tampilkan daftar profil proxy dalam tata letak 2 kolom</string>
+    <string name="ui_group_colors">Warna &amp; tema</string>
+    <string name="ui_group_icons_font">Ikon &amp; huruf</string>
+    <string name="ui_group_layout">Tata letak &amp; tampilan</string>
+    <string name="ui_group_general">Bahasa &amp; umpan balik</string>
 </resources>

@@ -7,6 +7,8 @@
 package io.nekohasekai.sagernet.ui.settings
 
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -16,40 +18,47 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Animation
 import androidx.compose.material.icons.filled.AspectRatio
+import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.BlurOn
 import androidx.compose.material.icons.filled.BrightnessMedium
 import androidx.compose.material.icons.filled.Brush
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.CallToAction
 import androidx.compose.material.icons.filled.Category
-import androidx.compose.material.icons.filled.Interests
 import androidx.compose.material.icons.filled.Celebration
 import androidx.compose.material.icons.filled.Colorize
 import androidx.compose.material.icons.filled.Contrast
 import androidx.compose.material.icons.filled.DarkMode
-import androidx.compose.material.icons.filled.DesignServices
+import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.Devices
+import androidx.compose.material.icons.filled.FileOpen
 import androidx.compose.material.icons.filled.FormatColorFill
 import androidx.compose.material.icons.filled.FormatSize
+import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.filled.Interests
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.LightMode
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.SettingsSuggest
 import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material.icons.filled.Style
 import androidx.compose.material.icons.filled.Tab
 import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.filled.Title
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.ZoomIn
-import androidx.compose.material.icons.rounded.RadioButtonChecked
 import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.RadioButtonChecked
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import io.nekohasekai.sagernet.ui.theme.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
@@ -67,27 +76,33 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.nekohasekai.sagernet.Key
 import io.nekohasekai.sagernet.R
+import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.ui.background.BackgroundType
 import io.nekohasekai.sagernet.ui.background.SeasonalEvent
 import io.nekohasekai.sagernet.ui.background.presets.RandomInterval
 import io.nekohasekai.sagernet.ui.components.dialogs.AppDialog
 import io.nekohasekai.sagernet.ui.components.dialogs.DialogCancelButton
 import io.nekohasekai.sagernet.ui.components.dialogs.DialogConfirmButton
+import io.nekohasekai.sagernet.ui.components.preferences.rememberComposePreferenceStore
 import io.nekohasekai.sagernet.ui.components.rememberStableHapticAction
+import io.nekohasekai.sagernet.ui.theme.AppFontFamily
 import io.nekohasekai.sagernet.ui.theme.Appearance
 import io.nekohasekai.sagernet.ui.theme.ArrowIconStyle
-import io.nekohasekai.sagernet.ui.theme.IconStyle
-import io.nekohasekai.sagernet.ui.theme.toImageVector
 import io.nekohasekai.sagernet.ui.theme.BarEffect
+import io.nekohasekai.sagernet.ui.theme.CustomFontStorage
 import io.nekohasekai.sagernet.ui.theme.DynamicColorSupported
 import io.nekohasekai.sagernet.ui.theme.FONT_SCALE_MAX
 import io.nekohasekai.sagernet.ui.theme.FONT_SCALE_MIN
 import io.nekohasekai.sagernet.ui.theme.FONT_SCALE_STEP
+import io.nekohasekai.sagernet.ui.theme.Icon
+import io.nekohasekai.sagernet.ui.theme.IconStyle
 import io.nekohasekai.sagernet.ui.theme.NavigationBarStyle
 import io.nekohasekai.sagernet.ui.theme.PaletteStyle
 import io.nekohasekai.sagernet.ui.theme.SchemePlatform
@@ -101,119 +116,12 @@ import io.nekohasekai.sagernet.ui.theme.contrastLabel
 import io.nekohasekai.sagernet.ui.theme.effectiveSpec
 import io.nekohasekai.sagernet.ui.theme.seedColor
 import io.nekohasekai.sagernet.ui.theme.toHexString
+import io.nekohasekai.sagernet.ui.theme.toImageVector
 import io.nekohasekai.sagernet.ui.theme.toUiScalePercent
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.material.icons.filled.FileOpen
-import androidx.compose.material.icons.filled.Title
-import io.nekohasekai.sagernet.ui.theme.AppFontFamily
-import io.nekohasekai.sagernet.ui.theme.CustomFontStorage
-import androidx.compose.material.icons.filled.GridView
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
-import io.nekohasekai.sagernet.Key
-import io.nekohasekai.sagernet.database.DataStore
-import io.nekohasekai.sagernet.ui.components.preferences.rememberComposePreferenceStore
-import androidx.compose.material.icons.filled.Language
-import androidx.compose.ui.res.stringArrayResource
 import io.nekohasekai.sagernet.utils.AppLocale
-import androidx.compose.material.icons.filled.BarChart
 
 @Composable
-internal fun UiScaleGroup() {
-    val cs = MaterialTheme.colorScheme
-    val settings by Appearance.settings.collectAsStateWithLifecycle()
-    var showDensityDialog by rememberSaveable { mutableStateOf(false) }
-    var showFontDialog by rememberSaveable { mutableStateOf(false) }
-
-    SettingGroup(
-        icon = Icons.Filled.ZoomIn,
-        title = stringResource(R.string.ui_scale_group),
-        initiallyExpanded = false,
-    ) {
-        SwitchItem(
-            icon = Icons.Filled.AspectRatio,
-            title = stringResource(R.string.ui_auto_scale),
-            subtitle = stringResource(R.string.ui_auto_scale_desc),
-            shape = itemShape(0, 3),
-            checked = settings.autoScaleUi,
-            enabled = true,
-            onChange = Appearance::setAutoScaleUi,
-        )
-        PrefItem(
-            icon = Icons.Filled.ZoomIn,
-            title = stringResource(R.string.ui_display_scale),
-            subtitle =
-                if (settings.autoScaleUi) {
-                    stringResource(R.string.ui_scale_disabled_auto)
-                } else {
-                    stringResource(R.string.ui_display_scale_desc, settings.uiScale.toUiScalePercent())
-                },
-            shape = itemShape(1, 3),
-            container = itemContainer(),
-            content = cs.onSurface,
-            enabled = !settings.autoScaleUi,
-            badge = cs.primary,
-            badgeTint = cs.onPrimary,
-            onClick = { showDensityDialog = true },
-        )
-        PrefItem(
-            icon = Icons.Filled.FormatSize,
-            title = stringResource(R.string.ui_font_size),
-            subtitle =
-                if (settings.autoScaleUi) {
-                    stringResource(R.string.ui_scale_disabled_auto)
-                } else {
-                    stringResource(R.string.ui_font_size_desc, settings.fontScale.toUiScalePercent())
-                },
-            shape = itemShape(2, 3),
-            container = itemContainer(),
-            content = cs.onSurface,
-            enabled = !settings.autoScaleUi,
-            badge = cs.primary,
-            badgeTint = cs.onPrimary,
-            onClick = { showFontDialog = true },
-        )
-    }
-
-    if (showDensityDialog) {
-        LiveScaleDialog(
-            icon = Icons.Filled.ZoomIn,
-            title = stringResource(R.string.ui_display_scale),
-            description =
-                stringResource(R.string.ui_display_scale_dialog_desc),
-            currentScale = settings.uiScale,
-            min = UI_SCALE_MIN,
-            max = UI_SCALE_MAX,
-            step = UI_SCALE_STEP,
-            coerce = { it.coerceToUiScale() },
-            onApply = Appearance::setUiScale,
-            live = false,
-            onDismiss = { showDensityDialog = false },
-        )
-    }
-
-    if (showFontDialog) {
-        LiveScaleDialog(
-            icon = Icons.Filled.FormatSize,
-            title = stringResource(R.string.ui_font_size),
-            description =
-                stringResource(R.string.ui_font_size_dialog_desc),
-            currentScale = settings.fontScale,
-            min = FONT_SCALE_MIN,
-            max = FONT_SCALE_MAX,
-            step = FONT_SCALE_STEP,
-            coerce = { it.coerceToFontScale() },
-            onApply = Appearance::setFontScale,
-            live = false,
-            onDismiss = { showFontDialog = false },
-        )
-    }
-}
-
-@Composable
-internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
+internal fun ColorsGroup(initiallyExpanded: Boolean = false) {
     val ctx = LocalContext.current
     val cs = MaterialTheme.colorScheme
     val settings by Appearance.settings.collectAsStateWithLifecycle()
@@ -224,55 +132,16 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
     var showStyleDialog by rememberSaveable { mutableStateOf(false) }
     var showSpecDialog by rememberSaveable { mutableStateOf(false) }
     var showPlatformDialog by rememberSaveable { mutableStateOf(false) }
-    var showBarEffectDialog by rememberSaveable { mutableStateOf(false) }
-    var showNavBarStyleDialog by rememberSaveable { mutableStateOf(false) }
     var showCustomColorSheet by rememberSaveable { mutableStateOf(false) }
     var showContrastDialog by rememberSaveable { mutableStateOf(false) }
     var showRoleSheet by rememberSaveable { mutableStateOf(false) }
     var showColorAnimDialog by rememberSaveable { mutableStateOf(false) }
-    var showLanguageDialog by rememberSaveable { mutableStateOf(false) }
-    var showFontFamilyDialog by rememberSaveable { mutableStateOf(false) }
-    var showIconStyleDialog by rememberSaveable { mutableStateOf(false) }
-    var showIconShapeSheet by rememberSaveable { mutableStateOf(false) }
-    var showArrowIconSheet by rememberSaveable { mutableStateOf(false) }
-    var showArrowShapeSheet by rememberSaveable { mutableStateOf(false) }
-    val fontPickerLauncher =
-        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-            if (uri == null) return@rememberLauncherForActivityResult
-            CustomFontStorage.importFromUri(ctx, uri)
-                .onSuccess { fontName ->
-                    Appearance.setCustomFontImported(fontName)
-                    Toast.makeText(ctx, ctx.getString(R.string.ui_custom_font_imported, fontName), Toast.LENGTH_SHORT).show()
-                }
-                .onFailure {
-                    Toast.makeText(ctx, R.string.ui_custom_font_invalid, Toast.LENGTH_SHORT).show()
-                }
-        }
-    val prefStore = rememberComposePreferenceStore(DataStore.configurationStore)
-    val languageEntries = stringArrayResource(R.array.language_entries)
-    val languageValues = stringArrayResource(R.array.language_values)
-    val currentLanguage = prefStore.getString(Key.APP_LANGUAGE, "")
-    val currentLanguageLabel =
-        languageValues.indexOf(currentLanguage)
-            .takeIf { it in languageEntries.indices }
-            ?.let { languageEntries[it] }
-            ?: languageEntries.firstOrNull().orEmpty()
-    val alwaysShowAddress = prefStore.getBoolean(Key.ALWAYS_SHOW_ADDRESS, false)
-    val blurredAddress = prefStore.getBoolean(Key.BLURRED_ADDRESS, false)
-    val showGroupInNotification = prefStore.getBoolean(Key.SHOW_GROUP_IN_NOTIFICATION, false)
-    val speedInterval = prefStore.getString(Key.SPEED_INTERVAL, "1000")
-    val profileTrafficStats = prefStore.getBoolean(Key.PROFILE_TRAFFIC_STATISTICS, true)
     val animExtra = if (settings.animateColorChange) 1 else 0
-    val fontExtra = if (settings.fontFamily == AppFontFamily.CUSTOM) 1 else 0
-    val addrExtra = if (alwaysShowAddress) 1 else 0
-    val trafficExtra = if (speedInterval != "0") 1 else 0
-    val itemCount = 23 + animExtra + fontExtra + addrExtra + trafficExtra
-    val barEffectEnabled = settings.blur && BlurSupported
-    val arrowShapeEnabled = settings.arrowIconStyle != ArrowIconStyle.NONE
+    val itemCount = 10 + animExtra
 
     SettingGroup(
-        icon = Icons.Filled.DesignServices,
-        title = stringResource(R.string.ui_customization),
+        icon = Icons.Filled.Palette,
+        title = stringResource(R.string.ui_group_colors),
         initiallyExpanded = initiallyExpanded,
     ) {
         PrefItem(
@@ -329,7 +198,12 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
                 if (settings.paletteStyle.forcesSpec2026) {
                     stringResource(R.string.ui_color_spec_cmf_auto)
                 } else if (runningSpec != settings.colorSpec) {
-                    stringResource(R.string.ui_color_spec_fallback, stringResource(settings.colorSpec.labelRes), stringResource(runningSpec.labelRes), stringResource(settings.paletteStyle.labelRes))
+                    stringResource(
+                        R.string.ui_color_spec_fallback,
+                        stringResource(settings.colorSpec.labelRes),
+                        stringResource(runningSpec.labelRes),
+                        stringResource(settings.paletteStyle.labelRes),
+                    )
                 } else {
                     stringResource(settings.colorSpec.labelRes)
                 },
@@ -427,51 +301,96 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
             enabled = true,
             onChange = Appearance::setAmoled,
         )
-        SwitchItem(
-            icon = Icons.Filled.BlurOn,
-            title = stringResource(R.string.ui_blur_effect),
-            subtitle =
-                if (BlurSupported) {
-                    stringResource(R.string.ui_blur_effect_desc)
-                } else {
-                    stringResource(R.string.ui_requires_android_13)
-                },
-            shape = itemShape(10 + animExtra, itemCount),
-            checked = settings.blur && BlurSupported,
-            enabled = BlurSupported,
-            onChange = Appearance::setBlur,
-        )
-        PrefItem(
-            icon = Icons.Filled.CallToAction,
-            title = stringResource(R.string.ui_nav_bar_style),
-            subtitle = stringResource(settings.navigationBarStyle.labelRes),
-            shape = itemShape(11 + animExtra, itemCount),
-            container = itemContainer(),
-            content = cs.onSurface,
-            onClick = { showNavBarStyleDialog = true },
-            badge = cs.primary,
-            badgeTint = cs.onPrimary,
-        )
-        PrefItem(
-            icon = Icons.Filled.Tab,
-            title = stringResource(R.string.ui_bar_effect),
-            subtitle =
-                if (barEffectEnabled) {
-                    stringResource(R.string.ui_bar_effect_desc, stringResource(settings.barEffect.labelRes))
-                } else {
-                    stringResource(R.string.ui_bar_effect_enable_blur)
-                },
-            shape = itemShape(12 + animExtra, itemCount),
-            container = itemContainer(),
-            content = cs.onSurface,
-            enabled = barEffectEnabled,
-            onDisabledClick = {
-                Toast.makeText(ctx, R.string.ui_bar_effect_enable_blur_toast, Toast.LENGTH_SHORT).show()
+    }
+
+    if (showCustomColorSheet) {
+        CustomColorSheet(onDismiss = { showCustomColorSheet = false })
+    }
+    if (showContrastDialog) {
+        ContrastDialog(onDismiss = { showContrastDialog = false })
+    }
+    if (showColorAnimDialog && settings.animateColorChange) {
+        ColorAnimationDialog(onDismiss = { showColorAnimDialog = false })
+    }
+    if (showRoleSheet) {
+        RoleOverrideSheet(onDismiss = { showRoleSheet = false })
+    }
+    if (showAccentSheet) {
+        AccentSheet(
+            selected = settings.accent,
+            onSelect = {
+                Appearance.setCustomSeed(0)
+                Appearance.setAccent(it)
             },
-            onClick = { showBarEffectDialog = true },
-            badge = cs.primary,
-            badgeTint = cs.onPrimary,
+            onDismiss = { showAccentSheet = false },
         )
+    }
+    if (showStyleDialog) {
+        OptionDialog(
+            icon = Icons.Filled.Style,
+            title = stringResource(R.string.ui_palette_style),
+            options = PaletteStyle.entries,
+            selected = settings.paletteStyle,
+            label = { ctx.getString(it.labelRes) },
+            onSelect = Appearance::setPaletteStyle,
+            onDismiss = { showStyleDialog = false },
+        )
+    }
+    if (showSpecDialog) {
+        OptionDialog(
+            icon = Icons.Filled.Tune,
+            title = stringResource(R.string.ui_color_spec),
+            options = offeredSpecs,
+            selected = if (settings.colorSpec in offeredSpecs) settings.colorSpec else runningSpec,
+            label = { ctx.getString(it.labelRes) },
+            onSelect = Appearance::setColorSpec,
+            onDismiss = { showSpecDialog = false },
+        )
+    }
+    if (showPlatformDialog) {
+        OptionDialog(
+            icon = Icons.Filled.Devices,
+            title = stringResource(R.string.ui_scheme_platform),
+            options = SchemePlatform.entries,
+            selected = settings.schemePlatform,
+            label = { ctx.getString(it.labelRes) },
+            onSelect = Appearance::setSchemePlatform,
+            onDismiss = { showPlatformDialog = false },
+        )
+    }
+}
+
+@Composable
+internal fun IconsAndFontGroup(initiallyExpanded: Boolean = false) {
+    val ctx = LocalContext.current
+    val cs = MaterialTheme.colorScheme
+    val settings by Appearance.settings.collectAsStateWithLifecycle()
+    var showFontFamilyDialog by rememberSaveable { mutableStateOf(false) }
+    var showIconStyleDialog by rememberSaveable { mutableStateOf(false) }
+    var showIconShapeSheet by rememberSaveable { mutableStateOf(false) }
+    var showArrowIconSheet by rememberSaveable { mutableStateOf(false) }
+    var showArrowShapeSheet by rememberSaveable { mutableStateOf(false) }
+    val fontPickerLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri == null) return@rememberLauncherForActivityResult
+            CustomFontStorage.importFromUri(ctx, uri)
+                .onSuccess { fontName ->
+                    Appearance.setCustomFontImported(fontName)
+                    Toast.makeText(ctx, ctx.getString(R.string.ui_custom_font_imported, fontName), Toast.LENGTH_SHORT).show()
+                }
+                .onFailure {
+                    Toast.makeText(ctx, R.string.ui_custom_font_invalid, Toast.LENGTH_SHORT).show()
+                }
+        }
+    val fontExtra = if (settings.fontFamily == AppFontFamily.CUSTOM) 1 else 0
+    val itemCount = 5 + fontExtra
+    val arrowShapeEnabled = settings.arrowIconStyle != ArrowIconStyle.NONE
+
+    SettingGroup(
+        icon = Icons.Filled.Category,
+        title = stringResource(R.string.ui_group_icons_font),
+        initiallyExpanded = initiallyExpanded,
+    ) {
         PrefItem(
             icon = Icons.Filled.Title,
             title = stringResource(R.string.ui_font_family),
@@ -481,7 +400,7 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
                 } else {
                     stringResource(settings.fontFamily.labelRes)
                 },
-            shape = itemShape(13 + animExtra, itemCount),
+            shape = itemShape(0, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             onClick = { showFontFamilyDialog = true },
@@ -498,7 +417,7 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
                     } else {
                         stringResource(R.string.ui_custom_font_pick)
                     },
-                shape = itemShape(14 + animExtra, itemCount),
+                shape = itemShape(1, itemCount),
                 container = itemContainer(),
                 content = cs.onSurface,
                 onClick = {
@@ -521,7 +440,7 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
             icon = Icons.Filled.Brush,
             title = stringResource(R.string.ui_icon_style),
             subtitle = stringResource(settings.iconStyle.labelRes),
-            shape = itemShape(14 + animExtra + fontExtra, itemCount),
+            shape = itemShape(1 + fontExtra, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             onClick = { showIconStyleDialog = true },
@@ -532,7 +451,7 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
             icon = Icons.Filled.Category,
             title = stringResource(R.string.ui_icon_shape),
             subtitle = stringResource(settings.iconShape.labelRes),
-            shape = itemShape(15 + animExtra + fontExtra, itemCount),
+            shape = itemShape(2 + fontExtra, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             onClick = { showIconShapeSheet = true },
@@ -544,7 +463,7 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
             icon = Icons.AutoMirrored.Filled.ArrowForward,
             title = stringResource(R.string.ui_arrow_icon),
             subtitle = stringResource(settings.arrowIconStyle.labelRes),
-            shape = itemShape(16 + animExtra + fontExtra, itemCount),
+            shape = itemShape(3 + fontExtra, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             onClick = { showArrowIconSheet = true },
@@ -561,7 +480,7 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
                 } else {
                     stringResource(R.string.ui_arrow_shape_enable_icon)
                 },
-            shape = itemShape(17 + animExtra + fontExtra, itemCount),
+            shape = itemShape(4 + fontExtra, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             enabled = arrowShapeEnabled,
@@ -573,11 +492,132 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
             badgeTint = cs.onPrimary,
             end = { ArrowBadgePreview(shape = settings.arrowShape, arrowStyle = settings.arrowIconStyle) },
         )
+    }
+
+    if (showFontFamilyDialog) {
+        OptionDialog(
+            icon = Icons.Filled.Title,
+            title = stringResource(R.string.ui_font_family),
+            options = AppFontFamily.entries,
+            selected = settings.fontFamily,
+            label = { ctx.getString(it.labelRes) },
+            onSelect = Appearance::setFontFamily,
+            onDismiss = { showFontFamilyDialog = false },
+        )
+    }
+    if (showIconStyleDialog) {
+        OptionDialog(
+            icon = Icons.Filled.Brush,
+            title = stringResource(R.string.ui_icon_style),
+            options = IconStyle.entries,
+            selected = settings.iconStyle,
+            label = { ctx.getString(it.labelRes) },
+            onSelect = Appearance::setIconStyle,
+            onDismiss = { showIconStyleDialog = false },
+        )
+    }
+    if (showIconShapeSheet) {
+        IconShapeSheet(
+            title = stringResource(R.string.ui_icon_shape),
+            previewIcon = Icons.Filled.Category,
+            selected = settings.iconShape,
+            onSelect = Appearance::setIconShape,
+            onDismiss = { showIconShapeSheet = false },
+        )
+    }
+    if (showArrowIconSheet) {
+        ArrowIconSheet(
+            title = stringResource(R.string.ui_arrow_icon),
+            arrowShape = settings.arrowShape,
+            selected = settings.arrowIconStyle,
+            onSelect = Appearance::setArrowIconStyle,
+            onDismiss = { showArrowIconSheet = false },
+        )
+    }
+    if (showArrowShapeSheet) {
+        IconShapeSheet(
+            title = stringResource(R.string.ui_arrow_shape),
+            previewIcon = settings.arrowIconStyle.toImageVector() ?: Icons.Rounded.ChevronRight,
+            selected = settings.arrowShape,
+            onSelect = Appearance::setArrowShape,
+            onDismiss = { showArrowShapeSheet = false },
+        )
+    }
+}
+
+@Composable
+internal fun LayoutDisplayGroup(initiallyExpanded: Boolean = false) {
+    val ctx = LocalContext.current
+    val cs = MaterialTheme.colorScheme
+    val settings by Appearance.settings.collectAsStateWithLifecycle()
+    val prefStore = rememberComposePreferenceStore(DataStore.configurationStore)
+    val alwaysShowAddress = prefStore.getBoolean(Key.ALWAYS_SHOW_ADDRESS, false)
+    val blurredAddress = prefStore.getBoolean(Key.BLURRED_ADDRESS, false)
+    val showGroupInNotification = prefStore.getBoolean(Key.SHOW_GROUP_IN_NOTIFICATION, false)
+    val speedInterval = prefStore.getString(Key.SPEED_INTERVAL, "1000")
+    val profileTrafficStats = prefStore.getBoolean(Key.PROFILE_TRAFFIC_STATISTICS, true)
+    var showBarEffectDialog by rememberSaveable { mutableStateOf(false) }
+    var showNavBarStyleDialog by rememberSaveable { mutableStateOf(false) }
+    val barEffectEnabled = settings.blur && BlurSupported
+    val addrExtra = if (alwaysShowAddress) 1 else 0
+    val trafficExtra = if (speedInterval != "0") 1 else 0
+    val itemCount = 6 + addrExtra + trafficExtra
+
+    SettingGroup(
+        icon = Icons.Filled.Dashboard,
+        title = stringResource(R.string.ui_group_layout),
+        initiallyExpanded = initiallyExpanded,
+    ) {
+        SwitchItem(
+            icon = Icons.Filled.BlurOn,
+            title = stringResource(R.string.ui_blur_effect),
+            subtitle =
+                if (BlurSupported) {
+                    stringResource(R.string.ui_blur_effect_desc)
+                } else {
+                    stringResource(R.string.ui_requires_android_13)
+                },
+            shape = itemShape(0, itemCount),
+            checked = settings.blur && BlurSupported,
+            enabled = BlurSupported,
+            onChange = Appearance::setBlur,
+        )
+        PrefItem(
+            icon = Icons.Filled.CallToAction,
+            title = stringResource(R.string.ui_nav_bar_style),
+            subtitle = stringResource(settings.navigationBarStyle.labelRes),
+            shape = itemShape(1, itemCount),
+            container = itemContainer(),
+            content = cs.onSurface,
+            onClick = { showNavBarStyleDialog = true },
+            badge = cs.primary,
+            badgeTint = cs.onPrimary,
+        )
+        PrefItem(
+            icon = Icons.Filled.Tab,
+            title = stringResource(R.string.ui_bar_effect),
+            subtitle =
+                if (barEffectEnabled) {
+                    stringResource(R.string.ui_bar_effect_desc, stringResource(settings.barEffect.labelRes))
+                } else {
+                    stringResource(R.string.ui_bar_effect_enable_blur)
+                },
+            shape = itemShape(2, itemCount),
+            container = itemContainer(),
+            content = cs.onSurface,
+            enabled = barEffectEnabled,
+            onDisabledClick = {
+                Toast.makeText(ctx, R.string.ui_bar_effect_enable_blur_toast, Toast.LENGTH_SHORT).show()
+            },
+            onClick = { showBarEffectDialog = true },
+            badge = cs.primary,
+            badgeTint = cs.onPrimary,
+        )
         SwitchItem(
             icon = Icons.Filled.GridView,
             title = stringResource(R.string.ui_profile_dual_column),
             subtitle = stringResource(R.string.ui_profile_dual_column_desc),
-            shape = itemShape(18 + animExtra + fontExtra, itemCount),
+            shape = itemShape(3, itemCount),
             checked = settings.profileDualColumn,
             enabled = true,
             onChange = Appearance::setProfileDualColumn,
@@ -586,7 +626,7 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
             icon = Icons.Filled.Visibility,
             title = stringResource(R.string.always_show_address),
             subtitle = stringResource(R.string.always_show_address_summary),
-            shape = itemShape(19 + animExtra + fontExtra, itemCount),
+            shape = itemShape(4, itemCount),
             checked = alwaysShowAddress,
             enabled = true,
             onChange = { prefStore.putBoolean(Key.ALWAYS_SHOW_ADDRESS, it) },
@@ -596,7 +636,7 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
                 icon = Icons.Filled.VisibilityOff,
                 title = stringResource(R.string.blurred_address),
                 subtitle = stringResource(R.string.blurred_address_summary),
-                shape = itemShape(20 + animExtra + fontExtra, itemCount),
+                shape = itemShape(5, itemCount),
                 checked = blurredAddress,
                 enabled = true,
                 onChange = { prefStore.putBoolean(Key.BLURRED_ADDRESS, it) },
@@ -607,7 +647,7 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
                 icon = Icons.Filled.BarChart,
                 title = stringResource(R.string.profile_traffic_statistics),
                 subtitle = stringResource(R.string.profile_traffic_statistics_summary),
-                shape = itemShape(20 + animExtra + fontExtra + addrExtra, itemCount),
+                shape = itemShape(5 + addrExtra, itemCount),
                 checked = profileTrafficStats,
                 enabled = true,
                 onChange = { prefStore.putBoolean(Key.PROFILE_TRAFFIC_STATISTICS, it) },
@@ -617,69 +657,10 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
             icon = Icons.Filled.Notifications,
             title = stringResource(R.string.show_group_in_notification),
             subtitle = stringResource(R.string.show_group_in_notification_summary),
-            shape = itemShape(20 + animExtra + fontExtra + addrExtra + trafficExtra, itemCount),
+            shape = itemShape(5 + addrExtra + trafficExtra, itemCount),
             checked = showGroupInNotification,
             enabled = true,
             onChange = { prefStore.putBoolean(Key.SHOW_GROUP_IN_NOTIFICATION, it) },
-        )
-        PrefItem(
-            icon = Icons.Filled.Language,
-            title = stringResource(R.string.language),
-            subtitle = currentLanguageLabel,
-            shape = itemShape(21 + animExtra + fontExtra + addrExtra + trafficExtra, itemCount),
-            container = itemContainer(),
-            content = cs.onSurface,
-            onClick = { showLanguageDialog = true },
-            badge = cs.primary,
-            badgeTint = cs.onPrimary,
-        )
-        SwitchItem(
-            icon = Icons.Filled.TouchApp,
-            title = stringResource(R.string.ui_haptics),
-            subtitle = stringResource(R.string.ui_haptics_desc),
-            shape = itemShape(22 + animExtra + fontExtra + addrExtra + trafficExtra, itemCount),
-            checked = settings.hapticsEnabled,
-            enabled = true,
-            onChange = Appearance::setHapticsEnabled,
-        )
-    }
-
-    if (showCustomColorSheet) {
-        CustomColorSheet(onDismiss = { showCustomColorSheet = false })
-    }
-
-    if (showContrastDialog) {
-        ContrastDialog(onDismiss = { showContrastDialog = false })
-    }
-
-    if (showColorAnimDialog && settings.animateColorChange) {
-        ColorAnimationDialog(onDismiss = { showColorAnimDialog = false })
-    }
-
-    if (showRoleSheet) {
-        RoleOverrideSheet(onDismiss = { showRoleSheet = false })
-    }
-
-    if (showAccentSheet) {
-        AccentSheet(
-            selected = settings.accent,
-            onSelect = {
-                Appearance.setCustomSeed(0)
-                Appearance.setAccent(it)
-            },
-            onDismiss = { showAccentSheet = false },
-        )
-    }
-
-    if (showStyleDialog) {
-        OptionDialog(
-            icon = Icons.Filled.Style,
-            title = stringResource(R.string.ui_palette_style),
-            options = PaletteStyle.entries,
-            selected = settings.paletteStyle,
-            label = { ctx.getString(it.labelRes) },
-            onSelect = Appearance::setPaletteStyle,
-            onDismiss = { showStyleDialog = false },
         )
     }
 
@@ -694,7 +675,6 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
             onDismiss = { showBarEffectDialog = false },
         )
     }
-
     if (showNavBarStyleDialog) {
         OptionDialog(
             icon = Icons.Filled.CallToAction,
@@ -706,28 +686,47 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
             onDismiss = { showNavBarStyleDialog = false },
         )
     }
+}
 
-    if (showSpecDialog) {
-        OptionDialog(
-            icon = Icons.Filled.Tune,
-            title = stringResource(R.string.ui_color_spec),
-            options = offeredSpecs,
-            selected = if (settings.colorSpec in offeredSpecs) settings.colorSpec else runningSpec,
-            label = { ctx.getString(it.labelRes) },
-            onSelect = Appearance::setColorSpec,
-            onDismiss = { showSpecDialog = false },
+@Composable
+internal fun GeneralAppearanceGroup(initiallyExpanded: Boolean = false) {
+    val cs = MaterialTheme.colorScheme
+    val settings by Appearance.settings.collectAsStateWithLifecycle()
+    val prefStore = rememberComposePreferenceStore(DataStore.configurationStore)
+    val languageEntries = stringArrayResource(R.array.language_entries)
+    val languageValues = stringArrayResource(R.array.language_values)
+    val currentLanguage = prefStore.getString(Key.APP_LANGUAGE, "")
+    val currentLanguageLabel =
+        languageValues.indexOf(currentLanguage)
+            .takeIf { it in languageEntries.indices }
+            ?.let { languageEntries[it] }
+            ?: languageEntries.firstOrNull().orEmpty()
+    var showLanguageDialog by rememberSaveable { mutableStateOf(false) }
+
+    SettingGroup(
+        icon = Icons.Filled.Tune,
+        title = stringResource(R.string.ui_group_general),
+        initiallyExpanded = initiallyExpanded,
+    ) {
+        PrefItem(
+            icon = Icons.Filled.Language,
+            title = stringResource(R.string.language),
+            subtitle = currentLanguageLabel,
+            shape = itemShape(0, 2),
+            container = itemContainer(),
+            content = cs.onSurface,
+            onClick = { showLanguageDialog = true },
+            badge = cs.primary,
+            badgeTint = cs.onPrimary,
         )
-    }
-
-    if (showPlatformDialog) {
-        OptionDialog(
-            icon = Icons.Filled.Devices,
-            title = stringResource(R.string.ui_scheme_platform),
-            options = SchemePlatform.entries,
-            selected = settings.schemePlatform,
-            label = { ctx.getString(it.labelRes) },
-            onSelect = Appearance::setSchemePlatform,
-            onDismiss = { showPlatformDialog = false },
+        SwitchItem(
+            icon = Icons.Filled.TouchApp,
+            title = stringResource(R.string.ui_haptics),
+            subtitle = stringResource(R.string.ui_haptics_desc),
+            shape = itemShape(1, 2),
+            checked = settings.hapticsEnabled,
+            enabled = true,
+            onChange = Appearance::setHapticsEnabled,
         )
     }
 
@@ -750,58 +749,94 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
             onDismiss = { showLanguageDialog = false },
         )
     }
+}
 
-    if (showFontFamilyDialog) {
-        OptionDialog(
-            icon = Icons.Filled.Title,
-            title = stringResource(R.string.ui_font_family),
-            options = AppFontFamily.entries,
-            selected = settings.fontFamily,
-            label = { ctx.getString(it.labelRes) },
-            onSelect = Appearance::setFontFamily,
-            onDismiss = { showFontFamilyDialog = false },
+@Composable
+internal fun UiScaleGroup() {
+    val cs = MaterialTheme.colorScheme
+    val settings by Appearance.settings.collectAsStateWithLifecycle()
+    var showDensityDialog by rememberSaveable { mutableStateOf(false) }
+    var showFontDialog by rememberSaveable { mutableStateOf(false) }
+
+    SettingGroup(
+        icon = Icons.Filled.ZoomIn,
+        title = stringResource(R.string.ui_scale_group),
+        initiallyExpanded = false,
+    ) {
+        SwitchItem(
+            icon = Icons.Filled.AspectRatio,
+            title = stringResource(R.string.ui_auto_scale),
+            subtitle = stringResource(R.string.ui_auto_scale_desc),
+            shape = itemShape(0, 3),
+            checked = settings.autoScaleUi,
+            enabled = true,
+            onChange = Appearance::setAutoScaleUi,
+        )
+        PrefItem(
+            icon = Icons.Filled.ZoomIn,
+            title = stringResource(R.string.ui_display_scale),
+            subtitle =
+                if (settings.autoScaleUi) {
+                    stringResource(R.string.ui_scale_disabled_auto)
+                } else {
+                    stringResource(R.string.ui_display_scale_desc, settings.uiScale.toUiScalePercent())
+                },
+            shape = itemShape(1, 3),
+            container = itemContainer(),
+            content = cs.onSurface,
+            enabled = !settings.autoScaleUi,
+            badge = cs.primary,
+            badgeTint = cs.onPrimary,
+            onClick = { showDensityDialog = true },
+        )
+        PrefItem(
+            icon = Icons.Filled.FormatSize,
+            title = stringResource(R.string.ui_font_size),
+            subtitle =
+                if (settings.autoScaleUi) {
+                    stringResource(R.string.ui_scale_disabled_auto)
+                } else {
+                    stringResource(R.string.ui_font_size_desc, settings.fontScale.toUiScalePercent())
+                },
+            shape = itemShape(2, 3),
+            container = itemContainer(),
+            content = cs.onSurface,
+            enabled = !settings.autoScaleUi,
+            badge = cs.primary,
+            badgeTint = cs.onPrimary,
+            onClick = { showFontDialog = true },
         )
     }
 
-    if (showIconStyleDialog) {
-        OptionDialog(
-            icon = Icons.Filled.Brush,
-            title = stringResource(R.string.ui_icon_style),
-            options = IconStyle.entries,
-            selected = settings.iconStyle,
-            label = { ctx.getString(it.labelRes) },
-            onSelect = Appearance::setIconStyle,
-            onDismiss = { showIconStyleDialog = false },
+    if (showDensityDialog) {
+        LiveScaleDialog(
+            icon = Icons.Filled.ZoomIn,
+            title = stringResource(R.string.ui_display_scale),
+            description = stringResource(R.string.ui_display_scale_dialog_desc),
+            currentScale = settings.uiScale,
+            min = UI_SCALE_MIN,
+            max = UI_SCALE_MAX,
+            step = UI_SCALE_STEP,
+            coerce = { it.coerceToUiScale() },
+            onApply = Appearance::setUiScale,
+            live = false,
+            onDismiss = { showDensityDialog = false },
         )
     }
 
-    if (showIconShapeSheet) {
-        IconShapeSheet(
-            title = stringResource(R.string.ui_icon_shape),
-            previewIcon = Icons.Filled.Category,
-            selected = settings.iconShape,
-            onSelect = Appearance::setIconShape,
-            onDismiss = { showIconShapeSheet = false },
-        )
-    }
-
-    if (showArrowIconSheet) {
-        ArrowIconSheet(
-            title = stringResource(R.string.ui_arrow_icon),
-            arrowShape = settings.arrowShape,
-            selected = settings.arrowIconStyle,
-            onSelect = Appearance::setArrowIconStyle,
-            onDismiss = { showArrowIconSheet = false },
-        )
-    }
-
-    if (showArrowShapeSheet) {
-        IconShapeSheet(
-            title = stringResource(R.string.ui_arrow_shape),
-            previewIcon = settings.arrowIconStyle.toImageVector() ?: Icons.Rounded.ChevronRight,
-            selected = settings.arrowShape,
-            onSelect = Appearance::setArrowShape,
-            onDismiss = { showArrowShapeSheet = false },
+    if (showFontDialog) {
+        LiveScaleDialog(
+            icon = Icons.Filled.FormatSize,
+            title = stringResource(R.string.ui_font_size),
+            description = stringResource(R.string.ui_font_size_dialog_desc),
+            currentScale = settings.fontScale,
+            min = FONT_SCALE_MIN,
+            max = FONT_SCALE_MAX,
+            step = FONT_SCALE_STEP,
+            coerce = { it.coerceToFontScale() },
+            onApply = Appearance::setFontScale,
+            live = false,
+            onDismiss = { showFontDialog = false },
         )
     }
 }
