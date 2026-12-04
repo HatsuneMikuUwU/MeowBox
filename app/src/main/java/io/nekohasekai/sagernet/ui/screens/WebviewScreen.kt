@@ -47,13 +47,13 @@ import androidx.compose.ui.viewinterop.AndroidView
 import io.nekohasekai.sagernet.BuildConfig
 import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.database.DataStore
-import io.nekohasekai.sagernet.ui.components.AppDialog
-import io.nekohasekai.sagernet.ui.components.DialogCancelButton
-import io.nekohasekai.sagernet.ui.components.DialogConfirmButton
+import io.nekohasekai.sagernet.ui.components.dialogs.AppDialog
+import io.nekohasekai.sagernet.ui.components.dialogs.DialogCancelButton
+import io.nekohasekai.sagernet.ui.components.dialogs.DialogConfirmButton
 import io.nekohasekai.sagernet.ui.components.ExpressiveEmptyState
-import io.nekohasekai.sagernet.ui.components.FloatingTopBar
-import io.nekohasekai.sagernet.ui.components.LocalBottomInset
-import io.nekohasekai.sagernet.ui.components.floatingTopBarSpace
+import io.nekohasekai.sagernet.ui.components.navigation.FloatingTopBar
+import io.nekohasekai.sagernet.ui.components.navigation.LocalBottomInset
+import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
 import io.nekohasekai.sagernet.ui.components.hapticClick
 import moe.matsuri.nb4a.utils.WebViewUtil
 

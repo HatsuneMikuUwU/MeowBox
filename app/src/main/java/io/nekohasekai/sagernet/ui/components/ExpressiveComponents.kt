@@ -98,6 +98,12 @@ import com.google.zxing.EncodeHintType
 import com.google.zxing.MultiFormatWriter
 import kotlinx.coroutines.flow.Flow
 import java.nio.charset.StandardCharsets
+import io.nekohasekai.sagernet.ui.components.dialogs.AppDialog
+import io.nekohasekai.sagernet.ui.components.dialogs.DialogCancelButton
+import io.nekohasekai.sagernet.ui.components.dialogs.DialogConfirmButton
+import io.nekohasekai.sagernet.ui.components.preferences.icon
+import io.nekohasekai.sagernet.ui.components.preferences.items
+import io.nekohasekai.sagernet.ui.components.preferences.title
 
 @Composable
 fun AppLoadingIndicator(

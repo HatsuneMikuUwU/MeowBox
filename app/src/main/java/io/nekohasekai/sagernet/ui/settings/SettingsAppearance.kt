@@ -68,11 +68,11 @@ import androidx.compose.ui.unit.dp
 import io.nekohasekai.sagernet.R
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.nekohasekai.sagernet.ui.background.BackgroundType
-import io.nekohasekai.sagernet.ui.background.RandomInterval
+import io.nekohasekai.sagernet.ui.background.presets.RandomInterval
 import io.nekohasekai.sagernet.ui.background.SeasonalEvent
-import io.nekohasekai.sagernet.ui.components.AppDialog
-import io.nekohasekai.sagernet.ui.components.DialogCancelButton
-import io.nekohasekai.sagernet.ui.components.DialogConfirmButton
+import io.nekohasekai.sagernet.ui.components.dialogs.AppDialog
+import io.nekohasekai.sagernet.ui.components.dialogs.DialogCancelButton
+import io.nekohasekai.sagernet.ui.components.dialogs.DialogConfirmButton
 import io.nekohasekai.sagernet.ui.components.rememberStableHapticAction
 import io.nekohasekai.sagernet.ui.theme.Appearance
 import io.nekohasekai.sagernet.ui.theme.BarEffect

@@ -17,6 +17,7 @@ import java.io.InputStreamReader
 import java.text.SimpleDateFormat
 import java.util.*
 import java.util.regex.Pattern
+import io.nekohasekai.sagernet.utils.network.name
 
 object CrashHandler : Thread.UncaughtExceptionHandler {
 

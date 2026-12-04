@@ -61,24 +61,25 @@ import io.nekohasekai.sagernet.ktx.onMainDispatcher
 import io.nekohasekai.sagernet.ktx.readableMessage
 import io.nekohasekai.sagernet.ktx.runOnDefaultDispatcher
 import io.nekohasekai.sagernet.ui.background.screenContainerColor
-import io.nekohasekai.sagernet.ui.components.AppDialog
-import io.nekohasekai.sagernet.ui.components.DialogCancelButton
-import io.nekohasekai.sagernet.ui.components.DialogConfirmButton
+import io.nekohasekai.sagernet.ui.components.dialogs.AppDialog
+import io.nekohasekai.sagernet.ui.components.dialogs.DialogCancelButton
+import io.nekohasekai.sagernet.ui.components.dialogs.DialogConfirmButton
 import io.nekohasekai.sagernet.ui.components.ExpressiveEmptyState
 import io.nekohasekai.sagernet.ui.components.ExpressiveGroupPosition
 import io.nekohasekai.sagernet.ui.components.ExpressiveIconBadge
 import io.nekohasekai.sagernet.ui.components.ExpressiveSurfaceItem
-import io.nekohasekai.sagernet.ui.components.FloatingTopBar
-import io.nekohasekai.sagernet.ui.components.blurBackdropSource
-import io.nekohasekai.sagernet.ui.components.floatingTopBarSpace
+import io.nekohasekai.sagernet.ui.components.navigation.FloatingTopBar
+import io.nekohasekai.sagernet.ui.components.navigation.blurBackdropSource
+import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
 import io.nekohasekai.sagernet.ui.components.hapticClick
-import io.nekohasekai.sagernet.ui.components.rememberBlurBackdrop
+import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
 import libcore.Libcore
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.zip.ZipInputStream
+import io.nekohasekai.sagernet.ui.apps.label
 
 class AssetsActivity : ThemedActivity() {
 

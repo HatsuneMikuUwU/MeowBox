@@ -1,9 +1,9 @@
 package moe.matsuri.nb4a.proxy.shadowtls
 
-import io.nekohasekai.sagernet.ui.components.ComposePreferenceStore
+import io.nekohasekai.sagernet.ui.components.preferences.ComposePreferenceStore
 import io.nekohasekai.sagernet.Key
-import io.nekohasekai.sagernet.ui.components.PrefSectionSpec
-import io.nekohasekai.sagernet.ui.components.ProtocolPreferenceSchemas
+import io.nekohasekai.sagernet.ui.components.preferences.PrefSectionSpec
+import io.nekohasekai.sagernet.ui.components.preferences.ProtocolPreferenceSchemas
 
 import android.os.Bundle
 import io.nekohasekai.sagernet.R

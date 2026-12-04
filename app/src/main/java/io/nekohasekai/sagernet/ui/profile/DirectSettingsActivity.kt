@@ -4,8 +4,8 @@ import io.nekohasekai.sagernet.Key
 
 import io.nekohasekai.sagernet.fmt.direct.DirectBean
 import io.nekohasekai.sagernet.ktx.applyDefaultValues
-import io.nekohasekai.sagernet.ui.components.PrefSectionSpec
-import io.nekohasekai.sagernet.ui.components.ProtocolPreferenceSchemas
+import io.nekohasekai.sagernet.ui.components.preferences.PrefSectionSpec
+import io.nekohasekai.sagernet.ui.components.preferences.ProtocolPreferenceSchemas
 import moe.matsuri.nb4a.proxy.PreferenceBinding
 import moe.matsuri.nb4a.proxy.PreferenceBindingManager
 import moe.matsuri.nb4a.proxy.Type

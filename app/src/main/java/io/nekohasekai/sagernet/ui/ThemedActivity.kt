@@ -28,7 +28,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.nekohasekai.sagernet.ui.background.AnimatedBackground
 import io.nekohasekai.sagernet.ui.background.BackgroundType
 import io.nekohasekai.sagernet.ui.background.LocalAnimatedBackgroundActive
-import io.nekohasekai.sagernet.ui.background.rememberActiveBackground
+import io.nekohasekai.sagernet.ui.background.presets.rememberActiveBackground
 import io.nekohasekai.sagernet.ui.components.AppMotion
 import io.nekohasekai.sagernet.ui.theme.Appearance
 import io.nekohasekai.sagernet.ui.theme.ThemeMode
@@ -41,6 +41,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import io.nekohasekai.sagernet.ui.tools.value
 
 val LocalSnackbarHostState = staticCompositionLocalOf { SnackbarHostState() }
 

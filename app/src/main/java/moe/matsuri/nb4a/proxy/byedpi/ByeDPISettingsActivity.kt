@@ -2,8 +2,8 @@ package moe.matsuri.nb4a.proxy.byedpi
 
 import io.nekohasekai.sagernet.Key
 
-import io.nekohasekai.sagernet.ui.components.PrefSectionSpec
-import io.nekohasekai.sagernet.ui.components.ProtocolPreferenceSchemas
+import io.nekohasekai.sagernet.ui.components.preferences.PrefSectionSpec
+import io.nekohasekai.sagernet.ui.components.preferences.ProtocolPreferenceSchemas
 import io.nekohasekai.sagernet.ui.profile.ProfileSettingsActivity
 import moe.matsuri.nb4a.proxy.PreferenceBinding
 import moe.matsuri.nb4a.proxy.PreferenceBindingManager

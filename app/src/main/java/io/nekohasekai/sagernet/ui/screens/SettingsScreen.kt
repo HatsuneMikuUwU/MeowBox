@@ -5,10 +5,10 @@ package io.nekohasekai.sagernet.ui.screens
 
 import io.nekohasekai.sagernet.ui.components.hapticClick
 
-import io.nekohasekai.sagernet.ui.components.AppDialog
-import io.nekohasekai.sagernet.ui.components.DialogCancelButton
-import io.nekohasekai.sagernet.ui.components.DialogConfirmButton
-import io.nekohasekai.sagernet.ui.components.DialogDestructiveButton
+import io.nekohasekai.sagernet.ui.components.dialogs.AppDialog
+import io.nekohasekai.sagernet.ui.components.dialogs.DialogCancelButton
+import io.nekohasekai.sagernet.ui.components.dialogs.DialogConfirmButton
+import io.nekohasekai.sagernet.ui.components.dialogs.DialogDestructiveButton
 import android.content.Intent
 import android.os.Build
 import android.widget.Toast
@@ -119,22 +119,22 @@ import kotlinx.coroutines.withContext
 import androidx.compose.material.icons.rounded.AltRoute
 import androidx.compose.material.icons.rounded.WifiTethering
 import io.nekohasekai.sagernet.ktx.triggerFullRestart
-import io.nekohasekai.sagernet.ui.AppManagerActivity
+import io.nekohasekai.sagernet.ui.apps.AppManagerActivity
 import io.nekohasekai.sagernet.ui.components.ExpressiveGroupPosition
-import io.nekohasekai.sagernet.ui.components.BlurContentBox
-import io.nekohasekai.sagernet.ui.components.FloatingTopBar
-import io.nekohasekai.sagernet.ui.components.LocalTopInset
-import io.nekohasekai.sagernet.ui.components.LocalBottomInset
-import io.nekohasekai.sagernet.ui.components.floatingTopBarSpace
-import io.nekohasekai.sagernet.ui.components.rememberBlurBackdrop
-import io.nekohasekai.sagernet.ui.components.blurBackdropSource
-import io.nekohasekai.sagernet.ui.components.MtuPickerDialog
-import io.nekohasekai.sagernet.ui.components.PrefActionRow
-import io.nekohasekai.sagernet.ui.components.PrefCategory
-import io.nekohasekai.sagernet.ui.components.StoreEditTextPref
-import io.nekohasekai.sagernet.ui.components.StoreListPref
-import io.nekohasekai.sagernet.ui.components.StoreSwitchPref
-import io.nekohasekai.sagernet.ui.components.rememberComposePreferenceStore
+import io.nekohasekai.sagernet.ui.components.navigation.BlurContentBox
+import io.nekohasekai.sagernet.ui.components.navigation.FloatingTopBar
+import io.nekohasekai.sagernet.ui.components.navigation.LocalTopInset
+import io.nekohasekai.sagernet.ui.components.navigation.LocalBottomInset
+import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
+import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
+import io.nekohasekai.sagernet.ui.components.navigation.blurBackdropSource
+import io.nekohasekai.sagernet.ui.components.preferences.MtuPickerDialog
+import io.nekohasekai.sagernet.ui.components.preferences.PrefActionRow
+import io.nekohasekai.sagernet.ui.components.preferences.PrefCategory
+import io.nekohasekai.sagernet.ui.components.preferences.StoreEditTextPref
+import io.nekohasekai.sagernet.ui.components.preferences.StoreListPref
+import io.nekohasekai.sagernet.ui.components.preferences.StoreSwitchPref
+import io.nekohasekai.sagernet.ui.components.preferences.rememberComposePreferenceStore
 import io.nekohasekai.sagernet.ui.profile.ConfigEditActivity
 import io.nekohasekai.sagernet.utils.AppLocale
 import java.io.File
@@ -913,7 +913,7 @@ fun SettingsScreen(
             // Plugin
             item {
                 val installedPluginsSummary = remember {
-                    val installed = io.nekohasekai.sagernet.ui.components.loadCachedInstalledPluginOptions()
+                    val installed = io.nekohasekai.sagernet.ui.components.dialogs.loadCachedInstalledPluginOptions()
                     if (installed.isEmpty()) null else installed.joinToString(", ") { "${it.pluginId} (${it.provider})" }
                 } ?: stringResource(R.string.no_plugin_found)
                 PrefCategory(titleRes = R.string.plugin) {

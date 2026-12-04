@@ -41,6 +41,7 @@ import moe.matsuri.nb4a.utils.JavaUtil
 import moe.matsuri.nb4a.utils.cleanWebview
 import java.io.File
 import androidx.work.Configuration as WorkConfiguration
+import io.nekohasekai.sagernet.utils.network.*
 
 class SagerNet : Application(),
     WorkConfiguration.Provider {

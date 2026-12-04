@@ -17,8 +17,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import io.nekohasekai.sagernet.ui.components.LocalEditorContentPadding
-import io.nekohasekai.sagernet.ui.components.LocalEditorListState
+import io.nekohasekai.sagernet.ui.components.navigation.LocalEditorContentPadding
+import io.nekohasekai.sagernet.ui.components.navigation.LocalEditorListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -51,13 +51,13 @@ import io.nekohasekai.sagernet.database.ProfileManager
 import io.nekohasekai.sagernet.database.ProxyEntity
 import io.nekohasekai.sagernet.fmt.internal.ChainBean
 import io.nekohasekai.sagernet.ui.ProfileSelectActivity
-import io.nekohasekai.sagernet.ui.components.ComposePreferenceStore
+import io.nekohasekai.sagernet.ui.components.preferences.ComposePreferenceStore
 import io.nekohasekai.sagernet.ui.components.ExpressiveGroupPosition
 import io.nekohasekai.sagernet.ui.components.ExpressivePillBadge
 import io.nekohasekai.sagernet.ui.components.ExpressiveSectionHeader
 import io.nekohasekai.sagernet.ui.components.ExpressiveSurfaceItem
-import io.nekohasekai.sagernet.ui.components.PrefCategory
-import io.nekohasekai.sagernet.ui.components.StoreEditTextPref
+import io.nekohasekai.sagernet.ui.components.preferences.PrefCategory
+import io.nekohasekai.sagernet.ui.components.preferences.StoreEditTextPref
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 

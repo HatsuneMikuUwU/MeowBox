@@ -27,10 +27,10 @@ import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
-import io.nekohasekai.sagernet.ui.components.FloatingTopBar
-import io.nekohasekai.sagernet.ui.components.blurBackdropSource
-import io.nekohasekai.sagernet.ui.components.floatingTopBarSpace
-import io.nekohasekai.sagernet.ui.components.rememberBlurBackdrop
+import io.nekohasekai.sagernet.ui.components.navigation.FloatingTopBar
+import io.nekohasekai.sagernet.ui.components.navigation.blurBackdropSource
+import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
+import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
 import androidx.compose.material3.Text
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect

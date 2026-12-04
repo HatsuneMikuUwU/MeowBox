@@ -2,10 +2,10 @@ package io.nekohasekai.sagernet.ui.screens
 
 import io.nekohasekai.sagernet.ui.components.hapticClick
 
-import io.nekohasekai.sagernet.ui.components.AppDialog
-import io.nekohasekai.sagernet.ui.components.DialogCancelButton
-import io.nekohasekai.sagernet.ui.components.DialogConfirmButton
-import io.nekohasekai.sagernet.ui.components.DialogDestructiveButton
+import io.nekohasekai.sagernet.ui.components.dialogs.AppDialog
+import io.nekohasekai.sagernet.ui.components.dialogs.DialogCancelButton
+import io.nekohasekai.sagernet.ui.components.dialogs.DialogConfirmButton
+import io.nekohasekai.sagernet.ui.components.dialogs.DialogDestructiveButton
 import android.content.Intent
 import android.text.format.Formatter
 import androidx.compose.foundation.layout.Arrangement
@@ -71,16 +71,16 @@ import io.nekohasekai.sagernet.group.GroupUpdater
 import io.nekohasekai.sagernet.ktx.runOnDefaultDispatcher
 import io.nekohasekai.sagernet.ui.GroupSettingsActivity
 import io.nekohasekai.sagernet.ui.components.ExpressiveEmptyState
-import io.nekohasekai.sagernet.ui.components.BlurContentBox
-import io.nekohasekai.sagernet.ui.components.FloatingGlassMenu
-import io.nekohasekai.sagernet.ui.components.FloatingGlassMenuItem
-import io.nekohasekai.sagernet.ui.components.FloatingTopBar
-import io.nekohasekai.sagernet.ui.components.LocalTopInset
-import io.nekohasekai.sagernet.ui.components.contentTopPadding
-import io.nekohasekai.sagernet.ui.components.LocalBottomInset
-import io.nekohasekai.sagernet.ui.components.floatingTopBarSpace
-import io.nekohasekai.sagernet.ui.components.rememberBlurBackdrop
-import io.nekohasekai.sagernet.ui.components.blurBackdropSource
+import io.nekohasekai.sagernet.ui.components.navigation.BlurContentBox
+import io.nekohasekai.sagernet.ui.components.navigation.FloatingGlassMenu
+import io.nekohasekai.sagernet.ui.components.navigation.FloatingGlassMenuItem
+import io.nekohasekai.sagernet.ui.components.navigation.FloatingTopBar
+import io.nekohasekai.sagernet.ui.components.navigation.LocalTopInset
+import io.nekohasekai.sagernet.ui.components.navigation.contentTopPadding
+import io.nekohasekai.sagernet.ui.components.navigation.LocalBottomInset
+import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
+import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
+import io.nekohasekai.sagernet.ui.components.navigation.blurBackdropSource
 import io.nekohasekai.sagernet.ui.components.ExpressiveGroupPosition
 import io.nekohasekai.sagernet.ui.components.ExpressivePillBadge
 import io.nekohasekai.sagernet.ui.components.ExpressiveSurfaceItem

@@ -6,10 +6,10 @@ package io.nekohasekai.sagernet.ui.screens
 import io.nekohasekai.sagernet.ui.components.hapticClick
 import io.nekohasekai.sagernet.ui.components.hapticBooleanChange
 
-import io.nekohasekai.sagernet.ui.components.AppDialog
+import io.nekohasekai.sagernet.ui.components.dialogs.AppDialog
 import io.nekohasekai.sagernet.ui.components.AppMotion
-import io.nekohasekai.sagernet.ui.components.DialogCancelButton
-import io.nekohasekai.sagernet.ui.components.DialogDestructiveButton
+import io.nekohasekai.sagernet.ui.components.dialogs.DialogCancelButton
+import io.nekohasekai.sagernet.ui.components.dialogs.DialogDestructiveButton
 import android.content.Intent
 import android.os.SystemClock
 import android.text.format.Formatter
@@ -111,20 +111,20 @@ import io.nekohasekai.sagernet.ui.ScannerActivity
 import io.nekohasekai.sagernet.ui.components.ExpressiveEmptyState
 import io.nekohasekai.sagernet.ui.components.ExpressiveGroupPosition
 import io.nekohasekai.sagernet.ui.components.ExpressivePillBadge
-import io.nekohasekai.sagernet.ui.components.FloatingSearchBar
-import io.nekohasekai.sagernet.ui.components.BlurContentBox
-import io.nekohasekai.sagernet.ui.components.FloatingGlassMenu
-import io.nekohasekai.sagernet.ui.components.FloatingGlassMenuDivider
-import io.nekohasekai.sagernet.ui.components.FloatingGlassMenuItem
-import io.nekohasekai.sagernet.ui.components.FloatingMorphTopBar
-import io.nekohasekai.sagernet.ui.components.FloatingTopBar
-import io.nekohasekai.sagernet.ui.components.RollingNumberText
-import io.nekohasekai.sagernet.ui.components.LocalTopInset
-import io.nekohasekai.sagernet.ui.components.contentTopPadding
-import io.nekohasekai.sagernet.ui.components.LocalBottomInset
-import io.nekohasekai.sagernet.ui.components.floatingTopBarSpace
-import io.nekohasekai.sagernet.ui.components.rememberBlurBackdrop
-import io.nekohasekai.sagernet.ui.components.blurBackdropSource
+import io.nekohasekai.sagernet.ui.components.navigation.FloatingSearchBar
+import io.nekohasekai.sagernet.ui.components.navigation.BlurContentBox
+import io.nekohasekai.sagernet.ui.components.navigation.FloatingGlassMenu
+import io.nekohasekai.sagernet.ui.components.navigation.FloatingGlassMenuDivider
+import io.nekohasekai.sagernet.ui.components.navigation.FloatingGlassMenuItem
+import io.nekohasekai.sagernet.ui.components.navigation.FloatingMorphTopBar
+import io.nekohasekai.sagernet.ui.components.navigation.FloatingTopBar
+import io.nekohasekai.sagernet.ui.components.navigation.RollingNumberText
+import io.nekohasekai.sagernet.ui.components.navigation.LocalTopInset
+import io.nekohasekai.sagernet.ui.components.navigation.contentTopPadding
+import io.nekohasekai.sagernet.ui.components.navigation.LocalBottomInset
+import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
+import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
+import io.nekohasekai.sagernet.ui.components.navigation.blurBackdropSource
 import io.nekohasekai.sagernet.ui.components.ExpressiveSurfaceItem
 import io.nekohasekai.sagernet.ui.components.DraggableItem
 import io.nekohasekai.sagernet.ui.components.dragContainer
@@ -179,6 +179,8 @@ import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
+import io.nekohasekai.sagernet.ui.tools.name
+import io.nekohasekai.sagernet.ui.tools.status
 
 @Composable
 fun ConfigurationScreen(

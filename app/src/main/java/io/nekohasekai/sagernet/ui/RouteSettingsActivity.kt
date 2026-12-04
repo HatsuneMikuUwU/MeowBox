@@ -70,25 +70,27 @@ import io.nekohasekai.sagernet.database.RuleEntity
 import io.nekohasekai.sagernet.database.SagerDatabase
 import io.nekohasekai.sagernet.ktx.onMainDispatcher
 import io.nekohasekai.sagernet.ktx.runOnDefaultDispatcher
-import io.nekohasekai.sagernet.ui.components.AppDialog
-import io.nekohasekai.sagernet.ui.components.DialogCancelButton
-import io.nekohasekai.sagernet.ui.components.DialogConfirmButton
-import io.nekohasekai.sagernet.ui.components.DialogDestructiveButton
-import io.nekohasekai.sagernet.ui.components.DialogOptionRow
+import io.nekohasekai.sagernet.ui.components.dialogs.AppDialog
+import io.nekohasekai.sagernet.ui.components.dialogs.DialogCancelButton
+import io.nekohasekai.sagernet.ui.components.dialogs.DialogConfirmButton
+import io.nekohasekai.sagernet.ui.components.dialogs.DialogDestructiveButton
+import io.nekohasekai.sagernet.ui.components.dialogs.DialogOptionRow
 import io.nekohasekai.sagernet.ui.components.ExpressiveGroupPosition
-import io.nekohasekai.sagernet.ui.components.FloatingTopBar
-import io.nekohasekai.sagernet.ui.components.PrefActionRow
-import io.nekohasekai.sagernet.ui.components.PrefCategory
-import io.nekohasekai.sagernet.ui.components.StoreEditTextPref
-import io.nekohasekai.sagernet.ui.components.StoreListPref
-import io.nekohasekai.sagernet.ui.components.StoreSwitchPref
-import io.nekohasekai.sagernet.ui.components.blurBackdropSource
-import io.nekohasekai.sagernet.ui.components.floatingTopBarSpace
-import io.nekohasekai.sagernet.ui.components.rememberBlurBackdrop
-import io.nekohasekai.sagernet.ui.components.rememberComposePreferenceStore
-import io.nekohasekai.sagernet.ui.components.rememberFabExpanded
+import io.nekohasekai.sagernet.ui.components.navigation.FloatingTopBar
+import io.nekohasekai.sagernet.ui.components.preferences.PrefActionRow
+import io.nekohasekai.sagernet.ui.components.preferences.PrefCategory
+import io.nekohasekai.sagernet.ui.components.preferences.StoreEditTextPref
+import io.nekohasekai.sagernet.ui.components.preferences.StoreListPref
+import io.nekohasekai.sagernet.ui.components.preferences.StoreSwitchPref
+import io.nekohasekai.sagernet.ui.components.navigation.blurBackdropSource
+import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
+import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
+import io.nekohasekai.sagernet.ui.components.preferences.rememberComposePreferenceStore
+import io.nekohasekai.sagernet.ui.components.navigation.rememberFabExpanded
 import io.nekohasekai.sagernet.ui.profile.ConfigEditActivity
 import androidx.compose.foundation.shape.RoundedCornerShape
+import io.nekohasekai.sagernet.ui.apps.AppListActivity
+import io.nekohasekai.sagernet.ui.apps.label
 
 class RouteSettingsActivity : ThemedActivity() {
 

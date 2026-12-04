@@ -73,30 +73,31 @@ import io.nekohasekai.sagernet.ktx.onMainDispatcher
 import io.nekohasekai.sagernet.ktx.readableMessage
 import io.nekohasekai.sagernet.ktx.runOnDefaultDispatcher
 import io.nekohasekai.sagernet.utils.AppLocale
-import io.nekohasekai.sagernet.ui.CellularNetworkActivity
-import io.nekohasekai.sagernet.ui.NetworkInterfacesActivity
-import io.nekohasekai.sagernet.ui.RuleSetMatchActivity
-import io.nekohasekai.sagernet.ui.SpeedTestActivity
-import io.nekohasekai.sagernet.ui.StunActivity
+import io.nekohasekai.sagernet.ui.tools.CellularNetworkActivity
+import io.nekohasekai.sagernet.ui.tools.NetworkInterfacesActivity
+import io.nekohasekai.sagernet.ui.tools.RuleSetMatchActivity
+import io.nekohasekai.sagernet.ui.tools.SpeedTestActivity
+import io.nekohasekai.sagernet.ui.tools.StunActivity
 import io.nekohasekai.sagernet.ui.WebDAVSettingsActivity
-import io.nekohasekai.sagernet.ui.components.AppDialog
+import io.nekohasekai.sagernet.ui.components.dialogs.AppDialog
 import io.nekohasekai.sagernet.ui.components.AppMotion
-import io.nekohasekai.sagernet.ui.components.BlurContentBox
-import io.nekohasekai.sagernet.ui.components.DialogCancelButton
-import io.nekohasekai.sagernet.ui.components.DialogConfirmButton
+import io.nekohasekai.sagernet.ui.components.navigation.BlurContentBox
+import io.nekohasekai.sagernet.ui.components.dialogs.DialogCancelButton
+import io.nekohasekai.sagernet.ui.components.dialogs.DialogConfirmButton
 import io.nekohasekai.sagernet.ui.components.ExpressiveGroupPosition
 import io.nekohasekai.sagernet.ui.components.ExpressiveSurfaceItem
-import io.nekohasekai.sagernet.ui.components.FloatingTopBar
-import io.nekohasekai.sagernet.ui.components.LocalBottomInset
-import io.nekohasekai.sagernet.ui.components.PrefActionRow
-import io.nekohasekai.sagernet.ui.components.PrefCategory
-import io.nekohasekai.sagernet.ui.components.PrefSwitchRow
+import io.nekohasekai.sagernet.ui.components.navigation.FloatingTopBar
+import io.nekohasekai.sagernet.ui.components.navigation.LocalBottomInset
+import io.nekohasekai.sagernet.ui.components.preferences.PrefActionRow
+import io.nekohasekai.sagernet.ui.components.preferences.PrefCategory
+import io.nekohasekai.sagernet.ui.components.preferences.PrefSwitchRow
 import io.nekohasekai.sagernet.ui.components.animateItemExpressive
-import io.nekohasekai.sagernet.ui.components.contentTopPadding
+import io.nekohasekai.sagernet.ui.components.navigation.contentTopPadding
 import io.nekohasekai.sagernet.ui.components.hapticBooleanChange
 import io.nekohasekai.sagernet.ui.components.hapticClick
-import io.nekohasekai.sagernet.ui.components.rememberBlurBackdrop
+import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
 import java.io.File
+import io.nekohasekai.sagernet.ui.tools.name
 
 private enum class WebDAVListMode {
     RESTORE,

@@ -1,10 +1,5 @@
 package io.nekohasekai.sagernet.ui
 
-import androidx.compose.material3.MaterialTheme
-
-import io.nekohasekai.sagernet.ui.background.screenContainerColor
-import io.nekohasekai.sagernet.ui.components.hapticClick
-
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
@@ -57,6 +52,7 @@ import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
@@ -79,36 +75,40 @@ import io.nekohasekai.sagernet.database.ProfileManager
 import io.nekohasekai.sagernet.database.ProxyGroup
 import io.nekohasekai.sagernet.database.SagerDatabase
 import io.nekohasekai.sagernet.database.SubscriptionBean
-import io.nekohasekai.sagernet.group.SubscriptionDeviceProfiles
-import io.nekohasekai.sagernet.group.SubscriptionDeviceSettings
-import io.nekohasekai.sagernet.group.decodeSubscriptionDeviceHeaders
-import io.nekohasekai.sagernet.group.generateSubscriptionDeviceHeaders
-import io.nekohasekai.sagernet.group.isSubscriptionHwidValid
-import io.nekohasekai.sagernet.group.normalizeSpoofUserAgent
-import io.nekohasekai.sagernet.group.regenerateSubscriptionDeviceSettings
-import io.nekohasekai.sagernet.group.shouldWarnAboutMissingSpoofHwid
+import io.nekohasekai.sagernet.group.device.HwidGenerator
+import io.nekohasekai.sagernet.group.device.SubscriptionDeviceProfiles
+import io.nekohasekai.sagernet.group.device.SubscriptionDeviceSettings
+import io.nekohasekai.sagernet.group.device.decodeSubscriptionDeviceHeaders
+import io.nekohasekai.sagernet.group.device.generateSubscriptionDeviceHeaders
+import io.nekohasekai.sagernet.group.device.isSubscriptionHwidValid
+import io.nekohasekai.sagernet.group.device.normalizeSpoofUserAgent
+import io.nekohasekai.sagernet.group.device.regenerateSubscriptionDeviceSettings
+import io.nekohasekai.sagernet.group.device.shouldWarnAboutMissingSpoofHwid
 import io.nekohasekai.sagernet.ktx.applyDefaultValues
 import io.nekohasekai.sagernet.ktx.onMainDispatcher
 import io.nekohasekai.sagernet.ktx.runOnDefaultDispatcher
-import io.nekohasekai.sagernet.ui.components.AppDialog
-import io.nekohasekai.sagernet.ui.components.DialogCancelButton
-import io.nekohasekai.sagernet.ui.components.DialogConfirmButton
-import io.nekohasekai.sagernet.ui.components.DialogDestructiveButton
-import io.nekohasekai.sagernet.ui.components.DialogOptionRow
+import io.nekohasekai.sagernet.ui.background.screenContainerColor
+import io.nekohasekai.sagernet.ui.components.dialogs.AppDialog
+import io.nekohasekai.sagernet.ui.components.dialogs.DialogCancelButton
+import io.nekohasekai.sagernet.ui.components.dialogs.DialogConfirmButton
+import io.nekohasekai.sagernet.ui.components.dialogs.DialogDestructiveButton
+import io.nekohasekai.sagernet.ui.components.dialogs.DialogOptionRow
 import io.nekohasekai.sagernet.ui.components.ExpressiveGroupPosition
-import io.nekohasekai.sagernet.ui.components.FloatingTopBar
-import io.nekohasekai.sagernet.ui.components.PrefActionRow
-import io.nekohasekai.sagernet.ui.components.PrefCategory
-import io.nekohasekai.sagernet.ui.components.StoreEditTextPref
-import io.nekohasekai.sagernet.ui.components.StoreListPref
-import io.nekohasekai.sagernet.ui.components.StoreSwitchPref
-import io.nekohasekai.sagernet.ui.components.blurBackdropSource
-import io.nekohasekai.sagernet.ui.components.floatingTopBarSpace
-import io.nekohasekai.sagernet.ui.components.rememberBlurBackdrop
-import io.nekohasekai.sagernet.ui.components.rememberComposePreferenceStore
-import io.nekohasekai.sagernet.ui.components.rememberFabExpanded
-import moe.matsuri.nb4a.utils.HwidGenerator
+import io.nekohasekai.sagernet.ui.components.navigation.FloatingTopBar
+import io.nekohasekai.sagernet.ui.components.preferences.PrefActionRow
+import io.nekohasekai.sagernet.ui.components.preferences.PrefCategory
+import io.nekohasekai.sagernet.ui.components.preferences.StoreEditTextPref
+import io.nekohasekai.sagernet.ui.components.preferences.StoreListPref
+import io.nekohasekai.sagernet.ui.components.preferences.StoreSwitchPref
+import io.nekohasekai.sagernet.ui.components.navigation.blurBackdropSource
+import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
+import io.nekohasekai.sagernet.ui.components.hapticClick
+import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
+import io.nekohasekai.sagernet.ui.components.preferences.rememberComposePreferenceStore
+import io.nekohasekai.sagernet.ui.components.navigation.rememberFabExpanded
 import org.json.JSONObject
+import io.nekohasekai.sagernet.ui.apps.label
+import io.nekohasekai.sagernet.ui.tools.value
 
 class GroupSettingsActivity : ThemedActivity() {
 

@@ -48,7 +48,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.ui.components.AppMotion
-import io.nekohasekai.sagernet.ui.components.stableStatusBarTopPadding
+import io.nekohasekai.sagernet.ui.components.navigation.stableStatusBarTopPadding
 
 private const val TELEGRAM_CHANNEL_URL = "https://t.me/uwuowoumuchannel"
 private const val TELEGRAM_GROUP_URL = "https://t.me/+MEVNxO_1OjM0Mjll"

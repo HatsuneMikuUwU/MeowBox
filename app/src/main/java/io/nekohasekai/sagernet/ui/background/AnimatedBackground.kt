@@ -11,6 +11,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import io.nekohasekai.sagernet.ui.background.presets.CirclesBackground
+import io.nekohasekai.sagernet.ui.background.presets.FireworksBackground
+import io.nekohasekai.sagernet.ui.background.presets.GridBackground
+import io.nekohasekai.sagernet.ui.background.presets.HalloweenBackground
+import io.nekohasekai.sagernet.ui.background.presets.LavaBackground
+import io.nekohasekai.sagernet.ui.background.presets.MeshBackground
+import io.nekohasekai.sagernet.ui.background.presets.ParticlesBackground
+import io.nekohasekai.sagernet.ui.background.presets.RingsBackground
+import io.nekohasekai.sagernet.ui.background.presets.ShapesBackground
+import io.nekohasekai.sagernet.ui.background.presets.SnowBackground
+import io.nekohasekai.sagernet.ui.background.presets.SpaceBackground
 
 enum class BackgroundType(
     @StringRes val labelRes: Int,

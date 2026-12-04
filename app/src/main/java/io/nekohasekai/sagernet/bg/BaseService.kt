@@ -18,9 +18,9 @@ import androidx.core.content.ContextCompat
 import io.nekohasekai.sagernet.LocalNetworkPermission
 import io.nekohasekai.sagernet.aidl.ISagerNetServiceCallback
 import io.nekohasekai.sagernet.aidl.SpeedTestData
-import io.nekohasekai.sagernet.utils.NetworkInterfacesPolicy
-import io.nekohasekai.sagernet.utils.NetworkSharingPolicy
-import io.nekohasekai.sagernet.utils.NetworkSharingPreferences
+import io.nekohasekai.sagernet.utils.network.NetworkInterfacesPolicy
+import io.nekohasekai.sagernet.utils.network.NetworkSharingPolicy
+import io.nekohasekai.sagernet.utils.network.NetworkSharingPreferences
 import libcore.SpeedTestListener
 import libcore.SpeedTestSession
 import libcore.SpeedTestStatus
@@ -30,7 +30,7 @@ import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.database.SagerDatabase
 import io.nekohasekai.sagernet.ktx.*
 import io.nekohasekai.sagernet.plugin.PluginManager
-import io.nekohasekai.sagernet.utils.DefaultNetworkListener
+import io.nekohasekai.sagernet.utils.network.DefaultNetworkListener
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock

@@ -8,7 +8,7 @@ import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.Color
 import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.ui.background.BackgroundType
-import io.nekohasekai.sagernet.ui.background.RandomInterval
+import io.nekohasekai.sagernet.ui.background.presets.RandomInterval
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

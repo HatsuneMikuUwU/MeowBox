@@ -247,7 +247,7 @@
             android:name="io.nekohasekai.sagernet.ui.AssetsActivity"
             android:configChanges="uiMode" />
         <activity
-            android:name="io.nekohasekai.sagernet.ui.AppListActivity"
+            android:name="io.nekohasekai.sagernet.ui.apps.AppListActivity"
             android:configChanges="uiMode" />
         <activity
             android:name=".QuickToggleShortcut"
@@ -281,7 +281,7 @@
             android:taskAffinity=""
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <activity
-            android:name="io.nekohasekai.sagernet.ui.AppManagerActivity"
+            android:name="io.nekohasekai.sagernet.ui.apps.AppManagerActivity"
             android:configChanges="uiMode"
             android:excludeFromRecents="true"
             android:label="@string/proxied_apps"
@@ -301,30 +301,30 @@
             android:launchMode="singleTask"
             android:parentActivityName="io.nekohasekai.sagernet.ui.MainActivity" />
         <activity
-            android:name="io.nekohasekai.sagernet.ui.StunActivity"
+            android:name="io.nekohasekai.sagernet.ui.tools.StunActivity"
             android:configChanges="uiMode"
             android:launchMode="singleTask"
             android:parentActivityName="io.nekohasekai.sagernet.ui.MainActivity" />
         <activity
-            android:name="io.nekohasekai.sagernet.ui.SpeedTestActivity"
+            android:name="io.nekohasekai.sagernet.ui.tools.SpeedTestActivity"
             android:configChanges="uiMode"
             android:label="@string/speed_test"
             android:launchMode="singleTask"
             android:parentActivityName="io.nekohasekai.sagernet.ui.MainActivity" />
         <activity
-            android:name="io.nekohasekai.sagernet.ui.RuleSetMatchActivity"
+            android:name="io.nekohasekai.sagernet.ui.tools.RuleSetMatchActivity"
             android:configChanges="uiMode"
             android:label="@string/ruleset_match_title"
             android:launchMode="singleTask"
             android:parentActivityName="io.nekohasekai.sagernet.ui.MainActivity" />
         <activity
-            android:name="io.nekohasekai.sagernet.ui.CellularNetworkActivity"
+            android:name="io.nekohasekai.sagernet.ui.tools.CellularNetworkActivity"
             android:configChanges="uiMode"
             android:label="@string/cellular_network_title"
             android:launchMode="singleTask"
             android:parentActivityName="io.nekohasekai.sagernet.ui.MainActivity" />
         <activity
-            android:name="io.nekohasekai.sagernet.ui.NetworkInterfacesActivity"
+            android:name="io.nekohasekai.sagernet.ui.tools.NetworkInterfacesActivity"
             android:configChanges="uiMode"
             android:label="@string/network_interfaces_title"
             android:launchMode="singleTask"

@@ -26,6 +26,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.zIndex
 import io.nekohasekai.sagernet.ui.theme.Appearance
 import kotlinx.coroutines.channels.Channel
+import io.nekohasekai.sagernet.ui.components.preferences.type
 
 fun <T> List<T>.moveItem(fromIndex: Int, toIndex: Int): List<T> {
     if (fromIndex == toIndex || fromIndex !in indices || toIndex !in indices) return this

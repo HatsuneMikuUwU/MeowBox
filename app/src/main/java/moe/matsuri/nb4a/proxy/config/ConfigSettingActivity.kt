@@ -1,8 +1,8 @@
 package moe.matsuri.nb4a.proxy.config
 
 import io.nekohasekai.sagernet.database.DataStore
-import io.nekohasekai.sagernet.ui.components.PrefSectionSpec
-import io.nekohasekai.sagernet.ui.components.ProtocolPreferenceSchemas
+import io.nekohasekai.sagernet.ui.components.preferences.PrefSectionSpec
+import io.nekohasekai.sagernet.ui.components.preferences.ProtocolPreferenceSchemas
 import io.nekohasekai.sagernet.ui.profile.ProfileSettingsActivity
 
 class ConfigSettingActivity : ProfileSettingsActivity<ConfigBean>() {

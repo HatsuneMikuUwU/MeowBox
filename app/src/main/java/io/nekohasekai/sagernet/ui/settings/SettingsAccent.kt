@@ -50,8 +50,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.nekohasekai.sagernet.R
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.nekohasekai.sagernet.ui.components.AppModalBottomSheet
-import io.nekohasekai.sagernet.ui.components.WindowBlurEffect
+import io.nekohasekai.sagernet.ui.components.dialogs.AppModalBottomSheet
+import io.nekohasekai.sagernet.ui.components.dialogs.WindowBlurEffect
 import io.nekohasekai.sagernet.ui.components.hapticClick
 import io.nekohasekai.sagernet.ui.theme.AccentPalette
 import io.nekohasekai.sagernet.ui.theme.Appearance
