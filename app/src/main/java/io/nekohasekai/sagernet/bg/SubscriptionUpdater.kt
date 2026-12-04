@@ -16,6 +16,7 @@ import io.nekohasekai.sagernet.ktx.app
 import io.nekohasekai.sagernet.ui.theme.Appearance
 import io.nekohasekai.sagernet.ui.theme.resolveNotificationColors
 import java.util.concurrent.TimeUnit
+import io.nekohasekai.sagernet.R
 
 object SubscriptionUpdater {
 

@@ -73,6 +73,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import io.nekohasekai.sagernet.SagerNet
 import io.nekohasekai.sagernet.ui.ThemedActivity
+import io.nekohasekai.sagernet.R
 
 class AppListActivity : ThemedActivity() {
 

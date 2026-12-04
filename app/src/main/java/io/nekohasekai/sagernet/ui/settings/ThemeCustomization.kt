@@ -114,6 +114,7 @@ import io.nekohasekai.sagernet.ui.theme.tonalRamp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import io.nekohasekai.sagernet.R
 
 private val SheetGroupGap = 12.dp
 

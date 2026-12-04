@@ -100,6 +100,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import libcore.Libcore
 import moe.matsuri.nb4a.plugin.Plugins
+import io.nekohasekai.sagernet.R
 
 private const val REPO_URL = "https://github.com/HatsuneMikuUwU/MeowBox"
 private const val UPSTREAM_URL = "https://github.com/MatsuriDayo/NekoBoxForAndroid"

@@ -62,6 +62,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import libcore.Libcore
 import moe.matsuri.nb4a.utils.SendLog
+import io.nekohasekai.sagernet.R
+import io.nekohasekai.sagernet.aidl.ILogCallback
+import io.nekohasekai.sagernet.aidl.ISagerNetService
 
 private data class ParsedLogLine(
     val text: String,

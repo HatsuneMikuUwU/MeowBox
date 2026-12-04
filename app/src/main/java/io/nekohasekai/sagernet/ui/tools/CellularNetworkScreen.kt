@@ -23,6 +23,7 @@ import io.nekohasekai.sagernet.ui.components.preferences.PrefCategory
 import io.nekohasekai.sagernet.ui.components.navigation.blurBackdropSource
 import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
 import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
+import io.nekohasekai.sagernet.R
 
 @Composable
 internal fun CellularNetworkScreen(

@@ -170,6 +170,9 @@ import io.nekohasekai.sagernet.ui.theme.Appearance
 import io.nekohasekai.sagernet.ui.theme.NavigationBarStyle
 import io.nekohasekai.sagernet.ui.components.dialogs.DialogCancelButton
 import io.nekohasekai.sagernet.ui.components.dialogs.DialogConfirmButton
+import io.nekohasekai.sagernet.BuildConfig
+import io.nekohasekai.sagernet.R
+import io.nekohasekai.sagernet.aidl.ISagerNetService
 
 enum class MainDestination(
     val titleRes: Int,

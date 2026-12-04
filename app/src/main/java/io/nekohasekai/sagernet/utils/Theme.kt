@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.res.Configuration
 import androidx.appcompat.app.AppCompatDelegate
 import io.nekohasekai.sagernet.ktx.app
+import io.nekohasekai.sagernet.R
 
 object Theme {
 

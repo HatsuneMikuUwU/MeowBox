@@ -142,6 +142,7 @@ import androidx.compose.material.icons.rounded.Domain
 import androidx.compose.material.icons.rounded.Policy
 import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material.icons.rounded.Straighten
+import io.nekohasekai.sagernet.R
 
 @Composable
 fun SettingsScreen(

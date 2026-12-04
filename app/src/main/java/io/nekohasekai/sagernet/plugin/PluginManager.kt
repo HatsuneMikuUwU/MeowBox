@@ -8,6 +8,7 @@ import io.nekohasekai.sagernet.ktx.Logs
 import moe.matsuri.nb4a.plugin.Plugins
 import java.io.File
 import java.io.FileNotFoundException
+import io.nekohasekai.sagernet.R
 
 object PluginManager {
 

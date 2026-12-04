@@ -8,6 +8,7 @@ import io.nekohasekai.sagernet.GroupType
 import io.nekohasekai.sagernet.fmt.Serializable
 import io.nekohasekai.sagernet.ktx.app
 import io.nekohasekai.sagernet.ktx.applyDefaultValues
+import io.nekohasekai.sagernet.R
 
 @Entity(tableName = "proxy_groups")
 data class ProxyGroup(

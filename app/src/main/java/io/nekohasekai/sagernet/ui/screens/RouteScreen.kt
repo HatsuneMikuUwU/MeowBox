@@ -77,6 +77,7 @@ import io.nekohasekai.sagernet.ui.components.rememberDragDropState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import io.nekohasekai.sagernet.R
 
 @Composable
 fun RouteScreen(

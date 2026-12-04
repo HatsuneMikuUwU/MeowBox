@@ -21,6 +21,7 @@ import kotlinx.coroutines.withTimeout
 import java.io.IOException
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
+import io.nekohasekai.sagernet.BuildConfig
 
 object RootClient {
     init {

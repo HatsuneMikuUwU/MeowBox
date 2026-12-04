@@ -21,6 +21,7 @@ import io.nekohasekai.sagernet.ui.background.presets.RingsBackground
 import io.nekohasekai.sagernet.ui.background.presets.ShapesBackground
 import io.nekohasekai.sagernet.ui.background.presets.SnowBackground
 import io.nekohasekai.sagernet.ui.background.presets.SpaceBackground
+import io.nekohasekai.sagernet.R
 
 enum class BackgroundType(
     @StringRes val labelRes: Int,

@@ -59,6 +59,7 @@ import io.nekohasekai.sagernet.ui.components.preferences.PrefCategory
 import io.nekohasekai.sagernet.ui.components.preferences.StoreEditTextPref
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import io.nekohasekai.sagernet.R
 
 class ChainSettingsActivity : ProfileSettingsActivity<ChainBean>() {
 

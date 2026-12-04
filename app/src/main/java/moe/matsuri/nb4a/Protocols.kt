@@ -6,6 +6,7 @@ import io.nekohasekai.sagernet.fmt.AbstractBean
 import io.nekohasekai.sagernet.ktx.app
 import io.nekohasekai.sagernet.ktx.getColorAttr
 import moe.matsuri.nb4a.proxy.config.ConfigBean
+import io.nekohasekai.sagernet.R
 
 // Settings for all protocols, built-in or plugin
 object Protocols {

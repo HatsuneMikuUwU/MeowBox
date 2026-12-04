@@ -11,6 +11,7 @@ import io.nekohasekai.sagernet.ktx.applyDefaultValues
 import moe.matsuri.nb4a.proxy.PreferenceBinding
 import moe.matsuri.nb4a.proxy.PreferenceBindingManager
 import moe.matsuri.nb4a.proxy.Type
+import io.nekohasekai.sagernet.R
 
 class HysteriaSettingsActivity : ProfileSettingsActivity<HysteriaBean>() {
 

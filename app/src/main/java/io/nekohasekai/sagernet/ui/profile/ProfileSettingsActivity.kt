@@ -94,6 +94,7 @@ import io.nekohasekai.sagernet.fmt.buildConfig
 import libcore.Libcore
 import io.nekohasekai.sagernet.ktx.readableMessage
 import io.nekohasekai.sagernet.ui.components.QrCodeDialog
+import io.nekohasekai.sagernet.R
 
 @Suppress("UNCHECKED_CAST")
 abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {

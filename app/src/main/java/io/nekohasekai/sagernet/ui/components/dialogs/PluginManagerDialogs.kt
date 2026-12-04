@@ -46,6 +46,7 @@ import moe.matsuri.nb4a.plugin.Plugins
 import io.nekohasekai.sagernet.ui.components.ExpressiveGroupPosition
 import io.nekohasekai.sagernet.ui.components.ExpressiveIconBadge
 import io.nekohasekai.sagernet.ui.components.ExpressiveSurfaceItem
+import io.nekohasekai.sagernet.R
 
 data class InstalledPluginOption(
     val pluginId: String,

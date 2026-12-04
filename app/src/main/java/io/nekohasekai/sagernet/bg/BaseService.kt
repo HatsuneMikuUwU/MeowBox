@@ -37,6 +37,10 @@ import libcore.LogStreamSubscription
 import moe.matsuri.nb4a.Protocols
 import moe.matsuri.nb4a.utils.Util
 import java.net.UnknownHostException
+import io.nekohasekai.sagernet.R
+import io.nekohasekai.sagernet.aidl.ILogCallback
+import io.nekohasekai.sagernet.aidl.ISagerNetService
+import io.nekohasekai.sagernet.aidl.ISagerNetServiceCallback
 
 class BaseService {
 

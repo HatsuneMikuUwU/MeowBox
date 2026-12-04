@@ -54,6 +54,8 @@ import io.nekohasekai.sagernet.ui.components.navigation.LocalBottomInset
 import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
 import io.nekohasekai.sagernet.ui.components.hapticClick
 import moe.matsuri.nb4a.utils.WebViewUtil
+import io.nekohasekai.sagernet.BuildConfig
+import io.nekohasekai.sagernet.R
 
 @SuppressLint("SetJavaScriptEnabled")
 @Composable

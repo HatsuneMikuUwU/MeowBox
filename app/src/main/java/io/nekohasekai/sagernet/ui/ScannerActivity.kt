@@ -57,6 +57,7 @@ import io.nekohasekai.sagernet.ktx.readableMessage
 import io.nekohasekai.sagernet.ktx.runOnDefaultDispatcher
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
+import io.nekohasekai.sagernet.R
 
 class ScannerActivity : ThemedActivity() {
 

@@ -59,6 +59,7 @@ import io.nekohasekai.sagernet.ui.theme.seedColor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.concurrent.ConcurrentHashMap
+import io.nekohasekai.sagernet.R
 
 @Composable
 fun ColorSchemePreview() {

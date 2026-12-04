@@ -13,6 +13,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import io.nekohasekai.sagernet.SagerNet
 import kotlinx.coroutines.launch
 import io.nekohasekai.sagernet.ui.ThemedActivity
+import io.nekohasekai.sagernet.R
 
 class RuleSetMatchActivity : ThemedActivity() {
     private val viewModel: RuleSetMatchViewModel by viewModels()

@@ -26,6 +26,7 @@ import io.nekohasekai.sagernet.ui.components.preferences.ProtocolPreferenceSchem
 import moe.matsuri.nb4a.proxy.PreferenceBinding
 import moe.matsuri.nb4a.proxy.PreferenceBindingManager
 import moe.matsuri.nb4a.proxy.Type
+import io.nekohasekai.sagernet.R
 
 class MasterDnsVPNSettingsActivity : ProfileSettingsActivity<MasterDnsVPNBean>() {
 

@@ -27,6 +27,7 @@ import io.nekohasekai.sagernet.Key
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.fmt.mieru.MieruBean
 import io.nekohasekai.sagernet.ktx.applyDefaultValues
+import io.nekohasekai.sagernet.R
 
 class MieruSettingsActivity : ProfileSettingsActivity<MieruBean>() {
 

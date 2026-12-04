@@ -76,6 +76,7 @@ import io.nekohasekai.sagernet.ui.components.preferences.StoreSwitchPref
 import io.nekohasekai.sagernet.ui.components.hapticClick
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import io.nekohasekai.sagernet.R
 
 class ProxySetSettingsActivity : ProfileSettingsActivity<ProxySetBean>() {
 

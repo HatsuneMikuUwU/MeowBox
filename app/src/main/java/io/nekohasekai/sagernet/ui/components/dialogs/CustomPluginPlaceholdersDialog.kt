@@ -51,6 +51,7 @@ import io.nekohasekai.sagernet.fmt.plugin.PLACEHOLDER_SERVER_PORT
 import io.nekohasekai.sagernet.ui.components.ExpressiveGroupPosition
 import io.nekohasekai.sagernet.ui.components.ExpressiveSurfaceItem
 import io.nekohasekai.sagernet.ui.components.hapticClick
+import io.nekohasekai.sagernet.R
 
 private data class CustomPluginPlaceholderDoc(
     val token: String,

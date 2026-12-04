@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.util.Locale
 import kotlin.math.abs
+import io.nekohasekai.sagernet.R
 
 enum class SchemePlatform(
     @StringRes val labelRes: Int,

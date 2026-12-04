@@ -66,6 +66,7 @@ import io.nekohasekai.sagernet.ui.components.dialogs.DialogConfirmButton
 import io.nekohasekai.sagernet.ui.components.dialogs.DialogOptionRow
 import io.nekohasekai.sagernet.ui.components.hapticClick
 import io.nekohasekai.sagernet.ui.components.toggleHaptic
+import io.nekohasekai.sagernet.R
 
 private val ItemOuter = 19.dp
 

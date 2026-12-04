@@ -93,6 +93,7 @@ import io.nekohasekai.sagernet.ui.theme.effectiveSpec
 import io.nekohasekai.sagernet.ui.theme.seedColor
 import io.nekohasekai.sagernet.ui.theme.toHexString
 import io.nekohasekai.sagernet.ui.theme.toUiScalePercent
+import io.nekohasekai.sagernet.R
 
 @Composable
 internal fun UiScaleGroup() {

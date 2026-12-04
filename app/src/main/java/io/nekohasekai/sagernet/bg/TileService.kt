@@ -6,6 +6,8 @@ import androidx.annotation.RequiresApi
 import io.nekohasekai.sagernet.SagerNet
 import io.nekohasekai.sagernet.database.SagerDatabase
 import android.service.quicksettings.TileService as BaseTileService
+import io.nekohasekai.sagernet.R
+import io.nekohasekai.sagernet.aidl.ISagerNetService
 
 @RequiresApi(24)
 class TileService : BaseTileService(), SagerConnection.Callback {

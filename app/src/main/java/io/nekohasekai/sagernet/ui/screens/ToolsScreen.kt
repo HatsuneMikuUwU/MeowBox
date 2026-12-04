@@ -95,6 +95,8 @@ import io.nekohasekai.sagernet.ui.components.hapticBooleanChange
 import io.nekohasekai.sagernet.ui.components.hapticClick
 import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
 import java.io.File
+import io.nekohasekai.sagernet.BuildConfig
+import io.nekohasekai.sagernet.R
 
 private enum class WebDAVListMode {
     RESTORE,

@@ -6,6 +6,7 @@ import android.os.Bundle
 import io.nekohasekai.sagernet.Key
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.fmt.naive.NaiveBean
+import io.nekohasekai.sagernet.R
 
 class NaiveSettingsActivity : ProfileSettingsActivity<NaiveBean>() {
 

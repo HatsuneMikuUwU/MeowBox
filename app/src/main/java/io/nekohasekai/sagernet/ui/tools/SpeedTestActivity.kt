@@ -14,6 +14,8 @@ import io.nekohasekai.sagernet.bg.SagerConnection
 import io.nekohasekai.sagernet.database.DataStore
 import kotlinx.coroutines.launch
 import io.nekohasekai.sagernet.ui.ThemedActivity
+import io.nekohasekai.sagernet.R
+import io.nekohasekai.sagernet.aidl.ISagerNetService
 
 class SpeedTestActivity : ThemedActivity(), SagerConnection.Callback {
     companion object {

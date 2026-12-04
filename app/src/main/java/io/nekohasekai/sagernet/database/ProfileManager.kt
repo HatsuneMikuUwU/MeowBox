@@ -9,6 +9,7 @@ import io.nekohasekai.sagernet.ktx.applyDefaultValues
 import java.io.IOException
 import java.sql.SQLException
 import java.util.*
+import io.nekohasekai.sagernet.R
 
 
 object ProfileManager {

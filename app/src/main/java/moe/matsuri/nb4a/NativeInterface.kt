@@ -28,6 +28,9 @@ import libcore.BoxPlatformInterface
 import libcore.Libcore
 import libcore.NB4AInterface
 import java.net.InetSocketAddress
+import io.nekohasekai.sagernet.R
+import io.nekohasekai.sagernet.root.IAutoRedirectHandler
+import io.nekohasekai.sagernet.root.IAutoRedirectSession
 
 class NativeInterface : BoxPlatformInterface, NB4AInterface {
 

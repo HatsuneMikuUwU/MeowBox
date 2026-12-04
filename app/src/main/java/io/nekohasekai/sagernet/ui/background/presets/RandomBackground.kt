@@ -11,6 +11,7 @@ import java.util.TimeZone
 import kotlin.random.Random
 import io.nekohasekai.sagernet.ui.background.BackgroundType
 import io.nekohasekai.sagernet.ui.background.SeasonalEvent
+import io.nekohasekai.sagernet.R
 
 enum class RandomInterval(
     @StringRes val labelRes: Int,

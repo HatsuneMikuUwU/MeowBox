@@ -54,6 +54,7 @@ import io.nekohasekai.sagernet.utils.network.NetworkInterfacesPolicy
 import io.nekohasekai.sagernet.utils.network.NetworkInterfacesSnapshot
 import io.nekohasekai.sagernet.utils.network.ProxyListenerInfo
 import io.nekohasekai.sagernet.utils.network.SharingWarning
+import io.nekohasekai.sagernet.R
 
 @Composable
 internal fun NetworkInterfacesScreen(

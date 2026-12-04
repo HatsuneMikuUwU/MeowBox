@@ -53,6 +53,7 @@ import io.nekohasekai.sagernet.ui.ThemedActivity
 import io.nekohasekai.sagernet.ui.components.dialogs.CustomPluginPlaceholderReferenceDialog
 import org.json.JSONArray
 import org.json.JSONObject
+import io.nekohasekai.sagernet.R
 
 class ConfigEditActivity : ThemedActivity() {
 

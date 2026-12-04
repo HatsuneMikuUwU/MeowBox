@@ -39,6 +39,8 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import moe.matsuri.nb4a.proxy.config.ConfigBean
 import io.nekohasekai.sagernet.ui.ThemedActivity
+import io.nekohasekai.sagernet.R
+import io.nekohasekai.sagernet.aidl.ISagerNetService
 
 class NetworkInterfacesActivity : ThemedActivity(), SagerConnection.Callback {
     private val connection = SagerConnection(SagerConnection.CONNECTION_ID_NETWORK_INTERFACES, listenForDeath = true)

@@ -8,6 +8,7 @@ import io.nekohasekai.sagernet.Key
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.fmt.trojan_go.TrojanGoBean
 import io.nekohasekai.sagernet.ktx.app
+import io.nekohasekai.sagernet.R
 
 class TrojanGoSettingsActivity : ProfileSettingsActivity<TrojanGoBean>() {
 

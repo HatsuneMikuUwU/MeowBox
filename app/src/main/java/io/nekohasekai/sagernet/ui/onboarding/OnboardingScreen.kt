@@ -93,6 +93,7 @@ import io.nekohasekai.sagernet.ui.components.AppMotion
 import io.nekohasekai.sagernet.ui.components.hapticClick
 import kotlinx.coroutines.launch
 import kotlin.math.absoluteValue
+import io.nekohasekai.sagernet.R
 
 private data class OnboardPage(
     val icon: ImageVector,

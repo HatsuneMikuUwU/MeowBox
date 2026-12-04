@@ -77,6 +77,7 @@ import io.nekohasekai.sagernet.ui.components.dialogs.DialogConfirmButton
 import io.nekohasekai.sagernet.ui.components.dialogs.DialogOptionRow
 import io.nekohasekai.sagernet.ui.components.hapticBooleanChange
 import io.nekohasekai.sagernet.ui.components.hapticClick
+import io.nekohasekai.sagernet.R
 
 /**
  * Reactive state bridge between RoomPreferenceDataStore and Jetpack Compose.

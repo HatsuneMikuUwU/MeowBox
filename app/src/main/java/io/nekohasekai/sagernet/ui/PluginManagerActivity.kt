@@ -62,6 +62,7 @@ import kotlinx.coroutines.withContext
 import io.nekohasekai.sagernet.ui.components.dialogs.parseApprovedPluginIds
 import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
 import io.nekohasekai.sagernet.utils.PackageCache
+import io.nekohasekai.sagernet.R
 
 class PluginManagerActivity : ThemedActivity() {
 

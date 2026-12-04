@@ -106,6 +106,7 @@ import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
 import io.nekohasekai.sagernet.ui.components.preferences.rememberComposePreferenceStore
 import io.nekohasekai.sagernet.ui.components.navigation.rememberFabExpanded
 import org.json.JSONObject
+import io.nekohasekai.sagernet.R
 
 class GroupSettingsActivity : ThemedActivity() {
 

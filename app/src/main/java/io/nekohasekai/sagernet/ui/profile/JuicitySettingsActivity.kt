@@ -7,6 +7,7 @@ import io.nekohasekai.sagernet.Key
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.fmt.juicity.JuicityBean
 import io.nekohasekai.sagernet.ktx.applyDefaultValues
+import io.nekohasekai.sagernet.R
 
 class JuicitySettingsActivity : ProfileSettingsActivity<JuicityBean>() {
 

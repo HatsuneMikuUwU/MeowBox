@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.ui.ThemedActivity
+import io.nekohasekai.sagernet.R
 
 class StunActivity : ThemedActivity() {
     private val viewModel: StunTestViewModel by viewModels()

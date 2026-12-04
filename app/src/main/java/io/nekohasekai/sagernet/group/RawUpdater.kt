@@ -42,6 +42,7 @@ import org.yaml.snakeyaml.Yaml
 import org.yaml.snakeyaml.error.YAMLException
 import java.io.StringReader
 import androidx.core.net.toUri
+import io.nekohasekai.sagernet.R
 
 internal fun mergeCurrentSubscriptionSettings(
     current: SubscriptionBean,

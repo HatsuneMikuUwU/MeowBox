@@ -12,6 +12,7 @@ import io.nekohasekai.sagernet.ui.components.dialogs.parseApprovedPluginIds
 import moe.matsuri.nb4a.proxy.PreferenceBinding
 import moe.matsuri.nb4a.proxy.PreferenceBindingManager
 import moe.matsuri.nb4a.proxy.Type
+import io.nekohasekai.sagernet.R
 
 class CustomPluginSettingsActivity : ProfileSettingsActivity<CustomPluginBean>() {
 

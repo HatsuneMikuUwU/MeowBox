@@ -80,6 +80,7 @@ import io.nekohasekai.sagernet.ui.components.rememberHeldPhase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import io.nekohasekai.sagernet.ui.ThemedActivity
+import io.nekohasekai.sagernet.R
 
 data class InstalledAppItem(
     val packageName: String,

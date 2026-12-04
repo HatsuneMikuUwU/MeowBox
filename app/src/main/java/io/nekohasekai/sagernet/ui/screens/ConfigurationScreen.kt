@@ -178,6 +178,7 @@ import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
+import io.nekohasekai.sagernet.R
 
 @Composable
 fun ConfigurationScreen(

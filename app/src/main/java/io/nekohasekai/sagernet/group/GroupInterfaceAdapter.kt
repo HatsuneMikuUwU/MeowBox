@@ -9,6 +9,7 @@ import io.nekohasekai.sagernet.ui.ThemedActivity
 import kotlinx.coroutines.delay
 import kotlin.coroutines.resume
 import kotlin.coroutines.suspendCoroutine
+import io.nekohasekai.sagernet.R
 
 class GroupInterfaceAdapter(val context: ThemedActivity) : GroupManager.Interface {
 

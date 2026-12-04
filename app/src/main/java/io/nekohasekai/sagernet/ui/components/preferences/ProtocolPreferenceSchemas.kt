@@ -122,6 +122,7 @@ import io.nekohasekai.sagernet.ui.components.dialogs.DialogConfirmButton
 import io.nekohasekai.sagernet.ui.components.hapticClick
 import io.nekohasekai.sagernet.ui.components.navigation.LocalEditorContentPadding
 import io.nekohasekai.sagernet.ui.components.navigation.LocalEditorListState
+import io.nekohasekai.sagernet.R
 
 sealed interface PrefText {
     data class Res(@StringRes val id: Int) : PrefText

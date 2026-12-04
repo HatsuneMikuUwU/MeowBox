@@ -12,6 +12,8 @@ import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.IOException
+import io.nekohasekai.sagernet.BuildConfig
+import io.nekohasekai.sagernet.R
 
 object SendLog {
     // Create full log and send

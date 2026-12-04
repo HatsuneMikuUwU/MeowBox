@@ -4,6 +4,7 @@ import android.os.Parcelable
 import androidx.room.*
 import io.nekohasekai.sagernet.ktx.app
 import kotlinx.parcelize.Parcelize
+import io.nekohasekai.sagernet.R
 
 @Entity(tableName = "rules")
 @Parcelize

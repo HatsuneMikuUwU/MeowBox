@@ -7,6 +7,7 @@ import moe.matsuri.nb4a.utils.NGUtil
 import okhttp3.HttpUrl
 import java.net.InetSocketAddress
 import java.net.Socket
+import io.nekohasekai.sagernet.BuildConfig
 
 fun linkBuilder() = HttpUrl.Builder().scheme("https")
 

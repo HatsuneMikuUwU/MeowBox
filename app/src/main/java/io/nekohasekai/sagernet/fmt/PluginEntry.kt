@@ -1,6 +1,7 @@
 package io.nekohasekai.sagernet.fmt
 
 import io.nekohasekai.sagernet.SagerNet
+import io.nekohasekai.sagernet.R
 
 enum class PluginEntry(
     val pluginId: String,

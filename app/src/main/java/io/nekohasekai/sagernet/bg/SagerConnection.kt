@@ -13,6 +13,8 @@ import io.nekohasekai.sagernet.aidl.SpeedTestData
 import io.nekohasekai.sagernet.aidl.TrafficDataBatch
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.ktx.runOnMainDispatcher
+import io.nekohasekai.sagernet.aidl.ISagerNetService
+import io.nekohasekai.sagernet.aidl.ISagerNetServiceCallback
 
 class SagerConnection(
     private var connectionId: Int,

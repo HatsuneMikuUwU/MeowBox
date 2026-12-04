@@ -5,6 +5,7 @@ import moe.matsuri.nb4a.SingBoxOptions.RuleSet
 import io.nekohasekai.sagernet.SagerNet
 import java.io.File
 import kotlin.Exception
+import io.nekohasekai.sagernet.R
 
 object SingBoxOptionsUtil {
 

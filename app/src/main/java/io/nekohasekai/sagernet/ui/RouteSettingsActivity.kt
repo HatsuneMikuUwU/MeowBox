@@ -89,6 +89,7 @@ import io.nekohasekai.sagernet.ui.components.navigation.rememberFabExpanded
 import io.nekohasekai.sagernet.ui.profile.ConfigEditActivity
 import androidx.compose.foundation.shape.RoundedCornerShape
 import io.nekohasekai.sagernet.ui.apps.AppListActivity
+import io.nekohasekai.sagernet.R
 
 class RouteSettingsActivity : ThemedActivity() {
 

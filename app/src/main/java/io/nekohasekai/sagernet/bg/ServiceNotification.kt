@@ -29,6 +29,7 @@ import io.nekohasekai.sagernet.ui.theme.resolveNotificationColors
 import io.nekohasekai.sagernet.utils.Theme
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import io.nekohasekai.sagernet.R
 
 /**
  * User can customize visibility of notification since Android 8.
