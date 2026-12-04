@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.Animation
 import androidx.compose.material.icons.filled.AspectRatio
 import androidx.compose.material.icons.filled.BlurOn
 import androidx.compose.material.icons.filled.BrightnessMedium
+import androidx.compose.material.icons.filled.Brush
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.CallToAction
 import androidx.compose.material.icons.filled.Category
@@ -48,7 +49,7 @@ import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.Icon
+import io.nekohasekai.sagernet.ui.theme.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
@@ -80,6 +81,7 @@ import io.nekohasekai.sagernet.ui.components.dialogs.DialogConfirmButton
 import io.nekohasekai.sagernet.ui.components.rememberStableHapticAction
 import io.nekohasekai.sagernet.ui.theme.Appearance
 import io.nekohasekai.sagernet.ui.theme.ArrowIconStyle
+import io.nekohasekai.sagernet.ui.theme.IconStyle
 import io.nekohasekai.sagernet.ui.theme.toImageVector
 import io.nekohasekai.sagernet.ui.theme.BarEffect
 import io.nekohasekai.sagernet.ui.theme.DynamicColorSupported
@@ -211,11 +213,12 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
     var showContrastDialog by rememberSaveable { mutableStateOf(false) }
     var showRoleSheet by rememberSaveable { mutableStateOf(false) }
     var showColorAnimDialog by rememberSaveable { mutableStateOf(false) }
+    var showIconStyleDialog by rememberSaveable { mutableStateOf(false) }
     var showIconShapeSheet by rememberSaveable { mutableStateOf(false) }
     var showArrowIconSheet by rememberSaveable { mutableStateOf(false) }
     var showArrowShapeSheet by rememberSaveable { mutableStateOf(false) }
     val animExtra = if (settings.animateColorChange) 1 else 0
-    val itemCount = 17 + animExtra
+    val itemCount = 18 + animExtra
     val barEffectEnabled = settings.blur && BlurSupported
     val arrowShapeEnabled = settings.arrowIconStyle != ArrowIconStyle.NONE
 
@@ -422,10 +425,21 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
             badgeTint = cs.onPrimary,
         )
         PrefItem(
+            icon = Icons.Filled.Brush,
+            title = stringResource(R.string.ui_icon_style),
+            subtitle = stringResource(settings.iconStyle.labelRes),
+            shape = itemShape(13 + animExtra, itemCount),
+            container = itemContainer(),
+            content = cs.onSurface,
+            onClick = { showIconStyleDialog = true },
+            badge = cs.primary,
+            badgeTint = cs.onPrimary,
+        )
+        PrefItem(
             icon = Icons.Filled.Category,
             title = stringResource(R.string.ui_icon_shape),
             subtitle = stringResource(settings.iconShape.labelRes),
-            shape = itemShape(13 + animExtra, itemCount),
+            shape = itemShape(14 + animExtra, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             onClick = { showIconShapeSheet = true },
@@ -437,7 +451,7 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
             icon = Icons.AutoMirrored.Filled.ArrowForward,
             title = stringResource(R.string.ui_arrow_icon),
             subtitle = stringResource(settings.arrowIconStyle.labelRes),
-            shape = itemShape(14 + animExtra, itemCount),
+            shape = itemShape(15 + animExtra, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             onClick = { showArrowIconSheet = true },
@@ -454,7 +468,7 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
                 } else {
                     stringResource(R.string.ui_arrow_shape_enable_icon)
                 },
-            shape = itemShape(15 + animExtra, itemCount),
+            shape = itemShape(16 + animExtra, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             enabled = arrowShapeEnabled,
@@ -470,7 +484,7 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
             icon = Icons.Filled.TouchApp,
             title = stringResource(R.string.ui_haptics),
             subtitle = stringResource(R.string.ui_haptics_desc),
-            shape = itemShape(16 + animExtra, itemCount),
+            shape = itemShape(17 + animExtra, itemCount),
             checked = settings.hapticsEnabled,
             enabled = true,
             onChange = Appearance::setHapticsEnabled,
@@ -561,6 +575,18 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
             label = { ctx.getString(it.labelRes) },
             onSelect = Appearance::setSchemePlatform,
             onDismiss = { showPlatformDialog = false },
+        )
+    }
+
+    if (showIconStyleDialog) {
+        OptionDialog(
+            icon = Icons.Filled.Brush,
+            title = stringResource(R.string.ui_icon_style),
+            options = IconStyle.entries,
+            selected = settings.iconStyle,
+            label = { ctx.getString(it.labelRes) },
+            onSelect = Appearance::setIconStyle,
+            onDismiss = { showIconStyleDialog = false },
         )
     }
 

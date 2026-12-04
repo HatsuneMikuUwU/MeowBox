@@ -185,6 +185,7 @@ data class AppearanceSettings(
     val blur: Boolean = true,
     val barEffect: BarEffect = BarEffect.BLUR,
     val navigationBarStyle: NavigationBarStyle = NavigationBarStyle.FLOATING,
+    val iconStyle: IconStyle = IconStyle.FILLED,
     val iconShape: IconBadgeShape = IconBadgeShape.CLOVER_4_LEAF,
     val arrowShape: IconBadgeShape = IconBadgeShape.COOKIE_9_SIDED,
     val arrowIconStyle: ArrowIconStyle = ArrowIconStyle.CHEVRON,
@@ -218,6 +219,7 @@ private object AppearancePrefKeys {
     const val BLUR = "ui_blur"
     const val BAR_EFFECT = "ui_bar_effect"
     const val NAV_BAR_STYLE = "ui_navigation_bar_style"
+    const val ICON_STYLE = "ui_icon_style"
     const val ICON_SHAPE = "ui_icon_shape"
     const val ARROW_SHAPE = "ui_arrow_shape"
     const val ARROW_ICON_STYLE = "ui_arrow_icon_style"
@@ -279,6 +281,10 @@ object Appearance {
                     runCatching {
                         NavigationBarStyle.valueOf(store.getString(AppearancePrefKeys.NAV_BAR_STYLE, null).orEmpty())
                     }.getOrDefault(d.navigationBarStyle),
+                iconStyle =
+                    runCatching {
+                        IconStyle.valueOf(store.getString(AppearancePrefKeys.ICON_STYLE, null).orEmpty())
+                    }.getOrDefault(d.iconStyle),
                 iconShape =
                     runCatching {
                         IconBadgeShape.valueOf(store.getString(AppearancePrefKeys.ICON_SHAPE, null).orEmpty())
@@ -352,6 +358,8 @@ object Appearance {
 
     fun setNavigationBarStyle(style: NavigationBarStyle) = update { it.copy(navigationBarStyle = style) }
 
+    fun setIconStyle(style: IconStyle) = update { it.copy(iconStyle = style) }
+
     fun setIconShape(shape: IconBadgeShape) = update { it.copy(iconShape = shape) }
 
     fun setArrowShape(shape: IconBadgeShape) = update { it.copy(arrowShape = shape) }
@@ -412,6 +420,7 @@ object Appearance {
         store.putBoolean(AppearancePrefKeys.BLUR, next.blur)
         store.putString(AppearancePrefKeys.BAR_EFFECT, next.barEffect.name)
         store.putString(AppearancePrefKeys.NAV_BAR_STYLE, next.navigationBarStyle.name)
+        store.putString(AppearancePrefKeys.ICON_STYLE, next.iconStyle.name)
         store.putString(AppearancePrefKeys.ICON_SHAPE, next.iconShape.name)
         store.putString(AppearancePrefKeys.ARROW_SHAPE, next.arrowShape.name)
         store.putString(AppearancePrefKeys.ARROW_ICON_STYLE, next.arrowIconStyle.name)

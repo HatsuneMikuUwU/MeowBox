@@ -723,6 +723,9 @@
     <string name="ui_bar_effect_enable_blur_toast">请先启用模糊效果后再设置此项</string>
     <string name="ui_haptics">触感反馈</string>
     <string name="ui_haptics_desc">点击按钮、卡片、开关和滑块时提供细腻震动反馈</string>
+    <string name="ui_icon_style">图标样式</string>
+    <string name="ui_icon_style_filled">填充 (Filled)</string>
+    <string name="ui_icon_style_outlined">线性 (Outlined)</string>
     <string name="ui_icon_shape">图标形状</string>
     <string name="ui_arrow_icon">箭头图标</string>
     <string name="ui_arrow_shape">箭头形状</string>

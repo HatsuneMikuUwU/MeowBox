@@ -801,6 +801,9 @@
     <string name="ui_bar_effect_enable_blur_toast">Enable blur effect first to configure this</string>
     <string name="ui_haptics">Haptics</string>
     <string name="ui_haptics_desc">Subtle tactile feedback when tapping buttons, cards, switches, and sliders</string>
+    <string name="ui_icon_style">Icon style</string>
+    <string name="ui_icon_style_filled">Filled</string>
+    <string name="ui_icon_style_outlined">Outlined</string>
     <string name="ui_icon_shape">Icon shape</string>
     <string name="ui_arrow_icon">Arrow icon</string>
     <string name="ui_arrow_shape">Arrow shape</string>

@@ -688,6 +688,9 @@
     <string name="ui_bar_effect_enable_blur_toast">Сначала включите эффект размытия, чтобы настроить этот параметр</string>
     <string name="ui_haptics">Тактильный отклик</string>
     <string name="ui_haptics_desc">Лёгкая вибрация при нажатии на кнопки, карточки, переключатели и ползунки</string>
+    <string name="ui_icon_style">Стиль значков</string>
+    <string name="ui_icon_style_filled">Заливка (Filled)</string>
+    <string name="ui_icon_style_outlined">Контур (Outlined)</string>
     <string name="ui_icon_shape">Форма значков</string>
     <string name="ui_arrow_icon">Значок стрелки</string>
     <string name="ui_arrow_shape">Форма стрелки</string>

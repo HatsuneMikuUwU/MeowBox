@@ -282,6 +282,7 @@ fun MeowBoxTheme(
         }
         CompositionLocalProvider(
             LocalContentColor provides MaterialTheme.colorScheme.onBackground,
+            LocalIconStyle provides active.iconStyle,
             LocalIconBadgeShape provides active.iconShape,
             LocalArrowBadgeShape provides active.arrowShape,
             LocalArrowIconStyle provides active.arrowIconStyle,

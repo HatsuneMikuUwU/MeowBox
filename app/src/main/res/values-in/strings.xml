@@ -688,6 +688,9 @@
     <string name="ui_bar_effect_enable_blur_toast">Aktifkan efek blur dulu untuk atur ini</string>
     <string name="ui_haptics">Haptik</string>
     <string name="ui_haptics_desc">Getaran halus saat ketuk tombol, kartu, sakelar, dan slider</string>
+    <string name="ui_icon_style">Gaya ikon</string>
+    <string name="ui_icon_style_filled">Filled</string>
+    <string name="ui_icon_style_outlined">Outlined</string>
     <string name="ui_icon_shape">Bentuk ikon</string>
     <string name="ui_arrow_icon">Ikon panah</string>
     <string name="ui_arrow_shape">Bentuk ikon panah</string>
