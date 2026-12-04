@@ -1616,4 +1616,15 @@
     <string name="app_update_auto_check_summary">Показывать диалог при выходе новой версии</string>
     <string name="app_update_include_preview">Включить превью-сборки</string>
     <string name="app_update_include_preview_summary">Проверять также предварительные сборки вместе со стабильными</string>
+    <string name="ui_font_family">Шрифт</string>
+    <string name="ui_font_family_system">По умолчанию</string>
+    <string name="ui_font_family_sans">Sans serif</string>
+    <string name="ui_font_family_serif">Serif</string>
+    <string name="ui_font_family_mono">Моноширинный</string>
+    <string name="ui_font_family_cursive">Курсив</string>
+    <string name="ui_font_family_custom">Свой (.ttf / .otf)</string>
+    <string name="ui_custom_font_import">Импортировать шрифт</string>
+    <string name="ui_custom_font_pick">Выберите файл .ttf или .otf из памяти</string>
+    <string name="ui_custom_font_imported">Шрифт применён: %1$s</string>
+    <string name="ui_custom_font_invalid">Некорректный или неподдерживаемый файл шрифта</string>
 </resources>

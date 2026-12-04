@@ -106,7 +106,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import libcore.Libcore
 import moe.matsuri.nb4a.plugin.Plugins
-import android.widget.Toast
 import io.nekohasekai.sagernet.ui.components.dialogs.AppUpdateDialog
 import io.nekohasekai.sagernet.utils.AppReleaseInfo
 import io.nekohasekai.sagernet.utils.AppUpdateManager
@@ -202,14 +201,10 @@ fun AboutScreen(
                         when (val result = AppUpdateManager.checkForUpdate(respectIgnored = false)) {
                             is UpdateCheckResult.Available -> availableUpdate = result.release
                             UpdateCheckResult.UpToDate -> {
-                                Toast.makeText(context, R.string.app_update_up_to_date, Toast.LENGTH_SHORT).show()
+                                onShowMessage(context.getString(R.string.app_update_up_to_date))
                             }
                             is UpdateCheckResult.Error -> {
-                                Toast.makeText(
-                                    context,
-                                    context.getString(R.string.app_update_check_failed, result.message),
-                                    Toast.LENGTH_SHORT,
-                                ).show()
+                                onShowMessage(context.getString(R.string.app_update_check_failed, result.message))
                             }
                         }
                         checkingUpdate = false
@@ -331,6 +326,7 @@ fun AboutScreen(
             release = release,
             showSkipButton = false,
             onDismiss = { availableUpdate = null },
+            onShowMessage = onShowMessage,
         )
     }
 }

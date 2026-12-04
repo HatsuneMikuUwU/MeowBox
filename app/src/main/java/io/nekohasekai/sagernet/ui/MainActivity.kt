@@ -595,6 +595,7 @@ class MainActivity :
                 release = release,
                 showSkipButton = true,
                 onDismiss = { pendingAppUpdate = null },
+                onShowMessage = { showComposeSnackbar(it) },
             )
         }
 

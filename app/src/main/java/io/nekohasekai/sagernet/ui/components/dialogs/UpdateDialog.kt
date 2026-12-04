@@ -52,6 +52,7 @@ fun AppUpdateDialog(
     showSkipButton: Boolean = true,
     onDismiss: () -> Unit,
     onSkipVersion: () -> Unit = {},
+    onShowMessage: ((String) -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val cs = MaterialTheme.colorScheme
@@ -91,11 +92,12 @@ fun AppUpdateDialog(
                     downloading = false
                     val launched = AppUpdateManager.installApk(context, apk)
                     if (!launched) {
-                        Toast.makeText(
-                            context,
-                            R.string.app_update_install_permission_hint,
-                            Toast.LENGTH_LONG,
-                        ).show()
+                        val hint = context.getString(R.string.app_update_install_permission_hint)
+                        if (onShowMessage != null) {
+                            onShowMessage(hint)
+                        } else {
+                            Toast.makeText(context, hint, Toast.LENGTH_LONG).show()
+                        }
                     }
                 } catch (_: CancellationException) {
                     downloading = false
@@ -258,11 +260,12 @@ fun AppUpdateDialog(
                             val apk = downloadedApk ?: return@DialogConfirmButton
                             val launched = AppUpdateManager.installApk(context, apk)
                             if (!launched) {
-                                Toast.makeText(
-                                    context,
-                                    R.string.app_update_install_permission_hint,
-                                    Toast.LENGTH_LONG,
-                                ).show()
+                                val hint = context.getString(R.string.app_update_install_permission_hint)
+                                if (onShowMessage != null) {
+                                    onShowMessage(hint)
+                                } else {
+                                    Toast.makeText(context, hint, Toast.LENGTH_LONG).show()
+                                }
                             }
                         },
                     )

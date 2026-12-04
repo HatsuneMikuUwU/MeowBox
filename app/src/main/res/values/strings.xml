@@ -1759,4 +1759,15 @@
     <string name="app_update_auto_check_summary">Show an update dialog when a newer release is available</string>
     <string name="app_update_include_preview">Include preview updates</string>
     <string name="app_update_include_preview_summary">Also check for pre-release preview builds alongside stable releases</string>
+    <string name="ui_font_family">Font family</string>
+    <string name="ui_font_family_system">Default</string>
+    <string name="ui_font_family_sans">Sans serif</string>
+    <string name="ui_font_family_serif">Serif</string>
+    <string name="ui_font_family_mono">Monospace</string>
+    <string name="ui_font_family_cursive">Cursive</string>
+    <string name="ui_font_family_custom">Custom (.ttf / .otf)</string>
+    <string name="ui_custom_font_import">Import custom font</string>
+    <string name="ui_custom_font_pick">Choose a .ttf or .otf file from storage</string>
+    <string name="ui_custom_font_imported">Font applied: %1$s</string>
+    <string name="ui_custom_font_invalid">Invalid or unsupported font file</string>
 </resources>

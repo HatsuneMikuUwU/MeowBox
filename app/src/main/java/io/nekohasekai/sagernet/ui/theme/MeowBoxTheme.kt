@@ -36,6 +36,7 @@ import com.materialkolor.dynamiccolor.DynamicScheme as KolorDynamicScheme
 import com.materialkolor.material3.DynamicMaterialExpressiveTheme
 import com.materialkolor.material3.dynamicColorScheme as kolorScheme
 import com.materialkolor.material3.rememberDynamicMaterialThemeState
+import androidx.compose.ui.platform.LocalContext
 
 val MeowBoxExpressiveShapes = Shapes(
     extraSmall = RoundedCornerShape(10.dp),
@@ -251,12 +252,19 @@ fun MeowBoxTheme(
         remember(active.colorAnimationMs) {
             tween<Color>(durationMillis = active.colorAnimationMs)
         }
+    val context = LocalContext.current
+    val resolvedTypography =
+        remember(active.fontFamily, active.customFontRevision) {
+            MeowBoxExpressiveTypography.withFontFamily(
+                resolveComposeFontFamily(context, active.fontFamily),
+            )
+        }
 
     DynamicMaterialExpressiveTheme(
         state = state,
         motionScheme = MotionScheme.expressive(),
         shapes = MeowBoxExpressiveShapes,
-        typography = MeowBoxExpressiveTypography,
+        typography = resolvedTypography,
         animate = active.animateColorChange,
         animationSpec = colorSpec,
     ) {

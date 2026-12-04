@@ -185,6 +185,9 @@ data class AppearanceSettings(
     val blur: Boolean = true,
     val barEffect: BarEffect = BarEffect.BLUR,
     val navigationBarStyle: NavigationBarStyle = NavigationBarStyle.FLOATING,
+    val fontFamily: AppFontFamily = AppFontFamily.SYSTEM,
+    val customFontName: String = "",
+    val customFontRevision: Int = 0,
     val iconStyle: IconStyle = IconStyle.FILLED,
     val iconShape: IconBadgeShape = IconBadgeShape.CLOVER_4_LEAF,
     val arrowShape: IconBadgeShape = IconBadgeShape.COOKIE_9_SIDED,
@@ -219,6 +222,8 @@ private object AppearancePrefKeys {
     const val BLUR = "ui_blur"
     const val BAR_EFFECT = "ui_bar_effect"
     const val NAV_BAR_STYLE = "ui_navigation_bar_style"
+    const val FONT_FAMILY = "ui_font_family"
+    const val CUSTOM_FONT_NAME = "ui_custom_font_name"
     const val ICON_STYLE = "ui_icon_style"
     const val ICON_SHAPE = "ui_icon_shape"
     const val ARROW_SHAPE = "ui_arrow_shape"
@@ -281,6 +286,11 @@ object Appearance {
                     runCatching {
                         NavigationBarStyle.valueOf(store.getString(AppearancePrefKeys.NAV_BAR_STYLE, null).orEmpty())
                     }.getOrDefault(d.navigationBarStyle),
+                fontFamily =
+                    runCatching {
+                        AppFontFamily.valueOf(store.getString(AppearancePrefKeys.FONT_FAMILY, null).orEmpty())
+                    }.getOrDefault(d.fontFamily),
+                customFontName = store.getString(AppearancePrefKeys.CUSTOM_FONT_NAME, d.customFontName).orEmpty(),
                 iconStyle =
                     runCatching {
                         IconStyle.valueOf(store.getString(AppearancePrefKeys.ICON_STYLE, null).orEmpty())
@@ -358,6 +368,16 @@ object Appearance {
 
     fun setNavigationBarStyle(style: NavigationBarStyle) = update { it.copy(navigationBarStyle = style) }
 
+    fun setFontFamily(family: AppFontFamily) = update { it.copy(fontFamily = family) }
+
+    fun setCustomFontImported(name: String) = update {
+        it.copy(
+            fontFamily = AppFontFamily.CUSTOM,
+            customFontName = name,
+            customFontRevision = it.customFontRevision + 1,
+        )
+    }
+
     fun setIconStyle(style: IconStyle) = update { it.copy(iconStyle = style) }
 
     fun setIconShape(shape: IconBadgeShape) = update { it.copy(iconShape = shape) }
@@ -420,6 +440,8 @@ object Appearance {
         store.putBoolean(AppearancePrefKeys.BLUR, next.blur)
         store.putString(AppearancePrefKeys.BAR_EFFECT, next.barEffect.name)
         store.putString(AppearancePrefKeys.NAV_BAR_STYLE, next.navigationBarStyle.name)
+        store.putString(AppearancePrefKeys.FONT_FAMILY, next.fontFamily.name)
+        store.putString(AppearancePrefKeys.CUSTOM_FONT_NAME, next.customFontName)
         store.putString(AppearancePrefKeys.ICON_STYLE, next.iconStyle.name)
         store.putString(AppearancePrefKeys.ICON_SHAPE, next.iconShape.name)
         store.putString(AppearancePrefKeys.ARROW_SHAPE, next.arrowShape.name)

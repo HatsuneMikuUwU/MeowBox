@@ -1607,4 +1607,15 @@
     <string name="app_update_auto_check_summary">Tampilkan dialog pembaruan saat ada rilis baru</string>
     <string name="app_update_include_preview">Sertakan update preview</string>
     <string name="app_update_include_preview_summary">Ikut cek build preview (pre-release) selain rilis stabil</string>
+    <string name="ui_font_family">Gaya huruf</string>
+    <string name="ui_font_family_system">Default</string>
+    <string name="ui_font_family_sans">Sans serif</string>
+    <string name="ui_font_family_serif">Serif</string>
+    <string name="ui_font_family_mono">Monospace</string>
+    <string name="ui_font_family_cursive">Cursive</string>
+    <string name="ui_font_family_custom">Kustom (.ttf / .otf)</string>
+    <string name="ui_custom_font_import">Impor font kustom</string>
+    <string name="ui_custom_font_pick">Pilih file .ttf atau .otf dari penyimpanan</string>
+    <string name="ui_custom_font_imported">Font diterapkan: %1$s</string>
+    <string name="ui_custom_font_invalid">File font tidak valid atau tidak didukung</string>
 </resources>

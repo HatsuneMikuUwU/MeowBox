@@ -102,6 +102,12 @@ import io.nekohasekai.sagernet.ui.theme.effectiveSpec
 import io.nekohasekai.sagernet.ui.theme.seedColor
 import io.nekohasekai.sagernet.ui.theme.toHexString
 import io.nekohasekai.sagernet.ui.theme.toUiScalePercent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material.icons.filled.FileOpen
+import androidx.compose.material.icons.filled.Title
+import io.nekohasekai.sagernet.ui.theme.AppFontFamily
+import io.nekohasekai.sagernet.ui.theme.CustomFontStorage
 
 @Composable
 internal fun UiScaleGroup() {
@@ -213,12 +219,26 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
     var showContrastDialog by rememberSaveable { mutableStateOf(false) }
     var showRoleSheet by rememberSaveable { mutableStateOf(false) }
     var showColorAnimDialog by rememberSaveable { mutableStateOf(false) }
+    var showFontFamilyDialog by rememberSaveable { mutableStateOf(false) }
     var showIconStyleDialog by rememberSaveable { mutableStateOf(false) }
     var showIconShapeSheet by rememberSaveable { mutableStateOf(false) }
     var showArrowIconSheet by rememberSaveable { mutableStateOf(false) }
     var showArrowShapeSheet by rememberSaveable { mutableStateOf(false) }
+    val fontPickerLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri == null) return@rememberLauncherForActivityResult
+            CustomFontStorage.importFromUri(ctx, uri)
+                .onSuccess { fontName ->
+                    Appearance.setCustomFontImported(fontName)
+                    Toast.makeText(ctx, ctx.getString(R.string.ui_custom_font_imported, fontName), Toast.LENGTH_SHORT).show()
+                }
+                .onFailure {
+                    Toast.makeText(ctx, R.string.ui_custom_font_invalid, Toast.LENGTH_SHORT).show()
+                }
+        }
     val animExtra = if (settings.animateColorChange) 1 else 0
-    val itemCount = 18 + animExtra
+    val fontExtra = if (settings.fontFamily == AppFontFamily.CUSTOM) 1 else 0
+    val itemCount = 19 + animExtra + fontExtra
     val barEffectEnabled = settings.blur && BlurSupported
     val arrowShapeEnabled = settings.arrowIconStyle != ArrowIconStyle.NONE
 
@@ -425,10 +445,55 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
             badgeTint = cs.onPrimary,
         )
         PrefItem(
+            icon = Icons.Filled.Title,
+            title = stringResource(R.string.ui_font_family),
+            subtitle =
+                if (settings.fontFamily == AppFontFamily.CUSTOM && settings.customFontName.isNotBlank()) {
+                    settings.customFontName
+                } else {
+                    stringResource(settings.fontFamily.labelRes)
+                },
+            shape = itemShape(13 + animExtra, itemCount),
+            container = itemContainer(),
+            content = cs.onSurface,
+            onClick = { showFontFamilyDialog = true },
+            badge = cs.primary,
+            badgeTint = cs.onPrimary,
+        )
+        if (settings.fontFamily == AppFontFamily.CUSTOM) {
+            PrefItem(
+                icon = Icons.Filled.FileOpen,
+                title = stringResource(R.string.ui_custom_font_import),
+                subtitle =
+                    if (settings.customFontName.isNotBlank()) {
+                        settings.customFontName
+                    } else {
+                        stringResource(R.string.ui_custom_font_pick)
+                    },
+                shape = itemShape(14 + animExtra, itemCount),
+                container = itemContainer(),
+                content = cs.onSurface,
+                onClick = {
+                    fontPickerLauncher.launch(
+                        arrayOf(
+                            "font/ttf",
+                            "font/otf",
+                            "application/x-font-ttf",
+                            "application/x-font-opentype",
+                            "application/octet-stream",
+                            "*/*",
+                        ),
+                    )
+                },
+                badge = cs.primary,
+                badgeTint = cs.onPrimary,
+            )
+        }
+        PrefItem(
             icon = Icons.Filled.Brush,
             title = stringResource(R.string.ui_icon_style),
             subtitle = stringResource(settings.iconStyle.labelRes),
-            shape = itemShape(13 + animExtra, itemCount),
+            shape = itemShape(14 + animExtra + fontExtra, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             onClick = { showIconStyleDialog = true },
@@ -439,7 +504,7 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
             icon = Icons.Filled.Category,
             title = stringResource(R.string.ui_icon_shape),
             subtitle = stringResource(settings.iconShape.labelRes),
-            shape = itemShape(14 + animExtra, itemCount),
+            shape = itemShape(15 + animExtra + fontExtra, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             onClick = { showIconShapeSheet = true },
@@ -451,7 +516,7 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
             icon = Icons.AutoMirrored.Filled.ArrowForward,
             title = stringResource(R.string.ui_arrow_icon),
             subtitle = stringResource(settings.arrowIconStyle.labelRes),
-            shape = itemShape(15 + animExtra, itemCount),
+            shape = itemShape(16 + animExtra + fontExtra, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             onClick = { showArrowIconSheet = true },
@@ -468,7 +533,7 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
                 } else {
                     stringResource(R.string.ui_arrow_shape_enable_icon)
                 },
-            shape = itemShape(16 + animExtra, itemCount),
+            shape = itemShape(17 + animExtra + fontExtra, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             enabled = arrowShapeEnabled,
@@ -484,7 +549,7 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
             icon = Icons.Filled.TouchApp,
             title = stringResource(R.string.ui_haptics),
             subtitle = stringResource(R.string.ui_haptics_desc),
-            shape = itemShape(17 + animExtra, itemCount),
+            shape = itemShape(18 + animExtra + fontExtra, itemCount),
             checked = settings.hapticsEnabled,
             enabled = true,
             onChange = Appearance::setHapticsEnabled,
@@ -575,6 +640,18 @@ internal fun CustomizationGroup(initiallyExpanded: Boolean = true) {
             label = { ctx.getString(it.labelRes) },
             onSelect = Appearance::setSchemePlatform,
             onDismiss = { showPlatformDialog = false },
+        )
+    }
+
+    if (showFontFamilyDialog) {
+        OptionDialog(
+            icon = Icons.Filled.Title,
+            title = stringResource(R.string.ui_font_family),
+            options = AppFontFamily.entries,
+            selected = settings.fontFamily,
+            label = { ctx.getString(it.labelRes) },
+            onSelect = Appearance::setFontFamily,
+            onDismiss = { showFontFamilyDialog = false },
         )
     }
 
