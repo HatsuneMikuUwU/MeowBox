@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -180,6 +179,11 @@ import moe.matsuri.nb4a.proxy.shadowtls.ShadowTLSSettingsActivity
 import androidx.compose.material3.IconButtonDefaults
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.nekohasekai.sagernet.ui.theme.Appearance
+import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
+import androidx.compose.foundation.lazy.staggeredgrid.items as staggeredItems
+import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 
 @Composable
 fun ConfigurationScreen(
@@ -914,6 +918,7 @@ fun ConfigurationScreen(
                 )
             } else {
                 val listState = rememberLazyListState()
+                val staggeredState = rememberLazyStaggeredGridState()
                 val appearance by Appearance.settings.collectAsStateWithLifecycle()
                 val dualColumn = appearance.profileDualColumn
                 val canReorderProfiles = !dualColumn && !selectMode && searchQuery.isBlank() && filteredProfiles.size > 1
@@ -942,117 +947,185 @@ fun ConfigurationScreen(
                         }
                     },
                 )
-                LazyColumn(
-                    state = listState,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .dragContainer(dragDropState, enabled = canReorderProfiles),
-                    contentPadding = PaddingValues(
-                        start = 16.dp,
-                        end = 16.dp,
-                        top = contentTopPadding(),
-                        bottom = bottomInset + 16.dp,
-                    ),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    if (groups.size > 1) {
-                        item(key = "group-chips") {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .horizontalScroll(rememberScrollState())
-                                    .padding(bottom = 8.dp),
-                                horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+                val groupChipsContent: @Composable () -> Unit = {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState())
+                            .padding(bottom = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+                    ) {
+                        groups.forEachIndexed { index, group ->
+                            val selected = group.id == selectedGroupId
+                            val shapes = when (index) {
+                                0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                                groups.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                                else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                            }
+                            ToggleButton(
+                                checked = selected,
+                                onCheckedChange = hapticBooleanChange {
+                                    selectedGroupId = group.id
+                                    DataStore.selectedGroup = group.id
+                                },
+                                shapes = shapes,
+                                colors = ToggleButtonDefaults.colors(
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                ),
                             ) {
-                                groups.forEachIndexed { index, group ->
-                                    val selected = group.id == selectedGroupId
-                                    val shapes = when (index) {
-                                        0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-                                        groups.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-                                        else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-                                    }
-                                    ToggleButton(
-                                        checked = selected,
-                                        onCheckedChange = hapticBooleanChange {
-                                            selectedGroupId = group.id
-                                            DataStore.selectedGroup = group.id
+                                val count = if (selected) profiles.size.toLong() else (groupCounts[group.id] ?: 0L)
+                                Text(
+                                    text = group.displayName(),
+                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                    maxLines = 1,
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Surface(
+                                    shape = CircleShape,
+                                    color = if (selected) {
+                                        MaterialTheme.colorScheme.primary.copy(alpha = 0.20f)
+                                    } else {
+                                        MaterialTheme.colorScheme.surfaceContainerHighest
+                                    },
+                                ) {
+                                    Text(
+                                        text = count.toString(),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = if (selected) {
+                                            MaterialTheme.colorScheme.onPrimaryContainer
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurfaceVariant
                                         },
-                                        shapes = shapes,
-                                        colors = ToggleButtonDefaults.colors(
-                                            containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                            checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                        ),
-                                    ) {
-                                        val count = if (selected) profiles.size.toLong() else (groupCounts[group.id] ?: 0L)
-                                        Text(
-                                            text = group.displayName(),
-                                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                            maxLines = 1,
-                                        )
-                                        Spacer(modifier = Modifier.width(6.dp))
-                                        Surface(
-                                            shape = CircleShape,
-                                            color = if (selected) {
-                                                MaterialTheme.colorScheme.primary.copy(alpha = 0.20f)
-                                            } else {
-                                                MaterialTheme.colorScheme.surfaceContainerHighest
-                                            },
-                                        ) {
-                                            Text(
-                                                text = count.toString(),
-                                                style = MaterialTheme.typography.labelSmall,
-                                                fontWeight = FontWeight.SemiBold,
-                                                color = if (selected) {
-                                                    MaterialTheme.colorScheme.onPrimaryContainer
-                                                } else {
-                                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                                },
-                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                                maxLines = 1,
-                                            )
-                                        }
-                                    }
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                        maxLines = 1,
+                                    )
                                 }
                             }
                         }
                     }
+                }
+                val emptyProfilesContent: @Composable () -> Unit = {
+                    ExpressiveEmptyState(
+                        icon = Icons.Rounded.Router,
+                        title = stringResource(R.string.no_proxies_found),
+                        actionLabel = if (!selectMode) stringResource(R.string.add_profile) else null,
+                        onAction = if (!selectMode) {
+                            { showAddMenu = true }
+                        } else {
+                            null
+                        },
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
+                    )
+                }
 
-                    if (filteredProfiles.isEmpty()) {
-                        item(key = "empty-profiles") {
-                            ExpressiveEmptyState(
-                                icon = Icons.Rounded.Router,
-                                title = stringResource(R.string.no_proxies_found),
-                                actionLabel = if (!selectMode) stringResource(R.string.add_profile) else null,
-                                onAction = if (!selectMode) {
-                                    { showAddMenu = true }
-                                } else {
-                                    null
-                                },
-                                modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
-                            )
+                if (dualColumn) {
+                    LazyVerticalStaggeredGrid(
+                        columns = StaggeredGridCells.Fixed(2),
+                        state = staggeredState,
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(
+                            start = 16.dp,
+                            end = 16.dp,
+                            top = contentTopPadding(),
+                            bottom = bottomInset + 16.dp,
+                        ),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalItemSpacing = 8.dp,
+                    ) {
+                        if (groups.size > 1) {
+                            item(key = "group-chips", span = StaggeredGridItemSpan.FullLine) {
+                                groupChipsContent()
+                            }
                         }
-                    } else if (dualColumn) {
-                        val rows = filteredProfiles.chunked(2)
-                        items(rows, key = { row -> row.joinToString("-") { it.id.toString() } }) { rowItems ->
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 2.dp),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                rowItems.forEach { entity ->
-                                    val isSelected = entity.id == selectedProxyId
+                        if (filteredProfiles.isEmpty()) {
+                            item(key = "empty-profiles", span = StaggeredGridItemSpan.FullLine) {
+                                emptyProfilesContent()
+                            }
+                        } else {
+                            staggeredItems(filteredProfiles, key = { it.id }) { entity ->
+                                val isSelected = entity.id == selectedProxyId
+                                ProfileExpressiveCard(
+                                    entity = entity,
+                                    profileName = entity.displayName(),
+                                    profileAddress = entity.displayAddress(),
+                                    selected = isSelected,
+                                    position = ExpressiveGroupPosition.SINGLE,
+                                    selectMode = selectMode,
+                                    compact = true,
+                                    onSelect = {
+                                        if (selectMode) {
+                                            onProfileSelected?.invoke(entity)
+                                        } else {
+                                            val oldId = DataStore.selectedProxy
+                                            DataStore.selectedProxy = entity.id
+                                            selectedProxyId = entity.id
+                                            if (DataStore.serviceState.canStop && oldId != entity.id) {
+                                                SagerNet.reloadService()
+                                            }
+                                        }
+                                    },
+                                    onEdit = { context.startActivity(entity.settingIntent(context, false)) },
+                                    onShareQr = { qrDialogData = entity.displayName() to entity.toStdLink() },
+                                    onCopyLink = {
+                                        SagerNet.trySetPrimaryClip(entity.toStdLink())
+                                        onShowMessage(context.getString(R.string.copy_success))
+                                    },
+                                    onDuplicate = {
+                                        runOnDefaultDispatcher {
+                                            ProfileManager.createProfile(entity.groupId, entity.requireBean())
+                                        }
+                                    },
+                                    onDelete = {
+                                        deleteConfirmEntity = entity
+                                    },
+                                )
+                            }
+                        }
+                    }
+                } else {
+                    LazyColumn(
+                        state = listState,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .dragContainer(dragDropState, enabled = canReorderProfiles),
+                        contentPadding = PaddingValues(
+                            start = 16.dp,
+                            end = 16.dp,
+                            top = contentTopPadding(),
+                            bottom = bottomInset + 16.dp,
+                        ),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        if (groups.size > 1) {
+                            item(key = "group-chips") {
+                                groupChipsContent()
+                            }
+                        }
+                        if (filteredProfiles.isEmpty()) {
+                            item(key = "empty-profiles") {
+                                emptyProfilesContent()
+                            }
+                        } else {
+                            itemsIndexed(filteredProfiles, key = { _, p -> p.id }) { index, entity ->
+                                val position = when {
+                                    filteredProfiles.size == 1 -> ExpressiveGroupPosition.SINGLE
+                                    index == 0 -> ExpressiveGroupPosition.TOP
+                                    index == filteredProfiles.lastIndex -> ExpressiveGroupPosition.BOTTOM
+                                    else -> ExpressiveGroupPosition.MIDDLE
+                                }
+                                val isSelected = entity.id == selectedProxyId
+                                DraggableItem(dragDropState = dragDropState, index = index) { _ ->
                                     ProfileExpressiveCard(
                                         entity = entity,
                                         profileName = entity.displayName(),
                                         profileAddress = entity.displayAddress(),
                                         selected = isSelected,
-                                        position = ExpressiveGroupPosition.SINGLE,
+                                        position = position,
                                         selectMode = selectMode,
-                                        compact = true,
-                                        modifier = Modifier.weight(1f),
                                         onSelect = {
                                             if (selectMode) {
                                                 onProfileSelected?.invoke(entity)
@@ -1081,55 +1154,6 @@ fun ConfigurationScreen(
                                         },
                                     )
                                 }
-                                if (rowItems.size == 1) {
-                                    Spacer(modifier = Modifier.weight(1f))
-                                }
-                            }
-                        }
-                    } else {
-                        itemsIndexed(filteredProfiles, key = { _, p -> p.id }) { index, entity ->
-                            val position = when {
-                                filteredProfiles.size == 1 -> ExpressiveGroupPosition.SINGLE
-                                index == 0 -> ExpressiveGroupPosition.TOP
-                                index == filteredProfiles.lastIndex -> ExpressiveGroupPosition.BOTTOM
-                                else -> ExpressiveGroupPosition.MIDDLE
-                            }
-                            val isSelected = entity.id == selectedProxyId
-                            DraggableItem(dragDropState = dragDropState, index = index) { _ ->
-                                ProfileExpressiveCard(
-                                    entity = entity,
-                                    profileName = entity.displayName(),
-                                    profileAddress = entity.displayAddress(),
-                                    selected = isSelected,
-                                    position = position,
-                                    selectMode = selectMode,
-                                    onSelect = {
-                                        if (selectMode) {
-                                            onProfileSelected?.invoke(entity)
-                                        } else {
-                                            val oldId = DataStore.selectedProxy
-                                            DataStore.selectedProxy = entity.id
-                                            selectedProxyId = entity.id
-                                            if (DataStore.serviceState.canStop && oldId != entity.id) {
-                                                SagerNet.reloadService()
-                                            }
-                                        }
-                                    },
-                                    onEdit = { context.startActivity(entity.settingIntent(context, false)) },
-                                    onShareQr = { qrDialogData = entity.displayName() to entity.toStdLink() },
-                                    onCopyLink = {
-                                        SagerNet.trySetPrimaryClip(entity.toStdLink())
-                                        onShowMessage(context.getString(R.string.copy_success))
-                                    },
-                                    onDuplicate = {
-                                        runOnDefaultDispatcher {
-                                            ProfileManager.createProfile(entity.groupId, entity.requireBean())
-                                        }
-                                    },
-                                    onDelete = {
-                                        deleteConfirmEntity = entity
-                                    },
-                                )
                             }
                         }
                     }
