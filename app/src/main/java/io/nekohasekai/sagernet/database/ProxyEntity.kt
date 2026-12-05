@@ -1,5 +1,7 @@
 package io.nekohasekai.sagernet.database
 
+import io.nekohasekai.sagernet.fmt.xray.XrayConfigBuilder
+
 import android.content.Context
 import android.content.Intent
 import androidx.room.*

@@ -371,7 +371,7 @@ object XrayConfigBuilder {
             rawAddresses.filter { !it.contains(":") }.ifEmpty { listOf("172.16.0.2/32") }
         }
 
-        val endpointHost = wrapIPV6Host(targetAddress(bean))
+        val endpointHost = targetAddress(bean).wrapIPV6Host()
         val peer = JsonObject().apply {
             addProperty("publicKey", bean.peerPublicKey.orEmpty())
             bean.peerPreSharedKey?.takeIf { it.isNotBlank() }?.let {
