@@ -1105,7 +1105,6 @@ fun FloatingBulletinHost(
     backdrop: LayerBackdrop? = LocalBlurBackdrop.current,
 ) {
     val cs = MaterialTheme.colorScheme
-    val isDark = cs.background.luminance() < 0.5f
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
     val bulletinShape = remember { RoundedCornerShape(26.dp) }
@@ -1160,14 +1159,6 @@ fun FloatingBulletinHost(
                             }
                         }
                     },
-                )
-                .dropShadow(
-                    shape = bulletinShape,
-                    shadow = Shadow(
-                        radius = 16.dp,
-                        color = Color.Black,
-                        alpha = if (isDark) 0.28f else 0.14f,
-                    ),
                 )
                 .barGlass(
                     backdrop = backdrop,
