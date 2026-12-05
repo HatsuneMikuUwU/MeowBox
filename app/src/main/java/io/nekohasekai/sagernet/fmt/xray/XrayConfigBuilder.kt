@@ -23,7 +23,6 @@ import io.nekohasekai.sagernet.fmt.wireguard.WireGuardBean
 import io.nekohasekai.sagernet.ktx.isIpAddress
 import io.nekohasekai.sagernet.ktx.wrapIPV6Host
 import moe.matsuri.nb4a.plugin.Plugins
-import moe.matsuri.nb4a.proxy.config.ConfigBean
 
 /**
  * Xray-core JSON configuration builder mirroring v2rayNG (CoreOutboundBuilder + CoreConfigManager)
@@ -77,7 +76,6 @@ object XrayConfigBuilder {
         -> true
 
         ProxyEntity.TYPE_HYSTERIA -> entity.hysteriaBean?.protocolVersion == 2
-        ProxyEntity.TYPE_CONFIG -> entity.configBean?.type in setOf(2, 3)
         else -> false
     }
 
@@ -87,7 +85,6 @@ object XrayConfigBuilder {
      */
     fun requiresXrayPlugin(entity: ProxyEntity): Boolean {
         val bean = runCatching { entity.requireBean() }.getOrNull() ?: return false
-        if (bean is ConfigBean && bean.type in setOf(2, 3)) return true
         if (bean is StandardV2RayBean) {
             val t = bean.type?.lowercase().orEmpty()
             if (t == "xhttp" || t == "splithttp" || t == "kcp" || t == "xdrive") return true
@@ -138,9 +135,6 @@ object XrayConfigBuilder {
      * bridged from sing-box and an outbound built from [bean].
      */
     fun buildConfig(bean: AbstractBean, localPort: Int): String {
-        if (bean is ConfigBean && bean.type == 2) {
-            return buildCustomFullXrayConfig(bean, localPort)
-        }
         val root = JsonObject()
 
         // 1. Log (matching v2rayNG PREF_LOGLEVEL)
@@ -238,43 +232,6 @@ object XrayConfigBuilder {
         return prettyGson.toJson(root)
     }
 
-    private fun buildCustomFullXrayConfig(bean: ConfigBean, localPort: Int): String {
-        val root = parseJsonObjectSafe(bean.config.orEmpty())
-            ?: throw IllegalArgumentException("Invalid Xray config JSON")
-        val inbounds = root.getAsJsonArray("inbounds") ?: JsonArray().also { root.add("inbounds", it) }
-        val socksInbound = JsonObject().apply {
-            addProperty("tag", "socks-in")
-            addProperty("listen", LOCALHOST)
-            addProperty("port", localPort)
-            addProperty("protocol", "socks")
-            add(
-                "settings",
-                JsonObject().apply {
-                    addProperty("auth", "noauth")
-                    addProperty("udp", true)
-                    addProperty("userLevel", 8)
-                },
-            )
-            add(
-                "sniffing",
-                JsonObject().apply {
-                    addProperty("enabled", DataStore.trafficSniffing > 0)
-                    add("destOverride", JsonArray().apply { add("http"); add("tls"); add("quic") })
-                    addProperty("routeOnly", DataStore.trafficSniffing == 1)
-                },
-            )
-        }
-        val filtered = JsonArray().apply { add(socksInbound) }
-        for (el in inbounds) {
-            val proto = el.takeIf { it.isJsonObject }?.asJsonObject?.get("protocol")?.asString
-            if (proto != "socks" && proto != "tun") {
-                filtered.add(el)
-            }
-        }
-        root.add("inbounds", filtered)
-        return prettyGson.toJson(root)
-    }
-
     /**
      * Exports a standalone v2rayNG-compatible Xray-core JSON configuration using the real
      * serverAddress/serverPort (no sing-box localhost mapping).
@@ -283,11 +240,6 @@ object XrayConfigBuilder {
         val bean = entity.requireBean().clone()
         bean.finalAddress = bean.serverAddress
         bean.finalPort = bean.serverPort ?: 443
-
-        if (bean is ConfigBean && bean.type == 2) {
-            val parsed = parseJsonElementSafe(bean.config.orEmpty())
-            return if (parsed != null) prettyGson.toJson(parsed) else bean.config.orEmpty()
-        }
 
         val root = JsonObject()
         root.addProperty("remarks", entity.displayName())
@@ -403,9 +355,6 @@ object XrayConfigBuilder {
             is WireGuardBean -> buildWireGuardOutbound(bean)
             is HysteriaBean -> buildHysteria2Outbound(bean)
             is MASQUEBean -> buildMasqueOutbound(bean)
-            is ConfigBean -> parseJsonObjectSafe(bean.config.orEmpty())
-                ?: throw IllegalArgumentException("Invalid Xray outbound JSON")
-
             is DirectBean -> JsonObject().apply {
                 addProperty("protocol", "freedom")
             }

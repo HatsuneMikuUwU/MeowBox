@@ -1762,5 +1762,4 @@
     <string name="protocol_providers">协议内核提供者</string>
     <string name="protocol_providers_summary">按协议选择 sing-box 或插件内核（Xray-core、Hysteria2、Juicity、Naive）</string>
 
-    <string name="custom_config_type">配置类型</string>
 </resources>

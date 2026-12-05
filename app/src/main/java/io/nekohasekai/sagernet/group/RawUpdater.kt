@@ -1168,25 +1168,8 @@ object RawUpdater : GroupUpdater() {
                 }
 
                 json.has("outbounds") -> {
-                    val outList = json.getJSONArray("outbounds").filterIsInstance<JSONObject>()
-                    val isXrayJson = outList.any { it.has("protocol") && !it.has("type") }
-                    if (isXrayJson) {
-                        val firstTag = outList.firstOrNull {
-                            val pr = it.getStr("protocol")?.lowercase().orEmpty()
-                            pr.isNotEmpty() && pr != "freedom" && pr != "blackhole" && pr != "dns"
-                        }?.getStr("tag")
-                        return listOf(
-                            ConfigBean().apply {
-                                applyDefaultValues()
-                                type = 2
-                                config = json.toStringPretty()
-                                name = json.getStr("remarks")?.takeIf { it.isNotBlank() }
-                                    ?: firstTag?.takeIf { it.isNotBlank() }
-                                    ?: "Xray Custom"
-                            },
-                        )
-                    }
-                    return outList
+                    return json.getJSONArray("outbounds")
+                        .filterIsInstance<JSONObject>()
                         .mapNotNull {
                             val ty = it.getStr("type")
                             if (ty == null || ty == "" ||
@@ -1204,18 +1187,6 @@ object RawUpdater : GroupUpdater() {
                                 name = it.getStr("tag")
                             }
                         }
-                }
-
-                json.has("protocol") && !json.has("type") && (json.has("settings") || json.has("streamSettings")) -> {
-                    return listOf(
-                        ConfigBean().applyDefaultValues().apply {
-                            type = 3
-                            config = json.toStringPretty()
-                            name = json.getStr("tag")?.takeIf { it.isNotBlank() }
-                                ?: json.getStr("protocol")?.takeIf { it.isNotBlank() }
-                                ?: "Xray Outbound"
-                        },
-                    )
                 }
 
                 json.has("server") && json.has("server_port") -> {
