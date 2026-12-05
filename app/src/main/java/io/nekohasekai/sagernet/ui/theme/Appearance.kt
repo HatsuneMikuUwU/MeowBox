@@ -14,6 +14,11 @@ import kotlin.math.abs
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 enum class SchemePlatform(
     @StringRes val labelRes: Int,
@@ -258,6 +263,9 @@ private object AppearancePrefKeys {
 object Appearance {
     private lateinit var appContext: Context
 
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val persistScope = CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1))
+
     private val _settings = MutableStateFlow(AppearanceSettings())
     val settings: StateFlow<AppearanceSettings> = _settings.asStateFlow()
 
@@ -353,7 +361,9 @@ object Appearance {
             )
         _settings.value = loaded
         if (::appContext.isInitialized) {
-            syncNotificationTheme(appContext, loaded, broadcast = broadcast)
+            persistScope.launch {
+                syncNotificationTheme(appContext, loaded, broadcast = broadcast)
+            }
         }
     }
 
@@ -433,55 +443,75 @@ object Appearance {
     fun lastRandomBackground(): String? = DataStore.configurationStore.getString(AppearancePrefKeys.LAST_RANDOM)
 
     fun setLastRandomBackground(name: String) {
-        DataStore.configurationStore.putString(AppearancePrefKeys.LAST_RANDOM, name)
+        persistScope.launch {
+            DataStore.configurationStore.putString(AppearancePrefKeys.LAST_RANDOM, name)
+        }
     }
 
-    private fun persistToDataStore(next: AppearanceSettings) {
+    private fun persistDiffToDataStore(prev: AppearanceSettings, next: AppearanceSettings) {
         val store = DataStore.configurationStore
-        store.putString(AppearancePrefKeys.MODE, next.mode.name)
-        store.putBoolean(AppearancePrefKeys.DYNAMIC, next.dynamicColor)
-        store.putString(AppearancePrefKeys.ACCENT, next.accent.name)
-        store.putBoolean(AppearancePrefKeys.AMOLED, next.amoled)
-        store.putBoolean(AppearancePrefKeys.BLUR, next.blur)
-        store.putString(AppearancePrefKeys.BAR_EFFECT, next.barEffect.name)
-        store.putString(AppearancePrefKeys.NAV_BAR_STYLE, next.navigationBarStyle.name)
-        store.putString(AppearancePrefKeys.FONT_FAMILY, next.fontFamily.name)
-        store.putString(AppearancePrefKeys.CUSTOM_FONT_NAME, next.customFontName)
-        store.putString(AppearancePrefKeys.ICON_STYLE, next.iconStyle.name)
-        store.putString(AppearancePrefKeys.ICON_SHAPE, next.iconShape.name)
-        store.putString(AppearancePrefKeys.ARROW_SHAPE, next.arrowShape.name)
-        store.putString(AppearancePrefKeys.ARROW_ICON_STYLE, next.arrowIconStyle.name)
-        store.putBoolean(AppearancePrefKeys.PROFILE_DUAL_COLUMN, next.profileDualColumn)
-        store.putString(AppearancePrefKeys.PALETTE_STYLE, next.paletteStyle.name)
-        store.putString(AppearancePrefKeys.COLOR_SPEC, next.colorSpec.name)
-        store.putString(AppearancePrefKeys.SCHEME_PLATFORM, next.schemePlatform.name)
-        store.putFloat(AppearancePrefKeys.CONTRAST, next.contrast)
-        store.putInt(AppearancePrefKeys.CUSTOM_SEED, next.customSeed)
-        store.putInt(AppearancePrefKeys.CMF_TERTIARY, next.cmfTertiarySeed)
-        store.putInt(AppearancePrefKeys.ROLE_PRIMARY, next.roleOverrides.primary)
-        store.putInt(AppearancePrefKeys.ROLE_SECONDARY, next.roleOverrides.secondary)
-        store.putInt(AppearancePrefKeys.ROLE_TERTIARY, next.roleOverrides.tertiary)
-        store.putInt(AppearancePrefKeys.ROLE_NEUTRAL, next.roleOverrides.neutral)
-        store.putInt(AppearancePrefKeys.ROLE_NEUTRAL_VARIANT, next.roleOverrides.neutralVariant)
-        store.putInt(AppearancePrefKeys.ROLE_ERROR, next.roleOverrides.error)
-        store.putBoolean(AppearancePrefKeys.ANIMATE_COLOR, next.animateColorChange)
-        store.putInt(AppearancePrefKeys.COLOR_ANIM_MS, next.colorAnimationMs)
-        store.putFloat(AppearancePrefKeys.UI_SCALE, next.uiScale)
-        store.putFloat(AppearancePrefKeys.FONT_SCALE, next.fontScale)
-        store.putBoolean(AppearancePrefKeys.AUTO_SCALE_UI, next.autoScaleUi)
-        store.putBoolean(AppearancePrefKeys.HAPTICS, next.hapticsEnabled)
-        store.putString(AppearancePrefKeys.BACKGROUND_TYPE, next.backgroundType.name)
-        store.putBoolean(AppearancePrefKeys.BACKGROUND_PARALLAX, next.backgroundParallax)
-        store.putString(AppearancePrefKeys.RANDOM_INTERVAL, next.randomInterval.name)
-        store.putBoolean(AppearancePrefKeys.SEASONAL_THEMES, next.seasonalThemes)
+        if (prev.mode != next.mode) store.putString(AppearancePrefKeys.MODE, next.mode.name)
+        if (prev.dynamicColor != next.dynamicColor) store.putBoolean(AppearancePrefKeys.DYNAMIC, next.dynamicColor)
+        if (prev.accent != next.accent) store.putString(AppearancePrefKeys.ACCENT, next.accent.name)
+        if (prev.amoled != next.amoled) store.putBoolean(AppearancePrefKeys.AMOLED, next.amoled)
+        if (prev.blur != next.blur) store.putBoolean(AppearancePrefKeys.BLUR, next.blur)
+        if (prev.barEffect != next.barEffect) store.putString(AppearancePrefKeys.BAR_EFFECT, next.barEffect.name)
+        if (prev.navigationBarStyle != next.navigationBarStyle) store.putString(AppearancePrefKeys.NAV_BAR_STYLE, next.navigationBarStyle.name)
+        if (prev.fontFamily != next.fontFamily) store.putString(AppearancePrefKeys.FONT_FAMILY, next.fontFamily.name)
+        if (prev.customFontName != next.customFontName) store.putString(AppearancePrefKeys.CUSTOM_FONT_NAME, next.customFontName)
+        if (prev.iconStyle != next.iconStyle) store.putString(AppearancePrefKeys.ICON_STYLE, next.iconStyle.name)
+        if (prev.iconShape != next.iconShape) store.putString(AppearancePrefKeys.ICON_SHAPE, next.iconShape.name)
+        if (prev.arrowShape != next.arrowShape) store.putString(AppearancePrefKeys.ARROW_SHAPE, next.arrowShape.name)
+        if (prev.arrowIconStyle != next.arrowIconStyle) store.putString(AppearancePrefKeys.ARROW_ICON_STYLE, next.arrowIconStyle.name)
+        if (prev.profileDualColumn != next.profileDualColumn) store.putBoolean(AppearancePrefKeys.PROFILE_DUAL_COLUMN, next.profileDualColumn)
+        if (prev.paletteStyle != next.paletteStyle) store.putString(AppearancePrefKeys.PALETTE_STYLE, next.paletteStyle.name)
+        if (prev.colorSpec != next.colorSpec) store.putString(AppearancePrefKeys.COLOR_SPEC, next.colorSpec.name)
+        if (prev.schemePlatform != next.schemePlatform) store.putString(AppearancePrefKeys.SCHEME_PLATFORM, next.schemePlatform.name)
+        if (prev.contrast != next.contrast) store.putFloat(AppearancePrefKeys.CONTRAST, next.contrast)
+        if (prev.customSeed != next.customSeed) store.putInt(AppearancePrefKeys.CUSTOM_SEED, next.customSeed)
+        if (prev.cmfTertiarySeed != next.cmfTertiarySeed) store.putInt(AppearancePrefKeys.CMF_TERTIARY, next.cmfTertiarySeed)
+        if (prev.roleOverrides.primary != next.roleOverrides.primary) store.putInt(AppearancePrefKeys.ROLE_PRIMARY, next.roleOverrides.primary)
+        if (prev.roleOverrides.secondary != next.roleOverrides.secondary) store.putInt(AppearancePrefKeys.ROLE_SECONDARY, next.roleOverrides.secondary)
+        if (prev.roleOverrides.tertiary != next.roleOverrides.tertiary) store.putInt(AppearancePrefKeys.ROLE_TERTIARY, next.roleOverrides.tertiary)
+        if (prev.roleOverrides.neutral != next.roleOverrides.neutral) store.putInt(AppearancePrefKeys.ROLE_NEUTRAL, next.roleOverrides.neutral)
+        if (prev.roleOverrides.neutralVariant != next.roleOverrides.neutralVariant) store.putInt(AppearancePrefKeys.ROLE_NEUTRAL_VARIANT, next.roleOverrides.neutralVariant)
+        if (prev.roleOverrides.error != next.roleOverrides.error) store.putInt(AppearancePrefKeys.ROLE_ERROR, next.roleOverrides.error)
+        if (prev.animateColorChange != next.animateColorChange) store.putBoolean(AppearancePrefKeys.ANIMATE_COLOR, next.animateColorChange)
+        if (prev.colorAnimationMs != next.colorAnimationMs) store.putInt(AppearancePrefKeys.COLOR_ANIM_MS, next.colorAnimationMs)
+        if (prev.uiScale != next.uiScale) store.putFloat(AppearancePrefKeys.UI_SCALE, next.uiScale)
+        if (prev.fontScale != next.fontScale) store.putFloat(AppearancePrefKeys.FONT_SCALE, next.fontScale)
+        if (prev.autoScaleUi != next.autoScaleUi) store.putBoolean(AppearancePrefKeys.AUTO_SCALE_UI, next.autoScaleUi)
+        if (prev.hapticsEnabled != next.hapticsEnabled) store.putBoolean(AppearancePrefKeys.HAPTICS, next.hapticsEnabled)
+        if (prev.backgroundType != next.backgroundType) store.putString(AppearancePrefKeys.BACKGROUND_TYPE, next.backgroundType.name)
+        if (prev.backgroundParallax != next.backgroundParallax) store.putBoolean(AppearancePrefKeys.BACKGROUND_PARALLAX, next.backgroundParallax)
+        if (prev.randomInterval != next.randomInterval) store.putString(AppearancePrefKeys.RANDOM_INTERVAL, next.randomInterval.name)
+        if (prev.seasonalThemes != next.seasonalThemes) store.putBoolean(AppearancePrefKeys.SEASONAL_THEMES, next.seasonalThemes)
     }
+
+    private fun hasThemeColorChanged(prev: AppearanceSettings, next: AppearanceSettings): Boolean =
+        prev.mode != next.mode ||
+            prev.dynamicColor != next.dynamicColor ||
+            prev.accent != next.accent ||
+            prev.amoled != next.amoled ||
+            prev.paletteStyle != next.paletteStyle ||
+            prev.colorSpec != next.colorSpec ||
+            prev.schemePlatform != next.schemePlatform ||
+            prev.contrast != next.contrast ||
+            prev.customSeed != next.customSeed ||
+            prev.cmfTertiarySeed != next.cmfTertiarySeed ||
+            prev.roleOverrides != next.roleOverrides
 
     private fun update(block: (AppearanceSettings) -> AppearanceSettings) {
-        val next = block(_settings.value)
+        val prev = _settings.value
+        val next = block(prev)
+        if (prev == next) return
         _settings.value = next
-        persistToDataStore(next)
-        if (::appContext.isInitialized) {
-            syncNotificationTheme(appContext, next, broadcast = true)
+        val syncColors = hasThemeColorChanged(prev, next)
+        persistScope.launch {
+            persistDiffToDataStore(prev, next)
+            if (syncColors && ::appContext.isInitialized) {
+                syncNotificationTheme(appContext, next, broadcast = true)
+            }
         }
     }
 

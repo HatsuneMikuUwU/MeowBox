@@ -93,6 +93,7 @@ class ComposePreferenceStore(
         private set
 
     override fun onPreferenceDataStoreChanged(store: PreferenceDataStore, key: String) {
+        if (key.startsWith("ui_")) return
         revision++
         if (markProfileDirty && key != Key.PROFILE_DIRTY) {
             DataStore.dirty = true

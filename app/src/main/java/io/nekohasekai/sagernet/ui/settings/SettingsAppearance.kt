@@ -118,6 +118,10 @@ import io.nekohasekai.sagernet.ui.theme.toHexString
 import io.nekohasekai.sagernet.ui.theme.toImageVector
 import io.nekohasekai.sagernet.ui.theme.toUiScalePercent
 import io.nekohasekai.sagernet.utils.AppLocale
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 internal fun ColorsGroup(initiallyExpanded: Boolean = false) {
@@ -372,17 +376,23 @@ internal fun IconsAndFontGroup(initiallyExpanded: Boolean = false) {
     var showIconShapeSheet by rememberSaveable { mutableStateOf(false) }
     var showArrowIconSheet by rememberSaveable { mutableStateOf(false) }
     var showArrowShapeSheet by rememberSaveable { mutableStateOf(false) }
+    val fontImportScope = rememberCoroutineScope()
     val fontPickerLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri == null) return@rememberLauncherForActivityResult
-            CustomFontStorage.importFromUri(ctx, uri)
-                .onSuccess { fontName ->
-                    Appearance.setCustomFontImported(fontName)
-                    Toast.makeText(ctx, ctx.getString(R.string.ui_custom_font_imported, fontName), Toast.LENGTH_SHORT).show()
+            fontImportScope.launch {
+                val result = withContext(Dispatchers.IO) {
+                    CustomFontStorage.importFromUri(ctx, uri)
                 }
-                .onFailure {
-                    Toast.makeText(ctx, R.string.ui_custom_font_invalid, Toast.LENGTH_SHORT).show()
-                }
+                result
+                    .onSuccess { fontName ->
+                        Appearance.setCustomFontImported(fontName)
+                        Toast.makeText(ctx, ctx.getString(R.string.ui_custom_font_imported, fontName), Toast.LENGTH_SHORT).show()
+                    }
+                    .onFailure {
+                        Toast.makeText(ctx, R.string.ui_custom_font_invalid, Toast.LENGTH_SHORT).show()
+                    }
+            }
         }
     val customFontEnabled = settings.fontFamily == AppFontFamily.CUSTOM
     val itemCount = 6
