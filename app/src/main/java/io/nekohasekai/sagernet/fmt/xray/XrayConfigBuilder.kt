@@ -605,15 +605,19 @@ object XrayConfigBuilder {
                 ?.ifEmpty { null }
                 ?: listOf("h3")
             val pinnedSha = bean.certificateSha256?.takeIf { it.isNotBlank() }
-            val allowInsecure = (bean.allowInsecure == true || DataStore.globalAllowInsecure) && pinnedSha.isNullOrBlank()
+            val wantRelaxedVerify = (bean.allowInsecure == true || DataStore.globalAllowInsecure) && pinnedSha.isNullOrBlank()
             add(
                 "tlsSettings",
                 JsonObject().apply {
-                    addProperty("allowInsecure", allowInsecure)
                     if (!sni.isNullOrBlank()) addProperty("serverName", sni)
                     add("alpn", JsonArray().apply { alpnList.forEach { add(it) } })
                     if (bean.enableECH == true && !bean.echConfig.isNullOrBlank()) {
                         addProperty("echConfigList", bean.echConfig)
+                    }
+                    if (wantRelaxedVerify) {
+                        buildRelaxedVerifyNames(sni, null, bean.serverAddress)?.let {
+                            addProperty("verifyPeerCertByName", it)
+                        }
                     }
                     if (!pinnedSha.isNullOrBlank()) {
                         addProperty("pinnedPeerCertSha256", pinnedSha)
@@ -741,11 +745,13 @@ object XrayConfigBuilder {
                 "tlsSettings",
                 JsonObject().apply {
                     val pinnedSha = bean.certificateSha256?.trim()?.takeIf { it.isNotEmpty() }
-                    addProperty("allowInsecure", (bean.allowInsecure == true || DataStore.globalAllowInsecure) && pinnedSha.isNullOrEmpty())
+                    val wantRelaxedVerify = (bean.allowInsecure == true || DataStore.globalAllowInsecure) && pinnedSha.isNullOrEmpty()
                     if (!sni.isNullOrBlank()) addProperty("serverName", sni)
                     add("alpn", JsonArray().apply { alpnList.forEach { add(it) } })
-                    bean.verifyPeerCertByName?.trim()?.takeIf { it.isNotEmpty() }?.let {
-                        addProperty("verifyPeerCertByName", it)
+                    val vcn = bean.verifyPeerCertByName?.trim()?.takeIf { it.isNotEmpty() }
+                        ?: if (wantRelaxedVerify) buildRelaxedVerifyNames(sni, bean.requestHost, bean.serverAddress) else null
+                    if (!vcn.isNullOrBlank()) {
+                        addProperty("verifyPeerCertByName", vcn)
                     }
                     if (!pinnedSha.isNullOrBlank()) {
                         addProperty("pinnedPeerCertSha256", pinnedSha)
@@ -769,7 +775,16 @@ object XrayConfigBuilder {
         }
         stream.addProperty("network", network)
 
-        val host = bean.host?.trim().orEmpty()
+        val rawHost = bean.host?.trim().orEmpty()
+        val host = rawHost.ifEmpty {
+            if (targetAddress(bean) == LOCALHOST) {
+                bean.sni?.trim()?.takeIf { it.isNotEmpty() }
+                    ?: bean.serverAddress?.trim()?.takeIf { it.isNotEmpty() && !it.isIpAddress() }
+                    .orEmpty()
+            } else {
+                ""
+            }
+        }
         val path = bean.path?.trim().orEmpty()
         var sniExt: String? = null
 
@@ -945,7 +960,7 @@ object XrayConfigBuilder {
             ?: bean.serverAddress?.takeIf { it.isNotBlank() && !it.isIpAddress() }
 
         val pinnedSha = bean.certificateSha256?.trim()?.takeIf { it.isNotEmpty() }
-        val allowInsecure = (bean.allowInsecure == true || DataStore.globalAllowInsecure) && pinnedSha.isNullOrEmpty()
+        val wantRelaxedVerify = (bean.allowInsecure == true || DataStore.globalAllowInsecure) && pinnedSha.isNullOrEmpty()
         val fp = bean.utlsFingerprint?.trim()?.takeIf { it.isNotEmpty() }
         val alpnList = bean.alpn
             ?.split("\n", ",")
@@ -972,7 +987,6 @@ object XrayConfigBuilder {
             stream.add("realitySettings", realitySettings)
         } else {
             val tlsSettings = JsonObject().apply {
-                addProperty("allowInsecure", allowInsecure)
                 if (!sni.isNullOrBlank() && bean.disableSNI != true) {
                     addProperty("serverName", sni)
                 }
@@ -985,8 +999,10 @@ object XrayConfigBuilder {
                 if (bean.enableECH == true && !bean.echConfig.isNullOrBlank()) {
                     addProperty("echConfigList", bean.echConfig.trim())
                 }
-                bean.verifyPeerCertByName?.trim()?.takeIf { it.isNotEmpty() }?.let {
-                    addProperty("verifyPeerCertByName", it)
+                val vcn = bean.verifyPeerCertByName?.trim()?.takeIf { it.isNotEmpty() }
+                    ?: if (wantRelaxedVerify) buildRelaxedVerifyNames(sni, sniExt, bean.serverAddress) else null
+                if (!vcn.isNullOrBlank()) {
+                    addProperty("verifyPeerCertByName", vcn)
                 }
                 if (!pinnedSha.isNullOrBlank()) {
                     addProperty("pinnedPeerCertSha256", pinnedSha)
@@ -1139,6 +1155,17 @@ object XrayConfigBuilder {
                 stream.add("sockopt", sockopt)
             }
         }
+    }
+
+    private fun buildRelaxedVerifyNames(sni: String?, host: String?, serverAddress: String?): String? {
+        val names = linkedSetOf<String>()
+        listOf(sni, host, serverAddress).forEach { raw ->
+            val clean = raw?.trim().orEmpty()
+            if (clean.isNotEmpty() && !clean.isIpAddress()) {
+                names.add(clean)
+            }
+        }
+        return if (names.size > 1) names.joinToString(",") else null
     }
 
     private fun buildTlsCertificatesArray(caPem: String?, clientCertPem: String?, clientKeyPem: String?): JsonArray? {

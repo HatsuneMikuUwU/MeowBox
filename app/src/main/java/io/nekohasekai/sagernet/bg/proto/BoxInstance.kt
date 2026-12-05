@@ -175,7 +175,7 @@ abstract class BoxInstance(
                     XrayConfigBuilder.shouldUseXrayPlugin(profile) -> {
                         val configFile = File(
                             cacheDir,
-                            "xray_" + SystemClock.elapsedRealtime() + ".json",
+                            "xray_${port}_" + SystemClock.elapsedRealtime() + ".json",
                         )
                         configFile.parentFile?.mkdirs()
                         configFile.writeText(config)

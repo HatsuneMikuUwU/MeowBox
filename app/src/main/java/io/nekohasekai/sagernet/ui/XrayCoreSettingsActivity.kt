@@ -299,7 +299,7 @@ class XrayCoreSettingsActivity : ThemedActivity() {
                                 icon = Icons.Rounded.Security,
                                 titleRes = R.string.xray_tls_session_resumption,
                                 summaryRes = R.string.xray_tls_session_resumption_summary,
-                                defaultValue = true,
+                                defaultValue = false,
                                 position = ExpressiveGroupPosition.TOP,
                                 onChanged = {
                                     notifyXrayChanged()
@@ -311,7 +311,7 @@ class XrayCoreSettingsActivity : ThemedActivity() {
                                 key = Key.XRAY_WS_HEARTBEAT,
                                 icon = Icons.Rounded.Bolt,
                                 titleRes = R.string.xray_ws_heartbeat,
-                                defaultValue = "30",
+                                defaultValue = "0",
                                 isNumber = true,
                                 onChanged = { notifyXrayChanged() },
                             )

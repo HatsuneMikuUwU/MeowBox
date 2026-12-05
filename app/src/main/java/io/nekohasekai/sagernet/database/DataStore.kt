@@ -397,8 +397,8 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var xrayFragmentLength by configurationStore.string(Key.XRAY_FRAGMENT_LENGTH) { "50-100" }
     var xrayFragmentInterval by configurationStore.string(Key.XRAY_FRAGMENT_INTERVAL) { "10-20" }
     var xrayFragmentMaxSplit by configurationStore.string(Key.XRAY_FRAGMENT_MAXSPLIT) { "10" }
-    var xrayWsHeartbeat by configurationStore.stringToInt(Key.XRAY_WS_HEARTBEAT) { 30 }
-    var xrayTlsSessionResumption by configurationStore.boolean(Key.XRAY_TLS_SESSION_RESUMPTION) { true }
+    var xrayWsHeartbeat by configurationStore.stringToInt(Key.XRAY_WS_HEARTBEAT) { 0 }
+    var xrayTlsSessionResumption by configurationStore.boolean(Key.XRAY_TLS_SESSION_RESUMPTION) { false }
     var xrayTcpKeepAliveIdle by configurationStore.stringToInt(Key.XRAY_TCP_KEEP_ALIVE_IDLE) { 0 }
     var xrayTcpKeepAliveInterval by configurationStore.stringToInt(Key.XRAY_TCP_KEEP_ALIVE_INTERVAL) { 0 }
     var uploadSpeed by configurationStore.stringToInt(Key.UPLOAD_SPEED) { 0 }
