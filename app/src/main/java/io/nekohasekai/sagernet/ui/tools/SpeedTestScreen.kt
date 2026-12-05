@@ -70,6 +70,7 @@ import io.nekohasekai.sagernet.ui.components.WavyLinearProgress
 import io.nekohasekai.sagernet.ui.components.ExpressiveToggleChip
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingBulletinHost
 import androidx.compose.material3.IconButtonDefaults
+import io.nekohasekai.sagernet.ui.components.navigation.RollingNumberText
 
 @Composable
 internal fun SpeedTestScreen(
@@ -170,10 +171,9 @@ internal fun SpeedTestScreen(
                             }
 
                             if (status.latencyMilliseconds > 0) {
-                                Text(
+                                RollingNumberText(
                                     text = stringResource(R.string.speed_test_latency_value, status.latencyMilliseconds),
-                                    fontFamily = FontFamily.Monospace,
-                                    style = MaterialTheme.typography.bodySmall,
+                                    style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
                                     color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.9f),
                                 )
                             }
@@ -363,14 +363,13 @@ private fun SpeedMetricCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Text(
+            RollingNumberText(
                 text = speed,
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                color = MaterialTheme.colorScheme.onSurface,
             )
-            Text(
+            RollingNumberText(
                 text = transferred,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

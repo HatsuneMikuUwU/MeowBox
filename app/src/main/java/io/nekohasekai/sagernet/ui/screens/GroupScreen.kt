@@ -97,6 +97,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.IconButtonDefaults
+import io.nekohasekai.sagernet.ui.components.navigation.RollingNumberText
 
 @Composable
 fun GroupScreen(
@@ -510,7 +511,7 @@ private fun GroupExpressiveCard(
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Spacer(modifier = Modifier.height(4.dp))
-                Text(
+                RollingNumberText(
                     text = "${Formatter.formatFileSize(context, sub.bytesUsed)} / ${Formatter.formatFileSize(context, total)}",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

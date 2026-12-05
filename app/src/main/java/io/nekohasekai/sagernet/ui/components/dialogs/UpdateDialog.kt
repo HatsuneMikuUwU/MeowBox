@@ -45,6 +45,7 @@ import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import io.nekohasekai.sagernet.ui.components.navigation.RollingNumberText
 
 @Composable
 fun AppUpdateDialog(
@@ -184,7 +185,7 @@ fun AppUpdateDialog(
                                 progress = { progress },
                                 modifier = Modifier.fillMaxWidth(),
                             )
-                            Text(
+                            RollingNumberText(
                                 text = stringResource(
                                     R.string.app_update_downloading_progress,
                                     (progress * 100).toInt(),

@@ -1314,19 +1314,26 @@ private fun ProfileExpressiveCard(
                 if (DataStore.profileTrafficStatistics && (entity.tx > 0 || entity.rx > 0)) {
                     val txStr = Formatter.formatShortFileSize(context, entity.tx)
                     val rxStr = Formatter.formatShortFileSize(context, entity.rx)
-                    ExpressivePillBadge(
-                        text = "↑$txStr ↓$rxStr",
-                        containerColor = if (selected) {
+                    Surface(
+                        shape = CircleShape,
+                        color = if (selected) {
                             MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
                         } else {
                             MaterialTheme.colorScheme.surfaceContainerHighest
                         },
-                        contentColor = if (selected) {
-                            MaterialTheme.colorScheme.onPrimaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                    )
+                    ) {
+                        RollingNumberText(
+                            text = "↑$txStr ↓$rxStr",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = if (selected) {
+                                MaterialTheme.colorScheme.onPrimaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        )
+                    }
                 }
             }
         }
