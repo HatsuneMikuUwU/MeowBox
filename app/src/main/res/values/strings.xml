@@ -1820,18 +1820,15 @@
     <string name="provider_http">HTTP Provider</string>
     <string name="provider_wireguard">WireGuard Provider</string>
     <string name="provider_masque">MASQUE Provider</string>
-    <string name="vless_encryption">VLESS Encryption</string>
     <string name="xhttp_host">XHTTP Host</string>
     <string name="xhttp_path">XHTTP Path</string>
     <string name="xhttp_mode">XHTTP Mode</string>
     <string name="xhttp_extra">XHTTP Extra (JSON)</string>
-    <string name="kcp_header_type">mKCP Header Type</string>
     <string name="kcp_seed">mKCP Seed</string>
     <string name="reality_spider_x">Reality SpiderX</string>
     <string name="final_mask">FinalMask (JSON)</string>
 
     <!-- Additional v2rayNG Protocol Fields -->
-    <string name="header_type">Header Type</string>
     <string name="kcp_mtu">mKCP MTU</string>
     <string name="kcp_tti">mKCP TTI</string>
     <string name="grpc_mode">gRPC Mode</string>

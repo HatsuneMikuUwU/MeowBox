@@ -1668,18 +1668,15 @@
     <string name="provider_http">Penyedia HTTP</string>
     <string name="provider_wireguard">Penyedia WireGuard</string>
     <string name="provider_masque">Penyedia MASQUE</string>
-    <string name="vless_encryption">Enkripsi VLESS</string>
     <string name="xhttp_host">Host XHTTP</string>
     <string name="xhttp_path">Path XHTTP</string>
     <string name="xhttp_mode">Mode XHTTP</string>
     <string name="xhttp_extra">Extra XHTTP (JSON)</string>
-    <string name="kcp_header_type">Tipe Header mKCP</string>
     <string name="kcp_seed">Seed mKCP</string>
     <string name="reality_spider_x">Reality SpiderX</string>
     <string name="final_mask">FinalMask (JSON)</string>
 
     <!-- Additional v2rayNG Protocol Fields -->
-    <string name="header_type">Tipe Header</string>
     <string name="kcp_mtu">MTU mKCP</string>
     <string name="kcp_tti">TTI mKCP</string>
     <string name="grpc_mode">Mode gRPC</string>

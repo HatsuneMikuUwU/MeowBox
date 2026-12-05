@@ -1726,18 +1726,15 @@
     <string name="provider_http">HTTP 提供者</string>
     <string name="provider_wireguard">WireGuard 提供者</string>
     <string name="provider_masque">MASQUE 提供者</string>
-    <string name="vless_encryption">VLESS 加密</string>
     <string name="xhttp_host">XHTTP 主机</string>
     <string name="xhttp_path">XHTTP 路径</string>
     <string name="xhttp_mode">XHTTP 模式</string>
     <string name="xhttp_extra">XHTTP Extra (JSON)</string>
-    <string name="kcp_header_type">mKCP 伪装类型</string>
     <string name="kcp_seed">mKCP 种子</string>
     <string name="reality_spider_x">Reality SpiderX</string>
     <string name="final_mask">FinalMask (JSON)</string>
 
     <!-- Additional v2rayNG Protocol Fields -->
-    <string name="header_type">伪装类型</string>
     <string name="kcp_mtu">mKCP MTU</string>
     <string name="kcp_tti">mKCP TTI</string>
     <string name="grpc_mode">gRPC 传输模式</string>
