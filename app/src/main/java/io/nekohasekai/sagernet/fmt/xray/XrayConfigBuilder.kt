@@ -164,7 +164,8 @@ object XrayConfigBuilder {
                             "8",
                             JsonObject().apply {
                                 addProperty("handshake", 4)
-                                addProperty("connIdle", 300)
+                                val idleTimeout = DataStore.udpTimeout.takeIf { it >= 30 } ?: 300
+                                addProperty("connIdle", idleTimeout)
                                 addProperty("uplinkOnly", 1)
                                 addProperty("downlinkOnly", 1)
                             },
@@ -220,12 +221,25 @@ object XrayConfigBuilder {
         )
         root.add("outbounds", outbounds)
 
-        // 4. Routing (matching v2rayNG domainStrategy)
-        val domainStrategy = if (DataStore.resolveDestination) "IPIfNonMatch" else "AsIs"
+        // 4. Fallback DNS (Android has no /etc/resolv.conf for standalone Go binaries)
+        root.add(
+            "dns",
+            JsonObject().apply {
+                add(
+                    "servers",
+                    JsonArray().apply {
+                        add("1.1.1.1")
+                        add("8.8.8.8")
+                    },
+                )
+            },
+        )
+
+        // 5. Routing: always AsIs when bridged behind sing-box (sing-box already handles DNS & routing)
         root.add(
             "routing",
             JsonObject().apply {
-                addProperty("domainStrategy", domainStrategy)
+                addProperty("domainStrategy", "AsIs")
             },
         )
 
@@ -363,7 +377,7 @@ object XrayConfigBuilder {
         }
         outbound.addProperty("tag", "proxy")
         applyGlobalMuxSettings(outbound, bean)
-        applySockoptDomainStrategy(outbound)
+        applySockoptSettings(outbound, bean)
         return outbound
     }
 
@@ -589,6 +603,9 @@ object XrayConfigBuilder {
                 JsonObject().apply {
                     addProperty("version", 2)
                     addProperty("auth", bean.authPayload.orEmpty())
+                    parseSeconds(bean.idleTimeout)?.takeIf { it > 0 }?.let {
+                        addProperty("udpIdleTimeout", it)
+                    }
                 },
             )
             addProperty("security", "tls")
@@ -704,6 +721,8 @@ object XrayConfigBuilder {
             val masqueSettings = JsonObject().apply {
                 if (!reqHost.isNullOrBlank()) addProperty("host", reqHost)
                 bean.path?.takeIf { it.isNotBlank() }?.let { addProperty("path", it) }
+                bean.username?.trim()?.takeIf { it.isNotEmpty() }?.let { addProperty("user", it) }
+                bean.password?.trim()?.takeIf { it.isNotEmpty() }?.let { addProperty("pass", it) }
                 if (!bean.headers.isNullOrBlank()) {
                     parseJsonObjectSafe(bean.headers)?.let { add("headers", it) }
                 }
@@ -803,9 +822,15 @@ object XrayConfigBuilder {
             }
 
             "ws" -> {
+                var wsPath = path.ifEmpty { "/" }
+                val ed = bean.wsMaxEarlyData ?: 0
+                if (ed > 0 && !wsPath.contains("ed=")) {
+                    wsPath += if (wsPath.contains("?")) "&ed=$ed" else "?ed=$ed"
+                }
                 val wsSettings = JsonObject().apply {
                     if (host.isNotEmpty()) addProperty("host", host)
-                    addProperty("path", path.ifEmpty { "/" })
+                    addProperty("path", wsPath)
+                    addProperty("heartbeatPeriod", 30)
                 }
                 sniExt = host.takeIf { it.isNotEmpty() }
                 stream.add("wsSettings", wsSettings)
@@ -978,6 +1003,14 @@ object XrayConfigBuilder {
                 if (!pinnedSha.isNullOrBlank()) {
                     addProperty("pinnedPeerCertSha256", pinnedSha)
                 }
+                addProperty("enableSessionResumption", true)
+                if (DataStore.certProvider == "system") {
+                    addProperty("useSystemCA", true)
+                }
+                val certsArray = buildTlsCertificatesArray(bean.certificates, bean.clientCert, bean.clientKey)
+                if (certsArray != null) {
+                    add("certificates", certsArray)
+                }
             }
             stream.add("tlsSettings", tlsSettings)
         }
@@ -1081,21 +1114,82 @@ object XrayConfigBuilder {
         outbound.add("mux", mux)
     }
 
-    private fun applySockoptDomainStrategy(outbound: JsonObject) {
-        val strategy = when (DataStore.ipv6Mode) {
-            IPv6Mode.DISABLE -> "UseIPv4"
-            IPv6Mode.ONLY -> "UseIPv6"
-            IPv6Mode.PREFER -> "UseIP"
-            else -> "AsIs"
+    private fun applySockoptSettings(outbound: JsonObject, bean: AbstractBean) {
+        val sockopt = JsonObject()
+        if (targetAddress(bean) != LOCALHOST) {
+            val strategy = when (DataStore.ipv6Mode) {
+                IPv6Mode.DISABLE -> "UseIPv4"
+                IPv6Mode.ONLY -> "UseIPv6"
+                IPv6Mode.PREFER -> "UseIP"
+                else -> "AsIs"
+            }
+            if (strategy != "AsIs") {
+                sockopt.addProperty("domainStrategy", strategy)
+            }
         }
-        if (strategy == "AsIs") return
-        val stream = outbound.getAsJsonObject("streamSettings") ?: JsonObject().also {
-            outbound.add("streamSettings", it)
+
+        val disableKeepAlive = bean.disableTcpKeepAlive == true || DataStore.disableTcpKeepAlive
+        if (!disableKeepAlive) {
+            val idleSec = parseSeconds(bean.tcpKeepAlive) ?: parseSeconds(DataStore.tcpKeepAliveIdle)
+            val intervalSec = parseSeconds(bean.tcpKeepAliveInterval) ?: parseSeconds(DataStore.tcpKeepAliveInterval)
+            if (idleSec != null && idleSec > 0) {
+                sockopt.addProperty("tcpKeepAliveIdle", idleSec)
+            }
+            if (intervalSec != null && intervalSec > 0) {
+                sockopt.addProperty("tcpKeepAliveInterval", intervalSec)
+            }
         }
-        val sockopt = stream.getAsJsonObject("sockopt") ?: JsonObject().also {
-            stream.add("sockopt", it)
+
+        if (sockopt.size() > 0) {
+            val stream = outbound.getAsJsonObject("streamSettings") ?: JsonObject().also {
+                outbound.add("streamSettings", it)
+            }
+            val existing = stream.getAsJsonObject("sockopt")
+            if (existing != null) {
+                for ((k, v) in sockopt.entrySet()) {
+                    existing.add(k, v)
+                }
+            } else {
+                stream.add("sockopt", sockopt)
+            }
         }
-        sockopt.addProperty("domainStrategy", strategy)
+    }
+
+    private fun buildTlsCertificatesArray(caPem: String?, clientCertPem: String?, clientKeyPem: String?): JsonArray? {
+        val arr = JsonArray()
+        val caLines = caPem?.trim()?.takeIf { it.isNotEmpty() }?.lines()
+        if (!caLines.isNullOrEmpty()) {
+            arr.add(
+                JsonObject().apply {
+                    addProperty("usage", "verify")
+                    add("certificate", JsonArray().apply { caLines.forEach { add(it) } })
+                },
+            )
+        }
+        val certLines = clientCertPem?.trim()?.takeIf { it.isNotEmpty() }?.lines()
+        val keyLines = clientKeyPem?.trim()?.takeIf { it.isNotEmpty() }?.lines()
+        if (!certLines.isNullOrEmpty() && !keyLines.isNullOrEmpty()) {
+            arr.add(
+                JsonObject().apply {
+                    addProperty("usage", "encipherment")
+                    add("certificate", JsonArray().apply { certLines.forEach { add(it) } })
+                    add("key", JsonArray().apply { keyLines.forEach { add(it) } })
+                },
+            )
+        }
+        return if (arr.size() > 0) arr else null
+    }
+
+    private fun parseSeconds(raw: String?): Int? {
+        val s = raw?.trim()?.lowercase()?.takeIf { it.isNotEmpty() } ?: return null
+        s.toIntOrNull()?.let { return it }
+        return when {
+            s.endsWith("ms") -> s.removeSuffix("ms").trim().toIntOrNull()?.div(1000)
+            s.endsWith("s") -> s.removeSuffix("s").trim().toIntOrNull()
+            s.endsWith("m") -> s.removeSuffix("m").trim().toIntOrNull()?.times(60)
+            s.endsWith("h") -> s.removeSuffix("h").trim().toIntOrNull()?.times(3600)
+            else -> null
+        }
     }
 
     private fun parseJsonElementSafe(raw: String): JsonElement? = runCatching {

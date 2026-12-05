@@ -734,7 +734,7 @@ fun buildConfig(
                     }
                 }
 
-                val isEndpoint = bean is AmneziaWGBean || bean is TailscaleBean || bean is MASQUEBean || bean is OpenVPNBean || bean is OpenConnectBean
+                val isEndpoint = !proxyEntity.needExternal() && (bean is AmneziaWGBean || bean is TailscaleBean || bean is MASQUEBean || bean is OpenVPNBean || bean is OpenConnectBean)
                 if (isEndpoint) {
                     endpointsList.add(currentOutbound)
                 } else {
