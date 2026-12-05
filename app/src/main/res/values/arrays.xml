@@ -929,4 +929,12 @@
         <item>local</item>
     </string-array>
 
+
+    <string-array name="xray_loglevel_entry" translatable="false">
+        <item>debug</item>
+        <item>info</item>
+        <item>warning</item>
+        <item>error</item>
+        <item>none</item>
+    </string-array>
 </resources>

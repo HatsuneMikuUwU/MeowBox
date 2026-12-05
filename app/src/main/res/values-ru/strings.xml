@@ -1697,4 +1697,29 @@
     <string name="protocol_providers">Провайдеры ядер протоколов</string>
     <string name="protocol_providers_summary">Выбор ядра sing-box или плагина (Xray-core, Hysteria2, Juicity, Naive) для каждого протокола</string>
 
+
+    <!-- Dedicated Xray-core Settings -->
+    <string name="xray_core_settings">Настройки Xray-core</string>
+    <string name="xray_core_settings_summary">Независимые настройки журнала, DNS, политики, sniffing, Mux, Fragment и транспорта для Xray-core</string>
+    <string name="xray_sec_core">Ядро и политика</string>
+    <string name="xray_sec_sniffing">Sniffing</string>
+    <string name="xray_sec_mux">Mux (XUDP / QUIC)</string>
+    <string name="xray_sec_fragment">Fragment и Noise (FinalMask)</string>
+    <string name="xray_sec_transport">Транспорт и TLS</string>
+    <string name="xray_log_level">Уровень журнала Xray</string>
+    <string name="xray_fallback_dns">Резервные DNS-серверы</string>
+    <string name="xray_policy_handshake">Таймаут рукопожатия (с)</string>
+    <string name="xray_policy_conn_idle">Таймаут простоя соединения (с)</string>
+    <string name="xray_sniffing_enable">Включить Sniffing</string>
+    <string name="xray_sniffing_summary">Определять HTTP, TLS и QUIC внутри Xray</string>
+    <string name="xray_route_only">Только маршрутизация</string>
+    <string name="xray_route_only_summary">Использовать обнаруженный домен только для маршрутизации</string>
+    <string name="xray_mux_enable">Включить глобальный Mux</string>
+    <string name="xray_mux_summary">Мультиплексирование TCP и XUDP для VMess/VLESS (отключается для XHTTP и неподдерживаемых протоколов)</string>
+    <string name="xray_mux_concurrency">Параллельность Mux</string>
+    <string name="xray_tls_session_resumption">Возобновление сессии TLS</string>
+    <string name="xray_tls_session_resumption_summary">Включить возобновление сессии TLS 1.3 для быстрого переподключения</string>
+    <string name="xray_ws_heartbeat">WebSocket Heartbeat (с)</string>
+    <string name="xray_tcp_keep_alive_idle">TCP Keep-Alive Idle (с)</string>
+    <string name="xray_tcp_keep_alive_interval">Интервал TCP Keep-Alive (с)</string>
 </resources>

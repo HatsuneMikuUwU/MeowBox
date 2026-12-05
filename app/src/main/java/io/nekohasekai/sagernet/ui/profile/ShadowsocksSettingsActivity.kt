@@ -62,11 +62,6 @@ class ShadowsocksSettingsActivity : ProfileSettingsActivity<ShadowsocksBean>() {
     private val realityShortId = pbm.add(PreferenceBinding(Type.Text, Key.REALITY_SHORT_ID))
     private val realitySpiderX = pbm.add(PreferenceBinding(Type.Text, Key.REALITY_SPIDER_X))
     private val mldsa65Verify = pbm.add(PreferenceBinding(Type.Text, Key.MLDSA65_VERIFY))
-    private val tlsFragment = pbm.add(PreferenceBinding(Type.Bool, Key.TLS_FRAGMENT))
-    private val xrayFragmentPackets = pbm.add(PreferenceBinding(Type.Text, Key.XRAY_FRAGMENT_PACKETS))
-    private val xrayFragmentLength = pbm.add(PreferenceBinding(Type.Text, Key.XRAY_FRAGMENT_LENGTH))
-    private val xrayFragmentInterval = pbm.add(PreferenceBinding(Type.Text, Key.XRAY_FRAGMENT_INTERVAL))
-    private val xrayFragmentMaxSplit = pbm.add(PreferenceBinding(Type.Text, Key.XRAY_FRAGMENT_MAXSPLIT))
 
     override fun ShadowsocksBean.init() {
         pbm.writeToCacheAll(this)
@@ -93,7 +88,6 @@ class ShadowsocksSettingsActivity : ProfileSettingsActivity<ShadowsocksBean>() {
         val network = store.getString("type", "tcp")
         val sec = store.getString("security", "none")
         val isTls = sec == "tls" || sec == "reality"
-        val fragOn = store.getBoolean(Key.TLS_FRAGMENT, false)
         return when (key) {
             "pluginConfig" -> store.getString("pluginName", "").isNotBlank()
             "muxType", "muxMode", "muxPadding", "muxBrutal" -> muxOn
@@ -108,7 +102,6 @@ class ShadowsocksSettingsActivity : ProfileSettingsActivity<ShadowsocksBean>() {
             "grpcMode" -> network == "grpc"
             "xdriveService", "xdriveSecrets", "xdriveExtra" -> network == "xdrive"
             "serverSecurityCategory" -> isTls
-            Key.XRAY_FRAGMENT_PACKETS, Key.XRAY_FRAGMENT_LENGTH, Key.XRAY_FRAGMENT_INTERVAL, Key.XRAY_FRAGMENT_MAXSPLIT -> isTls && fragOn
             "realityShortId", "realitySpiderX", "mldsa65Verify" -> isTls && (sec == "reality" || store.getString("realityPubKey", "").isNotBlank())
             else -> true
         }

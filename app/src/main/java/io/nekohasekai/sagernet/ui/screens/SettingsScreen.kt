@@ -987,6 +987,14 @@ fun SettingsScreen(
                                 context.startActivity(android.content.Intent(context, io.nekohasekai.sagernet.ui.ProtocolProviderActivity::class.java))
                             },
                         )
+                        PrefActionRow(
+                            title = stringResource(R.string.xray_core_settings),
+                            summary = stringResource(R.string.xray_core_settings_summary),
+                            icon = Icons.Rounded.Extension,
+                            onClick = {
+                                context.startActivity(android.content.Intent(context, io.nekohasekai.sagernet.ui.XrayCoreSettingsActivity::class.java))
+                            },
+                        )
                         StoreEditTextPref(
                             store = store,
                             key = Key.UPLOAD_SPEED,

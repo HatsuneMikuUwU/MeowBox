@@ -1746,4 +1746,29 @@
     <string name="protocol_providers">协议内核提供者</string>
     <string name="protocol_providers_summary">按协议选择 sing-box 或插件内核（Xray-core、Hysteria2、Juicity、Naive）</string>
 
+
+    <!-- Dedicated Xray-core Settings -->
+    <string name="xray_core_settings">Xray-core 设置</string>
+    <string name="xray_core_settings_summary">独立配置 Xray-core 日志、DNS、策略、流量探测、Mux、分片及传输选项</string>
+    <string name="xray_sec_core">内核与策略</string>
+    <string name="xray_sec_sniffing">流量探测 (Sniffing)</string>
+    <string name="xray_sec_mux">Mux 多路复用 (XUDP / QUIC)</string>
+    <string name="xray_sec_fragment">分片与噪声 (FinalMask)</string>
+    <string name="xray_sec_transport">传输与 TLS</string>
+    <string name="xray_log_level">Xray 日志级别</string>
+    <string name="xray_fallback_dns">备用 DNS 服务器</string>
+    <string name="xray_policy_handshake">握手超时 (秒)</string>
+    <string name="xray_policy_conn_idle">连接空闲超时 (秒)</string>
+    <string name="xray_sniffing_enable">启用流量探测</string>
+    <string name="xray_sniffing_summary">在 Xray 内探测 HTTP、TLS 和 QUIC 目标</string>
+    <string name="xray_route_only">仅用于路由</string>
+    <string name="xray_route_only_summary">仅使用探测域名进行路由，不覆盖目标地址</string>
+    <string name="xray_mux_enable">启用全局 Mux</string>
+    <string name="xray_mux_summary">复用 VMess/VLESS 的 TCP 与 XUDP 连接（XHTTP 及不支持的协议自动禁用）</string>
+    <string name="xray_mux_concurrency">Mux 并发数</string>
+    <string name="xray_tls_session_resumption">TLS 会话恢复</string>
+    <string name="xray_tls_session_resumption_summary">启用 TLS 1.3 会话恢复以加快重连速度</string>
+    <string name="xray_ws_heartbeat">WebSocket 心跳间隔 (秒)</string>
+    <string name="xray_tcp_keep_alive_idle">TCP Keep-Alive 空闲时间 (秒)</string>
+    <string name="xray_tcp_keep_alive_interval">TCP Keep-Alive 间隔 (秒)</string>
 </resources>

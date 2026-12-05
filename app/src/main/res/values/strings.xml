@@ -1840,4 +1840,29 @@
     <string name="protocol_providers">Protocol Core Providers</string>
     <string name="protocol_providers_summary">Choose sing-box or plugin core (Xray-core, Hysteria2, Juicity, Naive) per protocol</string>
 
+
+    <!-- Dedicated Xray-core Settings -->
+    <string name="xray_core_settings">Xray-core Settings</string>
+    <string name="xray_core_settings_summary">Configure Xray-core log, DNS, policy, sniffing, Mux, Fragment, and transport independently from sing-box</string>
+    <string name="xray_sec_core">Core &amp; Policy</string>
+    <string name="xray_sec_sniffing">Sniffing</string>
+    <string name="xray_sec_mux">Mux (XUDP / QUIC)</string>
+    <string name="xray_sec_fragment">Fragment &amp; Noise (FinalMask)</string>
+    <string name="xray_sec_transport">Transport &amp; TLS</string>
+    <string name="xray_log_level">Xray Log Level</string>
+    <string name="xray_fallback_dns">Fallback DNS Servers</string>
+    <string name="xray_policy_handshake">Handshake Timeout (s)</string>
+    <string name="xray_policy_conn_idle">Connection Idle Timeout (s)</string>
+    <string name="xray_sniffing_enable">Enable Sniffing</string>
+    <string name="xray_sniffing_summary">Detect HTTP, TLS, and QUIC destinations inside Xray</string>
+    <string name="xray_route_only">Route Only</string>
+    <string name="xray_route_only_summary">Use sniffed domain for routing only without overriding destination</string>
+    <string name="xray_mux_enable">Enable Global Mux</string>
+    <string name="xray_mux_summary">Multiplex VMess/VLESS TCP &amp; XUDP connections (auto-disabled for XHTTP &amp; unsupported protocols)</string>
+    <string name="xray_mux_concurrency">Mux Concurrency</string>
+    <string name="xray_tls_session_resumption">TLS Session Resumption</string>
+    <string name="xray_tls_session_resumption_summary">Enable TLS 1.3 session resumption for faster reconnects</string>
+    <string name="xray_ws_heartbeat">WebSocket Heartbeat (s)</string>
+    <string name="xray_tcp_keep_alive_idle">TCP Keep-Alive Idle (s)</string>
+    <string name="xray_tcp_keep_alive_interval">TCP Keep-Alive Interval (s)</string>
 </resources>

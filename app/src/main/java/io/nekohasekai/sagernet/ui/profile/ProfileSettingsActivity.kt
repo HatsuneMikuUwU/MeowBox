@@ -205,12 +205,6 @@ abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
                     Key.REQUEST_HOST,
                     Key.WARP_PRIVATE_KEY,
                     Key.WARP_PUBLIC_KEY,
-                    Key.XRAY_MUX_XUDP_CONCURRENCY,
-                    Key.XRAY_MUX_XUDP_QUIC,
-                    Key.XRAY_FRAGMENT_PACKETS,
-                    Key.XRAY_FRAGMENT_LENGTH,
-                    Key.XRAY_FRAGMENT_INTERVAL,
-                    Key.XRAY_FRAGMENT_MAXSPLIT,
                 )
                 val listener = object : OnPreferenceDataStoreChangeListener {
                     override fun onPreferenceDataStoreChanged(store: PreferenceDataStore, key: String) {

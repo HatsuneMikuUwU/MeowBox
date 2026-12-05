@@ -141,15 +141,7 @@ object XrayConfigBuilder {
         root.add(
             "log",
             JsonObject().apply {
-                addProperty(
-                    "loglevel",
-                    when (DataStore.logLevel) {
-                        0, 1 -> "none"
-                        2 -> "error"
-                        3, 4 -> "warning"
-                        else -> "debug"
-                    },
-                )
+                addProperty("loglevel", DataStore.xrayLogLevel.ifBlank { "warning" })
             },
         )
 
@@ -163,9 +155,8 @@ object XrayConfigBuilder {
                         add(
                             "8",
                             JsonObject().apply {
-                                addProperty("handshake", 4)
-                                val idleTimeout = DataStore.udpTimeout.takeIf { it >= 30 } ?: 300
-                                addProperty("connIdle", idleTimeout)
+                                addProperty("handshake", DataStore.xrayPolicyHandshake.takeIf { it > 0 } ?: 4)
+                                addProperty("connIdle", DataStore.xrayPolicyConnIdle.takeIf { it >= 10 } ?: 300)
                                 addProperty("uplinkOnly", 1)
                                 addProperty("downlinkOnly", 1)
                             },
@@ -193,7 +184,7 @@ object XrayConfigBuilder {
             add(
                 "sniffing",
                 JsonObject().apply {
-                    addProperty("enabled", DataStore.trafficSniffing > 0)
+                    addProperty("enabled", DataStore.xraySniffingEnabled)
                     add(
                         "destOverride",
                         JsonArray().apply {
@@ -202,7 +193,7 @@ object XrayConfigBuilder {
                             add("quic")
                         },
                     )
-                    addProperty("routeOnly", DataStore.trafficSniffing == 1)
+                    addProperty("routeOnly", DataStore.xrayRouteOnlyEnabled)
                 },
             )
         }
@@ -228,8 +219,12 @@ object XrayConfigBuilder {
                 add(
                     "servers",
                     JsonArray().apply {
-                        add("1.1.1.1")
-                        add("8.8.8.8")
+                        val servers = DataStore.xrayFallbackDns
+                            .split(",", "\n")
+                            .map { it.trim() }
+                            .filter { it.isNotEmpty() }
+                            .ifEmpty { listOf("1.1.1.1", "8.8.8.8") }
+                        servers.forEach { add(it) }
                     },
                 )
             },
@@ -260,15 +255,7 @@ object XrayConfigBuilder {
         root.add(
             "log",
             JsonObject().apply {
-                addProperty(
-                    "loglevel",
-                    when (DataStore.logLevel) {
-                        0, 1 -> "none"
-                        2 -> "error"
-                        3, 4 -> "warning"
-                        else -> "debug"
-                    },
-                )
+                addProperty("loglevel", DataStore.xrayLogLevel.ifBlank { "warning" })
             },
         )
         root.add("stats", JsonObject())
@@ -318,9 +305,9 @@ object XrayConfigBuilder {
                         add(
                             "sniffing",
                             JsonObject().apply {
-                                addProperty("enabled", DataStore.trafficSniffing > 0)
+                                addProperty("enabled", DataStore.xraySniffingEnabled)
                                 add("destOverride", JsonArray().apply { add("http"); add("tls"); add("quic") })
-                                addProperty("routeOnly", DataStore.trafficSniffing == 1)
+                                addProperty("routeOnly", DataStore.xrayRouteOnlyEnabled)
                             },
                         )
                     },
@@ -830,7 +817,8 @@ object XrayConfigBuilder {
                 val wsSettings = JsonObject().apply {
                     if (host.isNotEmpty()) addProperty("host", host)
                     addProperty("path", wsPath)
-                    addProperty("heartbeatPeriod", 30)
+                    val hb = DataStore.xrayWsHeartbeat
+                    if (hb > 0) addProperty("heartbeatPeriod", hb)
                 }
                 sniExt = host.takeIf { it.isNotEmpty() }
                 stream.add("wsSettings", wsSettings)
@@ -1003,7 +991,7 @@ object XrayConfigBuilder {
                 if (!pinnedSha.isNullOrBlank()) {
                     addProperty("pinnedPeerCertSha256", pinnedSha)
                 }
-                addProperty("enableSessionResumption", true)
+                if (DataStore.xrayTlsSessionResumption) addProperty("enableSessionResumption", true)
                 if (DataStore.certProvider == "system") {
                     addProperty("useSystemCA", true)
                 }
@@ -1022,16 +1010,16 @@ object XrayConfigBuilder {
     }
 
     private fun applyOutboundFragment(stream: JsonObject, security: String, bean: StandardV2RayBean) {
-        if (bean.tlsFragment != true) return
+        if (!DataStore.xrayFragmentEnabled) return
         if (security != "tls" && security != "reality") return
 
-        var packets = bean.xrayFragmentPackets?.trim()?.takeIf { it.isNotEmpty() } ?: "tlshello"
+        var packets = DataStore.xrayFragmentPackets.trim().ifBlank { "tlshello" }
         if (security == "reality" && packets == "tlshello") {
             packets = "1-3"
         }
-        val length = bean.xrayFragmentLength?.trim()?.takeIf { it.isNotEmpty() } ?: "50-100"
-        val delay = bean.xrayFragmentInterval?.trim()?.takeIf { it.isNotEmpty() } ?: "10-20"
-        val maxSplit = bean.xrayFragmentMaxSplit?.trim()?.takeIf { it.isNotEmpty() } ?: "10"
+        val length = DataStore.xrayFragmentLength.trim().ifBlank { "50-100" }
+        val delay = DataStore.xrayFragmentInterval.trim().ifBlank { "10-20" }
+        val maxSplit = DataStore.xrayFragmentMaxSplit.trim().ifBlank { "10" }
 
         val fragmentMask = JsonObject().apply {
             addProperty("type", "fragment")
@@ -1080,9 +1068,8 @@ object XrayConfigBuilder {
     private fun applyGlobalMuxSettings(outbound: JsonObject, bean: AbstractBean) {
         val protocol = outbound.get("protocol")?.asString.orEmpty().lowercase()
         val network = outbound.getAsJsonObject("streamSettings")?.get("network")?.asString.orEmpty().lowercase()
-        val v2Bean = bean as? StandardV2RayBean
 
-        var muxEnabled = (v2Bean?.enableMux == true) || network == "xdrive"
+        var muxEnabled = DataStore.xrayMuxEnabled || network == "xdrive"
         if (protocol in setOf("shadowsocks", "socks", "http", "trojan", "wireguard", "hysteria", "masque", "freedom") ||
             network == "xhttp"
         ) {
@@ -1091,9 +1078,9 @@ object XrayConfigBuilder {
 
         val mux = JsonObject()
         if (muxEnabled) {
-            var concurrency = v2Bean?.muxConcurrency?.takeIf { it != 0 } ?: 8
-            val xudpConcurrency = v2Bean?.xrayMuxXudpConcurrency ?: 8
-            var xudpQuic = v2Bean?.xrayMuxXudpQuic?.trim()?.takeIf { it.isNotEmpty() } ?: "skip"
+            var concurrency = DataStore.xrayMuxConcurrency.trim().toIntOrNull() ?: 8
+            val xudpConcurrency = DataStore.xrayMuxXudpConcurrency.trim().toIntOrNull() ?: 8
+            var xudpQuic = DataStore.xrayMuxXudpQuic.trim().ifBlank { "skip" }
             if (network == "xdrive" && xudpQuic == "skip") {
                 xudpQuic = "allow"
             }
@@ -1128,10 +1115,9 @@ object XrayConfigBuilder {
             }
         }
 
-        val disableKeepAlive = bean.disableTcpKeepAlive == true || DataStore.disableTcpKeepAlive
-        if (!disableKeepAlive) {
-            val idleSec = parseSeconds(bean.tcpKeepAlive) ?: parseSeconds(DataStore.tcpKeepAliveIdle)
-            val intervalSec = parseSeconds(bean.tcpKeepAliveInterval) ?: parseSeconds(DataStore.tcpKeepAliveInterval)
+        if (bean.disableTcpKeepAlive != true) {
+            val idleSec = parseSeconds(bean.tcpKeepAlive) ?: DataStore.xrayTcpKeepAliveIdle.takeIf { it > 0 }
+            val intervalSec = parseSeconds(bean.tcpKeepAliveInterval) ?: DataStore.xrayTcpKeepAliveInterval.takeIf { it > 0 }
             if (idleSec != null && idleSec > 0) {
                 sockopt.addProperty("tcpKeepAliveIdle", idleSec)
             }
