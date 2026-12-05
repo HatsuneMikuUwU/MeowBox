@@ -68,6 +68,7 @@ import io.nekohasekai.sagernet.database.preference.OnPreferenceDataStoreChangeLi
 import io.nekohasekai.sagernet.database.preference.PreferenceDataStore
 import io.nekohasekai.sagernet.fmt.AbstractBean
 import io.nekohasekai.sagernet.fmt.buildConfig
+import io.nekohasekai.sagernet.fmt.shadowsocks.ShadowsocksBean
 import io.nekohasekai.sagernet.fmt.xray.XrayConfigBuilder
 import io.nekohasekai.sagernet.utils.CertSha256Fetcher
 import io.nekohasekai.sagernet.ktx.applyDefaultValues
@@ -207,9 +208,16 @@ abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
                 )
                 val listener = object : OnPreferenceDataStoreChangeListener {
                     override fun onPreferenceDataStoreChanged(store: PreferenceDataStore, key: String) {
+                    val bean = proxyEntity?.let { runCatching { it.requireBean() }.getOrNull() } ?: createEntity()
+                    val isShadowsocks = bean is ShadowsocksBean
                     val raw = runCatching { store.getString(key, "") }.getOrNull().orEmpty().trim()
                     val isXrayFeatureActivated = when (key) {
-                        Key.TYPE -> raw.lowercase() in setOf("xhttp", "splithttp", "kcp", "xdrive")
+                        Key.TYPE -> if (isShadowsocks) {
+                            raw.isNotEmpty() && !raw.equals("tcp", ignoreCase = true)
+                        } else {
+                            raw.lowercase() in setOf("xhttp", "splithttp", "kcp", "xdrive")
+                        }
+                        Key.SECURITY -> isShadowsocks && raw.isNotEmpty() && !raw.equals("none", ignoreCase = true)
                         Key.ENCRYPTION -> raw.equals("xtls-rprx-vision-udp443", ignoreCase = true)
                         Key.HEADER_TYPE -> raw.isNotEmpty() && !raw.equals("none", ignoreCase = true)
                         Key.GRPC_MODE -> raw.equals("multi", ignoreCase = true)
@@ -218,7 +226,6 @@ abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
                         else -> false
                     }
                     if (isXrayFeatureActivated) {
-                        val bean = proxyEntity?.let { runCatching { it.requireBean() }.getOrNull() } ?: createEntity()
                         if (!XrayConfigBuilder.isXrayPluginInstalled()) {
                             showComposeSnackbar(getString(R.string.xray_plugin_not_installed_bulletin))
                         } else if (!XrayConfigBuilder.isBeanProtocolUsingXray(bean)) {
