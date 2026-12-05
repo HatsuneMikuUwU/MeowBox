@@ -424,7 +424,13 @@ data class ProxyEntity(
 
                 for ((chain) in config.externalIndex) {
                     chain.entries.forEachIndexed { index, (port, profile) ->
-                        when (val bean = profile.requireBean()) {
+                        val bean = profile.requireBean()
+                        if (XrayConfigBuilder.shouldUseXrayPlugin(profile)) {
+                            append("\n\n")
+                            append(XrayConfigBuilder.buildConfig(bean, port))
+                            return@forEachIndexed
+                        }
+                        when (bean) {
                             is TrojanGoBean -> {
                                 append("\n\n")
                                 append(bean.buildTrojanGoConfig(port))
@@ -461,7 +467,9 @@ data class ProxyEntity(
         } to name
     }
 
-    fun needExternal(): Boolean = when (type) {
+    fun needExternal(): Boolean {
+        if (XrayConfigBuilder.shouldUseXrayPlugin(this)) return true
+        return when (type) {
         TYPE_TROJAN_GO -> true
         TYPE_MIERU -> true
         TYPE_SHADOWQUIC -> true
@@ -471,6 +479,7 @@ data class ProxyEntity(
         TYPE_HYSTERIA -> !hysteriaBean!!.canUseSingBox()
         TYPE_NEKO -> true
         else -> false
+        }
     }
 
     fun singMux(): MultiplexOptions? = when (type) {

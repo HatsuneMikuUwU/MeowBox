@@ -41,6 +41,12 @@ public class MASQUEBean extends AbstractBean {
     public String udpFiltering;
     public Integer udpNatMax;
     public Boolean onDemand;
+    public String requestHost;
+    public String remoteDNS;
+    public String localAddress;
+    public String warpPrivateKey;
+    public String warpPublicKey;
+    public String finalMask;
 
     @Override
     public void initializeDefaultValues() {
@@ -75,11 +81,17 @@ public class MASQUEBean extends AbstractBean {
         if (udpFiltering == null) udpFiltering = "";
         if (udpNatMax == null) udpNatMax = 0;
         if (onDemand == null) onDemand = false;
+        if (requestHost == null) requestHost = "";
+        if (remoteDNS == null) remoteDNS = "";
+        if (localAddress == null) localAddress = "";
+        if (warpPrivateKey == null) warpPrivateKey = "";
+        if (warpPublicKey == null) warpPublicKey = "";
+        if (finalMask == null) finalMask = "";
     }
 
     @Override
     public void serialize(ByteBufferOutput output) {
-        output.writeInt(2);
+        output.writeInt(3);
         super.serialize(output);
         output.writeString(username);
         output.writeString(password);
@@ -110,6 +122,12 @@ public class MASQUEBean extends AbstractBean {
         output.writeString(udpFiltering);
         output.writeInt(udpNatMax);
         output.writeBoolean(onDemand);
+        output.writeString(requestHost);
+        output.writeString(remoteDNS);
+        output.writeString(localAddress);
+        output.writeString(warpPrivateKey);
+        output.writeString(warpPublicKey);
+        output.writeString(finalMask);
     }
 
     @Override
@@ -148,6 +166,14 @@ public class MASQUEBean extends AbstractBean {
             udpFiltering = input.readString();
             udpNatMax = input.readInt();
             onDemand = input.readBoolean();
+        }
+        if (version >= 3) {
+            requestHost = input.readString();
+            remoteDNS = input.readString();
+            localAddress = input.readString();
+            warpPrivateKey = input.readString();
+            warpPublicKey = input.readString();
+            finalMask = input.readString();
         }
     }
 

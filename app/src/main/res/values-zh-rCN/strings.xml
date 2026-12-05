@@ -1687,4 +1687,71 @@
     <string name="ui_blurred_address_enable_first">请先启用始终显示地址</string>
     <string name="ui_profile_traffic_enable_speed_first">请先在设置中启用速度刷新间隔</string>
     <string name="ui_random_interval_pick_random_first">请先选择随机背景</string>
+
+    <!-- Xray-core Plugin (matching v2rayNG) -->
+    <string name="xray_plugin_category">Xray-core 插件</string>
+    <string name="xray_plugin_enable">启用 Xray-core 插件</string>
+    <string name="xray_plugin_enable_summary">通过 Xray-core 运行所有支持的协议（与 v2rayNG 相同内核）</string>
+    <string name="xray_plugin_mode">Xray 协议范围</string>
+    <string name="xray_plugin_mode_all">所有支持的协议</string>
+    <string name="xray_plugin_mode_custom">仅选定协议</string>
+    <string name="xray_plugin_protocols">已启用协议</string>
+    <string name="xray_plugin_protocols_hint">逗号分隔：vless, vmess, trojan, shadowsocks, socks, http, wireguard, hysteria2, masque</string>
+    <string name="xray_log_level">Xray 日志级别</string>
+    <string name="xray_routing_domain_strategy">域名策略</string>
+    <string name="xray_outbound_domain_strategy">出站域名解析策略</string>
+    <string name="xray_sniffing_enable">启用流量探测 (Sniffing)</string>
+    <string name="xray_sniffing_summary">在 Xray 内探测 HTTP、TLS 和 QUIC 目标</string>
+    <string name="xray_route_only">仅用于路由</string>
+    <string name="xray_route_only_summary">仅使用探测域名进行路由，不覆盖目标地址</string>
+    <string name="xray_hysteria_port_hopping_interval">Hysteria2 端口跳跃间隔 (秒)</string>
+    <string name="xray_mux_enable">启用 Mux 多路复用</string>
+    <string name="xray_mux_summary">复用 TCP/XUDP 连接（不支持的协议与 XHTTP 自动禁用）</string>
+    <string name="xray_mux_concurrency">Mux 并发数</string>
+    <string name="xray_mux_xudp_concurrency">Mux XUDP 并发数</string>
+    <string name="xray_mux_xudp_quic">Mux XUDP UDP/443 (QUIC)</string>
+    <string name="xray_fragment_enable">启用分片与噪声 (Fragment)</string>
+    <string name="xray_fragment_summary">通过 Xray finalmask 对 TLS/REALITY 分片并添加 UDP 噪声</string>
+    <string name="xray_fragment_packets">分片数据包</string>
+    <string name="xray_fragment_length">分片长度</string>
+    <string name="xray_fragment_interval">分片间隔 (毫秒)</string>
+    <string name="xray_fragment_maxsplit">最大分片数</string>
+
+    <!-- Per-protocol Xray Providers & v2rayNG Protocol Fields -->
+    <string name="provider_vless">VLESS 提供者</string>
+    <string name="provider_vmess">VMess 提供者</string>
+    <string name="provider_trojan">Trojan 提供者</string>
+    <string name="provider_shadowsocks">Shadowsocks 提供者</string>
+    <string name="provider_socks">SOCKS 提供者</string>
+    <string name="provider_http">HTTP 提供者</string>
+    <string name="provider_wireguard">WireGuard 提供者</string>
+    <string name="provider_masque">MASQUE 提供者</string>
+    <string name="vless_encryption">VLESS 加密</string>
+    <string name="xhttp_host">XHTTP 主机</string>
+    <string name="xhttp_path">XHTTP 路径</string>
+    <string name="xhttp_mode">XHTTP 模式</string>
+    <string name="xhttp_extra">XHTTP Extra (JSON)</string>
+    <string name="kcp_header_type">mKCP 伪装类型</string>
+    <string name="kcp_seed">mKCP 种子</string>
+    <string name="reality_spider_x">Reality SpiderX</string>
+    <string name="final_mask">FinalMask (JSON)</string>
+
+    <!-- Additional v2rayNG Protocol Fields -->
+    <string name="header_type">伪装类型</string>
+    <string name="kcp_mtu">mKCP MTU</string>
+    <string name="kcp_tti">mKCP TTI</string>
+    <string name="grpc_mode">gRPC 传输模式</string>
+    <string name="grpc_authority">gRPC Authority</string>
+    <string name="xdrive_service">XDrive 服务</string>
+    <string name="xdrive_remote_folder">XDrive 远程目录</string>
+    <string name="xdrive_secrets">XDrive 密钥</string>
+    <string name="xdrive_extra">XDrive Extra (JSON)</string>
+    <string name="verify_peer_cert_by_name">按名称验证对等证书</string>
+    <string name="mldsa65_verify">REALITY ML-DSA-65 验证</string>
+    <string name="masque_request_host">MASQUE 请求主机</string>
+    <string name="masque_warp_private_key">WARP 私钥</string>
+    <string name="masque_warp_public_key">WARP 公钥</string>
+
+    <string name="xray_plugin_not_installed_bulletin">仅支持 Xray-core 插件 — 请先安装 Xray-core 插件 APK</string>
+    <string name="xray_plugin_not_applied_bulletin">仅支持 Xray-core 插件 — 请在协议提供者中选择 Xray-core 以生效</string>
 </resources>

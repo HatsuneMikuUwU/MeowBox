@@ -1,2 +1,2 @@
-include(":app")
+include(":app", ":plugin:xray")
 rootProject.name = "MeowBox"

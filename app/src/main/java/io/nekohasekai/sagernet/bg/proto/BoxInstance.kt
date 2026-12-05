@@ -8,6 +8,7 @@ import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.database.ProxyEntity
 import io.nekohasekai.sagernet.fmt.ConfigBuildResult
 import io.nekohasekai.sagernet.fmt.buildConfig
+import io.nekohasekai.sagernet.fmt.xray.XrayConfigBuilder
 import io.nekohasekai.sagernet.fmt.hysteria.HysteriaBean
 import io.nekohasekai.sagernet.fmt.hysteria.buildHysteria1Config
 import io.nekohasekai.sagernet.fmt.hysteria.buildHysteria2Config
@@ -75,7 +76,13 @@ abstract class BoxInstance(
         buildConfig()
         for ((chain) in config.externalIndex) {
             chain.entries.forEachIndexed { index, (port, profile) ->
-                when (val bean = profile.requireBean()) {
+                val bean = profile.requireBean()
+                if (XrayConfigBuilder.shouldUseXrayPlugin(profile)) {
+                    initPlugin(XrayConfigBuilder.PLUGIN_ID)
+                    pluginConfigs[port] = profile.type to XrayConfigBuilder.buildConfig(bean, port)
+                    return@forEachIndexed
+                }
+                when (bean) {
                     is TrojanGoBean -> {
                         initPlugin("trojan-go-plugin")
                         pluginConfigs[port] = profile.type to bean.buildTrojanGoConfig(port)
@@ -163,6 +170,30 @@ abstract class BoxInstance(
                 when {
                     externalInstances.containsKey(port) -> {
                         externalInstances[port]!!.launch()
+                    }
+
+                    XrayConfigBuilder.shouldUseXrayPlugin(profile) -> {
+                        val configFile = File(
+                            cacheDir,
+                            "xray_" + SystemClock.elapsedRealtime() + ".json",
+                        )
+                        configFile.parentFile?.mkdirs()
+                        configFile.writeText(config)
+                        cacheFiles.add(configFile)
+
+                        val assetDir = SagerNet.application.getExternalFilesDir(null)?.absolutePath
+                            ?: SagerNet.application.filesDir.absolutePath
+                        val envMap = mutableMapOf(
+                            "XRAY_LOCATION_ASSET" to assetDir,
+                            "XRAY_LOCATION_CERT" to assetDir,
+                        )
+                        val commands = mutableListOf(
+                            initPlugin(XrayConfigBuilder.PLUGIN_ID).path,
+                            "run",
+                            "-c",
+                            configFile.absolutePath,
+                        )
+                        processes.start(commands, envMap)
                     }
 
                     bean is TrojanGoBean -> {

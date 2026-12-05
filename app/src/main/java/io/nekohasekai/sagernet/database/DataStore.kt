@@ -374,6 +374,29 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var providerHysteria2 by configurationStore.stringToInt(Key.PROVIDER_HYSTERIA2) { 0 }
     var providerJuicity by configurationStore.stringToInt(Key.PROVIDER_JUICITY) { 0 }
     var providerNaive by configurationStore.stringToInt(Key.PROVIDER_NAIVE) { 0 }
+    var providerVless by configurationStore.stringToInt(Key.PROVIDER_VLESS) { 0 }
+    var providerVmess by configurationStore.stringToInt(Key.PROVIDER_VMESS) { 0 }
+    var providerTrojan by configurationStore.stringToInt(Key.PROVIDER_TROJAN) { 0 }
+    var providerShadowsocks by configurationStore.stringToInt(Key.PROVIDER_SHADOWSOCKS) { 0 }
+    var providerSocks by configurationStore.stringToInt(Key.PROVIDER_SOCKS) { 0 }
+    var providerHttp by configurationStore.stringToInt(Key.PROVIDER_HTTP) { 0 }
+    var providerWireguard by configurationStore.stringToInt(Key.PROVIDER_WIREGUARD) { 0 }
+    var providerMasque by configurationStore.stringToInt(Key.PROVIDER_MASQUE) { 0 }
+    var xrayLogLevel by configurationStore.string(Key.XRAY_LOG_LEVEL) { "warning" }
+    var xrayRoutingDomainStrategy by configurationStore.string(Key.XRAY_ROUTING_DOMAIN_STRATEGY) { "AsIs" }
+    var xrayOutboundDomainStrategy by configurationStore.string(Key.XRAY_OUTBOUND_DOMAIN_STRATEGY) { "AsIs" }
+    var xraySniffingEnabled by configurationStore.boolean(Key.XRAY_SNIFFING_ENABLED) { true }
+    var xrayRouteOnlyEnabled by configurationStore.boolean(Key.XRAY_ROUTE_ONLY_ENABLED) { false }
+    var xrayHysteriaPortHoppingInterval by configurationStore.string(Key.XRAY_HYSTERIA_PORT_HOPPING_INTERVAL) { "30" }
+    var xrayMuxEnabled by configurationStore.boolean(Key.XRAY_MUX_ENABLED) { false }
+    var xrayMuxConcurrency by configurationStore.string(Key.XRAY_MUX_CONCURRENCY) { "8" }
+    var xrayMuxXudpConcurrency by configurationStore.string(Key.XRAY_MUX_XUDP_CONCURRENCY) { "8" }
+    var xrayMuxXudpQuic by configurationStore.string(Key.XRAY_MUX_XUDP_QUIC) { "reject" }
+    var xrayFragmentEnabled by configurationStore.boolean(Key.XRAY_FRAGMENT_ENABLED) { false }
+    var xrayFragmentPackets by configurationStore.string(Key.XRAY_FRAGMENT_PACKETS) { "tlshello" }
+    var xrayFragmentLength by configurationStore.string(Key.XRAY_FRAGMENT_LENGTH) { "50-100" }
+    var xrayFragmentInterval by configurationStore.string(Key.XRAY_FRAGMENT_INTERVAL) { "10-20" }
+    var xrayFragmentMaxSplit by configurationStore.string(Key.XRAY_FRAGMENT_MAXSPLIT) { "10" }
     var uploadSpeed by configurationStore.stringToInt(Key.UPLOAD_SPEED) { 0 }
     var downloadSpeed by configurationStore.stringToInt(Key.DOWNLOAD_SPEED) { 0 }
     var securityAdvisory by configurationStore.boolean(Key.SECURITY_ADVISORY) { true }

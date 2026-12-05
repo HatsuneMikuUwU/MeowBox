@@ -47,6 +47,12 @@ class MASQUESettingsActivity : ProfileSettingsActivity<MASQUEBean>() {
     private val udpFiltering = pbm.add(PreferenceBinding(Type.Text, Key.UDP_FILTERING))
     private val udpNatMax = pbm.add(PreferenceBinding(Type.TextToInt, Key.UDP_NAT_MAX))
     private val onDemand = pbm.add(PreferenceBinding(Type.Bool, Key.ON_DEMAND))
+    private val requestHost = pbm.add(PreferenceBinding(Type.Text, Key.REQUEST_HOST))
+    private val remoteDNS = pbm.add(PreferenceBinding(Type.Text, Key.REMOTE_DNS_PROFILE))
+    private val localAddress = pbm.add(PreferenceBinding(Type.Text, Key.LOCAL_ADDRESS))
+    private val warpPrivateKey = pbm.add(PreferenceBinding(Type.Text, Key.WARP_PRIVATE_KEY))
+    private val warpPublicKey = pbm.add(PreferenceBinding(Type.Text, Key.WARP_PUBLIC_KEY))
+    private val finalMask = pbm.add(PreferenceBinding(Type.Text, Key.FINAL_MASK))
 
     override fun MASQUEBean.init() {
         pbm.writeToCacheAll(this)

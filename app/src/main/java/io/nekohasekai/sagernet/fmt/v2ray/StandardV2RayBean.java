@@ -84,6 +84,22 @@ public abstract class StandardV2RayBean extends AbstractBean {
 
     public Integer packetEncoding; // 1:packet 2:xudp
 
+    // --------------------------------------- Xray Plugin (v13)
+    public String vlessEncryption;
+    public String xhttpMode;
+    public String xhttpExtra;
+    public String realitySpiderX;
+    public String finalMask;
+    public String headerType;
+    public Integer kcpMtu;
+    public Integer kcpTti;
+    public String grpcMode;
+    public String xdriveService;
+    public String xdriveSecrets;
+    public String xdriveExtra;
+    public String verifyPeerCertByName;
+    public String mldsa65Verify;
+
     @Override
     public void initializeDefaultValues() {
         super.initializeDefaultValues();
@@ -147,11 +163,26 @@ public abstract class StandardV2RayBean extends AbstractBean {
         if (muxBrutalUpMbps == null) muxBrutalUpMbps = 100;
         if (muxBrutalDownMbps == null) muxBrutalDownMbps = 100;
 
+        if (vlessEncryption == null) vlessEncryption = "";
+        if (xhttpMode == null) xhttpMode = "";
+        if (xhttpExtra == null) xhttpExtra = "";
+        if (realitySpiderX == null) realitySpiderX = "";
+        if (finalMask == null) finalMask = "";
+        if (headerType == null) headerType = "";
+        if (kcpMtu == null) kcpMtu = 0;
+        if (kcpTti == null) kcpTti = 0;
+        if (grpcMode == null) grpcMode = "";
+        if (xdriveService == null) xdriveService = "";
+        if (xdriveSecrets == null) xdriveSecrets = "";
+        if (xdriveExtra == null) xdriveExtra = "";
+        if (verifyPeerCertByName == null) verifyPeerCertByName = "";
+        if (mldsa65Verify == null) mldsa65Verify = "";
+
     }
 
     @Override
     public void serialize(ByteBufferOutput output) {
-        output.writeInt(12);
+        output.writeInt(13);
         super.serialize(output);
         output.writeString(uuid);
         output.writeString(encryption);
@@ -181,7 +212,11 @@ public abstract class StandardV2RayBean extends AbstractBean {
                 output.writeString(path);
                 break;
             }
-            case "httpupgrade": {
+            case "httpupgrade":
+            case "xhttp":
+            case "splithttp":
+            case "kcp":
+            case "xdrive": {
                 output.writeString(host);
                 output.writeString(path);
                 break;
@@ -229,6 +264,21 @@ public abstract class StandardV2RayBean extends AbstractBean {
         output.writeString(tlsSpoof);
         output.writeString(tlsSpoofMethod);
         output.writeBoolean(authenticatedLength);
+        // v13 (Xray plugin parity)
+        output.writeString(vlessEncryption);
+        output.writeString(xhttpMode);
+        output.writeString(xhttpExtra);
+        output.writeString(realitySpiderX);
+        output.writeString(finalMask);
+        output.writeString(headerType);
+        output.writeInt(kcpMtu != null ? kcpMtu : 0);
+        output.writeInt(kcpTti != null ? kcpTti : 0);
+        output.writeString(grpcMode);
+        output.writeString(xdriveService);
+        output.writeString(xdriveSecrets);
+        output.writeString(xdriveExtra);
+        output.writeString(verifyPeerCertByName);
+        output.writeString(mldsa65Verify);
     }
 
     @Override
@@ -271,7 +321,11 @@ public abstract class StandardV2RayBean extends AbstractBean {
                 }
                 break;
             }
-            case "httpupgrade": {
+            case "httpupgrade":
+            case "xhttp":
+            case "splithttp":
+            case "kcp":
+            case "xdrive": {
                 host = input.readString();
                 path = input.readString();
                 break;
@@ -356,6 +410,24 @@ public abstract class StandardV2RayBean extends AbstractBean {
             tlsSpoof = input.readString();
             tlsSpoofMethod = input.readString();
             authenticatedLength = input.readBoolean();
+        }
+
+        // v13 (Xray plugin parity)
+        if (version >= 13) {
+            vlessEncryption = input.readString();
+            xhttpMode = input.readString();
+            xhttpExtra = input.readString();
+            realitySpiderX = input.readString();
+            finalMask = input.readString();
+            headerType = input.readString();
+            kcpMtu = input.readInt();
+            kcpTti = input.readInt();
+            grpcMode = input.readString();
+            xdriveService = input.readString();
+            xdriveSecrets = input.readString();
+            xdriveExtra = input.readString();
+            verifyPeerCertByName = input.readString();
+            mldsa65Verify = input.readString();
         }
 
         // Note: xhttp fields are read in the switch case above when version >= 4

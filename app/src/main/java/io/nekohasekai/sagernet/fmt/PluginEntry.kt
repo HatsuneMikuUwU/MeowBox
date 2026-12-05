@@ -74,6 +74,16 @@ enum class PluginEntry(
             downloadLink = "https://github.com/xchacha20-poly1305/husi/releases?q=plugin-shadowquic",
         ),
     ),
+    Xray(
+        "xray-plugin",
+        "Xray-core",
+        "moe.meowbox.plugin.xray",
+        DownloadSource(
+            playStore = false,
+            fdroid = false,
+            downloadLink = "https://github.com/HatsuneMikuUwU/MeowBox/releases?q=plugin-xray",
+        ),
+    ),
     ;
 
     data class DownloadSource(

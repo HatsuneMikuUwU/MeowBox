@@ -1629,4 +1629,71 @@
     <string name="ui_blurred_address_enable_first">Aktifkan selalu tampilkan alamat dulu</string>
     <string name="ui_profile_traffic_enable_speed_first">Aktifkan interval kecepatan di Pengaturan dulu</string>
     <string name="ui_random_interval_pick_random_first">Pilih latar belakang Acak dulu</string>
+
+    <!-- Xray-core Plugin (matching v2rayNG) -->
+    <string name="xray_plugin_category">Plugin Xray-core</string>
+    <string name="xray_plugin_enable">Aktifkan Plugin Xray-core</string>
+    <string name="xray_plugin_enable_summary">Jalankan protokol yang didukung lewat Xray-core (core sama dengan v2rayNG)</string>
+    <string name="xray_plugin_mode">Cakupan Protokol Xray</string>
+    <string name="xray_plugin_mode_all">Semua Protokol yang Didukung</string>
+    <string name="xray_plugin_mode_custom">Hanya Protokol Terpilih</string>
+    <string name="xray_plugin_protocols">Protokol Aktif</string>
+    <string name="xray_plugin_protocols_hint">Pisahkan koma: vless, vmess, trojan, shadowsocks, socks, http, wireguard, hysteria2, masque</string>
+    <string name="xray_log_level">Level Log Xray</string>
+    <string name="xray_routing_domain_strategy">Strategi Domain</string>
+    <string name="xray_outbound_domain_strategy">Resolusi Domain Outbound</string>
+    <string name="xray_sniffing_enable">Aktifkan Sniffing</string>
+    <string name="xray_sniffing_summary">Deteksi tujuan HTTP, TLS, dan QUIC di dalam Xray</string>
+    <string name="xray_route_only">Hanya untuk Routing</string>
+    <string name="xray_route_only_summary">Gunakan domain hasil sniffing hanya untuk routing tanpa menimpa tujuan</string>
+    <string name="xray_hysteria_port_hopping_interval">Interval Port Hopping Hysteria2 (dtk)</string>
+    <string name="xray_mux_enable">Aktifkan Mux</string>
+    <string name="xray_mux_summary">Multipleks koneksi TCP/XUDP (otomatis nonaktif untuk protokol tidak didukung &amp; XHTTP)</string>
+    <string name="xray_mux_concurrency">Konkurensi Mux</string>
+    <string name="xray_mux_xudp_concurrency">Konkurensi Mux XUDP</string>
+    <string name="xray_mux_xudp_quic">Mux XUDP UDP/443 (QUIC)</string>
+    <string name="xray_fragment_enable">Aktifkan Fragment &amp; Noise</string>
+    <string name="xray_fragment_summary">Pecah paket TLS/REALITY dan tambahkan UDP noise via finalmask Xray</string>
+    <string name="xray_fragment_packets">Paket Fragment</string>
+    <string name="xray_fragment_length">Panjang Fragment</string>
+    <string name="xray_fragment_interval">Interval Fragment (mdtk)</string>
+    <string name="xray_fragment_maxsplit">Maksimal Pemecahan Fragment</string>
+
+    <!-- Per-protocol Xray Providers & v2rayNG Protocol Fields -->
+    <string name="provider_vless">Penyedia VLESS</string>
+    <string name="provider_vmess">Penyedia VMess</string>
+    <string name="provider_trojan">Penyedia Trojan</string>
+    <string name="provider_shadowsocks">Penyedia Shadowsocks</string>
+    <string name="provider_socks">Penyedia SOCKS</string>
+    <string name="provider_http">Penyedia HTTP</string>
+    <string name="provider_wireguard">Penyedia WireGuard</string>
+    <string name="provider_masque">Penyedia MASQUE</string>
+    <string name="vless_encryption">Enkripsi VLESS</string>
+    <string name="xhttp_host">Host XHTTP</string>
+    <string name="xhttp_path">Path XHTTP</string>
+    <string name="xhttp_mode">Mode XHTTP</string>
+    <string name="xhttp_extra">Extra XHTTP (JSON)</string>
+    <string name="kcp_header_type">Tipe Header mKCP</string>
+    <string name="kcp_seed">Seed mKCP</string>
+    <string name="reality_spider_x">Reality SpiderX</string>
+    <string name="final_mask">FinalMask (JSON)</string>
+
+    <!-- Additional v2rayNG Protocol Fields -->
+    <string name="header_type">Tipe Header</string>
+    <string name="kcp_mtu">MTU mKCP</string>
+    <string name="kcp_tti">TTI mKCP</string>
+    <string name="grpc_mode">Mode gRPC</string>
+    <string name="grpc_authority">Otoritas gRPC</string>
+    <string name="xdrive_service">Layanan XDrive</string>
+    <string name="xdrive_remote_folder">Folder Remote XDrive</string>
+    <string name="xdrive_secrets">Kunci Rahasia XDrive</string>
+    <string name="xdrive_extra">Extra XDrive (JSON)</string>
+    <string name="verify_peer_cert_by_name">Verifikasi Sertifikat Peer berdasarkan Nama</string>
+    <string name="mldsa65_verify">Verifikasi REALITY ML-DSA-65</string>
+    <string name="masque_request_host">Host Permintaan MASQUE</string>
+    <string name="masque_warp_private_key">Kunci Privat WARP</string>
+    <string name="masque_warp_public_key">Kunci Publik WARP</string>
+
+    <string name="xray_plugin_not_installed_bulletin">Hanya mendukung Plugin Xray-core — install APK Plugin Xray-core terlebih dahulu</string>
+    <string name="xray_plugin_not_applied_bulletin">Hanya mendukung Plugin Xray-core — pilih Xray-core pada penyedia protokol untuk menerapkannya</string>
 </resources>

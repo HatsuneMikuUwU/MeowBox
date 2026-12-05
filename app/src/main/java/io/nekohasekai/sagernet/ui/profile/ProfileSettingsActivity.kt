@@ -42,6 +42,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -63,8 +64,11 @@ import io.nekohasekai.sagernet.database.GroupManager
 import io.nekohasekai.sagernet.database.ProfileManager
 import io.nekohasekai.sagernet.database.ProxyGroup
 import io.nekohasekai.sagernet.database.SagerDatabase
+import io.nekohasekai.sagernet.database.preference.OnPreferenceDataStoreChangeListener
+import io.nekohasekai.sagernet.database.preference.PreferenceDataStore
 import io.nekohasekai.sagernet.fmt.AbstractBean
 import io.nekohasekai.sagernet.fmt.buildConfig
+import io.nekohasekai.sagernet.fmt.xray.XrayConfigBuilder
 import io.nekohasekai.sagernet.ktx.applyDefaultValues
 import io.nekohasekai.sagernet.ktx.onMainDispatcher
 import io.nekohasekai.sagernet.ktx.readableMessage
@@ -178,6 +182,55 @@ abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
             }
 
             val store = rememberComposePreferenceStore(DataStore.profileCacheStore, markProfileDirty = true)
+
+            DisposableEffect(Unit) {
+                val xrayOnlyKeys = setOf(
+                    Key.VLESS_ENCRYPTION,
+                    Key.XHTTP_MODE,
+                    Key.XHTTP_EXTRA,
+                    Key.REALITY_SPIDER_X,
+                    Key.MLDSA65_VERIFY,
+                    Key.VERIFY_PEER_CERT_BY_NAME,
+                    Key.HEADER_TYPE,
+                    Key.KCP_MTU,
+                    Key.KCP_TTI,
+                    Key.GRPC_MODE,
+                    Key.XDRIVE_SERVICE,
+                    Key.XDRIVE_SECRETS,
+                    Key.XDRIVE_EXTRA,
+                    Key.FINAL_MASK,
+                    Key.REMOTE_DNS_PROFILE,
+                    Key.REQUEST_HOST,
+                    Key.WARP_PRIVATE_KEY,
+                    Key.WARP_PUBLIC_KEY,
+                )
+                val listener = object : OnPreferenceDataStoreChangeListener {
+                    override fun onPreferenceDataStoreChanged(ds: PreferenceDataStore, key: String) {
+                    val raw = runCatching { ds.getString(key, "") }.getOrNull().orEmpty().trim()
+                    val isXrayFeatureActivated = when (key) {
+                        Key.TYPE -> raw.lowercase() in setOf("xhttp", "splithttp", "kcp", "xdrive")
+                        Key.ENCRYPTION -> raw.equals("xtls-rprx-vision-udp443", ignoreCase = true)
+                        Key.HEADER_TYPE -> raw.isNotEmpty() && !raw.equals("none", ignoreCase = true)
+                        Key.GRPC_MODE -> raw.equals("multi", ignoreCase = true)
+                        Key.KCP_MTU, Key.KCP_TTI -> (raw.toIntOrNull() ?: 0) > 0
+                        in xrayOnlyKeys -> raw.isNotEmpty()
+                        else -> false
+                    }
+                    if (isXrayFeatureActivated) {
+                        val bean = proxyEntity?.let { runCatching { it.requireBean() }.getOrNull() } ?: createEntity()
+                        if (!XrayConfigBuilder.isXrayPluginInstalled()) {
+                            showComposeSnackbar(getString(R.string.xray_plugin_not_installed_bulletin))
+                        } else if (!XrayConfigBuilder.isBeanProtocolUsingXray(bean)) {
+                            showComposeSnackbar(getString(R.string.xray_plugin_not_applied_bulletin))
+                        }
+                    }
+                    }
+                }
+                DataStore.profileCacheStore.registerChangeListener(listener)
+                onDispose {
+                    DataStore.profileCacheStore.unregisterChangeListener(listener)
+                }
+            }
 
             val customConfigLauncher = rememberLauncherForActivityResult(
                 ActivityResultContracts.StartActivityForResult(),

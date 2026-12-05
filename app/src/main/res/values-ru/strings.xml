@@ -1638,4 +1638,71 @@
     <string name="ui_blurred_address_enable_first">Сначала включите «Всегда показывать адрес»</string>
     <string name="ui_profile_traffic_enable_speed_first">Сначала включите интервал скорости в Настройках</string>
     <string name="ui_random_interval_pick_random_first">Сначала выберите случайный фон</string>
+
+    <!-- Xray-core Plugin (matching v2rayNG) -->
+    <string name="xray_plugin_category">Плагин Xray-core</string>
+    <string name="xray_plugin_enable">Включить плагин Xray-core</string>
+    <string name="xray_plugin_enable_summary">Маршрутизировать поддерживаемые протоколы через Xray-core (ядро как в v2rayNG)</string>
+    <string name="xray_plugin_mode">Область протоколов Xray</string>
+    <string name="xray_plugin_mode_all">Все поддерживаемые протоколы</string>
+    <string name="xray_plugin_mode_custom">Только выбранные протоколы</string>
+    <string name="xray_plugin_protocols">Включённые протоколы</string>
+    <string name="xray_plugin_protocols_hint">Через запятую: vless, vmess, trojan, shadowsocks, socks, http, wireguard, hysteria2, masque</string>
+    <string name="xray_log_level">Уровень журнала Xray</string>
+    <string name="xray_routing_domain_strategy">Стратегия доменов</string>
+    <string name="xray_outbound_domain_strategy">Разрешение доменов outbound</string>
+    <string name="xray_sniffing_enable">Включить Sniffing</string>
+    <string name="xray_sniffing_summary">Определять HTTP, TLS и QUIC внутри Xray</string>
+    <string name="xray_route_only">Только маршрутизация</string>
+    <string name="xray_route_only_summary">Использовать обнаруженный домен только для маршрутизации</string>
+    <string name="xray_hysteria_port_hopping_interval">Интервал смены портов Hysteria2 (с)</string>
+    <string name="xray_mux_enable">Включить Mux</string>
+    <string name="xray_mux_summary">Мультиплексирование TCP/XUDP (отключается для неподдерживаемых протоколов и XHTTP)</string>
+    <string name="xray_mux_concurrency">Параллельность Mux</string>
+    <string name="xray_mux_xudp_concurrency">Параллельность Mux XUDP</string>
+    <string name="xray_mux_xudp_quic">Mux XUDP UDP/443 (QUIC)</string>
+    <string name="xray_fragment_enable">Включить Fragment и Noise</string>
+    <string name="xray_fragment_summary">Фрагментация TLS/REALITY и UDP noise через Xray finalmask</string>
+    <string name="xray_fragment_packets">Пакеты Fragment</string>
+    <string name="xray_fragment_length">Длина Fragment</string>
+    <string name="xray_fragment_interval">Интервал Fragment (мс)</string>
+    <string name="xray_fragment_maxsplit">Максимум разделений Fragment</string>
+
+    <!-- Per-protocol Xray Providers & v2rayNG Protocol Fields -->
+    <string name="provider_vless">Провайдер VLESS</string>
+    <string name="provider_vmess">Провайдер VMess</string>
+    <string name="provider_trojan">Провайдер Trojan</string>
+    <string name="provider_shadowsocks">Провайдер Shadowsocks</string>
+    <string name="provider_socks">Провайдер SOCKS</string>
+    <string name="provider_http">Провайдер HTTP</string>
+    <string name="provider_wireguard">Провайдер WireGuard</string>
+    <string name="provider_masque">Провайдер MASQUE</string>
+    <string name="vless_encryption">Шифрование VLESS</string>
+    <string name="xhttp_host">Хост XHTTP</string>
+    <string name="xhttp_path">Путь XHTTP</string>
+    <string name="xhttp_mode">Режим XHTTP</string>
+    <string name="xhttp_extra">XHTTP Extra (JSON)</string>
+    <string name="kcp_header_type">Тип заголовка mKCP</string>
+    <string name="kcp_seed">mKCP Seed</string>
+    <string name="reality_spider_x">Reality SpiderX</string>
+    <string name="final_mask">FinalMask (JSON)</string>
+
+    <!-- Additional v2rayNG Protocol Fields -->
+    <string name="header_type">Тип заголовка</string>
+    <string name="kcp_mtu">mKCP MTU</string>
+    <string name="kcp_tti">mKCP TTI</string>
+    <string name="grpc_mode">Режим gRPC</string>
+    <string name="grpc_authority">gRPC Authority</string>
+    <string name="xdrive_service">Сервис XDrive</string>
+    <string name="xdrive_remote_folder">Удалённая папка XDrive</string>
+    <string name="xdrive_secrets">Секреты XDrive</string>
+    <string name="xdrive_extra">XDrive Extra (JSON)</string>
+    <string name="verify_peer_cert_by_name">Проверка сертификата по имени</string>
+    <string name="mldsa65_verify">REALITY ML-DSA-65 Verify</string>
+    <string name="masque_request_host">Хост запроса MASQUE</string>
+    <string name="masque_warp_private_key">Приватный ключ WARP</string>
+    <string name="masque_warp_public_key">Публичный ключ WARP</string>
+
+    <string name="xray_plugin_not_installed_bulletin">Поддерживается только плагином Xray-core — сначала установите APK плагина Xray-core</string>
+    <string name="xray_plugin_not_applied_bulletin">Поддерживается только плагином Xray-core — выберите Xray-core в настройках провайдера протокола</string>
 </resources>

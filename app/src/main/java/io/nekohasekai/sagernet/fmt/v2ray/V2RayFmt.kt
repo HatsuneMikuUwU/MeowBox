@@ -235,6 +235,31 @@ fun StandardV2RayBean.parseDuckSoft(url: HttpUrl) {
                 path = it
             }
         }
+
+        "xhttp", "splithttp" -> {
+            type = "xhttp"
+            url.queryParameter("host")?.let {
+                host = it
+            }
+            url.queryParameter("path")?.let {
+                path = it
+            }
+            url.queryParameter("mode")?.let {
+                xhttpMode = it
+            }
+            url.queryParameter("extra")?.let {
+                xhttpExtra = it
+            }
+        }
+
+        "kcp" -> {
+            url.queryParameter("headerType")?.let {
+                host = it
+            }
+            url.queryParameter("seed")?.let {
+                path = it
+            }
+        }
     }
 
     // maybe from matsuri vmess exoprt
@@ -257,13 +282,17 @@ fun StandardV2RayBean.parseDuckSoft(url: HttpUrl) {
         }
     }
 
-    // VLESS encryption (ML-KEM-768)
+    // VLESS encryption (ML-KEM-768) — supported via Xray-core plugin
     url.queryParameter("encryption")?.let {
-        if (isVLESS && it != "none") {
-            // sing-box 1.15 has no VLESS encryption; importing it would silently
-            // create a profile without encryption that cannot connect.
-            throw IllegalStateException("VLESS encryption ($it) is not supported")
+        if (isVLESS && it.isNotBlank() && it != "none") {
+            vlessEncryption = it
         }
+    }
+    url.queryParameter("spx")?.let {
+        if (it.isNotBlank()) realitySpiderX = it
+    }
+    url.queryParameter("finalmask")?.let {
+        if (it.isNotBlank()) finalMask = it
     }
 
     url.queryParameter("fp")?.let {

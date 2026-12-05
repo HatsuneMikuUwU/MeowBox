@@ -1781,4 +1781,71 @@
     <string name="ui_blurred_address_enable_first">Enable always show address first</string>
     <string name="ui_profile_traffic_enable_speed_first">Enable speed interval in Settings first</string>
     <string name="ui_random_interval_pick_random_first">Choose Random background first</string>
+
+    <!-- Xray-core Plugin (matching v2rayNG) -->
+    <string name="xray_plugin_category">Xray-core Plugin</string>
+    <string name="xray_plugin_enable">Enable Xray-core Plugin</string>
+    <string name="xray_plugin_enable_summary">Route supported protocols through Xray-core (same core as v2rayNG)</string>
+    <string name="xray_plugin_mode">Xray Protocol Scope</string>
+    <string name="xray_plugin_mode_all">All Supported Protocols</string>
+    <string name="xray_plugin_mode_custom">Selected Protocols Only</string>
+    <string name="xray_plugin_protocols">Enabled Protocols</string>
+    <string name="xray_plugin_protocols_hint">Comma-separated: vless, vmess, trojan, shadowsocks, socks, http, wireguard, hysteria2, masque</string>
+    <string name="xray_log_level">Xray Log Level</string>
+    <string name="xray_routing_domain_strategy">Domain Strategy</string>
+    <string name="xray_outbound_domain_strategy">Outbound Domain Resolve</string>
+    <string name="xray_sniffing_enable">Enable Sniffing</string>
+    <string name="xray_sniffing_summary">Detect HTTP, TLS, and QUIC destinations inside Xray</string>
+    <string name="xray_route_only">Route Only</string>
+    <string name="xray_route_only_summary">Use sniffed domain for routing only without overriding destination</string>
+    <string name="xray_hysteria_port_hopping_interval">Hysteria2 Port Hopping Interval (s)</string>
+    <string name="xray_mux_enable">Enable Mux</string>
+    <string name="xray_mux_summary">Multiplex TCP/XUDP connections (auto-disabled for unsupported protocols &amp; XHTTP)</string>
+    <string name="xray_mux_concurrency">Mux Concurrency</string>
+    <string name="xray_mux_xudp_concurrency">Mux XUDP Concurrency</string>
+    <string name="xray_mux_xudp_quic">Mux XUDP UDP/443 (QUIC)</string>
+    <string name="xray_fragment_enable">Enable Fragment &amp; Noise</string>
+    <string name="xray_fragment_summary">Split TLS/REALITY packets and add UDP noise via Xray finalmask</string>
+    <string name="xray_fragment_packets">Fragment Packets</string>
+    <string name="xray_fragment_length">Fragment Length</string>
+    <string name="xray_fragment_interval">Fragment Interval (ms)</string>
+    <string name="xray_fragment_maxsplit">Fragment Max Split</string>
+
+    <!-- Per-protocol Xray Providers & v2rayNG Protocol Fields -->
+    <string name="provider_vless">VLESS Provider</string>
+    <string name="provider_vmess">VMess Provider</string>
+    <string name="provider_trojan">Trojan Provider</string>
+    <string name="provider_shadowsocks">Shadowsocks Provider</string>
+    <string name="provider_socks">SOCKS Provider</string>
+    <string name="provider_http">HTTP Provider</string>
+    <string name="provider_wireguard">WireGuard Provider</string>
+    <string name="provider_masque">MASQUE Provider</string>
+    <string name="vless_encryption">VLESS Encryption</string>
+    <string name="xhttp_host">XHTTP Host</string>
+    <string name="xhttp_path">XHTTP Path</string>
+    <string name="xhttp_mode">XHTTP Mode</string>
+    <string name="xhttp_extra">XHTTP Extra (JSON)</string>
+    <string name="kcp_header_type">mKCP Header Type</string>
+    <string name="kcp_seed">mKCP Seed</string>
+    <string name="reality_spider_x">Reality SpiderX</string>
+    <string name="final_mask">FinalMask (JSON)</string>
+
+    <!-- Additional v2rayNG Protocol Fields -->
+    <string name="header_type">Header Type</string>
+    <string name="kcp_mtu">mKCP MTU</string>
+    <string name="kcp_tti">mKCP TTI</string>
+    <string name="grpc_mode">gRPC Mode</string>
+    <string name="grpc_authority">gRPC Authority</string>
+    <string name="xdrive_service">XDrive Service</string>
+    <string name="xdrive_remote_folder">XDrive Remote Folder</string>
+    <string name="xdrive_secrets">XDrive Secrets</string>
+    <string name="xdrive_extra">XDrive Extra (JSON)</string>
+    <string name="verify_peer_cert_by_name">Verify Peer Cert By Name</string>
+    <string name="mldsa65_verify">REALITY ML-DSA-65 Verify</string>
+    <string name="masque_request_host">MASQUE Request Host</string>
+    <string name="masque_warp_private_key">WARP Private Key</string>
+    <string name="masque_warp_public_key">WARP Public Key</string>
+
+    <string name="xray_plugin_not_installed_bulletin">Only supported by Xray-core Plugin — install the Xray-core Plugin APK first</string>
+    <string name="xray_plugin_not_applied_bulletin">Only supported by Xray-core Plugin — select Xray-core in protocol provider settings to apply</string>
 </resources>

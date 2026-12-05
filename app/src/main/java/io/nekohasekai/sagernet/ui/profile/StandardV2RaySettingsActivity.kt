@@ -41,6 +41,20 @@ abstract class StandardV2RaySettingsActivity : ProfileSettingsActivity<StandardV
     private val utlsFingerprint = pbm.add(PreferenceBinding(Type.Text, Key.UTLS_FINGERPRINT))
     private val realityPubKey = pbm.add(PreferenceBinding(Type.Text, Key.REALITY_PUB_KEY))
     private val realityShortId = pbm.add(PreferenceBinding(Type.Text, Key.REALITY_SHORT_ID))
+    private val realitySpiderX = pbm.add(PreferenceBinding(Type.Text, Key.REALITY_SPIDER_X))
+    private val vlessEncryption = pbm.add(PreferenceBinding(Type.Text, Key.VLESS_ENCRYPTION))
+    private val xhttpMode = pbm.add(PreferenceBinding(Type.Text, Key.XHTTP_MODE))
+    private val xhttpExtra = pbm.add(PreferenceBinding(Type.Text, Key.XHTTP_EXTRA))
+    private val finalMask = pbm.add(PreferenceBinding(Type.Text, Key.FINAL_MASK))
+    private val headerType = pbm.add(PreferenceBinding(Type.Text, Key.HEADER_TYPE))
+    private val kcpMtu = pbm.add(PreferenceBinding(Type.TextToInt, Key.KCP_MTU))
+    private val kcpTti = pbm.add(PreferenceBinding(Type.TextToInt, Key.KCP_TTI))
+    private val grpcMode = pbm.add(PreferenceBinding(Type.Text, Key.GRPC_MODE))
+    private val xdriveService = pbm.add(PreferenceBinding(Type.Text, Key.XDRIVE_SERVICE))
+    private val xdriveSecrets = pbm.add(PreferenceBinding(Type.Text, Key.XDRIVE_SECRETS))
+    private val xdriveExtra = pbm.add(PreferenceBinding(Type.Text, Key.XDRIVE_EXTRA))
+    private val verifyPeerCertByName = pbm.add(PreferenceBinding(Type.Text, Key.VERIFY_PEER_CERT_BY_NAME))
+    private val mldsa65Verify = pbm.add(PreferenceBinding(Type.Text, Key.MLDSA65_VERIFY))
 
     private val enableECH = pbm.add(PreferenceBinding(Type.Bool, Key.ENABLE_ECH))
     private val echConfig = pbm.add(PreferenceBinding(Type.Text, Key.ECH_CONFIG))
@@ -106,13 +120,20 @@ abstract class StandardV2RaySettingsActivity : ProfileSettingsActivity<StandardV
             "packetEncoding" -> isVmess || isVless
             "alterId", "authenticatedLength" -> isVmess
             "encryption" -> isVmess || isVless
+            "vlessEncryption" -> isVless
             "username", "password", "httpVersion", "disableVersionFallback" -> isHttp
-            "host" -> !isHttp && network in setOf("http", "ws", "httpupgrade")
-            "path" -> !isHttp && network in setOf("http", "ws", "grpc", "httpupgrade")
+            "host" -> !isHttp && network in setOf("tcp", "http", "ws", "httpupgrade", "xhttp", "grpc", "kcp")
+            "path" -> !isHttp && network in setOf("tcp", "http", "ws", "grpc", "httpupgrade", "xhttp", "kcp", "xdrive")
+            "headerType" -> !isHttp && network in setOf("tcp", "kcp")
+            "kcpMtu", "kcpTti" -> !isHttp && network == "kcp"
+            "grpcMode" -> !isHttp && network == "grpc"
+            "xdriveService", "xdriveSecrets", "xdriveExtra" -> !isHttp && network == "xdrive"
+            "xhttpMode", "xhttpExtra" -> !isHttp && network == "xhttp"
+            "finalMask" -> !isHttp
             "serverWsCategory" -> !isHttp && network == "ws"
             "serverSecurityCategory", "serverTlsCamouflageCategory", "serverECHCategory" -> isTls
             "sni" -> isTls && !disableSni
-            "realityShortId" -> isTls && store.getString("realityPubKey", "").isNotBlank()
+            "realityShortId", "realitySpiderX", "mldsa65Verify" -> isTls && store.getString("realityPubKey", "").isNotBlank()
             "tlsFragment" -> isTls && !recFragOn
             "tlsFragmentFallbackDelay" -> isTls && fragOn
             "tlsRecordFragment" -> isTls && !fragOn
@@ -137,6 +158,9 @@ abstract class StandardV2RaySettingsActivity : ProfileSettingsActivity<StandardV
             "host" -> when (network) {
                 "ws" -> R.string.ws_host
                 "httpupgrade" -> R.string.http_upgrade_host
+                "xhttp" -> R.string.xhttp_host
+                "grpc" -> R.string.grpc_authority
+                "kcp" -> R.string.kcp_header_type
                 else -> R.string.http_host
             }
 
@@ -144,6 +168,9 @@ abstract class StandardV2RaySettingsActivity : ProfileSettingsActivity<StandardV
                 "ws" -> R.string.ws_path
                 "grpc" -> R.string.grpc_service_name
                 "httpupgrade" -> R.string.http_upgrade_path
+                "xhttp" -> R.string.xhttp_path
+                "kcp" -> R.string.kcp_seed
+                "xdrive" -> R.string.xdrive_remote_folder
                 else -> R.string.http_path
             }
 
@@ -155,6 +182,13 @@ abstract class StandardV2RaySettingsActivity : ProfileSettingsActivity<StandardV
         val isVless = tmpBean is VMessBean && (tmpBean as VMessBean).isVLESS
         if (key == "encryption" && isVless) {
             val arr = resources.getStringArray(R.array.xtls_flow_value).toList()
+            return arr to arr
+        }
+        if (key == "headerType") {
+            val network = store.getString("type", "tcp")
+            val arr = resources.getStringArray(
+                if (network == "kcp") R.array.header_type_kcp_value else R.array.header_type_tcp_value,
+            ).toList()
             return arr to arr
         }
         return null

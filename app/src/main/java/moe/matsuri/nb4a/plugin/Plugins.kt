@@ -20,6 +20,11 @@ enum class PluginPublisher(
     val displayName: String,
     val trustedCertificates: Set<String>,
 ) {
+    MEOWBOX(
+        "moe.meowbox.plugin.",
+        "MeowBox",
+        emptySet(),
+    ),
     HUSI(
         "fr.husi.plugin.",
         "husi",
@@ -51,6 +56,7 @@ enum class PluginPublisher(
 }
 
 object Plugins {
+    const val AUTHORITIES_PREFIX_MEOWBOX_EXE = "moe.meowbox.plugin."
     const val AUTHORITIES_PREFIX_HUSI_EXE = "fr.husi.plugin."
     const val AUTHORITIES_PREFIX_EXCLAVE_EXE = "com.github.dyhkwong."
     const val AUTHORITIES_PREFIX_SEKAI_EXE = "io.nekohasekai.sagernet.plugin."
@@ -157,6 +163,10 @@ object Plugins {
         if (Build.VERSION.SDK_INT >= 24) {
             flags = flags or PackageManager.MATCH_DIRECT_BOOT_UNAWARE or PackageManager.MATCH_DIRECT_BOOT_AWARE
         }
+        val listMeowBox = SagerNet.application.packageManager.queryIntentContentProviders(
+            Intent(ACTION_NATIVE_PLUGIN, buildUri(pluginId, "moe.meowbox")),
+            flags,
+        )
         val listHusi = SagerNet.application.packageManager.queryIntentContentProviders(
             Intent(ACTION_NATIVE_PLUGIN, buildUri(pluginId, "fr.husi")),
             flags,
@@ -169,7 +179,7 @@ object Plugins {
             Intent(ACTION_NATIVE_PLUGIN, buildUri(pluginId, "moe.matsuri.lite")),
             flags,
         )
-        return (listHusi + list1 + list2).mapNotNull {
+        return (listMeowBox + listHusi + list1 + list2).mapNotNull {
             it.providerInfo
         }.distinctBy { it.packageName }.filter { it.exported }
     }

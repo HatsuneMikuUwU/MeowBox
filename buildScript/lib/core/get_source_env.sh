@@ -15,3 +15,8 @@ export GO_VERSION="1.27.4"
 export GOMOBILE_VERSION="v0.1.13"
 export ANDROID_NDK_VERSION="30.0.16248370"
 export ANDROID_MIN_API="24"
+
+export XRAY_CORE_REPO="https://github.com/XTLS/Xray-core.git"
+export XRAY_CORE_VERSION="v26.11.9"
+export ANDROID_LIB_XRAY_REPO="https://github.com/2dust/AndroidLibXrayLite.git"
+export ANDROID_LIB_XRAY_TAG="v26.11.26"

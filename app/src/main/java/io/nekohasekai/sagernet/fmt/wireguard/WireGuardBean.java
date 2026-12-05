@@ -25,6 +25,8 @@ public class WireGuardBean extends AbstractBean {
     public String udpFiltering;
     public Integer udpNatMax;
     public Boolean onDemand;
+    public String remoteDNS;
+    public String finalMask;
 
     @Override
     public void initializeDefaultValues() {
@@ -42,11 +44,13 @@ public class WireGuardBean extends AbstractBean {
         if (udpFiltering == null) udpFiltering = "";
         if (udpNatMax == null) udpNatMax = 0;
         if (onDemand == null) onDemand = false;
+        if (remoteDNS == null) remoteDNS = "";
+        if (finalMask == null) finalMask = "";
     }
 
     @Override
     public void serialize(ByteBufferOutput output) {
-        output.writeInt(4);
+        output.writeInt(5);
         super.serialize(output);
         output.writeString(localAddress);
         output.writeString(privateKey);
@@ -61,6 +65,8 @@ public class WireGuardBean extends AbstractBean {
         output.writeString(udpFiltering);
         output.writeInt(udpNatMax);
         output.writeBoolean(onDemand);
+        output.writeString(remoteDNS);
+        output.writeString(finalMask);
     }
 
     @Override
@@ -83,6 +89,10 @@ public class WireGuardBean extends AbstractBean {
             udpFiltering = input.readString();
             udpNatMax = input.readInt();
             onDemand = input.readBoolean();
+        }
+        if (version >= 5) {
+            remoteDNS = input.readString();
+            finalMask = input.readString();
         }
     }
 
