@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import io.nekohasekai.sagernet.Key
 import io.nekohasekai.sagernet.R
+import io.nekohasekai.sagernet.xray.resolveXrayPreferenceHelpRes
 
 @StringRes
 fun resolvePreferenceHelpRes(key: String): Int? = when (key) {
@@ -170,7 +171,7 @@ fun resolvePreferenceHelpRes(key: String): Int? = when (key) {
     Key.MOBILE_PLATFORM_VERSION, Key.MOBILE_DEVICE_TYPE, Key.MOBILE_DEVICE_UNIQUE_ID -> R.string.pref_help_openconnect_mobile
     Key.CSD_WRAPPER_PATH, Key.HIP_WRAPPER_PATH, Key.TNCC_WRAPPER_PATH, Key.FORTINET_HOST_CHECK -> R.string.pref_help_openconnect_hostcheck
     Key.DTLS_LOCAL_PORT, Key.BASE_MTU, Key.DPD_INTERVAL, Key.RECONNECT_TIMEOUT, Key.TROJAN_INTERVAL, Key.QUEUE_LENGTH -> R.string.pref_help_openconnect_tuning
-    else -> null
+    else -> resolveXrayPreferenceHelpRes(key)
 }
 
 @Composable
