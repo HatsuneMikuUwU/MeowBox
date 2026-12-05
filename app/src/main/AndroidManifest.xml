@@ -224,6 +224,9 @@
         <activity android:name="io.nekohasekai.sagernet.ui.profile.CustomPluginSettingsActivity" android:configChanges="uiMode" />
         <activity android:name="io.nekohasekai.sagernet.ui.PluginManagerActivity" android:configChanges="uiMode" />
         <activity
+            android:name="io.nekohasekai.sagernet.ui.XrayPluginSettingsActivity"
+            android:configChanges="uiMode" />
+        <activity
             android:name="io.nekohasekai.sagernet.ui.profile.OpenConnectSettingsActivity"
             android:configChanges="uiMode" />
         <activity
