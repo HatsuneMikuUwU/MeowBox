@@ -1751,4 +1751,14 @@
 
     <string name="xray_plugin_not_installed_bulletin">仅支持 Xray-core 插件 — 请先安装 Xray-core 插件 APK</string>
     <string name="xray_plugin_not_applied_bulletin">仅支持 Xray-core 插件 — 请在协议提供者中选择 Xray-core 以生效</string>
+
+    <!-- Fetch TLS Certificate SHA-256 -->
+    <string name="fetch_cert_sha256">获取证书 SHA-256 指纹</string>
+    <string name="fetch_cert_sha256_summary">连接服务器探测 TLS 证书并自动填入 SHA-256 指纹</string>
+    <string name="fetch_cert_sha256_loading">正在获取证书 SHA-256…</string>
+    <string name="fetch_cert_sha256_success">已获取证书 SHA-256</string>
+    <string name="fetch_cert_sha256_failed">获取证书失败：%s</string>
+
+    <string name="protocol_providers">协议内核提供者</string>
+    <string name="protocol_providers_summary">按协议选择 sing-box 或插件内核（Xray-core、Hysteria2、Juicity、Naive）</string>
 </resources>

@@ -330,6 +330,7 @@ object Key {
     const val CERTIFICATE = "certificate"
     const val CERTIFICATE_AUTHORITY = "certificateAuthority"
     const val CERTIFICATE_SHA256 = "certificateSha256"
+    const val ACTION_FETCH_CERT_SHA256 = "actionFetchCertSha256"
     const val CERTIFICATES = "certificates"
     const val CIPHER = "cipher"
     const val CLI_STRATEGY = "cliStrategy"

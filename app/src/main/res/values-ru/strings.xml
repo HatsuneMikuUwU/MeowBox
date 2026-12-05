@@ -1702,4 +1702,14 @@
 
     <string name="xray_plugin_not_installed_bulletin">Поддерживается только плагином Xray-core — сначала установите APK плагина Xray-core</string>
     <string name="xray_plugin_not_applied_bulletin">Поддерживается только плагином Xray-core — выберите Xray-core в настройках провайдера протокола</string>
+
+    <!-- Fetch TLS Certificate SHA-256 -->
+    <string name="fetch_cert_sha256">Получить SHA-256 сертификата</string>
+    <string name="fetch_cert_sha256_summary">Запросить TLS-сертификат сервера и заполнить SHA-256 автоматически</string>
+    <string name="fetch_cert_sha256_loading">Получение SHA-256 сертификата…</string>
+    <string name="fetch_cert_sha256_success">SHA-256 сертификата получен</string>
+    <string name="fetch_cert_sha256_failed">Не удалось получить сертификат: %s</string>
+
+    <string name="protocol_providers">Провайдеры ядер протоколов</string>
+    <string name="protocol_providers_summary">Выбор ядра sing-box или плагина (Xray-core, Hysteria2, Juicity, Naive) для каждого протокола</string>
 </resources>

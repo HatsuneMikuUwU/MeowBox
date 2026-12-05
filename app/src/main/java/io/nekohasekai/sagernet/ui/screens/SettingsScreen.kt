@@ -1001,40 +1001,12 @@ fun SettingsScreen(
                             },
                         )
                         PrefActionRow(
-                            title = stringResource(R.string.xray_plugin_category),
-                            summary = stringResource(R.string.xray_plugin_enable_summary),
-                            icon = Icons.Rounded.Extension,
+                            title = stringResource(R.string.protocol_providers),
+                            summary = stringResource(R.string.protocol_providers_summary),
+                            icon = Icons.Rounded.AccountTree,
                             onClick = {
-                                context.startActivity(android.content.Intent(context, io.nekohasekai.sagernet.ui.XrayPluginSettingsActivity::class.java))
+                                context.startActivity(android.content.Intent(context, io.nekohasekai.sagernet.ui.ProtocolProviderActivity::class.java))
                             },
-                        )
-                        StoreListPref(
-                            store = store,
-                            key = Key.PROVIDER_HYSTERIA2,
-                            icon = Icons.Rounded.Extension,
-                            titleRes = R.string.provider_hysteria2,
-                            entriesRes = R.array.hysteria2_provider_entry,
-                            entryValuesRes = R.array.hysteria2_provider_value,
-                            defaultValue = "0",
-                            onChanged = { notifyXrayProviderSelected(it, "2") },
-                        )
-                        StoreListPref(
-                            store = store,
-                            key = Key.PROVIDER_JUICITY,
-                            icon = Icons.Rounded.Extension,
-                            titleRes = R.string.provider_juicity,
-                            entriesRes = R.array.plugin_provider_entry,
-                            entryValuesRes = R.array.plugin_provider_value,
-                            defaultValue = "0",
-                        )
-                        StoreListPref(
-                            store = store,
-                            key = Key.PROVIDER_NAIVE,
-                            icon = Icons.Rounded.Extension,
-                            titleRes = R.string.provider_naive,
-                            entriesRes = R.array.plugin_provider_entry,
-                            entryValuesRes = R.array.plugin_provider_value,
-                            defaultValue = "0",
                         )
                         StoreEditTextPref(
                             store = store,
@@ -1055,6 +1027,119 @@ fun SettingsScreen(
                             position = ExpressiveGroupPosition.BOTTOM,
                             onChanged = { notifyNeedReload() },
                         )
+                    }
+                }
+
+                // Xray-core Plugin (state hide)
+                item {
+                    val xrayMux = store.getBoolean(Key.XRAY_MUX_ENABLED, false)
+                    val xrayMuxXudpConc = store.getString(Key.XRAY_MUX_XUDP_CONCURRENCY, "8").toIntOrNull() ?: 8
+                    val xrayFragment = store.getBoolean(Key.XRAY_FRAGMENT_ENABLED, false)
+
+                    PrefCategory(titleRes = R.string.xray_plugin_category) {
+                        StoreEditTextPref(
+                            store = store,
+                            key = Key.XRAY_HYSTERIA_PORT_HOPPING_INTERVAL,
+                            icon = Icons.Rounded.Bolt,
+                            titleRes = R.string.xray_hysteria_port_hopping_interval,
+                            defaultValue = "30",
+                            position = ExpressiveGroupPosition.TOP,
+                            onChanged = { notifyXraySettingActivated() },
+                        )
+                        StoreSwitchPref(
+                            store = store,
+                            key = Key.XRAY_MUX_ENABLED,
+                            icon = Icons.Rounded.Layers,
+                            titleRes = R.string.xray_mux_enable,
+                            summaryRes = R.string.xray_mux_summary,
+                            defaultValue = false,
+                            onChanged = {
+                                notifyXraySettingActivated()
+                                true
+                            },
+                        )
+                        if (xrayMux) {
+                            StoreEditTextPref(
+                                store = store,
+                                key = Key.XRAY_MUX_CONCURRENCY,
+                                icon = Icons.Rounded.Layers,
+                                titleRes = R.string.xray_mux_concurrency,
+                                defaultValue = "8",
+                                isNumber = true,
+                                onChanged = { notifyXraySettingActivated() },
+                            )
+                            StoreEditTextPref(
+                                store = store,
+                                key = Key.XRAY_MUX_XUDP_CONCURRENCY,
+                                icon = Icons.Rounded.Layers,
+                                titleRes = R.string.xray_mux_xudp_concurrency,
+                                defaultValue = "8",
+                                isNumber = true,
+                                onChanged = { notifyXraySettingActivated() },
+                            )
+                            if (xrayMuxXudpConc >= 0) {
+                                StoreListPref(
+                                    store = store,
+                                    key = Key.XRAY_MUX_XUDP_QUIC,
+                                    icon = Icons.Rounded.Layers,
+                                    titleRes = R.string.xray_mux_xudp_quic,
+                                    entriesRes = R.array.xray_mux_xudp_quic_entry,
+                                    entryValuesRes = R.array.xray_mux_xudp_quic_value,
+                                    defaultValue = "reject",
+                                    onChanged = { notifyXraySettingActivated() },
+                                )
+                            }
+                        }
+                        StoreSwitchPref(
+                            store = store,
+                            key = Key.XRAY_FRAGMENT_ENABLED,
+                            icon = Icons.Rounded.Build,
+                            titleRes = R.string.xray_fragment_enable,
+                            summaryRes = R.string.xray_fragment_summary,
+                            defaultValue = false,
+                            position = if (xrayFragment) ExpressiveGroupPosition.MIDDLE else ExpressiveGroupPosition.BOTTOM,
+                            onChanged = {
+                                notifyXraySettingActivated()
+                                true
+                            },
+                        )
+                        if (xrayFragment) {
+                            StoreListPref(
+                                store = store,
+                                key = Key.XRAY_FRAGMENT_PACKETS,
+                                icon = Icons.Rounded.Build,
+                                titleRes = R.string.xray_fragment_packets,
+                                entriesRes = R.array.xray_fragment_packets_entry,
+                                defaultValue = "tlshello",
+                                onChanged = { notifyXraySettingActivated() },
+                            )
+                            StoreEditTextPref(
+                                store = store,
+                                key = Key.XRAY_FRAGMENT_LENGTH,
+                                icon = Icons.Rounded.Build,
+                                titleRes = R.string.xray_fragment_length,
+                                defaultValue = "50-100",
+                                onChanged = { notifyXraySettingActivated() },
+                            )
+                            StoreEditTextPref(
+                                store = store,
+                                key = Key.XRAY_FRAGMENT_INTERVAL,
+                                icon = Icons.Rounded.Build,
+                                titleRes = R.string.xray_fragment_interval,
+                                defaultValue = "10-20",
+                                onChanged = { notifyXraySettingActivated() },
+                            )
+                            StoreEditTextPref(
+                                store = store,
+                                key = Key.XRAY_FRAGMENT_MAXSPLIT,
+                                icon = Icons.Rounded.Build,
+                                titleRes = R.string.xray_fragment_maxsplit,
+                                defaultValue = "10",
+                                isNumber = true,
+                                position = ExpressiveGroupPosition.BOTTOM,
+                                onChanged = { notifyXraySettingActivated() },
+                            )
+                        }
                     }
                 }
 

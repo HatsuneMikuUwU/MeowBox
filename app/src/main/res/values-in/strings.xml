@@ -1693,4 +1693,14 @@
 
     <string name="xray_plugin_not_installed_bulletin">Hanya mendukung Plugin Xray-core — install APK Plugin Xray-core terlebih dahulu</string>
     <string name="xray_plugin_not_applied_bulletin">Hanya mendukung Plugin Xray-core — pilih Xray-core pada penyedia protokol untuk menerapkannya</string>
+
+    <!-- Fetch TLS Certificate SHA-256 -->
+    <string name="fetch_cert_sha256">Ambil SHA-256 Sertifikat</string>
+    <string name="fetch_cert_sha256_summary">Ambil sertifikat TLS dari server dan isi pin SHA-256 otomatis</string>
+    <string name="fetch_cert_sha256_loading">Mengambil SHA-256 sertifikat…</string>
+    <string name="fetch_cert_sha256_success">SHA-256 sertifikat berhasil diambil</string>
+    <string name="fetch_cert_sha256_failed">Gagal mengambil sertifikat: %s</string>
+
+    <string name="protocol_providers">Penyedia Core Protokol</string>
+    <string name="protocol_providers_summary">Pilih core sing-box atau plugin (Xray-core, Hysteria2, Juicity, Naive) per protokol</string>
 </resources>

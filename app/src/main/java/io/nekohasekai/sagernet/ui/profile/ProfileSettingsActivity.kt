@@ -69,6 +69,7 @@ import io.nekohasekai.sagernet.database.preference.PreferenceDataStore
 import io.nekohasekai.sagernet.fmt.AbstractBean
 import io.nekohasekai.sagernet.fmt.buildConfig
 import io.nekohasekai.sagernet.fmt.xray.XrayConfigBuilder
+import io.nekohasekai.sagernet.utils.CertSha256Fetcher
 import io.nekohasekai.sagernet.ktx.applyDefaultValues
 import io.nekohasekai.sagernet.ktx.onMainDispatcher
 import io.nekohasekai.sagernet.ktx.readableMessage
@@ -592,8 +593,41 @@ abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
             isKeyEnabled = ::isPreferenceEnabled,
             resolveTitleRes = ::resolvePreferenceTitleRes,
             resolveListOptions = ::resolvePreferenceListOptions,
-            onAction = { onPreferenceAction(it, store) },
+            onAction = { key ->
+                if (key == Key.ACTION_FETCH_CERT_SHA256) {
+                    fetchCertSha256(store)
+                } else {
+                    onPreferenceAction(key, store)
+                }
+            },
         )
+    }
+
+
+    private fun fetchCertSha256(store: ComposePreferenceStore) {
+        val host = store.getString(Key.SERVER_ADDRESS, "").trim()
+        val rawPort = store.getString(Key.SERVER_PORT, "").trim()
+            .ifEmpty { store.getString(Key.SERVER_PORTS, "").trim().substringBefore(",").substringBefore("-").substringBefore(":") }
+        val port = rawPort.toIntOrNull() ?: 443
+        val sni = store.getString(Key.SNI, "").trim()
+            .ifEmpty { store.getString(Key.SERVER_SNI, "").trim() }
+        if (host.isEmpty()) {
+            showComposeSnackbar(getString(R.string.fetch_cert_sha256_failed, "Server address is empty"))
+            return
+        }
+        showComposeSnackbar(getString(R.string.fetch_cert_sha256_loading))
+        runOnDefaultDispatcher {
+            val res = CertSha256Fetcher.fetchTlsCertSha256(host, port, sni)
+            onMainDispatcher {
+                res.onSuccess { sha256 ->
+                    store.putString(Key.CERTIFICATE_SHA256, sha256)
+                    DataStore.dirty = true
+                    showComposeSnackbar(getString(R.string.fetch_cert_sha256_success))
+                }.onFailure { err ->
+                    showComposeSnackbar(getString(R.string.fetch_cert_sha256_failed, err.readableMessage))
+                }
+            }
+        }
     }
 
     open suspend fun saveAndExit() {
