@@ -1865,4 +1865,53 @@
     <string name="xray_ws_heartbeat">WebSocket Heartbeat (s)</string>
     <string name="xray_tcp_keep_alive_idle">TCP Keep-Alive Idle (s)</string>
     <string name="xray_tcp_keep_alive_interval">TCP Keep-Alive Interval (s)</string>
+    <string name="xray_sec_policy">Policy</string>
+    <string name="xray_sec_dns">DNS</string>
+    <string name="xray_sec_sockopt">Socket Options (sockopt)</string>
+    <string name="xray_dns_log">DNS Query Log</string>
+    <string name="xray_dns_log_summary">Log DNS lookup requests handled by Xray-core</string>
+    <string name="xray_mask_address">Mask Log IP Address</string>
+    <string name="xray_policy_uplink_only">Uplink Only Timeout (s)</string>
+    <string name="xray_policy_downlink_only">Downlink Only Timeout (s)</string>
+    <string name="xray_policy_buffer_size">Connection Buffer Size (KB, 0 = default)</string>
+    <string name="xray_dns_query_strategy">DNS Query Strategy</string>
+    <string name="xray_dns_disable_cache">Disable DNS Cache</string>
+    <string name="xray_dns_disable_cache_summary">Always query upstream DNS servers without caching</string>
+    <string name="xray_dns_serve_stale">Serve Stale DNS</string>
+    <string name="xray_dns_serve_stale_summary">Return expired cached DNS records while refreshing in background</string>
+    <string name="xray_dns_parallel_query">Parallel DNS Query</string>
+    <string name="xray_dns_parallel_query_summary">Query multiple DNS servers simultaneously for faster resolution</string>
+    <string name="xray_dns_client_ip">DNS Client IP (ECS)</string>
+    <string name="xray_sniffing_metadata_only">Metadata Only</string>
+    <string name="xray_sniffing_metadata_only_summary">Sniff destination using connection metadata only without reading payload</string>
+    <string name="xray_sniffing_domains_excluded">Excluded Sniffing Domains</string>
+    <string name="xray_noise_rand">UDP Noise Size Range (bytes)</string>
+    <string name="xray_noise_delay">UDP Noise Delay (ms)</string>
+    <string name="xray_tls_min_version">TLS Min Version</string>
+    <string name="xray_tls_max_version">TLS Max Version</string>
+    <string name="xray_tls_use_system_ca">Use System CA</string>
+    <string name="xray_tls_use_system_ca_summary">Use Android system root certificates instead of Xray built-in CA bundle</string>
+    <string name="xray_tls_disable_system_root">Disable System Root CA</string>
+    <string name="xray_tls_disable_system_root_summary">Verify TLS only against custom certificates defined in the profile</string>
+    <string name="xray_sockopt_tfo">TCP Fast Open</string>
+    <string name="xray_sockopt_tfo_summary">Enable TCP Fast Open (TFO) on Xray outbound sockets</string>
+    <string name="xray_sockopt_mptcp">Multipath TCP (MPTCP)</string>
+    <string name="xray_sockopt_mptcp_summary">Use MPTCP for Xray outbound TCP connections when supported by kernel</string>
+    <string name="xray_sockopt_congestion">TCP Congestion Control</string>
+    <string name="xray_sockopt_tcp_user_timeout">TCP User Timeout (ms, 0 = off)</string>
+    <string name="xray_sockopt_tcp_max_seg">TCP Max Segment Size (MSS, 0 = off)</string>
+    <string name="xray_sockopt_tcp_window_clamp">TCP Window Clamp (bytes, 0 = off)</string>
+    <string name="xray_sockopt_happy_eyeballs">Happy Eyeballs</string>
+    <string name="xray_sockopt_happy_eyeballs_summary">Race dual-stack IPv4/IPv6 outbound dials for faster connection setup</string>
+    <string name="xray_sockopt_he_try_delay">Try Delay (ms)</string>
+    <string name="xray_sockopt_he_prioritize_ipv6">Prioritize IPv6</string>
+    <string name="xray_sockopt_he_prioritize_ipv6_summary">Attempt IPv6 addresses before IPv4 during Happy Eyeballs</string>
+    <string name="xray_sockopt_he_interleave">Address Interleave</string>
+    <string name="xray_sockopt_he_max_concurrent">Max Concurrent Attempts</string>
+    <string name="xray_routing_domain_strategy">Domain Strategy</string>
+    <string name="xray_socks_udp">Enable UDP Relay</string>
+    <string name="xray_socks_udp_summary">Allow UDP traffic over the local Xray SOCKS5 inbound</string>
+    <string name="xray_dns_hosts">Static DNS Hosts</string>
+    <string name="xray_hysteria_port_hopping_interval">Hysteria2 Port Hopping Interval (s)</string>
+    <string name="xray_sockopt_domain_strategy">Outbound Domain Strategy</string>
 </resources>

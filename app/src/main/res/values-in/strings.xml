@@ -1713,4 +1713,53 @@
     <string name="xray_ws_heartbeat">Heartbeat WebSocket (dtk)</string>
     <string name="xray_tcp_keep_alive_idle">TCP Keep-Alive Idle (dtk)</string>
     <string name="xray_tcp_keep_alive_interval">Interval TCP Keep-Alive (dtk)</string>
+    <string name="xray_sec_policy">Policy</string>
+    <string name="xray_sec_dns">DNS</string>
+    <string name="xray_sec_sockopt">Opsi Socket (sockopt)</string>
+    <string name="xray_dns_log">Log Kueri DNS</string>
+    <string name="xray_dns_log_summary">Catat permintaan lookup DNS yang ditangani Xray-core</string>
+    <string name="xray_mask_address">Samarkan IP di Log</string>
+    <string name="xray_policy_uplink_only">Batas Waktu Uplink Only (detik)</string>
+    <string name="xray_policy_downlink_only">Batas Waktu Downlink Only (detik)</string>
+    <string name="xray_policy_buffer_size">Ukuran Buffer Koneksi (KB, 0 = bawaan)</string>
+    <string name="xray_dns_query_strategy">Strategi Kueri DNS</string>
+    <string name="xray_dns_disable_cache">Nonaktifkan Cache DNS</string>
+    <string name="xray_dns_disable_cache_summary">Selalu tanya server DNS upstream tanpa menyimpan cache</string>
+    <string name="xray_dns_serve_stale">Gunakan Cache DNS Kedaluwarsa</string>
+    <string name="xray_dns_serve_stale_summary">Kembalikan cache DNS lama sambil memperbarui di latar belakang</string>
+    <string name="xray_dns_parallel_query">Kueri DNS Paralel</string>
+    <string name="xray_dns_parallel_query_summary">Tanya beberapa server DNS bersamaan untuk resolusi lebih cepat</string>
+    <string name="xray_dns_client_ip">IP Klien DNS (ECS)</string>
+    <string name="xray_sniffing_metadata_only">Hanya Metadata</string>
+    <string name="xray_sniffing_metadata_only_summary">Sniff tujuan hanya dari metadata koneksi tanpa membaca payload</string>
+    <string name="xray_sniffing_domains_excluded">Domain Dikecualikan dari Sniffing</string>
+    <string name="xray_noise_rand">Rentang Ukuran UDP Noise (byte)</string>
+    <string name="xray_noise_delay">Jeda UDP Noise (ms)</string>
+    <string name="xray_tls_min_version">Versi Minimum TLS</string>
+    <string name="xray_tls_max_version">Versi Maksimum TLS</string>
+    <string name="xray_tls_use_system_ca">Gunakan CA Sistem</string>
+    <string name="xray_tls_use_system_ca_summary">Gunakan sertifikat root sistem Android alih-alih bundle CA bawaan Xray</string>
+    <string name="xray_tls_disable_system_root">Nonaktifkan Root CA Sistem</string>
+    <string name="xray_tls_disable_system_root_summary">Verifikasi TLS hanya memakai sertifikat kustom pada profil</string>
+    <string name="xray_sockopt_tfo">TCP Fast Open</string>
+    <string name="xray_sockopt_tfo_summary">Aktifkan TCP Fast Open (TFO) pada socket outbound Xray</string>
+    <string name="xray_sockopt_mptcp">Multipath TCP (MPTCP)</string>
+    <string name="xray_sockopt_mptcp_summary">Gunakan MPTCP untuk koneksi TCP outbound Xray jika didukung kernel</string>
+    <string name="xray_sockopt_congestion">Kontrol Kongesti TCP</string>
+    <string name="xray_sockopt_tcp_user_timeout">TCP User Timeout (ms, 0 = mati)</string>
+    <string name="xray_sockopt_tcp_max_seg">TCP Max Segment Size (MSS, 0 = mati)</string>
+    <string name="xray_sockopt_tcp_window_clamp">TCP Window Clamp (byte, 0 = mati)</string>
+    <string name="xray_sockopt_happy_eyeballs">Happy Eyeballs</string>
+    <string name="xray_sockopt_happy_eyeballs_summary">Lombakan koneksi dual-stack IPv4/IPv6 agar koneksi lebih cepat</string>
+    <string name="xray_sockopt_he_try_delay">Jeda Percobaan (ms)</string>
+    <string name="xray_sockopt_he_prioritize_ipv6">Prioritaskan IPv6</string>
+    <string name="xray_sockopt_he_prioritize_ipv6_summary">Coba alamat IPv6 lebih dulu sebelum IPv4 saat Happy Eyeballs</string>
+    <string name="xray_sockopt_he_interleave">Interleave Alamat</string>
+    <string name="xray_sockopt_he_max_concurrent">Maks Percobaan Bersamaan</string>
+    <string name="xray_routing_domain_strategy">Strategi Domain</string>
+    <string name="xray_socks_udp">Aktifkan Relay UDP</string>
+    <string name="xray_socks_udp_summary">Izinkan trafik UDP melalui inbound lokal SOCKS5 Xray</string>
+    <string name="xray_dns_hosts">Host DNS Statis</string>
+    <string name="xray_hysteria_port_hopping_interval">Interval Port Hopping Hysteria2 (detik)</string>
+    <string name="xray_sockopt_domain_strategy">Strategi Domain Outbound</string>
 </resources>

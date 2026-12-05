@@ -137,15 +137,19 @@ object XrayConfigBuilder {
     fun buildConfig(bean: AbstractBean, localPort: Int): String {
         val root = JsonObject()
 
-        // 1. Log (matching v2rayNG PREF_LOGLEVEL)
+        // 1. Log (official Xray-core LogConfig)
         root.add(
             "log",
             JsonObject().apply {
                 addProperty("loglevel", DataStore.xrayLogLevel.ifBlank { "warning" })
+                if (DataStore.xrayDnsLog) addProperty("dnsLog", true)
+                DataStore.xrayMaskAddress.trim().takeIf { it.isNotEmpty() }?.let {
+                    addProperty("maskAddress", it)
+                }
             },
         )
 
-        // 1b. Policy (matching v2rayNG v2ray_config.json to prevent premature UDP/TCP idle closes)
+        // 1b. Policy (official Xray-core PolicyConfig)
         root.add(
             "policy",
             JsonObject().apply {
@@ -157,8 +161,11 @@ object XrayConfigBuilder {
                             JsonObject().apply {
                                 addProperty("handshake", DataStore.xrayPolicyHandshake.takeIf { it > 0 } ?: 4)
                                 addProperty("connIdle", DataStore.xrayPolicyConnIdle.takeIf { it >= 10 } ?: 300)
-                                addProperty("uplinkOnly", 1)
-                                addProperty("downlinkOnly", 1)
+                                addProperty("uplinkOnly", DataStore.xrayPolicyUplinkOnly.coerceAtLeast(0))
+                                addProperty("downlinkOnly", DataStore.xrayPolicyDownlinkOnly.coerceAtLeast(0))
+                                DataStore.xrayPolicyBufferSize.takeIf { it > 0 }?.let {
+                                    addProperty("bufferSize", it)
+                                }
                             },
                         )
                     },
@@ -177,7 +184,7 @@ object XrayConfigBuilder {
                 "settings",
                 JsonObject().apply {
                     addProperty("auth", "noauth")
-                    addProperty("udp", true)
+                    addProperty("udp", DataStore.xraySocksUdp)
                     addProperty("userLevel", 8)
                 },
             )
@@ -194,6 +201,16 @@ object XrayConfigBuilder {
                         },
                     )
                     addProperty("routeOnly", DataStore.xrayRouteOnlyEnabled)
+                    if (DataStore.xraySniffingMetadataOnly) {
+                        addProperty("metadataOnly", true)
+                    }
+                    val excluded = DataStore.xraySniffingDomainsExcluded
+                        .split(",", "\n")
+                        .map { it.trim() }
+                        .filter { it.isNotEmpty() }
+                    if (excluded.isNotEmpty()) {
+                        add("domainsExcluded", JsonArray().apply { excluded.forEach { add(it) } })
+                    }
                 },
             )
         }
@@ -212,7 +229,7 @@ object XrayConfigBuilder {
         )
         root.add("outbounds", outbounds)
 
-        // 4. Fallback DNS (Android has no /etc/resolv.conf for standalone Go binaries)
+        // 4. DNS (official Xray-core DNSConfig; Android has no /etc/resolv.conf for standalone Go binaries)
         root.add(
             "dns",
             JsonObject().apply {
@@ -227,14 +244,30 @@ object XrayConfigBuilder {
                         servers.forEach { add(it) }
                     },
                 )
+                DataStore.xrayDnsQueryStrategy.trim().takeIf { it.isNotEmpty() }?.let {
+                    addProperty("queryStrategy", it)
+                }
+                if (DataStore.xrayDnsDisableCache) {
+                    addProperty("disableCache", true)
+                } else if (DataStore.xrayDnsServeStale) {
+                    addProperty("serveStale", true)
+                }
+                if (DataStore.xrayDnsEnableParallelQuery) addProperty("enableParallelQuery", true)
+                DataStore.xrayDnsClientIp.trim().takeIf { it.isNotEmpty() }?.let {
+                    addProperty("clientIp", it)
+                }
+                val hostsObj = parseXrayDnsHosts(DataStore.xrayDnsHosts)
+                if (hostsObj != null) {
+                    add("hosts", hostsObj)
+                }
             },
         )
 
-        // 5. Routing: always AsIs when bridged behind sing-box (sing-box already handles DNS & routing)
+        // 5. Routing (default AsIs when bridged behind sing-box; configurable in Xray-core Settings)
         root.add(
             "routing",
             JsonObject().apply {
-                addProperty("domainStrategy", "AsIs")
+                addProperty("domainStrategy", DataStore.xrayRoutingDomainStrategy.ifBlank { "AsIs" })
             },
         )
 
@@ -335,7 +368,7 @@ object XrayConfigBuilder {
         root.add(
             "routing",
             JsonObject().apply {
-                addProperty("domainStrategy", if (DataStore.resolveDestination) "IPIfNonMatch" else "AsIs")
+                addProperty("domainStrategy", DataStore.xrayRoutingDomainStrategy.ifBlank { "AsIs" })
                 add("rules", JsonArray())
             },
         )
@@ -649,7 +682,7 @@ object XrayConfigBuilder {
             }
             val portHopping = bean.serverPorts?.trim()?.takeIf { it.contains("-") || it.contains(",") }
             if (!portHopping.isNullOrBlank()) {
-                val rawInterval = bean.hopInterval?.takeIf { it >= 5 }?.toString() ?: "30"
+                val rawInterval = bean.hopInterval?.takeIf { it >= 5 }?.toString() ?: normalizePortHoppingInterval(DataStore.xrayHysteriaPortHoppingInterval)
                 udpMasks.add(
                     JsonObject().apply {
                         addProperty("type", "udphop")
@@ -1008,8 +1041,17 @@ object XrayConfigBuilder {
                     addProperty("pinnedPeerCertSha256", pinnedSha)
                 }
                 if (DataStore.xrayTlsSessionResumption) addProperty("enableSessionResumption", true)
-                if (DataStore.certProvider == "system") {
+                DataStore.xrayTlsMinVersion.trim().takeIf { it.isNotEmpty() }?.let {
+                    addProperty("minVersion", it)
+                }
+                DataStore.xrayTlsMaxVersion.trim().takeIf { it.isNotEmpty() }?.let {
+                    addProperty("maxVersion", it)
+                }
+                if (DataStore.xrayTlsUseSystemCa) {
                     addProperty("useSystemCA", true)
+                }
+                if (DataStore.xrayTlsDisableSystemRoot) {
+                    addProperty("disableSystemRoot", true)
                 }
                 val certsArray = buildTlsCertificatesArray(bean.certificates, bean.clientCert, bean.clientKey)
                 if (certsArray != null) {
@@ -1060,8 +1102,8 @@ object XrayConfigBuilder {
                         JsonArray().apply {
                             add(
                                 JsonObject().apply {
-                                    addProperty("rand", "10-20")
-                                    addProperty("delay", "10-16")
+                                    addProperty("rand", DataStore.xrayNoiseRand.trim().ifBlank { "10-20" })
+                                    addProperty("delay", DataStore.xrayNoiseDelay.trim().ifBlank { "10-16" })
                                 },
                             )
                         },
@@ -1120,15 +1162,43 @@ object XrayConfigBuilder {
     private fun applySockoptSettings(outbound: JsonObject, bean: AbstractBean) {
         val sockopt = JsonObject()
         if (targetAddress(bean) != LOCALHOST) {
-            val strategy = when (DataStore.ipv6Mode) {
-                IPv6Mode.DISABLE -> "UseIPv4"
-                IPv6Mode.ONLY -> "UseIPv6"
-                IPv6Mode.PREFER -> "UseIP"
-                else -> "AsIs"
+            val strategy = DataStore.xraySockoptDomainStrategy.trim().ifEmpty {
+                when (DataStore.ipv6Mode) {
+                    IPv6Mode.DISABLE -> "UseIPv4"
+                    IPv6Mode.ONLY -> "UseIPv6"
+                    IPv6Mode.PREFER -> "UseIP"
+                    else -> "AsIs"
+                }
             }
             if (strategy != "AsIs") {
                 sockopt.addProperty("domainStrategy", strategy)
             }
+        }
+
+        if (DataStore.xraySockoptTfo) sockopt.addProperty("tcpFastOpen", true)
+        if (DataStore.xraySockoptMptcp) sockopt.addProperty("tcpMptcp", true)
+        DataStore.xraySockoptCongestion.trim().takeIf { it.isNotEmpty() }?.let {
+            sockopt.addProperty("tcpCongestion", it)
+        }
+        DataStore.xraySockoptTcpUserTimeout.takeIf { it > 0 }?.let {
+            sockopt.addProperty("tcpUserTimeout", it)
+        }
+        DataStore.xraySockoptTcpMaxSeg.takeIf { it > 0 }?.let {
+            sockopt.addProperty("tcpMaxSeg", it)
+        }
+        DataStore.xraySockoptTcpWindowClamp.takeIf { it > 0 }?.let {
+            sockopt.addProperty("tcpWindowClamp", it)
+        }
+        if (DataStore.xraySockoptHappyEyeballs) {
+            sockopt.add(
+                "happyEyeballs",
+                JsonObject().apply {
+                    addProperty("tryDelayMs", DataStore.xraySockoptHeTryDelay.coerceAtLeast(0))
+                    addProperty("prioritizeIPv6", DataStore.xraySockoptHePrioritizeIpv6)
+                    addProperty("interleave", DataStore.xraySockoptHeInterleave.coerceAtLeast(1))
+                    addProperty("maxConcurrentTry", DataStore.xraySockoptHeMaxConcurrent.coerceAtLeast(1))
+                },
+            )
         }
 
         if (bean.disableTcpKeepAlive != true) {
@@ -1191,6 +1261,44 @@ object XrayConfigBuilder {
             )
         }
         return if (arr.size() > 0) arr else null
+    }
+
+    private fun parseXrayDnsHosts(raw: String): JsonObject? {
+        val obj = JsonObject()
+        raw.lines().forEach { line ->
+            val trimmed = line.trim()
+            if (trimmed.isEmpty() || trimmed.startsWith("#")) return@forEach
+            val parts = trimmed.split(Regex("\\s+"), limit = 2)
+            if (parts.size == 2) {
+                val host = parts[0].trim()
+                val targets = parts[1].split(",").map { it.trim() }.filter { it.isNotEmpty() }
+                if (host.isNotEmpty() && targets.isNotEmpty()) {
+                    if (targets.size == 1) {
+                        obj.addProperty(host, targets[0])
+                    } else {
+                        obj.add(host, JsonArray().apply { targets.forEach { add(it) } })
+                    }
+                }
+            }
+        }
+        return if (obj.size() > 0) obj else null
+    }
+
+    private fun normalizePortHoppingInterval(raw: String): String {
+        val trimmed = raw.trim()
+        if (trimmed.isEmpty()) return "30"
+        trimmed.toIntOrNull()?.let { return if (it < 5) "30" else it.toString() }
+        val parts = trimmed.split("-")
+        if (parts.size == 2) {
+            val start = parts[0].trim().toIntOrNull()
+            val end = parts[1].trim().toIntOrNull()
+            if (start != null && end != null) {
+                val minStart = maxOf(5, start)
+                val minEnd = maxOf(minStart, end)
+                return "$minStart-$minEnd"
+            }
+        }
+        return "30"
     }
 
     private fun parseSeconds(raw: String?): Int? {

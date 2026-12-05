@@ -20,8 +20,12 @@ import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.Dns
 import androidx.compose.material.icons.rounded.Domain
 import androidx.compose.material.icons.rounded.Layers
+import androidx.compose.material.icons.rounded.Memory
+import androidx.compose.material.icons.rounded.NetworkCheck
 import androidx.compose.material.icons.rounded.Security
+import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -61,6 +65,8 @@ class XrayCoreSettingsActivity : ThemedActivity() {
             val xrayMux = store.getBoolean(Key.XRAY_MUX_ENABLED, false)
             val xrayMuxXudpConc = store.getString(Key.XRAY_MUX_XUDP_CONCURRENCY, "8").toIntOrNull() ?: 8
             val xrayFragment = store.getBoolean(Key.XRAY_FRAGMENT_ENABLED, false)
+            val xrayHappyEyeballs = store.getBoolean(Key.XRAY_SOCKOPT_HAPPY_EYEBALLS, false)
+            val xrayDnsDisableCache = store.getBoolean(Key.XRAY_DNS_DISABLE_CACHE, false)
 
             fun notifyNeedReload() {
                 if (DataStore.serviceState.canStop) {
@@ -104,7 +110,7 @@ class XrayCoreSettingsActivity : ThemedActivity() {
                         bottom = navBottom + 24.dp,
                     ),
                 ) {
-                    // 1. Core, Log & Policy
+                    // 1. Core & Log
                     item(key = "sec_xray_core") {
                         PrefCategory(titleRes = R.string.xray_sec_core) {
                             StoreListPref(
@@ -117,14 +123,56 @@ class XrayCoreSettingsActivity : ThemedActivity() {
                                 position = ExpressiveGroupPosition.TOP,
                                 onChanged = { notifyXrayChanged() },
                             )
-                            StoreEditTextPref(
+                            StoreSwitchPref(
                                 store = store,
-                                key = Key.XRAY_FALLBACK_DNS,
+                                key = Key.XRAY_DNS_LOG,
                                 icon = Icons.Rounded.Dns,
-                                titleRes = R.string.xray_fallback_dns,
-                                defaultValue = "1.1.1.1,8.8.8.8",
+                                titleRes = R.string.xray_dns_log,
+                                summaryRes = R.string.xray_dns_log_summary,
+                                defaultValue = false,
+                                onChanged = {
+                                    notifyXrayChanged()
+                                    true
+                                },
+                            )
+                            StoreListPref(
+                                store = store,
+                                key = Key.XRAY_MASK_ADDRESS,
+                                icon = Icons.Rounded.Security,
+                                titleRes = R.string.xray_mask_address,
+                                entriesRes = R.array.xray_mask_address_entry,
+                                entryValuesRes = R.array.xray_mask_address_value,
+                                defaultValue = "",
                                 onChanged = { notifyXrayChanged() },
                             )
+                            StoreListPref(
+                                store = store,
+                                key = Key.XRAY_ROUTING_DOMAIN_STRATEGY,
+                                icon = Icons.Rounded.AltRoute,
+                                titleRes = R.string.xray_routing_domain_strategy,
+                                entriesRes = R.array.xray_routing_domain_strategy_entry,
+                                defaultValue = "AsIs",
+                                onChanged = { notifyXrayChanged() },
+                            )
+                            StoreSwitchPref(
+                                store = store,
+                                key = Key.XRAY_SOCKS_UDP,
+                                icon = Icons.Rounded.NetworkCheck,
+                                titleRes = R.string.xray_socks_udp,
+                                summaryRes = R.string.xray_socks_udp_summary,
+                                defaultValue = true,
+                                position = ExpressiveGroupPosition.BOTTOM,
+                                onChanged = {
+                                    notifyXrayChanged()
+                                    true
+                                },
+                            )
+                        }
+                    }
+
+                    // 2. Policy
+                    item(key = "sec_xray_policy") {
+                        PrefCategory(titleRes = R.string.xray_sec_policy) {
                             StoreEditTextPref(
                                 store = store,
                                 key = Key.XRAY_POLICY_HANDSHAKE,
@@ -132,6 +180,7 @@ class XrayCoreSettingsActivity : ThemedActivity() {
                                 titleRes = R.string.xray_policy_handshake,
                                 defaultValue = "4",
                                 isNumber = true,
+                                position = ExpressiveGroupPosition.TOP,
                                 onChanged = { notifyXrayChanged() },
                             )
                             StoreEditTextPref(
@@ -141,13 +190,119 @@ class XrayCoreSettingsActivity : ThemedActivity() {
                                 titleRes = R.string.xray_policy_conn_idle,
                                 defaultValue = "300",
                                 isNumber = true,
+                                onChanged = { notifyXrayChanged() },
+                            )
+                            StoreEditTextPref(
+                                store = store,
+                                key = Key.XRAY_POLICY_UPLINK_ONLY,
+                                icon = Icons.Rounded.Timer,
+                                titleRes = R.string.xray_policy_uplink_only,
+                                defaultValue = "1",
+                                isNumber = true,
+                                onChanged = { notifyXrayChanged() },
+                            )
+                            StoreEditTextPref(
+                                store = store,
+                                key = Key.XRAY_POLICY_DOWNLINK_ONLY,
+                                icon = Icons.Rounded.Timer,
+                                titleRes = R.string.xray_policy_downlink_only,
+                                defaultValue = "1",
+                                isNumber = true,
+                                onChanged = { notifyXrayChanged() },
+                            )
+                            StoreEditTextPref(
+                                store = store,
+                                key = Key.XRAY_POLICY_BUFFER_SIZE,
+                                icon = Icons.Rounded.Memory,
+                                titleRes = R.string.xray_policy_buffer_size,
+                                defaultValue = "0",
+                                isNumber = true,
                                 position = ExpressiveGroupPosition.BOTTOM,
                                 onChanged = { notifyXrayChanged() },
                             )
                         }
                     }
 
-                    // 2. Sniffing
+                    // 3. DNS
+                    item(key = "sec_xray_dns") {
+                        PrefCategory(titleRes = R.string.xray_sec_dns) {
+                            StoreEditTextPref(
+                                store = store,
+                                key = Key.XRAY_FALLBACK_DNS,
+                                icon = Icons.Rounded.Dns,
+                                titleRes = R.string.xray_fallback_dns,
+                                defaultValue = "1.1.1.1,8.8.8.8",
+                                position = ExpressiveGroupPosition.TOP,
+                                onChanged = { notifyXrayChanged() },
+                            )
+                            StoreListPref(
+                                store = store,
+                                key = Key.XRAY_DNS_QUERY_STRATEGY,
+                                icon = Icons.Rounded.AltRoute,
+                                titleRes = R.string.xray_dns_query_strategy,
+                                entriesRes = R.array.xray_dns_query_strategy_entry,
+                                defaultValue = "UseIP",
+                                onChanged = { notifyXrayChanged() },
+                            )
+                            StoreSwitchPref(
+                                store = store,
+                                key = Key.XRAY_DNS_DISABLE_CACHE,
+                                icon = Icons.Rounded.Dns,
+                                titleRes = R.string.xray_dns_disable_cache,
+                                summaryRes = R.string.xray_dns_disable_cache_summary,
+                                defaultValue = false,
+                                onChanged = {
+                                    notifyXrayChanged()
+                                    true
+                                },
+                            )
+                            if (!xrayDnsDisableCache) {
+                                StoreSwitchPref(
+                                    store = store,
+                                    key = Key.XRAY_DNS_SERVE_STALE,
+                                    icon = Icons.Rounded.Dns,
+                                    titleRes = R.string.xray_dns_serve_stale,
+                                    summaryRes = R.string.xray_dns_serve_stale_summary,
+                                    defaultValue = false,
+                                    onChanged = {
+                                        notifyXrayChanged()
+                                        true
+                                    },
+                                )
+                            }
+                            StoreSwitchPref(
+                                store = store,
+                                key = Key.XRAY_DNS_ENABLE_PARALLEL_QUERY,
+                                icon = Icons.Rounded.Bolt,
+                                titleRes = R.string.xray_dns_parallel_query,
+                                summaryRes = R.string.xray_dns_parallel_query_summary,
+                                defaultValue = false,
+                                onChanged = {
+                                    notifyXrayChanged()
+                                    true
+                                },
+                            )
+                            StoreEditTextPref(
+                                store = store,
+                                key = Key.XRAY_DNS_CLIENT_IP,
+                                icon = Icons.Rounded.Domain,
+                                titleRes = R.string.xray_dns_client_ip,
+                                defaultValue = "",
+                                onChanged = { notifyXrayChanged() },
+                            )
+                            StoreEditTextPref(
+                                store = store,
+                                key = Key.XRAY_DNS_HOSTS,
+                                icon = Icons.Rounded.Dns,
+                                titleRes = R.string.xray_dns_hosts,
+                                defaultValue = "",
+                                position = ExpressiveGroupPosition.BOTTOM,
+                                onChanged = { notifyXrayChanged() },
+                            )
+                        }
+                    }
+
+                    // 4. Sniffing
                     item(key = "sec_xray_sniffing") {
                         PrefCategory(titleRes = R.string.xray_sec_sniffing) {
                             StoreSwitchPref(
@@ -171,17 +326,37 @@ class XrayCoreSettingsActivity : ThemedActivity() {
                                     titleRes = R.string.xray_route_only,
                                     summaryRes = R.string.xray_route_only_summary,
                                     defaultValue = true,
-                                    position = ExpressiveGroupPosition.BOTTOM,
                                     onChanged = {
                                         notifyXrayChanged()
                                         true
                                     },
                                 )
+                                StoreSwitchPref(
+                                    store = store,
+                                    key = Key.XRAY_SNIFFING_METADATA_ONLY,
+                                    icon = Icons.Rounded.Domain,
+                                    titleRes = R.string.xray_sniffing_metadata_only,
+                                    summaryRes = R.string.xray_sniffing_metadata_only_summary,
+                                    defaultValue = false,
+                                    onChanged = {
+                                        notifyXrayChanged()
+                                        true
+                                    },
+                                )
+                                StoreEditTextPref(
+                                    store = store,
+                                    key = Key.XRAY_SNIFFING_DOMAINS_EXCLUDED,
+                                    icon = Icons.Rounded.Domain,
+                                    titleRes = R.string.xray_sniffing_domains_excluded,
+                                    defaultValue = "",
+                                    position = ExpressiveGroupPosition.BOTTOM,
+                                    onChanged = { notifyXrayChanged() },
+                                )
                             }
                         }
                     }
 
-                    // 3. Mux (XUDP / QUIC)
+                    // 5. Mux (XUDP / QUIC)
                     item(key = "sec_xray_mux") {
                         PrefCategory(titleRes = R.string.xray_sec_mux) {
                             StoreSwitchPref(
@@ -234,7 +409,7 @@ class XrayCoreSettingsActivity : ThemedActivity() {
                         }
                     }
 
-                    // 4. Fragment & Noise (finalmask)
+                    // 6. Fragment & Noise (finalmask)
                     item(key = "sec_xray_fragment") {
                         PrefCategory(titleRes = R.string.xray_sec_fragment) {
                             StoreSwitchPref(
@@ -283,6 +458,22 @@ class XrayCoreSettingsActivity : ThemedActivity() {
                                     titleRes = R.string.xray_fragment_maxsplit,
                                     defaultValue = "10",
                                     isNumber = true,
+                                    onChanged = { notifyXrayChanged() },
+                                )
+                                StoreEditTextPref(
+                                    store = store,
+                                    key = Key.XRAY_NOISE_RAND,
+                                    icon = Icons.Rounded.Tune,
+                                    titleRes = R.string.xray_noise_rand,
+                                    defaultValue = "10-20",
+                                    onChanged = { notifyXrayChanged() },
+                                )
+                                StoreEditTextPref(
+                                    store = store,
+                                    key = Key.XRAY_NOISE_DELAY,
+                                    icon = Icons.Rounded.Timer,
+                                    titleRes = R.string.xray_noise_delay,
+                                    defaultValue = "10-16",
                                     position = ExpressiveGroupPosition.BOTTOM,
                                     onChanged = { notifyXrayChanged() },
                                 )
@@ -290,7 +481,7 @@ class XrayCoreSettingsActivity : ThemedActivity() {
                         }
                     }
 
-                    // 5. Transport & TLS
+                    // 7. Transport & TLS
                     item(key = "sec_xray_transport") {
                         PrefCategory(titleRes = R.string.xray_sec_transport) {
                             StoreSwitchPref(
@@ -306,6 +497,50 @@ class XrayCoreSettingsActivity : ThemedActivity() {
                                     true
                                 },
                             )
+                            StoreListPref(
+                                store = store,
+                                key = Key.XRAY_TLS_MIN_VERSION,
+                                icon = Icons.Rounded.Security,
+                                titleRes = R.string.xray_tls_min_version,
+                                entriesRes = R.array.xray_tls_version_entry,
+                                entryValuesRes = R.array.xray_tls_version_value,
+                                defaultValue = "",
+                                onChanged = { notifyXrayChanged() },
+                            )
+                            StoreListPref(
+                                store = store,
+                                key = Key.XRAY_TLS_MAX_VERSION,
+                                icon = Icons.Rounded.Security,
+                                titleRes = R.string.xray_tls_max_version,
+                                entriesRes = R.array.xray_tls_version_entry,
+                                entryValuesRes = R.array.xray_tls_version_value,
+                                defaultValue = "",
+                                onChanged = { notifyXrayChanged() },
+                            )
+                            StoreSwitchPref(
+                                store = store,
+                                key = Key.XRAY_TLS_USE_SYSTEM_CA,
+                                icon = Icons.Rounded.Security,
+                                titleRes = R.string.xray_tls_use_system_ca,
+                                summaryRes = R.string.xray_tls_use_system_ca_summary,
+                                defaultValue = false,
+                                onChanged = {
+                                    notifyXrayChanged()
+                                    true
+                                },
+                            )
+                            StoreSwitchPref(
+                                store = store,
+                                key = Key.XRAY_TLS_DISABLE_SYSTEM_ROOT,
+                                icon = Icons.Rounded.Security,
+                                titleRes = R.string.xray_tls_disable_system_root,
+                                summaryRes = R.string.xray_tls_disable_system_root_summary,
+                                defaultValue = false,
+                                onChanged = {
+                                    notifyXrayChanged()
+                                    true
+                                },
+                            )
                             StoreEditTextPref(
                                 store = store,
                                 key = Key.XRAY_WS_HEARTBEAT,
@@ -313,6 +548,66 @@ class XrayCoreSettingsActivity : ThemedActivity() {
                                 titleRes = R.string.xray_ws_heartbeat,
                                 defaultValue = "0",
                                 isNumber = true,
+                                onChanged = { notifyXrayChanged() },
+                            )
+                            StoreEditTextPref(
+                                store = store,
+                                key = Key.XRAY_HYSTERIA_PORT_HOPPING_INTERVAL,
+                                icon = Icons.Rounded.Timer,
+                                titleRes = R.string.xray_hysteria_port_hopping_interval,
+                                defaultValue = "30",
+                                position = ExpressiveGroupPosition.BOTTOM,
+                                onChanged = { notifyXrayChanged() },
+                            )
+                        }
+                    }
+
+                    // 8. Socket Options (sockopt)
+                    item(key = "sec_xray_sockopt") {
+                        PrefCategory(titleRes = R.string.xray_sec_sockopt) {
+                            StoreListPref(
+                                store = store,
+                                key = Key.XRAY_SOCKOPT_DOMAIN_STRATEGY,
+                                icon = Icons.Rounded.AltRoute,
+                                titleRes = R.string.xray_sockopt_domain_strategy,
+                                entriesRes = R.array.xray_sockopt_domain_strategy_entry,
+                                entryValuesRes = R.array.xray_sockopt_domain_strategy_value,
+                                defaultValue = "",
+                                position = ExpressiveGroupPosition.TOP,
+                                onChanged = { notifyXrayChanged() },
+                            )
+                            StoreSwitchPref(
+                                store = store,
+                                key = Key.XRAY_SOCKOPT_TFO,
+                                icon = Icons.Rounded.Bolt,
+                                titleRes = R.string.xray_sockopt_tfo,
+                                summaryRes = R.string.xray_sockopt_tfo_summary,
+                                defaultValue = false,
+                                onChanged = {
+                                    notifyXrayChanged()
+                                    true
+                                },
+                            )
+                            StoreSwitchPref(
+                                store = store,
+                                key = Key.XRAY_SOCKOPT_MPTCP,
+                                icon = Icons.Rounded.NetworkCheck,
+                                titleRes = R.string.xray_sockopt_mptcp,
+                                summaryRes = R.string.xray_sockopt_mptcp_summary,
+                                defaultValue = false,
+                                onChanged = {
+                                    notifyXrayChanged()
+                                    true
+                                },
+                            )
+                            StoreListPref(
+                                store = store,
+                                key = Key.XRAY_SOCKOPT_CONGESTION,
+                                icon = Icons.Rounded.Speed,
+                                titleRes = R.string.xray_sockopt_congestion,
+                                entriesRes = R.array.xray_tcp_congestion_entry,
+                                entryValuesRes = R.array.xray_tcp_congestion_value,
+                                defaultValue = "",
                                 onChanged = { notifyXrayChanged() },
                             )
                             StoreEditTextPref(
@@ -331,9 +626,90 @@ class XrayCoreSettingsActivity : ThemedActivity() {
                                 titleRes = R.string.xray_tcp_keep_alive_interval,
                                 defaultValue = "0",
                                 isNumber = true,
-                                position = ExpressiveGroupPosition.BOTTOM,
                                 onChanged = { notifyXrayChanged() },
                             )
+                            StoreEditTextPref(
+                                store = store,
+                                key = Key.XRAY_SOCKOPT_TCP_USER_TIMEOUT,
+                                icon = Icons.Rounded.Timer,
+                                titleRes = R.string.xray_sockopt_tcp_user_timeout,
+                                defaultValue = "0",
+                                isNumber = true,
+                                onChanged = { notifyXrayChanged() },
+                            )
+                            StoreEditTextPref(
+                                store = store,
+                                key = Key.XRAY_SOCKOPT_TCP_MAX_SEG,
+                                icon = Icons.Rounded.Tune,
+                                titleRes = R.string.xray_sockopt_tcp_max_seg,
+                                defaultValue = "0",
+                                isNumber = true,
+                                onChanged = { notifyXrayChanged() },
+                            )
+                            StoreEditTextPref(
+                                store = store,
+                                key = Key.XRAY_SOCKOPT_TCP_WINDOW_CLAMP,
+                                icon = Icons.Rounded.Tune,
+                                titleRes = R.string.xray_sockopt_tcp_window_clamp,
+                                defaultValue = "0",
+                                isNumber = true,
+                                onChanged = { notifyXrayChanged() },
+                            )
+                            StoreSwitchPref(
+                                store = store,
+                                key = Key.XRAY_SOCKOPT_HAPPY_EYEBALLS,
+                                icon = Icons.Rounded.Speed,
+                                titleRes = R.string.xray_sockopt_happy_eyeballs,
+                                summaryRes = R.string.xray_sockopt_happy_eyeballs_summary,
+                                defaultValue = false,
+                                position = if (xrayHappyEyeballs) ExpressiveGroupPosition.MIDDLE else ExpressiveGroupPosition.BOTTOM,
+                                onChanged = {
+                                    notifyXrayChanged()
+                                    true
+                                },
+                            )
+                            if (xrayHappyEyeballs) {
+                                StoreEditTextPref(
+                                    store = store,
+                                    key = Key.XRAY_SOCKOPT_HE_TRY_DELAY,
+                                    icon = Icons.Rounded.Timer,
+                                    titleRes = R.string.xray_sockopt_he_try_delay,
+                                    defaultValue = "0",
+                                    isNumber = true,
+                                    onChanged = { notifyXrayChanged() },
+                                )
+                                StoreSwitchPref(
+                                    store = store,
+                                    key = Key.XRAY_SOCKOPT_HE_PRIORITIZE_IPV6,
+                                    icon = Icons.Rounded.AltRoute,
+                                    titleRes = R.string.xray_sockopt_he_prioritize_ipv6,
+                                    summaryRes = R.string.xray_sockopt_he_prioritize_ipv6_summary,
+                                    defaultValue = false,
+                                    onChanged = {
+                                        notifyXrayChanged()
+                                        true
+                                    },
+                                )
+                                StoreEditTextPref(
+                                    store = store,
+                                    key = Key.XRAY_SOCKOPT_HE_INTERLEAVE,
+                                    icon = Icons.Rounded.Tune,
+                                    titleRes = R.string.xray_sockopt_he_interleave,
+                                    defaultValue = "1",
+                                    isNumber = true,
+                                    onChanged = { notifyXrayChanged() },
+                                )
+                                StoreEditTextPref(
+                                    store = store,
+                                    key = Key.XRAY_SOCKOPT_HE_MAX_CONCURRENT,
+                                    icon = Icons.Rounded.Tune,
+                                    titleRes = R.string.xray_sockopt_he_max_concurrent,
+                                    defaultValue = "4",
+                                    isNumber = true,
+                                    position = ExpressiveGroupPosition.BOTTOM,
+                                    onChanged = { notifyXrayChanged() },
+                                )
+                            }
                         }
                     }
                 }

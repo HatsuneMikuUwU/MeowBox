@@ -512,7 +512,7 @@ fun SettingsScreen(
                             store = store,
                             key = Key.DIRECT_DNS,
                             titleRes = R.string.direct_dns,
-                            defaultValue = "https://223.5.5.5/dns-query",
+                            defaultValue = "local",
                             icon = Icons.Rounded.Dns,
                             onChanged = { notifyNeedReload() },
                         )

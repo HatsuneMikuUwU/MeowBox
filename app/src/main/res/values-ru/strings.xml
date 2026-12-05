@@ -1722,4 +1722,53 @@
     <string name="xray_ws_heartbeat">WebSocket Heartbeat (с)</string>
     <string name="xray_tcp_keep_alive_idle">TCP Keep-Alive Idle (с)</string>
     <string name="xray_tcp_keep_alive_interval">Интервал TCP Keep-Alive (с)</string>
+    <string name="xray_sec_policy">Политика (Policy)</string>
+    <string name="xray_sec_dns">DNS</string>
+    <string name="xray_sec_sockopt">Параметры сокета (sockopt)</string>
+    <string name="xray_dns_log">Журнал DNS-запросов</string>
+    <string name="xray_dns_log_summary">Записывать DNS-запросы, обрабатываемые Xray-core</string>
+    <string name="xray_mask_address">Маскировка IP в журнале</string>
+    <string name="xray_policy_uplink_only">Таймаут Uplink Only (с)</string>
+    <string name="xray_policy_downlink_only">Таймаут Downlink Only (с)</string>
+    <string name="xray_policy_buffer_size">Размер буфера соединения (КБ, 0 = по умолчанию)</string>
+    <string name="xray_dns_query_strategy">Стратегия DNS-запросов</string>
+    <string name="xray_dns_disable_cache">Отключить кэш DNS</string>
+    <string name="xray_dns_disable_cache_summary">Всегда опрашивать DNS-серверы без кэширования</string>
+    <string name="xray_dns_serve_stale">Использовать устаревший кэш DNS</string>
+    <string name="xray_dns_serve_stale_summary">Возвращать устаревшие записи кэша при фоновом обновлении</string>
+    <string name="xray_dns_parallel_query">Параллельные DNS-запросы</string>
+    <string name="xray_dns_parallel_query_summary">Опрашивать несколько DNS-серверов одновременно</string>
+    <string name="xray_dns_client_ip">Клиентский IP DNS (ECS)</string>
+    <string name="xray_sniffing_metadata_only">Только метаданные</string>
+    <string name="xray_sniffing_metadata_only_summary">Определять назначение только по метаданным без чтения полезной нагрузки</string>
+    <string name="xray_sniffing_domains_excluded">Исключённые домены сниффинга</string>
+    <string name="xray_noise_rand">Размер UDP Noise (байт)</string>
+    <string name="xray_noise_delay">Задержка UDP Noise (мс)</string>
+    <string name="xray_tls_min_version">Мин. версия TLS</string>
+    <string name="xray_tls_max_version">Макс. версия TLS</string>
+    <string name="xray_tls_use_system_ca">Системные CA</string>
+    <string name="xray_tls_use_system_ca_summary">Использовать системные корневые сертификаты Android вместо встроенных в Xray</string>
+    <string name="xray_tls_disable_system_root">Отключить системные корневые CA</string>
+    <string name="xray_tls_disable_system_root_summary">Проверять TLS только по пользовательским сертификатам профиля</string>
+    <string name="xray_sockopt_tfo">TCP Fast Open</string>
+    <string name="xray_sockopt_tfo_summary">Включить TCP Fast Open (TFO) для исходящих сокетов Xray</string>
+    <string name="xray_sockopt_mptcp">Multipath TCP (MPTCP)</string>
+    <string name="xray_sockopt_mptcp_summary">Использовать MPTCP для исходящих TCP-соединений при поддержке ядром</string>
+    <string name="xray_sockopt_congestion">Алгоритм перегрузки TCP</string>
+    <string name="xray_sockopt_tcp_user_timeout">TCP User Timeout (мс, 0 = выкл.)</string>
+    <string name="xray_sockopt_tcp_max_seg">TCP Max Segment Size (MSS, 0 = выкл.)</string>
+    <string name="xray_sockopt_tcp_window_clamp">TCP Window Clamp (байт, 0 = выкл.)</string>
+    <string name="xray_sockopt_happy_eyeballs">Happy Eyeballs</string>
+    <string name="xray_sockopt_happy_eyeballs_summary">Параллельный перебор IPv4/IPv6 для ускорения подключения</string>
+    <string name="xray_sockopt_he_try_delay">Задержка попытки (мс)</string>
+    <string name="xray_sockopt_he_prioritize_ipv6">Приоритет IPv6</string>
+    <string name="xray_sockopt_he_prioritize_ipv6_summary">Пробовать IPv6 раньше IPv4 в режиме Happy Eyeballs</string>
+    <string name="xray_sockopt_he_interleave">Чередование адресов</string>
+    <string name="xray_sockopt_he_max_concurrent">Макс. одновременных попыток</string>
+    <string name="xray_routing_domain_strategy">Стратегия доменов</string>
+    <string name="xray_socks_udp">Включить ретрансляцию UDP</string>
+    <string name="xray_socks_udp_summary">Разрешить UDP-трафик через локальный SOCKS5-вход Xray</string>
+    <string name="xray_dns_hosts">Статические хосты DNS</string>
+    <string name="xray_hysteria_port_hopping_interval">Интервал смены портов Hysteria2 (с)</string>
+    <string name="xray_sockopt_domain_strategy">Стратегия доменов исходящего сокета</string>
 </resources>

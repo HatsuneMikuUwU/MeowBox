@@ -112,7 +112,7 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var globalCustomConfig by configurationStore.string(Key.GLOBAL_CUSTOM_CONFIG) { "" }
 
     var remoteDns by configurationStore.string(Key.REMOTE_DNS) { "https://dns.google/dns-query" }
-    var directDns by configurationStore.string(Key.DIRECT_DNS) { "https://223.5.5.5/dns-query" }
+    var directDns by configurationStore.string(Key.DIRECT_DNS) { "local" }
     var enableDnsRouting by configurationStore.boolean(Key.ENABLE_DNS_ROUTING) { true }
     var enableFakeDns by configurationStore.boolean(Key.ENABLE_FAKEDNS) { true }
 
@@ -401,6 +401,40 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var xrayTlsSessionResumption by configurationStore.boolean(Key.XRAY_TLS_SESSION_RESUMPTION) { false }
     var xrayTcpKeepAliveIdle by configurationStore.stringToInt(Key.XRAY_TCP_KEEP_ALIVE_IDLE) { 0 }
     var xrayTcpKeepAliveInterval by configurationStore.stringToInt(Key.XRAY_TCP_KEEP_ALIVE_INTERVAL) { 0 }
+    var xrayDnsLog by configurationStore.boolean(Key.XRAY_DNS_LOG) { false }
+    var xrayMaskAddress by configurationStore.string(Key.XRAY_MASK_ADDRESS) { "" }
+    var xrayRoutingDomainStrategy by configurationStore.string(Key.XRAY_ROUTING_DOMAIN_STRATEGY) { "AsIs" }
+    var xraySocksUdp by configurationStore.boolean(Key.XRAY_SOCKS_UDP) { true }
+    var xrayDnsHosts by configurationStore.string(Key.XRAY_DNS_HOSTS) { "" }
+    var xrayHysteriaPortHoppingInterval by configurationStore.string(Key.XRAY_HYSTERIA_PORT_HOPPING_INTERVAL) { "30" }
+    var xraySockoptDomainStrategy by configurationStore.string(Key.XRAY_SOCKOPT_DOMAIN_STRATEGY) { "" }
+    var xrayPolicyUplinkOnly by configurationStore.stringToInt(Key.XRAY_POLICY_UPLINK_ONLY) { 1 }
+    var xrayPolicyDownlinkOnly by configurationStore.stringToInt(Key.XRAY_POLICY_DOWNLINK_ONLY) { 1 }
+    var xrayPolicyBufferSize by configurationStore.stringToInt(Key.XRAY_POLICY_BUFFER_SIZE) { 0 }
+    var xrayDnsQueryStrategy by configurationStore.string(Key.XRAY_DNS_QUERY_STRATEGY) { "UseIP" }
+    var xrayDnsDisableCache by configurationStore.boolean(Key.XRAY_DNS_DISABLE_CACHE) { false }
+    var xrayDnsServeStale by configurationStore.boolean(Key.XRAY_DNS_SERVE_STALE) { false }
+    var xrayDnsEnableParallelQuery by configurationStore.boolean(Key.XRAY_DNS_ENABLE_PARALLEL_QUERY) { false }
+    var xrayDnsClientIp by configurationStore.string(Key.XRAY_DNS_CLIENT_IP) { "" }
+    var xraySniffingMetadataOnly by configurationStore.boolean(Key.XRAY_SNIFFING_METADATA_ONLY) { false }
+    var xraySniffingDomainsExcluded by configurationStore.string(Key.XRAY_SNIFFING_DOMAINS_EXCLUDED) { "" }
+    var xrayNoiseRand by configurationStore.string(Key.XRAY_NOISE_RAND) { "10-20" }
+    var xrayNoiseDelay by configurationStore.string(Key.XRAY_NOISE_DELAY) { "10-16" }
+    var xrayTlsMinVersion by configurationStore.string(Key.XRAY_TLS_MIN_VERSION) { "" }
+    var xrayTlsMaxVersion by configurationStore.string(Key.XRAY_TLS_MAX_VERSION) { "" }
+    var xrayTlsUseSystemCa by configurationStore.boolean(Key.XRAY_TLS_USE_SYSTEM_CA) { false }
+    var xrayTlsDisableSystemRoot by configurationStore.boolean(Key.XRAY_TLS_DISABLE_SYSTEM_ROOT) { false }
+    var xraySockoptTfo by configurationStore.boolean(Key.XRAY_SOCKOPT_TFO) { false }
+    var xraySockoptMptcp by configurationStore.boolean(Key.XRAY_SOCKOPT_MPTCP) { false }
+    var xraySockoptCongestion by configurationStore.string(Key.XRAY_SOCKOPT_CONGESTION) { "" }
+    var xraySockoptTcpUserTimeout by configurationStore.stringToInt(Key.XRAY_SOCKOPT_TCP_USER_TIMEOUT) { 0 }
+    var xraySockoptTcpMaxSeg by configurationStore.stringToInt(Key.XRAY_SOCKOPT_TCP_MAX_SEG) { 0 }
+    var xraySockoptTcpWindowClamp by configurationStore.stringToInt(Key.XRAY_SOCKOPT_TCP_WINDOW_CLAMP) { 0 }
+    var xraySockoptHappyEyeballs by configurationStore.boolean(Key.XRAY_SOCKOPT_HAPPY_EYEBALLS) { false }
+    var xraySockoptHeTryDelay by configurationStore.stringToInt(Key.XRAY_SOCKOPT_HE_TRY_DELAY) { 0 }
+    var xraySockoptHePrioritizeIpv6 by configurationStore.boolean(Key.XRAY_SOCKOPT_HE_PRIORITIZE_IPV6) { false }
+    var xraySockoptHeInterleave by configurationStore.stringToInt(Key.XRAY_SOCKOPT_HE_INTERLEAVE) { 1 }
+    var xraySockoptHeMaxConcurrent by configurationStore.stringToInt(Key.XRAY_SOCKOPT_HE_MAX_CONCURRENT) { 4 }
     var uploadSpeed by configurationStore.stringToInt(Key.UPLOAD_SPEED) { 0 }
     var downloadSpeed by configurationStore.stringToInt(Key.DOWNLOAD_SPEED) { 0 }
     var securityAdvisory by configurationStore.boolean(Key.SECURITY_ADVISORY) { true }
