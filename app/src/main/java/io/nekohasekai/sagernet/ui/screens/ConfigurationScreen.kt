@@ -182,8 +182,12 @@ import io.nekohasekai.sagernet.ui.theme.Appearance
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
-import androidx.compose.foundation.lazy.staggeredgrid.items as staggeredItems
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
+import androidx.compose.foundation.lazy.staggeredgrid.itemsIndexed as staggeredItemsIndexed
+import androidx.compose.ui.platform.LocalDensity
+import io.nekohasekai.sagernet.ui.components.StaggeredDraggableItem
+import io.nekohasekai.sagernet.ui.components.rememberStaggeredDragDropState
+import io.nekohasekai.sagernet.ui.components.staggeredDragContainer
 
 @Composable
 fun ConfigurationScreen(
@@ -921,31 +925,41 @@ fun ConfigurationScreen(
                 val staggeredState = rememberLazyStaggeredGridState()
                 val appearance by Appearance.settings.collectAsStateWithLifecycle()
                 val dualColumn = appearance.profileDualColumn
-                val canReorderProfiles = !dualColumn && !selectMode && searchQuery.isBlank() && filteredProfiles.size > 1
+                val canReorderProfiles = !selectMode && searchQuery.isBlank() && filteredProfiles.size > 1
+                val horizontalPaddingPx = with(LocalDensity.current) { 16.dp.roundToPx() }
+                val onMoveProfile: (Int, Int) -> Unit = { fromIndex, toIndex ->
+                    if (canReorderProfiles) {
+                        profiles = profiles.moveItem(fromIndex, toIndex)
+                    }
+                }
+                val onDragEndProfiles: () -> Unit = {
+                    if (canReorderProfiles) {
+                        val reordered = profiles.toList()
+                        val activeGroup = groups.firstOrNull { it.id == selectedGroupId }
+                        runOnDefaultDispatcher {
+                            reordered.forEachIndexed { idx, entity ->
+                                entity.userOrder = (idx + 1).toLong()
+                            }
+                            if (activeGroup != null && activeGroup.order != GroupOrder.ORIGIN) {
+                                activeGroup.order = GroupOrder.ORIGIN
+                                SagerDatabase.groupDao.updateGroup(activeGroup)
+                            }
+                            SagerDatabase.proxyDao.updateProxy(reordered)
+                        }
+                    }
+                }
                 val dragDropState = rememberDragDropState(
                     listState = listState,
                     headerCount = if (groups.size > 1) 1 else 0,
-                    onMove = { fromIndex, toIndex ->
-                        if (canReorderProfiles) {
-                            profiles = profiles.moveItem(fromIndex, toIndex)
-                        }
-                    },
-                    onDragEnd = {
-                        if (canReorderProfiles) {
-                            val reordered = profiles.toList()
-                            val activeGroup = groups.firstOrNull { it.id == selectedGroupId }
-                            runOnDefaultDispatcher {
-                                reordered.forEachIndexed { idx, entity ->
-                                    entity.userOrder = (idx + 1).toLong()
-                                }
-                                if (activeGroup != null && activeGroup.order != GroupOrder.ORIGIN) {
-                                    activeGroup.order = GroupOrder.ORIGIN
-                                    SagerDatabase.groupDao.updateGroup(activeGroup)
-                                }
-                                SagerDatabase.proxyDao.updateProxy(reordered)
-                            }
-                        }
-                    },
+                    onMove = onMoveProfile,
+                    onDragEnd = onDragEndProfiles,
+                )
+                val staggeredDragDropState = rememberStaggeredDragDropState(
+                    gridState = staggeredState,
+                    headerCount = if (groups.size > 1) 1 else 0,
+                    horizontalContentPaddingPx = horizontalPaddingPx,
+                    onMove = onMoveProfile,
+                    onDragEnd = onDragEndProfiles,
                 )
                 val groupChipsContent: @Composable () -> Unit = {
                     Row(
@@ -1026,7 +1040,9 @@ fun ConfigurationScreen(
                     LazyVerticalStaggeredGrid(
                         columns = StaggeredGridCells.Fixed(2),
                         state = staggeredState,
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .staggeredDragContainer(staggeredDragDropState, enabled = canReorderProfiles),
                         contentPadding = PaddingValues(
                             start = 16.dp,
                             end = 16.dp,
@@ -1046,9 +1062,10 @@ fun ConfigurationScreen(
                                 emptyProfilesContent()
                             }
                         } else {
-                            staggeredItems(filteredProfiles, key = { it.id }) { entity ->
+                            staggeredItemsIndexed(filteredProfiles, key = { _, p -> p.id }) { index, entity ->
                                 val isSelected = entity.id == selectedProxyId
-                                ProfileExpressiveCard(
+                                StaggeredDraggableItem(dragDropState = staggeredDragDropState, index = index) { _ ->
+                                    ProfileExpressiveCard(
                                     entity = entity,
                                     profileName = entity.displayName(),
                                     profileAddress = entity.displayAddress(),
@@ -1079,10 +1096,11 @@ fun ConfigurationScreen(
                                             ProfileManager.createProfile(entity.groupId, entity.requireBean())
                                         }
                                     },
-                                    onDelete = {
-                                        deleteConfirmEntity = entity
-                                    },
-                                )
+                                        onDelete = {
+                                            deleteConfirmEntity = entity
+                                        },
+                                    )
+                                }
                             }
                         }
                     }
