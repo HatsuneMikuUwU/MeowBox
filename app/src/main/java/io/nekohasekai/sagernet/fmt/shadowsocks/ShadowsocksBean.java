@@ -56,6 +56,12 @@ public class ShadowsocksBean extends AbstractBean {
     public String realityShortId;
     public String realitySpiderX;
     public String mldsa65Verify;
+    // v7 (Per-profile Xray Fragment/Noise)
+    public Boolean tlsFragment;
+    public String xrayFragmentPackets;
+    public String xrayFragmentLength;
+    public String xrayFragmentInterval;
+    public String xrayFragmentMaxSplit;
 
     @Override
     public void initializeDefaultValues() {
@@ -103,11 +109,16 @@ public class ShadowsocksBean extends AbstractBean {
         if (realityShortId == null) realityShortId = "";
         if (realitySpiderX == null) realitySpiderX = "";
         if (mldsa65Verify == null) mldsa65Verify = "";
+        if (tlsFragment == null) tlsFragment = false;
+        if (JavaUtil.isNullOrBlank(xrayFragmentPackets)) xrayFragmentPackets = "tlshello";
+        if (JavaUtil.isNullOrBlank(xrayFragmentLength)) xrayFragmentLength = "50-100";
+        if (JavaUtil.isNullOrBlank(xrayFragmentInterval)) xrayFragmentInterval = "10-20";
+        if (JavaUtil.isNullOrBlank(xrayFragmentMaxSplit)) xrayFragmentMaxSplit = "10";
     }
 
     @Override
     public void serialize(ByteBufferOutput output) {
-        output.writeInt(6);
+        output.writeInt(7);
         super.serialize(output);
         output.writeString(method);
         output.writeString(password);
@@ -152,6 +163,12 @@ public class ShadowsocksBean extends AbstractBean {
         output.writeString(realityShortId);
         output.writeString(realitySpiderX);
         output.writeString(mldsa65Verify);
+        // v7
+        output.writeBoolean(tlsFragment != null && tlsFragment);
+        output.writeString(xrayFragmentPackets);
+        output.writeString(xrayFragmentLength);
+        output.writeString(xrayFragmentInterval);
+        output.writeString(xrayFragmentMaxSplit);
     }
 
     @Override
@@ -208,6 +225,14 @@ public class ShadowsocksBean extends AbstractBean {
             realityShortId = input.readString();
             realitySpiderX = input.readString();
             mldsa65Verify = input.readString();
+        }
+        // v7
+        if (version >= 7) {
+            tlsFragment = input.readBoolean();
+            xrayFragmentPackets = input.readString();
+            xrayFragmentLength = input.readString();
+            xrayFragmentInterval = input.readString();
+            xrayFragmentMaxSplit = input.readString();
         }
     }
 

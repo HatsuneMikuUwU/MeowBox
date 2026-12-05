@@ -1689,25 +1689,9 @@
     <string name="ui_random_interval_pick_random_first">请先选择随机背景</string>
 
     <!-- Xray-core Plugin (matching v2rayNG) -->
-    <string name="xray_plugin_category">Xray-core 插件</string>
-    <string name="xray_plugin_enable">启用 Xray-core 插件</string>
-    <string name="xray_plugin_enable_summary">通过 Xray-core 运行所有支持的协议（与 v2rayNG 相同内核）</string>
     <string name="xray_plugin_mode">Xray 协议范围</string>
     <string name="xray_plugin_mode_all">所有支持的协议</string>
     <string name="xray_plugin_mode_custom">仅选定协议</string>
-    <string name="xray_plugin_protocols">已启用协议</string>
-    <string name="xray_plugin_protocols_hint">逗号分隔：vless, vmess, trojan, shadowsocks, socks, http, wireguard, hysteria2, masque</string>
-    <string name="xray_log_level">Xray 日志级别</string>
-    <string name="xray_routing_domain_strategy">域名策略</string>
-    <string name="xray_outbound_domain_strategy">出站域名解析策略</string>
-    <string name="xray_sniffing_enable">启用流量探测 (Sniffing)</string>
-    <string name="xray_sniffing_summary">在 Xray 内探测 HTTP、TLS 和 QUIC 目标</string>
-    <string name="xray_route_only">仅用于路由</string>
-    <string name="xray_route_only_summary">仅使用探测域名进行路由，不覆盖目标地址</string>
-    <string name="xray_hysteria_port_hopping_interval">Hysteria2 端口跳跃间隔 (秒)</string>
-    <string name="xray_mux_enable">启用 Mux 多路复用</string>
-    <string name="xray_mux_summary">复用 TCP/XUDP 连接（不支持的协议与 XHTTP 自动禁用）</string>
-    <string name="xray_mux_concurrency">Mux 并发数</string>
     <string name="xray_mux_xudp_concurrency">Mux XUDP 并发数</string>
     <string name="xray_mux_xudp_quic">Mux XUDP UDP/443 (QUIC)</string>
     <string name="xray_fragment_enable">启用分片与噪声 (Fragment)</string>

@@ -1631,25 +1631,9 @@
     <string name="ui_random_interval_pick_random_first">Pilih latar belakang Acak dulu</string>
 
     <!-- Xray-core Plugin (matching v2rayNG) -->
-    <string name="xray_plugin_category">Plugin Xray-core</string>
-    <string name="xray_plugin_enable">Aktifkan Plugin Xray-core</string>
-    <string name="xray_plugin_enable_summary">Jalankan protokol yang didukung lewat Xray-core (core sama dengan v2rayNG)</string>
     <string name="xray_plugin_mode">Cakupan Protokol Xray</string>
     <string name="xray_plugin_mode_all">Semua Protokol yang Didukung</string>
     <string name="xray_plugin_mode_custom">Hanya Protokol Terpilih</string>
-    <string name="xray_plugin_protocols">Protokol Aktif</string>
-    <string name="xray_plugin_protocols_hint">Pisahkan koma: vless, vmess, trojan, shadowsocks, socks, http, wireguard, hysteria2, masque</string>
-    <string name="xray_log_level">Level Log Xray</string>
-    <string name="xray_routing_domain_strategy">Strategi Domain</string>
-    <string name="xray_outbound_domain_strategy">Resolusi Domain Outbound</string>
-    <string name="xray_sniffing_enable">Aktifkan Sniffing</string>
-    <string name="xray_sniffing_summary">Deteksi tujuan HTTP, TLS, dan QUIC di dalam Xray</string>
-    <string name="xray_route_only">Hanya untuk Routing</string>
-    <string name="xray_route_only_summary">Gunakan domain hasil sniffing hanya untuk routing tanpa menimpa tujuan</string>
-    <string name="xray_hysteria_port_hopping_interval">Interval Port Hopping Hysteria2 (dtk)</string>
-    <string name="xray_mux_enable">Aktifkan Mux</string>
-    <string name="xray_mux_summary">Multipleks koneksi TCP/XUDP (otomatis nonaktif untuk protokol tidak didukung &amp; XHTTP)</string>
-    <string name="xray_mux_concurrency">Konkurensi Mux</string>
     <string name="xray_mux_xudp_concurrency">Konkurensi Mux XUDP</string>
     <string name="xray_mux_xudp_quic">Mux XUDP UDP/443 (QUIC)</string>
     <string name="xray_fragment_enable">Aktifkan Fragment &amp; Noise</string>

@@ -1640,25 +1640,9 @@
     <string name="ui_random_interval_pick_random_first">Сначала выберите случайный фон</string>
 
     <!-- Xray-core Plugin (matching v2rayNG) -->
-    <string name="xray_plugin_category">Плагин Xray-core</string>
-    <string name="xray_plugin_enable">Включить плагин Xray-core</string>
-    <string name="xray_plugin_enable_summary">Маршрутизировать поддерживаемые протоколы через Xray-core (ядро как в v2rayNG)</string>
     <string name="xray_plugin_mode">Область протоколов Xray</string>
     <string name="xray_plugin_mode_all">Все поддерживаемые протоколы</string>
     <string name="xray_plugin_mode_custom">Только выбранные протоколы</string>
-    <string name="xray_plugin_protocols">Включённые протоколы</string>
-    <string name="xray_plugin_protocols_hint">Через запятую: vless, vmess, trojan, shadowsocks, socks, http, wireguard, hysteria2, masque</string>
-    <string name="xray_log_level">Уровень журнала Xray</string>
-    <string name="xray_routing_domain_strategy">Стратегия доменов</string>
-    <string name="xray_outbound_domain_strategy">Разрешение доменов outbound</string>
-    <string name="xray_sniffing_enable">Включить Sniffing</string>
-    <string name="xray_sniffing_summary">Определять HTTP, TLS и QUIC внутри Xray</string>
-    <string name="xray_route_only">Только маршрутизация</string>
-    <string name="xray_route_only_summary">Использовать обнаруженный домен только для маршрутизации</string>
-    <string name="xray_hysteria_port_hopping_interval">Интервал смены портов Hysteria2 (с)</string>
-    <string name="xray_mux_enable">Включить Mux</string>
-    <string name="xray_mux_summary">Мультиплексирование TCP/XUDP (отключается для неподдерживаемых протоколов и XHTTP)</string>
-    <string name="xray_mux_concurrency">Параллельность Mux</string>
     <string name="xray_mux_xudp_concurrency">Параллельность Mux XUDP</string>
     <string name="xray_mux_xudp_quic">Mux XUDP UDP/443 (QUIC)</string>
     <string name="xray_fragment_enable">Включить Fragment и Noise</string>

@@ -1783,25 +1783,9 @@
     <string name="ui_random_interval_pick_random_first">Choose Random background first</string>
 
     <!-- Xray-core Plugin (matching v2rayNG) -->
-    <string name="xray_plugin_category">Xray-core Plugin</string>
-    <string name="xray_plugin_enable">Enable Xray-core Plugin</string>
-    <string name="xray_plugin_enable_summary">Route supported protocols through Xray-core (same core as v2rayNG)</string>
     <string name="xray_plugin_mode">Xray Protocol Scope</string>
     <string name="xray_plugin_mode_all">All Supported Protocols</string>
     <string name="xray_plugin_mode_custom">Selected Protocols Only</string>
-    <string name="xray_plugin_protocols">Enabled Protocols</string>
-    <string name="xray_plugin_protocols_hint">Comma-separated: vless, vmess, trojan, shadowsocks, socks, http, wireguard, hysteria2, masque</string>
-    <string name="xray_log_level">Xray Log Level</string>
-    <string name="xray_routing_domain_strategy">Domain Strategy</string>
-    <string name="xray_outbound_domain_strategy">Outbound Domain Resolve</string>
-    <string name="xray_sniffing_enable">Enable Sniffing</string>
-    <string name="xray_sniffing_summary">Detect HTTP, TLS, and QUIC destinations inside Xray</string>
-    <string name="xray_route_only">Route Only</string>
-    <string name="xray_route_only_summary">Use sniffed domain for routing only without overriding destination</string>
-    <string name="xray_hysteria_port_hopping_interval">Hysteria2 Port Hopping Interval (s)</string>
-    <string name="xray_mux_enable">Enable Mux</string>
-    <string name="xray_mux_summary">Multiplex TCP/XUDP connections (auto-disabled for unsupported protocols &amp; XHTTP)</string>
-    <string name="xray_mux_concurrency">Mux Concurrency</string>
     <string name="xray_mux_xudp_concurrency">Mux XUDP Concurrency</string>
     <string name="xray_mux_xudp_quic">Mux XUDP UDP/443 (QUIC)</string>
     <string name="xray_fragment_enable">Enable Fragment &amp; Noise</string>

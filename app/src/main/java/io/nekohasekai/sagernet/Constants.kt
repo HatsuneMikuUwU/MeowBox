@@ -268,12 +268,8 @@ object Key {
     const val PROVIDER_MASQUE = "providerMasque"
 
     // Xray-core Plugin settings (matching v2rayNG)
-    const val XRAY_HYSTERIA_PORT_HOPPING_INTERVAL = "xrayHysteriaPortHoppingInterval"
-    const val XRAY_MUX_ENABLED = "xrayMuxEnabled"
-    const val XRAY_MUX_CONCURRENCY = "xrayMuxConcurrency"
     const val XRAY_MUX_XUDP_CONCURRENCY = "xrayMuxXudpConcurrency"
     const val XRAY_MUX_XUDP_QUIC = "xrayMuxXudpQuic"
-    const val XRAY_FRAGMENT_ENABLED = "xrayFragmentEnabled"
     const val XRAY_FRAGMENT_PACKETS = "xrayFragmentPackets"
     const val XRAY_FRAGMENT_LENGTH = "xrayFragmentLength"
     const val XRAY_FRAGMENT_INTERVAL = "xrayFragmentInterval"

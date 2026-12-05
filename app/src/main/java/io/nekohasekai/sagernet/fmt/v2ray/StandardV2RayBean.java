@@ -99,6 +99,13 @@ public abstract class StandardV2RayBean extends AbstractBean {
     public String xdriveExtra;
     public String verifyPeerCertByName;
     public String mldsa65Verify;
+    // v14 (Per-profile Xray Mux XUDP & Fragment/Noise)
+    public Integer xrayMuxXudpConcurrency;
+    public String xrayMuxXudpQuic;
+    public String xrayFragmentPackets;
+    public String xrayFragmentLength;
+    public String xrayFragmentInterval;
+    public String xrayFragmentMaxSplit;
 
     @Override
     public void initializeDefaultValues() {
@@ -177,12 +184,18 @@ public abstract class StandardV2RayBean extends AbstractBean {
         if (xdriveExtra == null) xdriveExtra = "";
         if (verifyPeerCertByName == null) verifyPeerCertByName = "";
         if (mldsa65Verify == null) mldsa65Verify = "";
+        if (xrayMuxXudpConcurrency == null) xrayMuxXudpConcurrency = 8;
+        if (JavaUtil.isNullOrBlank(xrayMuxXudpQuic)) xrayMuxXudpQuic = "skip";
+        if (JavaUtil.isNullOrBlank(xrayFragmentPackets)) xrayFragmentPackets = "tlshello";
+        if (JavaUtil.isNullOrBlank(xrayFragmentLength)) xrayFragmentLength = "50-100";
+        if (JavaUtil.isNullOrBlank(xrayFragmentInterval)) xrayFragmentInterval = "10-20";
+        if (JavaUtil.isNullOrBlank(xrayFragmentMaxSplit)) xrayFragmentMaxSplit = "10";
 
     }
 
     @Override
     public void serialize(ByteBufferOutput output) {
-        output.writeInt(13);
+        output.writeInt(14);
         super.serialize(output);
         output.writeString(uuid);
         output.writeString(encryption);
@@ -279,6 +292,13 @@ public abstract class StandardV2RayBean extends AbstractBean {
         output.writeString(xdriveExtra);
         output.writeString(verifyPeerCertByName);
         output.writeString(mldsa65Verify);
+        // v14
+        output.writeInt(xrayMuxXudpConcurrency != null ? xrayMuxXudpConcurrency : 8);
+        output.writeString(xrayMuxXudpQuic);
+        output.writeString(xrayFragmentPackets);
+        output.writeString(xrayFragmentLength);
+        output.writeString(xrayFragmentInterval);
+        output.writeString(xrayFragmentMaxSplit);
     }
 
     @Override
@@ -428,6 +448,15 @@ public abstract class StandardV2RayBean extends AbstractBean {
             xdriveExtra = input.readString();
             verifyPeerCertByName = input.readString();
             mldsa65Verify = input.readString();
+        }
+        // v14
+        if (version >= 14) {
+            xrayMuxXudpConcurrency = input.readInt();
+            xrayMuxXudpQuic = input.readString();
+            xrayFragmentPackets = input.readString();
+            xrayFragmentLength = input.readString();
+            xrayFragmentInterval = input.readString();
+            xrayFragmentMaxSplit = input.readString();
         }
 
         // Note: xhttp fields are read in the switch case above when version >= 4

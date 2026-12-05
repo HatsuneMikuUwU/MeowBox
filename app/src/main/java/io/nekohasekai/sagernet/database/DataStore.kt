@@ -382,16 +382,6 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var providerHttp by configurationStore.stringToInt(Key.PROVIDER_HTTP) { 0 }
     var providerWireguard by configurationStore.stringToInt(Key.PROVIDER_WIREGUARD) { 0 }
     var providerMasque by configurationStore.stringToInt(Key.PROVIDER_MASQUE) { 0 }
-    var xrayHysteriaPortHoppingInterval by configurationStore.string(Key.XRAY_HYSTERIA_PORT_HOPPING_INTERVAL) { "30" }
-    var xrayMuxEnabled by configurationStore.boolean(Key.XRAY_MUX_ENABLED) { false }
-    var xrayMuxConcurrency by configurationStore.string(Key.XRAY_MUX_CONCURRENCY) { "8" }
-    var xrayMuxXudpConcurrency by configurationStore.string(Key.XRAY_MUX_XUDP_CONCURRENCY) { "8" }
-    var xrayMuxXudpQuic by configurationStore.string(Key.XRAY_MUX_XUDP_QUIC) { "skip" }
-    var xrayFragmentEnabled by configurationStore.boolean(Key.XRAY_FRAGMENT_ENABLED) { false }
-    var xrayFragmentPackets by configurationStore.string(Key.XRAY_FRAGMENT_PACKETS) { "tlshello" }
-    var xrayFragmentLength by configurationStore.string(Key.XRAY_FRAGMENT_LENGTH) { "50-100" }
-    var xrayFragmentInterval by configurationStore.string(Key.XRAY_FRAGMENT_INTERVAL) { "10-20" }
-    var xrayFragmentMaxSplit by configurationStore.string(Key.XRAY_FRAGMENT_MAXSPLIT) { "10" }
     var uploadSpeed by configurationStore.stringToInt(Key.UPLOAD_SPEED) { 0 }
     var downloadSpeed by configurationStore.stringToInt(Key.DOWNLOAD_SPEED) { 0 }
     var securityAdvisory by configurationStore.boolean(Key.SECURITY_ADVISORY) { true }

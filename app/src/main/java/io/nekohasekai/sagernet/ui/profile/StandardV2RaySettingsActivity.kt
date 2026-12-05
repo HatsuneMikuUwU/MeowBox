@@ -55,6 +55,12 @@ abstract class StandardV2RaySettingsActivity : ProfileSettingsActivity<StandardV
     private val xdriveExtra = pbm.add(PreferenceBinding(Type.Text, Key.XDRIVE_EXTRA))
     private val verifyPeerCertByName = pbm.add(PreferenceBinding(Type.Text, Key.VERIFY_PEER_CERT_BY_NAME))
     private val mldsa65Verify = pbm.add(PreferenceBinding(Type.Text, Key.MLDSA65_VERIFY))
+    private val xrayMuxXudpConcurrency = pbm.add(PreferenceBinding(Type.TextToInt, Key.XRAY_MUX_XUDP_CONCURRENCY))
+    private val xrayMuxXudpQuic = pbm.add(PreferenceBinding(Type.Text, Key.XRAY_MUX_XUDP_QUIC))
+    private val xrayFragmentPackets = pbm.add(PreferenceBinding(Type.Text, Key.XRAY_FRAGMENT_PACKETS))
+    private val xrayFragmentLength = pbm.add(PreferenceBinding(Type.Text, Key.XRAY_FRAGMENT_LENGTH))
+    private val xrayFragmentInterval = pbm.add(PreferenceBinding(Type.Text, Key.XRAY_FRAGMENT_INTERVAL))
+    private val xrayFragmentMaxSplit = pbm.add(PreferenceBinding(Type.Text, Key.XRAY_FRAGMENT_MAXSPLIT))
 
     private val enableECH = pbm.add(PreferenceBinding(Type.Bool, Key.ENABLE_ECH))
     private val echConfig = pbm.add(PreferenceBinding(Type.Text, Key.ECH_CONFIG))
@@ -136,7 +142,7 @@ abstract class StandardV2RaySettingsActivity : ProfileSettingsActivity<StandardV
             "sni" -> isTls && !disableSni
             "realityShortId", "realitySpiderX", "mldsa65Verify" -> isTls && store.getString("realityPubKey", "").isNotBlank()
             "tlsFragment" -> isTls && !recFragOn
-            "tlsFragmentFallbackDelay" -> isTls && fragOn
+            "tlsFragmentFallbackDelay", Key.XRAY_FRAGMENT_PACKETS, Key.XRAY_FRAGMENT_LENGTH, Key.XRAY_FRAGMENT_INTERVAL, Key.XRAY_FRAGMENT_MAXSPLIT -> isTls && fragOn
             "tlsRecordFragment" -> isTls && !fragOn
             "tlsSpoofMethod" -> isTls && store.getString("tlsSpoof", "").isNotBlank()
             "echConfig", "echQueryServerName" -> isTls && echOn
@@ -144,6 +150,8 @@ abstract class StandardV2RaySettingsActivity : ProfileSettingsActivity<StandardV
             "muxConcurrency" -> muxOn && muxMode == 0
             "muxMaxConnections", "muxMinStreams" -> muxOn && muxMode != 0
             "muxBrutalUpMbps", "muxBrutalDownMbps" -> muxOn && muxBrutal
+            Key.XRAY_MUX_XUDP_CONCURRENCY -> muxOn && (isVmess || isVless)
+            Key.XRAY_MUX_XUDP_QUIC -> muxOn && (isVmess || isVless) && (store.getString(Key.XRAY_MUX_XUDP_CONCURRENCY, "8").toIntOrNull() ?: 8) >= 0
             else -> true
         }
     }

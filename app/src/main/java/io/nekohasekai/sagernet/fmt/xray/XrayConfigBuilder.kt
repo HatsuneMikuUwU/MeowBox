@@ -466,6 +466,11 @@ object XrayConfigBuilder {
             realityShortId = bean.realityShortId.orEmpty()
             realitySpiderX = bean.realitySpiderX.orEmpty()
             mldsa65Verify = bean.mldsa65Verify.orEmpty()
+            tlsFragment = bean.tlsFragment == true
+            xrayFragmentPackets = bean.xrayFragmentPackets.orEmpty()
+            xrayFragmentLength = bean.xrayFragmentLength.orEmpty()
+            xrayFragmentInterval = bean.xrayFragmentInterval.orEmpty()
+            xrayFragmentMaxSplit = bean.xrayFragmentMaxSplit.orEmpty()
         }
         val sniExt = populateStandardTransport(stream, adapter)
         populateStandardTls(stream, adapter, sniExt)
@@ -636,8 +641,7 @@ object XrayConfigBuilder {
             }
             val portHopping = bean.serverPorts?.trim()?.takeIf { it.contains("-") || it.contains(",") }
             if (!portHopping.isNullOrBlank()) {
-                val rawInterval = bean.hopInterval?.takeIf { it >= 5 }?.toString()
-                    ?: DataStore.xrayHysteriaPortHoppingInterval.trim().ifBlank { "30" }
+                val rawInterval = bean.hopInterval?.takeIf { it >= 5 }?.toString() ?: "30"
                 udpMasks.add(
                     JsonObject().apply {
                         addProperty("type", "udphop")
@@ -980,21 +984,21 @@ object XrayConfigBuilder {
 
         // Apply global Fragment + UDP Noise finalmask when enabled (exact match to v2rayNG CoreOutboundBuilder)
         if (bean.finalMask.isNullOrBlank()) {
-            applyOutboundFragment(stream, security)
+            applyOutboundFragment(stream, security, bean)
         }
     }
 
-    private fun applyOutboundFragment(stream: JsonObject, security: String) {
-        if (!DataStore.xrayFragmentEnabled) return
+    private fun applyOutboundFragment(stream: JsonObject, security: String, bean: StandardV2RayBean) {
+        if (bean.tlsFragment != true) return
         if (security != "tls" && security != "reality") return
 
-        var packets = DataStore.xrayFragmentPackets.trim().ifBlank { "tlshello" }
+        var packets = bean.xrayFragmentPackets?.trim()?.takeIf { it.isNotEmpty() } ?: "tlshello"
         if (security == "reality" && packets == "tlshello") {
             packets = "1-3"
         }
-        val length = DataStore.xrayFragmentLength.trim().ifBlank { "50-100" }
-        val delay = DataStore.xrayFragmentInterval.trim().ifBlank { "10-20" }
-        val maxSplit = DataStore.xrayFragmentMaxSplit.trim().ifBlank { "10" }
+        val length = bean.xrayFragmentLength?.trim()?.takeIf { it.isNotEmpty() } ?: "50-100"
+        val delay = bean.xrayFragmentInterval?.trim()?.takeIf { it.isNotEmpty() } ?: "10-20"
+        val maxSplit = bean.xrayFragmentMaxSplit?.trim()?.takeIf { it.isNotEmpty() } ?: "10"
 
         val fragmentMask = JsonObject().apply {
             addProperty("type", "fragment")
@@ -1043,8 +1047,9 @@ object XrayConfigBuilder {
     private fun applyGlobalMuxSettings(outbound: JsonObject, bean: AbstractBean) {
         val protocol = outbound.get("protocol")?.asString.orEmpty().lowercase()
         val network = outbound.getAsJsonObject("streamSettings")?.get("network")?.asString.orEmpty().lowercase()
+        val v2Bean = bean as? StandardV2RayBean
 
-        var muxEnabled = DataStore.xrayMuxEnabled || network == "xdrive"
+        var muxEnabled = (v2Bean?.enableMux == true) || network == "xdrive"
         if (protocol in setOf("shadowsocks", "socks", "http", "trojan", "wireguard", "hysteria", "masque", "freedom") ||
             network == "xhttp"
         ) {
@@ -1053,9 +1058,9 @@ object XrayConfigBuilder {
 
         val mux = JsonObject()
         if (muxEnabled) {
-            var concurrency = DataStore.xrayMuxConcurrency.trim().toIntOrNull() ?: 8
-            val xudpConcurrency = DataStore.xrayMuxXudpConcurrency.trim().toIntOrNull() ?: 8
-            var xudpQuic = DataStore.xrayMuxXudpQuic.trim().ifBlank { "skip" }
+            var concurrency = v2Bean?.muxConcurrency?.takeIf { it != 0 } ?: 8
+            val xudpConcurrency = v2Bean?.xrayMuxXudpConcurrency ?: 8
+            var xudpQuic = v2Bean?.xrayMuxXudpQuic?.trim()?.takeIf { it.isNotEmpty() } ?: "skip"
             if (network == "xdrive" && xudpQuic == "skip") {
                 xudpQuic = "allow"
             }
