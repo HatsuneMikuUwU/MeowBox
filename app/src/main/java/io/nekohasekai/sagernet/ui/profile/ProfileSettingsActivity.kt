@@ -451,6 +451,7 @@ abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
 
                 FloatingBulletinHost(
                     hostState = composeSnackbarHostState,
+                    backdrop = backdrop,
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .navigationBarsPadding()

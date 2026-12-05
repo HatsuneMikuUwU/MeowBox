@@ -74,7 +74,7 @@ class ConfigEditActivity : ThemedActivity() {
             val topSpace = floatingTopBarSpace()
             Scaffold(
                 containerColor = screenContainerColor(),
-                snackbarHost = { FloatingBulletinHost(composeSnackbarHostState) },
+                snackbarHost = { FloatingBulletinHost(composeSnackbarHostState, backdrop = backdrop) },
             ) { padding ->
                 Box(modifier = Modifier.fillMaxSize()) {
                     Column(
