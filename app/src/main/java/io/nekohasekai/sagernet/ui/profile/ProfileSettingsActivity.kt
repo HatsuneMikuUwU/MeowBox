@@ -335,7 +335,7 @@ abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
                                             proxyEntity?.let { ent ->
                                                 runOnDefaultDispatcher {
                                                     try {
-                                                        val json = Libcore.migrateConfig(buildConfig(ent, forExport = true).config)
+                                                        val json = if (XrayConfigBuilder.shouldUseXrayPlugin(ent)) XrayConfigBuilder.exportV2rayNGConfig(ent) else Libcore.migrateConfig(buildConfig(ent, forExport = true).config)
                                                         onMainDispatcher {
                                                             SagerNet.trySetPrimaryClip(json)
                                                             showComposeSnackbar(getString(R.string.copy_success))
@@ -355,7 +355,7 @@ abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
                                             proxyEntity?.let { ent ->
                                                 runOnDefaultDispatcher {
                                                     try {
-                                                        val json = Libcore.migrateConfig(buildConfig(ent, forExport = true).config)
+                                                        val json = if (XrayConfigBuilder.shouldUseXrayPlugin(ent)) XrayConfigBuilder.exportV2rayNGConfig(ent) else Libcore.migrateConfig(buildConfig(ent, forExport = true).config)
                                                         onMainDispatcher {
                                                             pendingExportConfig = json
                                                             exportConfigLauncher.launch("${ent.displayName()}.json")

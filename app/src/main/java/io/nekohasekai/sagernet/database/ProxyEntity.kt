@@ -411,6 +411,9 @@ data class ProxyEntity(
 
     fun exportConfig(): Pair<String, String> {
         var name = "${requireBean().displayName()}.json"
+        if (XrayConfigBuilder.shouldUseXrayPlugin(this)) {
+            return XrayConfigBuilder.exportV2rayNGConfig(this) to name
+        }
 
         return with(requireBean()) {
             if (this is AmneziaWGBean) {

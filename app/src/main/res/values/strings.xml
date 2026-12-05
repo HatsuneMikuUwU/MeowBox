@@ -1855,4 +1855,6 @@
 
     <string name="protocol_providers">Protocol Core Providers</string>
     <string name="protocol_providers_summary">Choose sing-box or plugin core (Xray-core, Hysteria2, Juicity, Naive) per protocol</string>
+
+    <string name="custom_config_type">Configuration Type</string>
 </resources>

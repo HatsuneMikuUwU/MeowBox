@@ -386,7 +386,7 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var xrayMuxEnabled by configurationStore.boolean(Key.XRAY_MUX_ENABLED) { false }
     var xrayMuxConcurrency by configurationStore.string(Key.XRAY_MUX_CONCURRENCY) { "8" }
     var xrayMuxXudpConcurrency by configurationStore.string(Key.XRAY_MUX_XUDP_CONCURRENCY) { "8" }
-    var xrayMuxXudpQuic by configurationStore.string(Key.XRAY_MUX_XUDP_QUIC) { "reject" }
+    var xrayMuxXudpQuic by configurationStore.string(Key.XRAY_MUX_XUDP_QUIC) { "skip" }
     var xrayFragmentEnabled by configurationStore.boolean(Key.XRAY_FRAGMENT_ENABLED) { false }
     var xrayFragmentPackets by configurationStore.string(Key.XRAY_FRAGMENT_PACKETS) { "tlshello" }
     var xrayFragmentLength by configurationStore.string(Key.XRAY_FRAGMENT_LENGTH) { "50-100" }

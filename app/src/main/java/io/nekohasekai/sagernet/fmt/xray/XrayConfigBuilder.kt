@@ -23,6 +23,7 @@ import io.nekohasekai.sagernet.fmt.wireguard.WireGuardBean
 import io.nekohasekai.sagernet.ktx.isIpAddress
 import io.nekohasekai.sagernet.ktx.wrapIPV6Host
 import moe.matsuri.nb4a.plugin.Plugins
+import moe.matsuri.nb4a.proxy.config.ConfigBean
 
 /**
  * Xray-core JSON configuration builder mirroring v2rayNG (CoreOutboundBuilder + CoreConfigManager)
@@ -76,6 +77,7 @@ object XrayConfigBuilder {
         -> true
 
         ProxyEntity.TYPE_HYSTERIA -> entity.hysteriaBean?.protocolVersion == 2
+        ProxyEntity.TYPE_CONFIG -> entity.configBean?.type in setOf(2, 3)
         else -> false
     }
 
@@ -85,6 +87,7 @@ object XrayConfigBuilder {
      */
     fun requiresXrayPlugin(entity: ProxyEntity): Boolean {
         val bean = runCatching { entity.requireBean() }.getOrNull() ?: return false
+        if (bean is ConfigBean && bean.type in setOf(2, 3)) return true
         if (bean is StandardV2RayBean) {
             val t = bean.type?.lowercase().orEmpty()
             if (t == "xhttp" || t == "splithttp" || t == "kcp" || t == "xdrive") return true
@@ -135,6 +138,9 @@ object XrayConfigBuilder {
      * bridged from sing-box and an outbound built from [bean].
      */
     fun buildConfig(bean: AbstractBean, localPort: Int): String {
+        if (bean is ConfigBean && bean.type == 2) {
+            return buildCustomFullXrayConfig(bean, localPort)
+        }
         val root = JsonObject()
 
         // 1. Log (matching v2rayNG PREF_LOGLEVEL)
@@ -146,9 +152,29 @@ object XrayConfigBuilder {
                     when (DataStore.logLevel) {
                         0, 1 -> "none"
                         2 -> "error"
-                        3 -> "warning"
-                        4 -> "info"
+                        3, 4 -> "warning"
                         else -> "debug"
+                    },
+                )
+            },
+        )
+
+        // 1b. Policy (matching v2rayNG v2ray_config.json to prevent premature UDP/TCP idle closes)
+        root.add(
+            "policy",
+            JsonObject().apply {
+                add(
+                    "levels",
+                    JsonObject().apply {
+                        add(
+                            "8",
+                            JsonObject().apply {
+                                addProperty("handshake", 4)
+                                addProperty("connIdle", 300)
+                                addProperty("uplinkOnly", 1)
+                                addProperty("downlinkOnly", 1)
+                            },
+                        )
                     },
                 )
             },
@@ -179,7 +205,6 @@ object XrayConfigBuilder {
                             add("http")
                             add("tls")
                             add("quic")
-                            add("fakedns")
                         },
                     )
                     addProperty("routeOnly", DataStore.trafficSniffing == 1)
@@ -213,6 +238,157 @@ object XrayConfigBuilder {
         return prettyGson.toJson(root)
     }
 
+    private fun buildCustomFullXrayConfig(bean: ConfigBean, localPort: Int): String {
+        val root = parseJsonObjectSafe(bean.config.orEmpty())
+            ?: throw IllegalArgumentException("Invalid Xray config JSON")
+        val inbounds = root.getAsJsonArray("inbounds") ?: JsonArray().also { root.add("inbounds", it) }
+        val socksInbound = JsonObject().apply {
+            addProperty("tag", "socks-in")
+            addProperty("listen", LOCALHOST)
+            addProperty("port", localPort)
+            addProperty("protocol", "socks")
+            add(
+                "settings",
+                JsonObject().apply {
+                    addProperty("auth", "noauth")
+                    addProperty("udp", true)
+                    addProperty("userLevel", 8)
+                },
+            )
+            add(
+                "sniffing",
+                JsonObject().apply {
+                    addProperty("enabled", DataStore.trafficSniffing > 0)
+                    add("destOverride", JsonArray().apply { add("http"); add("tls"); add("quic") })
+                    addProperty("routeOnly", DataStore.trafficSniffing == 1)
+                },
+            )
+        }
+        val filtered = JsonArray().apply { add(socksInbound) }
+        for (el in inbounds) {
+            val proto = el.takeIf { it.isJsonObject }?.asJsonObject?.get("protocol")?.asString
+            if (proto != "socks" && proto != "tun") {
+                filtered.add(el)
+            }
+        }
+        root.add("inbounds", filtered)
+        return prettyGson.toJson(root)
+    }
+
+    /**
+     * Exports a standalone v2rayNG-compatible Xray-core JSON configuration using the real
+     * serverAddress/serverPort (no sing-box localhost mapping).
+     */
+    fun exportV2rayNGConfig(entity: ProxyEntity): String {
+        val bean = entity.requireBean().clone()
+        bean.finalAddress = bean.serverAddress
+        bean.finalPort = bean.serverPort ?: 443
+
+        if (bean is ConfigBean && bean.type == 2) {
+            val parsed = parseJsonElementSafe(bean.config.orEmpty())
+            return if (parsed != null) prettyGson.toJson(parsed) else bean.config.orEmpty()
+        }
+
+        val root = JsonObject()
+        root.addProperty("remarks", entity.displayName())
+        root.add(
+            "log",
+            JsonObject().apply {
+                addProperty(
+                    "loglevel",
+                    when (DataStore.logLevel) {
+                        0, 1 -> "none"
+                        2 -> "error"
+                        3, 4 -> "warning"
+                        else -> "debug"
+                    },
+                )
+            },
+        )
+        root.add("stats", JsonObject())
+        root.add(
+            "policy",
+            JsonObject().apply {
+                add(
+                    "levels",
+                    JsonObject().apply {
+                        add(
+                            "8",
+                            JsonObject().apply {
+                                addProperty("handshake", 4)
+                                addProperty("connIdle", 300)
+                                addProperty("uplinkOnly", 1)
+                                addProperty("downlinkOnly", 1)
+                            },
+                        )
+                    },
+                )
+                add(
+                    "system",
+                    JsonObject().apply {
+                        addProperty("statsOutboundUplink", true)
+                        addProperty("statsOutboundDownlink", true)
+                    },
+                )
+            },
+        )
+        root.add(
+            "inbounds",
+            JsonArray().apply {
+                add(
+                    JsonObject().apply {
+                        addProperty("tag", "socks")
+                        addProperty("listen", LOCALHOST)
+                        addProperty("port", 10808)
+                        addProperty("protocol", "socks")
+                        add(
+                            "settings",
+                            JsonObject().apply {
+                                addProperty("auth", "noauth")
+                                addProperty("udp", true)
+                                addProperty("userLevel", 8)
+                            },
+                        )
+                        add(
+                            "sniffing",
+                            JsonObject().apply {
+                                addProperty("enabled", DataStore.trafficSniffing > 0)
+                                add("destOverride", JsonArray().apply { add("http"); add("tls"); add("quic") })
+                                addProperty("routeOnly", DataStore.trafficSniffing == 1)
+                            },
+                        )
+                    },
+                )
+            },
+        )
+        root.add(
+            "outbounds",
+            JsonArray().apply {
+                add(buildOutbound(bean))
+                add(
+                    JsonObject().apply {
+                        addProperty("tag", "direct")
+                        addProperty("protocol", "freedom")
+                    },
+                )
+                add(
+                    JsonObject().apply {
+                        addProperty("tag", "block")
+                        addProperty("protocol", "blackhole")
+                    },
+                )
+            },
+        )
+        root.add(
+            "routing",
+            JsonObject().apply {
+                addProperty("domainStrategy", if (DataStore.resolveDestination) "IPIfNonMatch" else "AsIs")
+                add("rules", JsonArray())
+            },
+        )
+        return prettyGson.toJson(root)
+    }
+
     private fun targetAddress(bean: AbstractBean): String = bean.finalAddress?.takeIf { it.isNotBlank() } ?: bean.serverAddress.orEmpty()
 
     private fun targetPort(bean: AbstractBean): Int = if (bean.finalPort > 0) bean.finalPort else (bean.serverPort ?: 443)
@@ -227,6 +403,9 @@ object XrayConfigBuilder {
             is WireGuardBean -> buildWireGuardOutbound(bean)
             is HysteriaBean -> buildHysteria2Outbound(bean)
             is MASQUEBean -> buildMasqueOutbound(bean)
+            is ConfigBean -> parseJsonObjectSafe(bean.config.orEmpty())
+                ?: throw IllegalArgumentException("Invalid Xray outbound JSON")
+
             is DirectBean -> JsonObject().apply {
                 addProperty("protocol", "freedom")
             }
@@ -885,8 +1064,14 @@ object XrayConfigBuilder {
         if (muxEnabled) {
             var concurrency = DataStore.xrayMuxConcurrency.trim().toIntOrNull() ?: 8
             val xudpConcurrency = DataStore.xrayMuxXudpConcurrency.trim().toIntOrNull() ?: 8
-            val xudpQuic = DataStore.xrayMuxXudpQuic.trim().ifBlank { "reject" }
-            if (protocol == "vless" && bean is VMessBean && !bean.encryption.isNullOrBlank() && bean.encryption != "none") {
+            var xudpQuic = DataStore.xrayMuxXudpQuic.trim().ifBlank { "skip" }
+            if (network == "xdrive" && xudpQuic == "skip") {
+                xudpQuic = "allow"
+            }
+            if (network == "xdrive" && concurrency <= 0) {
+                concurrency = 8
+            }
+            if (network != "xdrive" && protocol == "vless" && bean is VMessBean && !bean.encryption.isNullOrBlank() && bean.encryption != "none") {
                 concurrency = -1
             }
             mux.addProperty("enabled", true)

@@ -14,7 +14,7 @@ import moe.matsuri.nb4a.utils.JavaUtil;
 
 public class ConfigBean extends InternalBean {
 
-    public Integer type; // 0=config 1=outbound
+    public Integer type; // 0=sing-box config, 1=sing-box outbound, 2=xray config, 3=xray outbound
     public String config;
 
     @Override
@@ -50,7 +50,8 @@ public class ConfigBean extends InternalBean {
     }
 
     public String displayType() {
-        if (type != null && type == 1 && JavaUtil.isNotBlank(config)) {
+        int t = type != null ? type : 0;
+        if (t == 1 && JavaUtil.isNotBlank(config)) {
             try {
                 JsonObject json = JavaUtil.gson.fromJson(config, JsonObject.class);
                 if (json != null && json.has("type")) {
@@ -58,8 +59,22 @@ public class ConfigBean extends InternalBean {
                 }
             } catch (Exception ignored) {
             }
+        } else if (t == 3 && JavaUtil.isNotBlank(config)) {
+            try {
+                JsonObject json = JavaUtil.gson.fromJson(config, JsonObject.class);
+                if (json != null && json.has("protocol")) {
+                    return json.get("protocol").getAsString() + " (Xray)";
+                }
+            } catch (Exception ignored) {
+            }
         }
-        return type != null && type == 0 ? "sing-box config" : "sing-box outbound";
+        switch (t) {
+            case 0: return "sing-box config";
+            case 1: return "sing-box outbound";
+            case 2: return "Xray-core config";
+            case 3: return "Xray-core outbound";
+            default: return "sing-box config";
+        }
     }
 
     @NotNull

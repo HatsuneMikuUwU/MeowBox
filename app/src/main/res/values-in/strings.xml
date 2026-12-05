@@ -1703,4 +1703,6 @@
 
     <string name="protocol_providers">Penyedia Core Protokol</string>
     <string name="protocol_providers_summary">Pilih core sing-box atau plugin (Xray-core, Hysteria2, Juicity, Naive) per protokol</string>
+
+    <string name="custom_config_type">Tipe Konfigurasi</string>
 </resources>

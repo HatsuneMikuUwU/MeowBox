@@ -1085,7 +1085,7 @@ fun SettingsScreen(
                                     titleRes = R.string.xray_mux_xudp_quic,
                                     entriesRes = R.array.xray_mux_xudp_quic_entry,
                                     entryValuesRes = R.array.xray_mux_xudp_quic_value,
-                                    defaultValue = "reject",
+                                    defaultValue = "skip",
                                     onChanged = { notifyXraySettingActivated() },
                                 )
                             }

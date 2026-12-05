@@ -1712,4 +1712,6 @@
 
     <string name="protocol_providers">Провайдеры ядер протоколов</string>
     <string name="protocol_providers_summary">Выбор ядра sing-box или плагина (Xray-core, Hysteria2, Juicity, Naive) для каждого протокола</string>
+
+    <string name="custom_config_type">Тип конфигурации</string>
 </resources>
