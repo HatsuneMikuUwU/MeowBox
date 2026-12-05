@@ -205,8 +205,8 @@ abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
                     Key.WARP_PUBLIC_KEY,
                 )
                 val listener = object : OnPreferenceDataStoreChangeListener {
-                    override fun onPreferenceDataStoreChanged(ds: PreferenceDataStore, key: String) {
-                    val raw = runCatching { ds.getString(key, "") }.getOrNull().orEmpty().trim()
+                    override fun onPreferenceDataStoreChanged(store: PreferenceDataStore, key: String) {
+                    val raw = runCatching { store.getString(key, "") }.getOrNull().orEmpty().trim()
                     val isXrayFeatureActivated = when (key) {
                         Key.TYPE -> raw.lowercase() in setOf("xhttp", "splithttp", "kcp", "xdrive")
                         Key.ENCRYPTION -> raw.equals("xtls-rprx-vision-udp443", ignoreCase = true)
