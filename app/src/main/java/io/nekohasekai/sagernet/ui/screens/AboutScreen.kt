@@ -111,6 +111,8 @@ import io.nekohasekai.sagernet.utils.AppReleaseInfo
 import io.nekohasekai.sagernet.utils.AppUpdateManager
 import io.nekohasekai.sagernet.utils.UpdateCheckResult
 import kotlinx.coroutines.launch
+import io.nekohasekai.sagernet.database.DataStore
+import io.nekohasekai.sagernet.ui.components.preferences.rememberComposePreferenceStore
 
 private const val REPO_URL = "https://github.com/HatsuneMikuUwU/MeowBox"
 private const val UPSTREAM_URL = "https://github.com/MatsuriDayo/NekoBoxForAndroid"
@@ -165,6 +167,11 @@ fun AboutScreen(
     var checkingUpdate by remember { mutableStateOf(false) }
     var availableUpdate by remember { mutableStateOf<AppReleaseInfo?>(null) }
     val updateScope = rememberCoroutineScope()
+    val prefStore = rememberComposePreferenceStore(DataStore.configurationStore)
+    val includePreview = prefStore.getBoolean(
+        AppUpdateManager.KEY_INCLUDE_PREVIEW,
+        AppUpdateManager.defaultIncludePreview,
+    )
 
     LaunchedEffect(Unit) {
         licenseText = withContext(Dispatchers.IO) {
@@ -186,7 +193,7 @@ fun AboutScreen(
                             R.string.app_update_check_desc,
                             AppUpdateManager.currentDisplayVersion,
                             stringResource(
-                                if (AppUpdateManager.includePreview) {
+                                if (includePreview) {
                                     R.string.app_update_channel_preview
                                 } else {
                                     R.string.app_update_channel_stable

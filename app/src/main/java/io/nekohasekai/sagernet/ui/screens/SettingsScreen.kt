@@ -879,7 +879,7 @@ fun SettingsScreen(
                         }
                         PrefActionRow(
                             title = stringResource(R.string.local_proxy_settings),
-                            summary = "$host:${DataStore.mixedPort}",
+                            summary = "$host:${store.getString(Key.MIXED_PORT, DataStore.mixedPort.toString()).ifBlank { DataStore.mixedPort.toString() }}",
                             icon = Icons.Rounded.Router,
                             onClick = { showLocalProxyDialog = true },
                         )
