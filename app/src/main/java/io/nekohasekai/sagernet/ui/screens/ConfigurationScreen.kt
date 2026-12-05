@@ -188,6 +188,7 @@ import androidx.compose.ui.platform.LocalDensity
 import io.nekohasekai.sagernet.ui.components.StaggeredDraggableItem
 import io.nekohasekai.sagernet.ui.components.rememberStaggeredDragDropState
 import io.nekohasekai.sagernet.ui.components.staggeredDragContainer
+import io.nekohasekai.sagernet.ui.components.preferences.rememberComposePreferenceStore
 
 @Composable
 fun ConfigurationScreen(
@@ -924,6 +925,11 @@ fun ConfigurationScreen(
                 val listState = rememberLazyListState()
                 val staggeredState = rememberLazyStaggeredGridState()
                 val appearance by Appearance.settings.collectAsStateWithLifecycle()
+                val prefStore = rememberComposePreferenceStore(DataStore.configurationStore)
+                val alwaysShowAddress = prefStore.getBoolean(Key.ALWAYS_SHOW_ADDRESS, false)
+                val blurredAddress = prefStore.getBoolean(Key.BLURRED_ADDRESS, false)
+                val showProfileTraffic = prefStore.getBoolean(Key.PROFILE_TRAFFIC_STATISTICS, true)
+                val securityAdvisory = prefStore.getBoolean(Key.SECURITY_ADVISORY, true)
                 val dualColumn = appearance.profileDualColumn
                 val canReorderProfiles = !selectMode && searchQuery.isBlank() && filteredProfiles.size > 1
                 val horizontalPaddingPx = with(LocalDensity.current) { 16.dp.roundToPx() }
@@ -1072,6 +1078,10 @@ fun ConfigurationScreen(
                                     selected = isSelected,
                                     position = ExpressiveGroupPosition.SINGLE,
                                     selectMode = selectMode,
+                                    showAddress = alwaysShowAddress,
+                                    blurAddress = blurredAddress,
+                                    showProfileTraffic = showProfileTraffic,
+                                    securityAdvisory = securityAdvisory,
                                     compact = true,
                                     onSelect = {
                                         if (selectMode) {
@@ -1144,6 +1154,10 @@ fun ConfigurationScreen(
                                         selected = isSelected,
                                         position = position,
                                         selectMode = selectMode,
+                                        showAddress = alwaysShowAddress,
+                                        blurAddress = blurredAddress,
+                                        showProfileTraffic = showProfileTraffic,
+                                        securityAdvisory = securityAdvisory,
                                         onSelect = {
                                             if (selectMode) {
                                                 onProfileSelected?.invoke(entity)
@@ -1224,6 +1238,10 @@ private fun ProfileExpressiveCard(
     selected: Boolean,
     position: ExpressiveGroupPosition,
     selectMode: Boolean,
+    showAddress: Boolean,
+    blurAddress: Boolean,
+    showProfileTraffic: Boolean,
+    securityAdvisory: Boolean,
     compact: Boolean = false,
     modifier: Modifier = Modifier,
     onSelect: () -> Unit,
@@ -1243,10 +1261,8 @@ private fun ProfileExpressiveCard(
         modifier = modifier.animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec()),
     ) {
         val rawBean = runCatching { entity.requireBean() }.getOrNull()
-        val showAddress = DataStore.alwaysShowAddress
-        val blurAddr = DataStore.blurredAddress
-        val isInsecureProfile = if (!DataStore.securityAdvisory || rawBean == null) false else isBeanInsecure(rawBean)
-        val displayTitle = if (rawBean?.name.isNullOrBlank() && blurAddr) {
+        val isInsecureProfile = if (!securityAdvisory || rawBean == null) false else isBeanInsecure(rawBean)
+        val displayTitle = if (rawBean?.name.isNullOrBlank() && blurAddress) {
             blurProxyAddress(profileAddress)
         } else {
             profileName
@@ -1254,7 +1270,7 @@ private fun ProfileExpressiveCard(
         val displayAddr = if (!showAddress) {
             null
         } else {
-            if (blurAddr) blurProxyAddress(profileAddress) else profileAddress
+            if (blurAddress) blurProxyAddress(profileAddress) else profileAddress
         }
 
         val badgesContent: @Composable () -> Unit = {
@@ -1311,7 +1327,7 @@ private fun ProfileExpressiveCard(
                     )
                 }
 
-                if (DataStore.profileTrafficStatistics && (entity.tx > 0 || entity.rx > 0)) {
+                if (showProfileTraffic && (entity.tx > 0 || entity.rx > 0)) {
                     val txStr = Formatter.formatShortFileSize(context, entity.tx)
                     val rxStr = Formatter.formatShortFileSize(context, entity.rx)
                     Surface(
