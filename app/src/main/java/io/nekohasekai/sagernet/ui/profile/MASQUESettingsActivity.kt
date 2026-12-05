@@ -53,6 +53,8 @@ class MASQUESettingsActivity : ProfileSettingsActivity<MASQUEBean>() {
     private val warpPrivateKey = pbm.add(PreferenceBinding(Type.Text, Key.WARP_PRIVATE_KEY))
     private val warpPublicKey = pbm.add(PreferenceBinding(Type.Text, Key.WARP_PUBLIC_KEY))
     private val finalMask = pbm.add(PreferenceBinding(Type.Text, Key.FINAL_MASK))
+    private val certificateSha256 = pbm.add(PreferenceBinding(Type.Text, Key.CERTIFICATE_SHA256))
+    private val verifyPeerCertByName = pbm.add(PreferenceBinding(Type.Text, Key.VERIFY_PEER_CERT_BY_NAME))
 
     override fun MASQUEBean.init() {
         pbm.writeToCacheAll(this)

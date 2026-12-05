@@ -415,6 +415,9 @@ object XrayConfigBuilder {
             addProperty("address", targetAddress(bean))
             addProperty("port", targetPort(bean))
             addProperty("password", bean.password.orEmpty())
+            bean.encryption?.trim()?.takeIf { it.isNotEmpty() && it != "none" }?.let {
+                addProperty("flow", it)
+            }
             addProperty("level", 8)
         }
         out.add("settings", settings)
@@ -436,9 +439,39 @@ object XrayConfigBuilder {
             addProperty("level", 8)
         }
         out.add("settings", settings)
-        val stream = JsonObject().apply {
-            addProperty("network", "tcp")
+        val stream = JsonObject()
+        val adapter = VMessBean().apply {
+            serverAddress = bean.serverAddress
+            serverPort = bean.serverPort
+            type = bean.type?.takeIf { it.isNotBlank() } ?: "tcp"
+            headerType = bean.headerType.orEmpty()
+            host = bean.host.orEmpty()
+            path = bean.path.orEmpty()
+            xhttpMode = bean.xhttpMode.orEmpty()
+            xhttpExtra = bean.xhttpExtra.orEmpty()
+            kcpMtu = bean.kcpMtu ?: 0
+            kcpTti = bean.kcpTti ?: 0
+            grpcMode = bean.grpcMode.orEmpty()
+            xdriveService = bean.xdriveService.orEmpty()
+            xdriveSecrets = bean.xdriveSecrets.orEmpty()
+            xdriveExtra = bean.xdriveExtra.orEmpty()
+            finalMask = bean.finalMask.orEmpty()
+            security = bean.security?.takeIf { it.isNotBlank() } ?: "none"
+            sni = bean.sni.orEmpty()
+            alpn = bean.alpn.orEmpty()
+            utlsFingerprint = bean.utlsFingerprint.orEmpty()
+            allowInsecure = bean.allowInsecure == true
+            enableECH = !bean.echConfig.isNullOrBlank()
+            echConfig = bean.echConfig.orEmpty()
+            verifyPeerCertByName = bean.verifyPeerCertByName.orEmpty()
+            certificateSha256 = bean.certificateSha256.orEmpty()
+            realityPubKey = bean.realityPubKey.orEmpty()
+            realityShortId = bean.realityShortId.orEmpty()
+            realitySpiderX = bean.realitySpiderX.orEmpty()
+            mldsa65Verify = bean.mldsa65Verify.orEmpty()
         }
+        val sniExt = populateStandardTransport(stream, adapter)
+        populateStandardTls(stream, adapter, sniExt)
         out.add("streamSettings", stream)
         return out
     }
@@ -695,9 +728,16 @@ object XrayConfigBuilder {
             add(
                 "tlsSettings",
                 JsonObject().apply {
-                    addProperty("allowInsecure", bean.allowInsecure == true || DataStore.globalAllowInsecure)
+                    val pinnedSha = bean.certificateSha256?.trim()?.takeIf { it.isNotEmpty() }
+                    addProperty("allowInsecure", (bean.allowInsecure == true || DataStore.globalAllowInsecure) && pinnedSha.isNullOrEmpty())
                     if (!sni.isNullOrBlank()) addProperty("serverName", sni)
                     add("alpn", JsonArray().apply { alpnList.forEach { add(it) } })
+                    bean.verifyPeerCertByName?.trim()?.takeIf { it.isNotEmpty() }?.let {
+                        addProperty("verifyPeerCertByName", it)
+                    }
+                    if (!pinnedSha.isNullOrBlank()) {
+                        addProperty("pinnedPeerCertSha256", pinnedSha)
+                    }
                 },
             )
             bean.finalMask?.trim()?.takeIf { it.isNotEmpty() }?.let { rawMask ->
@@ -872,7 +912,7 @@ object XrayConfigBuilder {
     }
 
     private fun populateStandardTls(stream: JsonObject, bean: StandardV2RayBean, sniExt: String?) {
-        val isReality = !bean.realityPubKey.isNullOrBlank()
+        val isReality = bean.security == "reality" || !bean.realityPubKey.isNullOrBlank()
         val security = when {
             isReality -> "reality"
             bean.security == "tls" -> "tls"

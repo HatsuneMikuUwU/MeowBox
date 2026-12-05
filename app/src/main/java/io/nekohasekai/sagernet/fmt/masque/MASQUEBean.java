@@ -47,6 +47,8 @@ public class MASQUEBean extends AbstractBean {
     public String warpPrivateKey;
     public String warpPublicKey;
     public String finalMask;
+    public String certificateSha256;
+    public String verifyPeerCertByName;
 
     @Override
     public void initializeDefaultValues() {
@@ -87,11 +89,13 @@ public class MASQUEBean extends AbstractBean {
         if (warpPrivateKey == null) warpPrivateKey = "";
         if (warpPublicKey == null) warpPublicKey = "";
         if (finalMask == null) finalMask = "";
+        if (certificateSha256 == null) certificateSha256 = "";
+        if (verifyPeerCertByName == null) verifyPeerCertByName = "";
     }
 
     @Override
     public void serialize(ByteBufferOutput output) {
-        output.writeInt(3);
+        output.writeInt(4);
         super.serialize(output);
         output.writeString(username);
         output.writeString(password);
@@ -128,6 +132,8 @@ public class MASQUEBean extends AbstractBean {
         output.writeString(warpPrivateKey);
         output.writeString(warpPublicKey);
         output.writeString(finalMask);
+        output.writeString(certificateSha256);
+        output.writeString(verifyPeerCertByName);
     }
 
     @Override
@@ -174,6 +180,10 @@ public class MASQUEBean extends AbstractBean {
             warpPrivateKey = input.readString();
             warpPublicKey = input.readString();
             finalMask = input.readString();
+        }
+        if (version >= 4) {
+            certificateSha256 = input.readString();
+            verifyPeerCertByName = input.readString();
         }
     }
 

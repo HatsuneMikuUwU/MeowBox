@@ -107,7 +107,8 @@ abstract class StandardV2RaySettingsActivity : ProfileSettingsActivity<StandardV
         val isVless = tmpBean is VMessBean && (tmpBean as VMessBean).isVLESS
         val network = store.getString("type", "tcp")
         val security = store.getString("security", "")
-        val isTls = "tls" in security
+        val isTls = "tls" in security || security == "reality"
+        val isTrojan = tmpBean is TrojanBean
         val disableSni = store.getBoolean("disableSNI", false)
         val fragOn = store.getBoolean("tlsFragment", false)
         val recFragOn = store.getBoolean("tlsRecordFragment", false)
@@ -119,7 +120,7 @@ abstract class StandardV2RaySettingsActivity : ProfileSettingsActivity<StandardV
             "type", "uuid" -> !isHttp
             "packetEncoding" -> isVmess || isVless
             "alterId", "authenticatedLength" -> isVmess
-            "encryption" -> isVmess || isVless
+            "encryption" -> isVmess || isVless || isTrojan
             "vlessEncryption" -> isVless
             "username", "password", "httpVersion", "disableVersionFallback" -> isHttp
             "host" -> !isHttp && network in setOf("tcp", "http", "ws", "httpupgrade", "xhttp", "grpc", "kcp")
@@ -153,7 +154,7 @@ abstract class StandardV2RaySettingsActivity : ProfileSettingsActivity<StandardV
         return when (key) {
             "uuid" -> if (tmpBean is TrojanBean) R.string.password else null
 
-            "encryption" -> if (isVless) R.string.xtls_flow else null
+            "encryption" -> if (isVless || tmpBean is TrojanBean) R.string.xtls_flow else null
 
             "host" -> when (network) {
                 "ws" -> R.string.ws_host
@@ -180,7 +181,7 @@ abstract class StandardV2RaySettingsActivity : ProfileSettingsActivity<StandardV
 
     override fun resolvePreferenceListOptions(key: String, store: ComposePreferenceStore): Pair<List<String>, List<String>>? {
         val isVless = tmpBean is VMessBean && (tmpBean as VMessBean).isVLESS
-        if (key == "encryption" && isVless) {
+        if (key == "encryption" && (isVless || tmpBean is TrojanBean)) {
             val arr = resources.getStringArray(R.array.xtls_flow_value).toList()
             return arr to arr
         }

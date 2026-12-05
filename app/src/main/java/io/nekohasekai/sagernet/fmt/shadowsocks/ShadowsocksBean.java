@@ -30,6 +30,33 @@ public class ShadowsocksBean extends AbstractBean {
     public Integer muxBrutalUpMbps;
     public Integer muxBrutalDownMbps;
 
+    // v6 (Xray-core Transport & TLS/REALITY parity with v2rayNG)
+    public String type;
+    public String headerType;
+    public String host;
+    public String path;
+    public String xhttpMode;
+    public String xhttpExtra;
+    public Integer kcpMtu;
+    public Integer kcpTti;
+    public String grpcMode;
+    public String xdriveService;
+    public String xdriveSecrets;
+    public String xdriveExtra;
+    public String finalMask;
+    public String security;
+    public String sni;
+    public String alpn;
+    public String utlsFingerprint;
+    public Boolean allowInsecure;
+    public String echConfig;
+    public String verifyPeerCertByName;
+    public String certificateSha256;
+    public String realityPubKey;
+    public String realityShortId;
+    public String realitySpiderX;
+    public String mldsa65Verify;
+
     @Override
     public void initializeDefaultValues() {
         super.initializeDefaultValues();
@@ -50,11 +77,37 @@ public class ShadowsocksBean extends AbstractBean {
         if (muxBrutal == null) muxBrutal = false;
         if (muxBrutalUpMbps == null) muxBrutalUpMbps = 100;
         if (muxBrutalDownMbps == null) muxBrutalDownMbps = 100;
+
+        if (JavaUtil.isNullOrBlank(type)) type = "tcp";
+        if (headerType == null) headerType = "";
+        if (host == null) host = "";
+        if (path == null) path = "";
+        if (xhttpMode == null) xhttpMode = "";
+        if (xhttpExtra == null) xhttpExtra = "";
+        if (kcpMtu == null) kcpMtu = 0;
+        if (kcpTti == null) kcpTti = 0;
+        if (grpcMode == null) grpcMode = "";
+        if (xdriveService == null) xdriveService = "";
+        if (xdriveSecrets == null) xdriveSecrets = "";
+        if (xdriveExtra == null) xdriveExtra = "";
+        if (finalMask == null) finalMask = "";
+        if (JavaUtil.isNullOrBlank(security)) security = "none";
+        if (sni == null) sni = "";
+        if (alpn == null) alpn = "";
+        if (utlsFingerprint == null) utlsFingerprint = "";
+        if (allowInsecure == null) allowInsecure = false;
+        if (echConfig == null) echConfig = "";
+        if (verifyPeerCertByName == null) verifyPeerCertByName = "";
+        if (certificateSha256 == null) certificateSha256 = "";
+        if (realityPubKey == null) realityPubKey = "";
+        if (realityShortId == null) realityShortId = "";
+        if (realitySpiderX == null) realitySpiderX = "";
+        if (mldsa65Verify == null) mldsa65Verify = "";
     }
 
     @Override
     public void serialize(ByteBufferOutput output) {
-        output.writeInt(5);
+        output.writeInt(6);
         super.serialize(output);
         output.writeString(method);
         output.writeString(password);
@@ -73,6 +126,32 @@ public class ShadowsocksBean extends AbstractBean {
         output.writeBoolean(muxBrutal);
         output.writeInt(muxBrutalUpMbps);
         output.writeInt(muxBrutalDownMbps);
+        // v6
+        output.writeString(type);
+        output.writeString(headerType);
+        output.writeString(host);
+        output.writeString(path);
+        output.writeString(xhttpMode);
+        output.writeString(xhttpExtra);
+        output.writeInt(kcpMtu != null ? kcpMtu : 0);
+        output.writeInt(kcpTti != null ? kcpTti : 0);
+        output.writeString(grpcMode);
+        output.writeString(xdriveService);
+        output.writeString(xdriveSecrets);
+        output.writeString(xdriveExtra);
+        output.writeString(finalMask);
+        output.writeString(security);
+        output.writeString(sni);
+        output.writeString(alpn);
+        output.writeString(utlsFingerprint);
+        output.writeBoolean(allowInsecure != null && allowInsecure);
+        output.writeString(echConfig);
+        output.writeString(verifyPeerCertByName);
+        output.writeString(certificateSha256);
+        output.writeString(realityPubKey);
+        output.writeString(realityShortId);
+        output.writeString(realitySpiderX);
+        output.writeString(mldsa65Verify);
     }
 
     @Override
@@ -101,6 +180,34 @@ public class ShadowsocksBean extends AbstractBean {
             muxBrutal = input.readBoolean();
             muxBrutalUpMbps = input.readInt();
             muxBrutalDownMbps = input.readInt();
+        }
+        // v6
+        if (version >= 6) {
+            type = input.readString();
+            headerType = input.readString();
+            host = input.readString();
+            path = input.readString();
+            xhttpMode = input.readString();
+            xhttpExtra = input.readString();
+            kcpMtu = input.readInt();
+            kcpTti = input.readInt();
+            grpcMode = input.readString();
+            xdriveService = input.readString();
+            xdriveSecrets = input.readString();
+            xdriveExtra = input.readString();
+            finalMask = input.readString();
+            security = input.readString();
+            sni = input.readString();
+            alpn = input.readString();
+            utlsFingerprint = input.readString();
+            allowInsecure = input.readBoolean();
+            echConfig = input.readString();
+            verifyPeerCertByName = input.readString();
+            certificateSha256 = input.readString();
+            realityPubKey = input.readString();
+            realityShortId = input.readString();
+            realitySpiderX = input.readString();
+            mldsa65Verify = input.readString();
         }
     }
 
