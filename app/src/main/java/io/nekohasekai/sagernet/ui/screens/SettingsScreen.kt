@@ -1132,71 +1132,18 @@ fun SettingsScreen(
 
                 // Xray-core Plugin (matching v2rayNG settings)
                 item {
-                    val xraySniffing = store.getBoolean(Key.XRAY_SNIFFING_ENABLED, true)
                     val xrayMux = store.getBoolean(Key.XRAY_MUX_ENABLED, false)
                     val xrayMuxXudpConc = store.getString(Key.XRAY_MUX_XUDP_CONCURRENCY, "8").toIntOrNull() ?: 8
                     val xrayFragment = store.getBoolean(Key.XRAY_FRAGMENT_ENABLED, false)
 
                     PrefCategory(titleRes = R.string.xray_plugin_category) {
-                        StoreListPref(
-                            store = store,
-                            key = Key.XRAY_LOG_LEVEL,
-                            icon = Icons.Rounded.BugReport,
-                            titleRes = R.string.xray_log_level,
-                            entriesRes = R.array.xray_loglevel_entry,
-                            defaultValue = "warning",
-                            position = ExpressiveGroupPosition.TOP,
-                            onChanged = { notifyXraySettingActivated() },
-                        )
-                        StoreListPref(
-                            store = store,
-                            key = Key.XRAY_ROUTING_DOMAIN_STRATEGY,
-                            icon = Icons.Rounded.AltRoute,
-                            titleRes = R.string.xray_routing_domain_strategy,
-                            entriesRes = R.array.xray_routing_domain_strategy_entry,
-                            defaultValue = "AsIs",
-                            onChanged = { notifyXraySettingActivated() },
-                        )
-                        StoreListPref(
-                            store = store,
-                            key = Key.XRAY_OUTBOUND_DOMAIN_STRATEGY,
-                            icon = Icons.Rounded.Dns,
-                            titleRes = R.string.xray_outbound_domain_strategy,
-                            entriesRes = R.array.xray_outbound_domain_strategy_entry,
-                            defaultValue = "AsIs",
-                            onChanged = { notifyXraySettingActivated() },
-                        )
-                        StoreSwitchPref(
-                            store = store,
-                            key = Key.XRAY_SNIFFING_ENABLED,
-                            icon = Icons.Rounded.Domain,
-                            titleRes = R.string.xray_sniffing_enable,
-                            summaryRes = R.string.xray_sniffing_summary,
-                            defaultValue = true,
-                            onChanged = {
-                                notifyXraySettingActivated()
-                                true
-                            },
-                        )
-                        StoreSwitchPref(
-                            store = store,
-                            key = Key.XRAY_ROUTE_ONLY_ENABLED,
-                            icon = Icons.Rounded.AltRoute,
-                            titleRes = R.string.xray_route_only,
-                            summaryRes = R.string.xray_route_only_summary,
-                            defaultValue = false,
-                            enabled = xraySniffing,
-                            onChanged = {
-                                notifyXraySettingActivated()
-                                true
-                            },
-                        )
                         StoreEditTextPref(
                             store = store,
                             key = Key.XRAY_HYSTERIA_PORT_HOPPING_INTERVAL,
                             icon = Icons.Rounded.Bolt,
                             titleRes = R.string.xray_hysteria_port_hopping_interval,
                             defaultValue = "30",
+                            position = ExpressiveGroupPosition.TOP,
                             onChanged = { notifyXraySettingActivated() },
                         )
                         StoreSwitchPref(

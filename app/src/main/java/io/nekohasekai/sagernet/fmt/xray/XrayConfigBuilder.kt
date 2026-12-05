@@ -141,7 +141,16 @@ object XrayConfigBuilder {
         root.add(
             "log",
             JsonObject().apply {
-                addProperty("loglevel", DataStore.xrayLogLevel.ifBlank { "warning" })
+                addProperty(
+                    "loglevel",
+                    when (DataStore.logLevel) {
+                        0, 1 -> "none"
+                        2 -> "error"
+                        3 -> "warning"
+                        4 -> "info"
+                        else -> "debug"
+                    },
+                )
             },
         )
 
@@ -163,7 +172,7 @@ object XrayConfigBuilder {
             add(
                 "sniffing",
                 JsonObject().apply {
-                    addProperty("enabled", DataStore.xraySniffingEnabled)
+                    addProperty("enabled", DataStore.trafficSniffing > 0)
                     add(
                         "destOverride",
                         JsonArray().apply {
@@ -173,7 +182,7 @@ object XrayConfigBuilder {
                             add("fakedns")
                         },
                     )
-                    addProperty("routeOnly", DataStore.xrayRouteOnlyEnabled)
+                    addProperty("routeOnly", DataStore.trafficSniffing == 1)
                 },
             )
         }
@@ -193,7 +202,7 @@ object XrayConfigBuilder {
         root.add("outbounds", outbounds)
 
         // 4. Routing (matching v2rayNG domainStrategy)
-        val domainStrategy = DataStore.xrayRoutingDomainStrategy.ifBlank { "AsIs" }
+        val domainStrategy = if (DataStore.resolveDestination) "IPIfNonMatch" else "AsIs"
         root.add(
             "routing",
             JsonObject().apply {
@@ -892,8 +901,13 @@ object XrayConfigBuilder {
     }
 
     private fun applySockoptDomainStrategy(outbound: JsonObject) {
-        val strategy = DataStore.xrayOutboundDomainStrategy.trim()
-        if (strategy.isEmpty() || strategy == "AsIs") return
+        val strategy = when (DataStore.ipv6Mode) {
+            IPv6Mode.DISABLE -> "UseIPv4"
+            IPv6Mode.ONLY -> "UseIPv6"
+            IPv6Mode.PREFER -> "UseIP"
+            else -> "AsIs"
+        }
+        if (strategy == "AsIs") return
         val stream = outbound.getAsJsonObject("streamSettings") ?: JsonObject().also {
             outbound.add("streamSettings", it)
         }

@@ -382,11 +382,6 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var providerHttp by configurationStore.stringToInt(Key.PROVIDER_HTTP) { 0 }
     var providerWireguard by configurationStore.stringToInt(Key.PROVIDER_WIREGUARD) { 0 }
     var providerMasque by configurationStore.stringToInt(Key.PROVIDER_MASQUE) { 0 }
-    var xrayLogLevel by configurationStore.string(Key.XRAY_LOG_LEVEL) { "warning" }
-    var xrayRoutingDomainStrategy by configurationStore.string(Key.XRAY_ROUTING_DOMAIN_STRATEGY) { "AsIs" }
-    var xrayOutboundDomainStrategy by configurationStore.string(Key.XRAY_OUTBOUND_DOMAIN_STRATEGY) { "AsIs" }
-    var xraySniffingEnabled by configurationStore.boolean(Key.XRAY_SNIFFING_ENABLED) { true }
-    var xrayRouteOnlyEnabled by configurationStore.boolean(Key.XRAY_ROUTE_ONLY_ENABLED) { false }
     var xrayHysteriaPortHoppingInterval by configurationStore.string(Key.XRAY_HYSTERIA_PORT_HOPPING_INTERVAL) { "30" }
     var xrayMuxEnabled by configurationStore.boolean(Key.XRAY_MUX_ENABLED) { false }
     var xrayMuxConcurrency by configurationStore.string(Key.XRAY_MUX_CONCURRENCY) { "8" }

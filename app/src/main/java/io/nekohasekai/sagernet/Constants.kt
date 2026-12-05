@@ -268,11 +268,6 @@ object Key {
     const val PROVIDER_MASQUE = "providerMasque"
 
     // Xray-core Plugin settings (matching v2rayNG)
-    const val XRAY_LOG_LEVEL = "xrayLogLevel"
-    const val XRAY_ROUTING_DOMAIN_STRATEGY = "xrayRoutingDomainStrategy"
-    const val XRAY_OUTBOUND_DOMAIN_STRATEGY = "xrayOutboundDomainStrategy"
-    const val XRAY_SNIFFING_ENABLED = "xraySniffingEnabled"
-    const val XRAY_ROUTE_ONLY_ENABLED = "xrayRouteOnlyEnabled"
     const val XRAY_HYSTERIA_PORT_HOPPING_INTERVAL = "xrayHysteriaPortHoppingInterval"
     const val XRAY_MUX_ENABLED = "xrayMuxEnabled"
     const val XRAY_MUX_CONCURRENCY = "xrayMuxConcurrency"
