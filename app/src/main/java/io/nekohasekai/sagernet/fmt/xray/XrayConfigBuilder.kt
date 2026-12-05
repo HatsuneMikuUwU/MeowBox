@@ -415,9 +415,6 @@ object XrayConfigBuilder {
             addProperty("address", targetAddress(bean))
             addProperty("port", targetPort(bean))
             addProperty("password", bean.password.orEmpty())
-            bean.encryption?.trim()?.takeIf { it.isNotEmpty() && it != "none" }?.let {
-                addProperty("flow", it)
-            }
             addProperty("level", 8)
         }
         out.add("settings", settings)
@@ -539,6 +536,9 @@ object XrayConfigBuilder {
                 addProperty("preSharedKey", it)
             }
             addProperty("endpoint", "$endpointHost:${targetPort(bean)}")
+            bean.persistentKeepaliveInterval?.takeIf { it > 0 }?.let {
+                addProperty("keepAlive", it)
+            }
         }
 
         val settings = JsonObject().apply {
@@ -687,6 +687,8 @@ object XrayConfigBuilder {
         val settings = JsonObject().apply {
             addProperty("address", targetAddress(bean))
             addProperty("port", targetPort(bean))
+            bean.mtu?.takeIf { it > 0 }?.let { addProperty("mtu", it) }
+            bean.password?.trim()?.takeIf { it.isNotEmpty() }?.let { addProperty("pass", it) }
             add("remoteDNS", JsonArray().apply { remoteDns.forEach { add(it) } })
         }
         out.add("settings", settings)
