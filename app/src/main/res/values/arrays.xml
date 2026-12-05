@@ -1,6 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
-
     <string-array name="language_entries">
         <item>@string/follow_system</item>
         <item>English</item>
@@ -9,31 +8,27 @@
         <item>简体中文</item>
     </string-array>
     <string-array name="language_values">
-        <item></item>
+        <item />
         <item>en</item>
         <item>id</item>
         <item>ru</item>
         <item>zh-CN</item>
     </string-array>
-
     <string-array name="int_array_2">
         <item>0</item>
         <item>1</item>
     </string-array>
-
     <string-array name="int_array_3">
         <item>0</item>
         <item>1</item>
         <item>2</item>
     </string-array>
-
     <string-array name="int_array_4">
         <item>0</item>
         <item>1</item>
         <item>2</item>
         <item>3</item>
     </string-array>
-
     <string-array name="int_array_5">
         <item>0</item>
         <item>1</item>
@@ -41,7 +36,6 @@
         <item>3</item>
         <item>4</item>
     </string-array>
-
     <string-array name="bypass_private_route">
         <item>1.0.0.0/8</item>
         <item>2.0.0.0/7</item>
@@ -199,7 +193,6 @@
         <item>204.0.0.0/6</item>
         <item>208.0.0.0/4</item>
     </string-array>
-
     <string-array name="ss_enc_method_value">
         <item>none</item>
         <item>plain</item>
@@ -223,60 +216,46 @@
         <item>chacha20-ietf</item>
         <item>xchacha20</item>
     </string-array>
-
     <string-array name="service_modes">
         <item>@string/service_mode_vpn</item>
         <item>@string/service_mode_proxy</item>
         <item>@string/service_mode_root</item>
-        <!--
-                <item>@string/service_mode_transproxy</item>
-        -->
     </string-array>
     <string-array name="service_mode_values">
         <item>vpn</item>
         <item>proxy</item>
         <item>root</item>
-        <!--
-                <item>transproxy</item>
-        -->
     </string-array>
-
     <string-array name="route_protocol_entry">
         <item>TCP and UDP</item>
         <item>TCP</item>
         <item>UDP</item>
     </string-array>
-
     <string-array name="route_protocol_value">
         <item />
         <item>tcp</item>
         <item>udp</item>
     </string-array>
-
     <string-array name="outbound_entry">
         <item>@string/route_proxy</item>
         <item>@string/route_bypass</item>
         <item>@string/route_block</item>
         <item>@string/route_profile</item>
     </string-array>
-
     <string-array name="outbound_value">
         <item>0</item>
         <item>1</item>
         <item>2</item>
         <item>3</item>
     </string-array>
-
     <string-array name="front_proxy_entry">
         <item>@string/ssh_auth_type_none</item>
         <item>@string/route_profile</item>
     </string-array>
-
     <string-array name="front_proxy_value">
         <item>0</item>
         <item>3</item>
     </string-array>
-
     <string-array name="networks_value">
         <item>tcp</item>
         <item>ws</item>
@@ -288,33 +267,27 @@
         <item>kcp</item>
         <item>xdrive</item>
     </string-array>
-
     <string-array name="trojan_go_networks_entry">
         <item>NONE</item>
         <item>WEBSOCKET</item>
     </string-array>
-
     <string-array name="trojan_go_networks_value">
         <item>none</item>
         <item>ws</item>
     </string-array>
-
     <string-array name="trojan_go_security_entry">
         <item>NONE</item>
         <item>SHADOWSOCKS</item>
     </string-array>
-
     <string-array name="trojan_go_security_value">
         <item>none</item>
         <item>ss</item>
     </string-array>
-
     <string-array name="trojan_go_methods">
         <item>AES-128-GCM</item>
         <item>AES-256-GCM</item>
         <item>CHACHA20-IETF-POLY1305</item>
     </string-array>
-
     <string-array name="vmess_encryption_value">
         <item>chacha20-poly1305</item>
         <item>aes-128-gcm</item>
@@ -322,12 +295,10 @@
         <item>none</item>
         <item>zero</item>
     </string-array>
-
     <string-array name="transport_layer_encryption_value">
         <item>none</item>
         <item>tls</item>
     </string-array>
-
     <string-array name="notification_entry">
         <item>@string/disable</item>
         <item>500ms</item>
@@ -335,7 +306,6 @@
         <item>3s</item>
         <item>10s</item>
     </string-array>
-
     <string-array name="notification_value">
         <item>0</item>
         <item>500</item>
@@ -343,33 +313,27 @@
         <item>3000</item>
         <item>10000</item>
     </string-array>
-
     <string-array name="domain_strategy">
         <item>AsIs</item>
         <item>IPIfNonMatch</item>
         <item>IPOnDemand</item>
     </string-array>
-
     <string-array name="transproxy_mode">
         <item>REDIRECT</item>
         <item>TPROXY</item>
     </string-array>
-
     <string-array name="mieru_protocol">
         <item>TCP</item>
         <item>UDP</item>
     </string-array>
-
     <string-array name="naive_proto_entry">
         <item>HTTPS</item>
         <item>QUIC</item>
     </string-array>
-
     <string-array name="naive_proto_value">
         <item>https</item>
         <item>quic</item>
     </string-array>
-
     <string-array name="night_mode">
         <item>@string/follow_system</item>
         <item>@string/enable</item>
@@ -382,7 +346,6 @@
         <item>@string/prefer</item>
         <item>@string/only</item>
     </string-array>
-
     <string-array name="rules_dat_provider">
         <item>@string/route_rules_official</item>
         <item>Loyalsoldier (1715173329/sing-geosite)</item>
@@ -390,12 +353,10 @@
         <item>runetfreedom/russia-v2ray-rules-dat</item>
         <item>@string/custom_rules_provider</item>
     </string-array>
-
     <string-array name="balancer_type">
         <item>@string/list</item>
         <item>@string/menu_group</item>
     </string-array>
-
     <string-array name="balancer_strategy_entry">
         <item>@string/random</item>
         <item>@string/leastPing</item>
@@ -404,94 +365,76 @@
         <item />
         <item>leastPing</item>
     </string-array>
-
-
     <string-array name="group_types">
         <item>@string/group_basic</item>
         <item>@string/subscription</item>
     </string-array>
-
     <string-array name="hysteria_auth_type">
         <item>@string/plugin_disabled</item>
         <item>STRING</item>
         <item>BASE64</item>
     </string-array>
-
     <string-array name="hysteria_version">
         <item>1</item>
         <item>2</item>
     </string-array>
-
     <string-array name="tuic_version">
         <item>5</item>
     </string-array>
-
     <string-array name="socks_versions">
         <item>SOCKS4</item>
         <item>SOCKS4A</item>
         <item>SOCKS5</item>
     </string-array>
-
     <string-array name="simple_obfs">
         <item>http</item>
         <item>tls</item>
     </string-array>
-
     <string-array name="group_orders">
         <item>@string/group_order_origin</item>
         <item>@string/group_order_by_name</item>
         <item>@string/group_order_by_delay</item>
     </string-array>
-
     <string-array name="filter_modes">
         <item>@string/filter_disabled</item>
         <item>@string/filter_include</item>
         <item>@string/filter_exclude</item>
     </string-array>
-
     <string-array name="ssh_auth_type">
         <item>@string/ssh_auth_type_none</item>
         <item>@string/password</item>
         <item>@string/ssh_public_key</item>
     </string-array>
-
     <string-array name="tun_implementation">
         <item>gVisor</item>
         <item>System</item>
         <item>Mixed</item>
         <item>Native (sing-tun)</item>
     </string-array>
-
     <string-array name="hysteria_protocol">
         <item>UDP</item>
         <item>FakeTCP (Root Required)</item>
         <item>WeChat Video</item>
     </string-array>
-
     <string-array name="packet_encoding_entry">
         <item>none</item>
         <item>packet</item>
         <item>xudp</item>
     </string-array>
-
     <string-array name="mtu_select">
         <item>1500</item>
         <item>9000</item>
     </string-array>
-
     <string-array name="mux_select_init" />
-
     <string-array name="mux_type">
         <item>h2mux</item>
         <item>smux</item>
         <item>yamux</item>
     </string-array>
-
     <string-array name="mux_mode">
         <item>@string/mux_mode_max_streams</item>
         <item>@string/mux_mode_connections</item>
     </string-array>
-
     <string-array name="dns_network_select">
         <item>auto</item>
         <item>prefer_ipv6</item>
@@ -499,19 +442,16 @@
         <item>ipv4_only</item>
         <item>ipv6_only</item>
     </string-array>
-
     <string-array name="exe_prefer_provider">
         <item>Matsuri</item>
         <item>SagerNet</item>
     </string-array>
-
     <string-array name="app_tls_version">
         <item>1.2</item>
         <item>1.3</item>
     </string-array>
-
     <string-array name="utls_fingerprint_entry">
-        <item></item>
+        <item />
         <item>chrome</item>
         <item>firefox</item>
         <item>edge</item>
@@ -523,30 +463,25 @@
         <item>random</item>
         <item>randomized</item>
     </string-array>
-
     <string-array name="tuic_udp_relay_mode_value">
         <item>native</item>
         <item>quic</item>
     </string-array>
-
     <string-array name="tuic_congestion_controller_value">
         <item>cubic</item>
         <item>new_reno</item>
         <item>bbr</item>
     </string-array>
-
     <string-array name="xtls_flow_value" translatable="false">
-        <item></item>
+        <item />
         <item>xtls-rprx-vision</item>
         <item>xtls-rprx-vision-udp443</item>
     </string-array>
-
     <string-array name="box_shadowsocks_plugins" translatable="false">
-        <item></item>
+        <item />
         <item>obfs-local</item>
         <item>v2ray-plugin</item>
     </string-array>
-
     <string-array name="log_level" translatable="false">
         <item>panic</item>
         <item>fatal</item>
@@ -556,64 +491,52 @@
         <item>debug</item>
         <item>trace</item>
     </string-array>
-
     <string-array name="shadowtls_version_value">
         <item>2</item>
         <item>3</item>
     </string-array>
-
     <string-array name="traffic_sniffing_values">
         <item>@string/off</item>
         <item>@string/sniff_routing</item>
     </string-array>
-
-    <!-- Snell Protocol -->
     <string-array name="snell_versions_entry">
         <item>4</item>
         <item>6</item>
     </string-array>
-
     <string-array name="snell_versions_value">
         <item>4</item>
         <item>6</item>
     </string-array>
-
     <string-array name="snell_obfs_modes_entry">
         <item>None</item>
         <item>HTTP</item>
         <item>TLS</item>
     </string-array>
-
     <string-array name="snell_obfs_modes_value">
-        <item></item>
+        <item />
         <item>http</item>
         <item>tls</item>
     </string-array>
-
     <string-array name="snell_network_entry">
         <item>Auto</item>
         <item>TCP</item>
         <item>UDP</item>
     </string-array>
-
     <string-array name="snell_network_value">
-        <item></item>
+        <item />
         <item>tcp</item>
         <item>udp</item>
     </string-array>
-
     <string-array name="snell_v6_modes_entry">
         <item>Default</item>
         <item>Unshaped</item>
         <item>Unsafe Raw</item>
     </string-array>
-
     <string-array name="snell_v6_modes_value">
         <item>default</item>
         <item>unshaped</item>
         <item>unsafe-raw</item>
     </string-array>
-
     <string-array name="spoof_app_modes">
         <item>@string/spoof_app_none</item>
         <item>Happ</item>
@@ -627,7 +550,7 @@
         <item>disabled</item>
     </string-array>
     <string-array name="tun_dns_mode_values" translatable="false">
-        <item></item>
+        <item />
         <item>hijack</item>
         <item>native</item>
         <item>disabled</item>
@@ -639,7 +562,7 @@
         <item>Fallback</item>
     </string-array>
     <string-array name="network_strategy_values" translatable="false">
-        <item></item>
+        <item />
         <item>default</item>
         <item>hybrid</item>
         <item>fallback</item>
@@ -652,7 +575,7 @@
         <item>IPv6 Only</item>
     </string-array>
     <string-array name="domain_strategy_direct_values" translatable="false">
-        <item></item>
+        <item />
         <item>prefer_ipv4</item>
         <item>prefer_ipv6</item>
         <item>ipv4_only</item>
@@ -709,7 +632,6 @@
         <item>0</item>
         <item>1</item>
     </string-array>
-
     <string-array name="masterdnsvpn_resolver_balancing_entry">
         <item>Round Robin</item>
         <item>Random</item>
@@ -720,7 +642,6 @@
         <item>Least Loss Top Random</item>
         <item>Least Loss Top Round Robin</item>
     </string-array>
-
     <string-array name="masterdnsvpn_resolver_balancing_value">
         <item>2</item>
         <item>1</item>
@@ -731,21 +652,18 @@
         <item>7</item>
         <item>8</item>
     </string-array>
-
     <string-array name="masterdnsvpn_compression_entry">
         <item>Off</item>
         <item>ZSTD</item>
         <item>LZ4</item>
         <item>ZLIB</item>
     </string-array>
-
     <string-array name="masterdnsvpn_compression_value">
         <item>0</item>
         <item>1</item>
         <item>2</item>
         <item>3</item>
     </string-array>
-
     <string-array name="masterdnsvpn_encryption_method_entry">
         <item>None</item>
         <item>XOR</item>
@@ -754,7 +672,6 @@
         <item>AES-192-GCM</item>
         <item>AES-256-GCM</item>
     </string-array>
-
     <string-array name="masterdnsvpn_encryption_method_value">
         <item>0</item>
         <item>1</item>
@@ -763,22 +680,18 @@
         <item>4</item>
         <item>5</item>
     </string-array>
-
-
     <string-array name="udp_nat_behavior_entries">
         <item>Default</item>
         <item>Endpoint Independent</item>
         <item>Address Dependent</item>
         <item>Address and Port Dependent</item>
     </string-array>
-
     <string-array name="udp_nat_behavior_values" translatable="false">
-        <item></item>
+        <item />
         <item>endpoint_independent</item>
         <item>address_dependent</item>
         <item>address_and_port_dependent</item>
     </string-array>
-
     <string-array name="openconnect_token_mode_entries" translatable="false">
         <item>Default</item>
         <item>TOTP</item>
@@ -786,49 +699,41 @@
         <item>SToken</item>
         <item>OIDC</item>
     </string-array>
-
     <string-array name="openconnect_token_mode_values" translatable="false">
-        <item></item>
+        <item />
         <item>totp</item>
         <item>hotp</item>
         <item>stoken</item>
         <item>oidc</item>
     </string-array>
-
     <string-array name="openconnect_compression_mode_entries" translatable="false">
         <item>Default</item>
         <item>Stateless</item>
         <item>All</item>
     </string-array>
-
     <string-array name="openconnect_compression_mode_values" translatable="false">
-        <item></item>
+        <item />
         <item>stateless</item>
         <item>all</item>
     </string-array>
-
     <string-array name="hysteria_realm_ip_version_entries" translatable="false">
         <item>Auto</item>
         <item>IPv4</item>
         <item>IPv6</item>
     </string-array>
-
     <string-array name="hysteria_realm_ip_version_values" translatable="false">
         <item>0</item>
         <item>4</item>
         <item>6</item>
     </string-array>
-
     <string-array name="hysteria_obfs_type_entries" translatable="false">
         <item>Salamander</item>
         <item>Gecko</item>
     </string-array>
-
     <string-array name="hysteria_obfs_type_values" translatable="false">
         <item>salamander</item>
         <item>gecko</item>
     </string-array>
-
     <string-array name="naive_quic_cc_entries" translatable="false">
         <item>Default</item>
         <item>BBR</item>
@@ -836,9 +741,8 @@
         <item>Cubic</item>
         <item>Reno</item>
     </string-array>
-
     <string-array name="naive_quic_cc_values" translatable="false">
-        <item></item>
+        <item />
         <item>bbr</item>
         <item>bbr2</item>
         <item>cubic</item>
@@ -853,40 +757,6 @@
         <item>5</item>
         <item>6</item>
     </string-array>
-
-    <!-- Xray-core Plugin (matching v2rayNG) -->
-
-
-
-
-    <string-array name="xray_mux_xudp_quic_entry">
-        <item>reject</item>
-        <item>allow</item>
-        <item>skip</item>
-    </string-array>
-    <string-array name="xray_mux_xudp_quic_value" translatable="false">
-        <item>reject</item>
-        <item>allow</item>
-        <item>skip</item>
-    </string-array>
-
-    <string-array name="xray_fragment_packets_entry" translatable="false">
-        <item>tlshello</item>
-        <item>1-1</item>
-        <item>1-2</item>
-        <item>1-3</item>
-        <item>1-5</item>
-    </string-array>
-
-    <string-array name="xray_provider_entry" translatable="false">
-        <item>sing-box (Core)</item>
-        <item>Xray-core (Plugin)</item>
-    </string-array>
-    <string-array name="xray_provider_value" translatable="false">
-        <item>0</item>
-        <item>1</item>
-    </string-array>
-
     <string-array name="hysteria2_provider_entry" translatable="false">
         <item>sing-box (Core)</item>
         <item>Hysteria2 (Plugin)</item>
@@ -897,14 +767,12 @@
         <item>1</item>
         <item>2</item>
     </string-array>
-
     <string-array name="xhttp_mode_value" translatable="false">
         <item>auto</item>
         <item>packet-up</item>
         <item>stream-up</item>
         <item>stream-one</item>
     </string-array>
-
     <string-array name="header_type_tcp_value" translatable="false">
         <item>none</item>
         <item>http</item>
@@ -927,84 +795,5 @@
         <item>s3</item>
         <item>template</item>
         <item>local</item>
-    </string-array>
-
-
-    <string-array name="xray_loglevel_entry" translatable="false">
-        <item>debug</item>
-        <item>info</item>
-        <item>warning</item>
-        <item>error</item>
-        <item>none</item>
-    </string-array>
-
-    <string-array name="xray_mask_address_entry">
-        <item>@string/disable</item>
-        <item>quarter</item>
-        <item>half</item>
-        <item>full</item>
-    </string-array>
-    <string-array name="xray_mask_address_value" translatable="false">
-        <item></item>
-        <item>quarter</item>
-        <item>half</item>
-        <item>full</item>
-    </string-array>
-    <string-array name="xray_dns_query_strategy_entry" translatable="false">
-        <item>UseIP</item>
-        <item>UseIPv4</item>
-        <item>UseIPv6</item>
-        <item>UseSystem</item>
-    </string-array>
-    <string-array name="xray_tls_version_entry">
-        <item>@string/auto</item>
-        <item>TLS 1.2</item>
-        <item>TLS 1.3</item>
-    </string-array>
-    <string-array name="xray_tls_version_value" translatable="false">
-        <item></item>
-        <item>1.2</item>
-        <item>1.3</item>
-    </string-array>
-    <string-array name="xray_tcp_congestion_entry">
-        <item>@string/auto</item>
-        <item>bbr</item>
-        <item>cubic</item>
-        <item>reno</item>
-    </string-array>
-    <string-array name="xray_tcp_congestion_value" translatable="false">
-        <item></item>
-        <item>bbr</item>
-        <item>cubic</item>
-        <item>reno</item>
-    </string-array>
-    <string-array name="xray_routing_domain_strategy_entry" translatable="false">
-        <item>AsIs</item>
-        <item>IPIfNonMatch</item>
-        <item>IPOnDemand</item>
-    </string-array>
-    <string-array name="xray_sockopt_domain_strategy_entry">
-        <item>@string/auto</item>
-        <item>AsIs</item>
-        <item>UseIP</item>
-        <item>UseIPv4</item>
-        <item>UseIPv6</item>
-        <item>UseIPv4v6</item>
-        <item>UseIPv6v4</item>
-        <item>ForceIP</item>
-        <item>ForceIPv4</item>
-        <item>ForceIPv6</item>
-    </string-array>
-    <string-array name="xray_sockopt_domain_strategy_value" translatable="false">
-        <item></item>
-        <item>AsIs</item>
-        <item>UseIP</item>
-        <item>UseIPv4</item>
-        <item>UseIPv6</item>
-        <item>UseIPv4v6</item>
-        <item>UseIPv6v4</item>
-        <item>ForceIP</item>
-        <item>ForceIPv4</item>
-        <item>ForceIPv6</item>
     </string-array>
 </resources>

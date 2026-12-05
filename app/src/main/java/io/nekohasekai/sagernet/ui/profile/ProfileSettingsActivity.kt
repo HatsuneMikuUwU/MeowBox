@@ -69,8 +69,8 @@ import io.nekohasekai.sagernet.database.preference.PreferenceDataStore
 import io.nekohasekai.sagernet.fmt.AbstractBean
 import io.nekohasekai.sagernet.fmt.buildConfig
 import io.nekohasekai.sagernet.fmt.shadowsocks.ShadowsocksBean
-import io.nekohasekai.sagernet.fmt.xray.XrayConfigBuilder
-import io.nekohasekai.sagernet.utils.CertSha256Fetcher
+import io.nekohasekai.sagernet.xray.XrayConfigBuilder
+import io.nekohasekai.sagernet.xray.CertSha256Fetcher
 import io.nekohasekai.sagernet.ktx.applyDefaultValues
 import io.nekohasekai.sagernet.ktx.onMainDispatcher
 import io.nekohasekai.sagernet.ktx.readableMessage

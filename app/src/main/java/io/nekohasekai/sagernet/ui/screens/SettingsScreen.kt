@@ -107,7 +107,7 @@ import io.nekohasekai.sagernet.Key
 import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.SagerNet
 import io.nekohasekai.sagernet.database.DataStore
-import io.nekohasekai.sagernet.fmt.xray.XrayConfigBuilder
+import io.nekohasekai.sagernet.xray.XrayConfigBuilder
 import io.nekohasekai.sagernet.ktx.triggerFullRestart
 import io.nekohasekai.sagernet.root.RootClient
 import io.nekohasekai.sagernet.root.RootManager
@@ -984,7 +984,7 @@ fun SettingsScreen(
                             summary = stringResource(R.string.protocol_providers_summary),
                             icon = Icons.Rounded.AccountTree,
                             onClick = {
-                                context.startActivity(android.content.Intent(context, io.nekohasekai.sagernet.ui.ProtocolProviderActivity::class.java))
+                                context.startActivity(android.content.Intent(context, io.nekohasekai.sagernet.xray.ui.ProtocolProviderActivity::class.java))
                             },
                         )
                         PrefActionRow(
@@ -992,7 +992,7 @@ fun SettingsScreen(
                             summary = stringResource(R.string.xray_core_settings_summary),
                             icon = Icons.Rounded.Extension,
                             onClick = {
-                                context.startActivity(android.content.Intent(context, io.nekohasekai.sagernet.ui.XrayCoreSettingsActivity::class.java))
+                                context.startActivity(android.content.Intent(context, io.nekohasekai.sagernet.xray.ui.XrayCoreSettingsActivity::class.java))
                             },
                         )
                         StoreEditTextPref(

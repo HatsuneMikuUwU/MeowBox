@@ -1,4 +1,4 @@
-package io.nekohasekai.sagernet.utils
+package io.nekohasekai.sagernet.xray
 
 import io.nekohasekai.sagernet.ktx.isIpAddress
 import java.net.InetSocketAddress
