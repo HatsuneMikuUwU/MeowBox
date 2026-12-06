@@ -28,7 +28,7 @@
     <string name="xray_socks_udp">Включить ретрансляцию UDP</string>
     <string name="xray_socks_udp_summary">Разрешить UDP-трафик через локальный SOCKS5-вход Xray</string>
     <string name="xray_hysteria_port_hopping_interval">Интервал смены портов Hysteria2 (с)</string>
-    <string name="xray_pref_help_mux_concurrency">Макс. число TCP-потоков на одно Mux-соединение (1–1024, -1 для отключения).</string>
+    <string name="xray_pref_help_mux_concurrency">Макс. число TCP-потоков на одно Mux-соединение (1–1024, 0 для отключения).</string>
     <string name="xray_pref_help_mux_xudp_concurrency">Макс. число UDP-потоков через XUDP (0–1024, по умолчанию: 8).</string>
     <string name="xray_pref_help_fragment_length">Диапазон длины фрагментов в байтах (напр. 50-100).</string>
     <string name="xray_pref_help_fragment_interval">Диапазон задержки между фрагментами в мс (напр. 10-20).</string>

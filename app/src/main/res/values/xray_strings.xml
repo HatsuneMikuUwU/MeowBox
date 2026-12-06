@@ -28,7 +28,7 @@
     <string name="xray_socks_udp">Enable UDP Relay</string>
     <string name="xray_socks_udp_summary">Allow UDP traffic over the local Xray SOCKS5 inbound</string>
     <string name="xray_hysteria_port_hopping_interval">Hysteria2 Port Hopping Interval (s)</string>
-    <string name="xray_pref_help_mux_concurrency">Max concurrent TCP streams per multiplexed connection (1–1024, or -1 to disable TCP mux).</string>
+    <string name="xray_pref_help_mux_concurrency">Max concurrent TCP streams per multiplexed connection (1–1024, or 0 to disable TCP mux).</string>
     <string name="xray_pref_help_mux_xudp_concurrency">Max concurrent UDP streams over XUDP (0–1024, default: 8).</string>
     <string name="xray_pref_help_fragment_length">Fragment chunk length range in bytes (e.g. 50-100).</string>
     <string name="xray_pref_help_fragment_interval">Delay range in milliseconds between fragmented packets (e.g. 10-20).</string>

@@ -28,7 +28,7 @@
     <string name="xray_socks_udp">启用 UDP 转发</string>
     <string name="xray_socks_udp_summary">允许通过本地 Xray SOCKS5 入站转发 UDP 流量</string>
     <string name="xray_hysteria_port_hopping_interval">Hysteria2 端口跳跃间隔 (秒)</string>
-    <string name="xray_pref_help_mux_concurrency">单条 Mux 连接最大并发 TCP 流数（1–1024，填 -1 关闭 TCP Mux）。</string>
+    <string name="xray_pref_help_mux_concurrency">单条 Mux 连接最大并发 TCP 流数（1–1024，填 0 关闭 TCP Mux）。</string>
     <string name="xray_pref_help_mux_xudp_concurrency">XUDP 最大并发 UDP 流数（0–1024，默认：8）。</string>
     <string name="xray_pref_help_fragment_length">分片长度范围（字节，如 50-100）。</string>
     <string name="xray_pref_help_fragment_interval">分片发送间隔范围（毫秒，如 10-20）。</string>

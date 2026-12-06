@@ -1083,37 +1083,30 @@ object XrayConfigBuilder {
 
     private fun applyGlobalMuxSettings(outbound: JsonObject, bean: AbstractBean) {
         val protocol = outbound.get("protocol")?.asString.orEmpty().lowercase()
+        if (protocol != "vless" && protocol != "vmess") return
         val network = outbound.getAsJsonObject("streamSettings")?.get("network")?.asString.orEmpty().lowercase()
+        val isXdrive = network == "xdrive"
+        if (network == "xhttp" || !(DataStore.xrayMuxEnabled || isXdrive)) return
 
-        var muxEnabled = DataStore.xrayMuxEnabled || network == "xdrive"
-        if (protocol in setOf("shadowsocks", "socks", "http", "trojan", "wireguard", "hysteria", "masque", "freedom") ||
-            network == "xhttp"
-        ) {
-            muxEnabled = false
+        var concurrency = (DataStore.xrayMuxConcurrency.trim().toIntOrNull() ?: 8).coerceIn(0, 1024)
+        val xudpConcurrency = (DataStore.xrayMuxXudpConcurrency.trim().toIntOrNull() ?: 8).coerceIn(0, 1024)
+        var xudpQuic = DataStore.xrayMuxXudpQuic.trim().ifBlank { "skip" }
+        if (isXdrive) {
+            if (xudpQuic == "skip") xudpQuic = "reject"
+            if (concurrency == 0) concurrency = 8
+        } else if (protocol == "vless" && bean is VMessBean && !bean.encryption.isNullOrBlank() && bean.encryption != "none") {
+            concurrency = 0
         }
+        if (concurrency == 0 && xudpConcurrency == 0) return
 
-        val mux = JsonObject()
-        if (muxEnabled) {
-            var concurrency = DataStore.xrayMuxConcurrency.trim().toIntOrNull() ?: 8
-            var xudpConcurrency = DataStore.xrayMuxXudpConcurrency.trim().toIntOrNull() ?: 8
-            var xudpQuic = DataStore.xrayMuxXudpQuic.trim().ifBlank { "skip" }
-            if (network == "xdrive") {
-                if (xudpQuic == "skip") xudpQuic = "reject"
-                if (concurrency <= 0) concurrency = 8
-                if (xudpConcurrency < 0) xudpConcurrency = 8
-            }
-            if (network != "xdrive" && protocol == "vless" && bean is VMessBean && !bean.encryption.isNullOrBlank() && bean.encryption != "none") {
-                concurrency = -1
-            }
-            mux.addProperty("enabled", true)
-            mux.addProperty("concurrency", concurrency)
-            mux.addProperty("xudpConcurrency", xudpConcurrency)
-            mux.addProperty("xudpProxyUDP443", xudpQuic)
-        } else {
-            mux.addProperty("enabled", false)
-            mux.addProperty("concurrency", -1)
-        }
-        outbound.add("mux", mux)
+        outbound.getAsJsonObject("settings")?.add(
+            "multiplex",
+            JsonObject().apply {
+                addProperty("concurrency", concurrency)
+                addProperty("xudpConcurrency", xudpConcurrency)
+                addProperty("xudpProxyUDP443", xudpQuic)
+            },
+        )
     }
 
     private fun applySockoptSettings(outbound: JsonObject, bean: AbstractBean) {

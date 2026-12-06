@@ -28,7 +28,7 @@
     <string name="xray_socks_udp">Aktifkan Relay UDP</string>
     <string name="xray_socks_udp_summary">Izinkan trafik UDP melalui inbound lokal SOCKS5 Xray</string>
     <string name="xray_hysteria_port_hopping_interval">Interval Port Hopping Hysteria2 (detik)</string>
-    <string name="xray_pref_help_mux_concurrency">Jumlah maksimum stream TCP per koneksi Mux (1–1024, atau -1 untuk mematikan TCP mux).</string>
+    <string name="xray_pref_help_mux_concurrency">Jumlah maksimum stream TCP per koneksi Mux (1–1024, atau 0 untuk mematikan TCP mux).</string>
     <string name="xray_pref_help_mux_xudp_concurrency">Jumlah maksimum stream UDP melalui XUDP (0–1024, bawaan: 8).</string>
     <string name="xray_pref_help_fragment_length">Rentang ukuran potongan paket fragment dalam byte (mis. 50-100).</string>
     <string name="xray_pref_help_fragment_interval">Rentang jeda antar potongan paket fragment dalam milidetik (mis. 10-20).</string>
