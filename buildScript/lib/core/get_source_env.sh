@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-export CORE_VERSION="1.15.0-alpha.16"
+export CORE_VERSION="1.15.0-alpha.17"
 export SING_BOX_REPO="https://github.com/SagerNet/sing-box.git"
 
 export SING_JUICITY_REPO="https://github.com/exclavenetwork/sing-juicity.git"
