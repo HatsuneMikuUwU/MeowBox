@@ -48,37 +48,6 @@
         <intent>
             <action android:name="io.nekohasekai.sagernet.plugin.ACTION_NATIVE_PLUGIN" />
         </intent>
-        <intent>
-            <action android:name="io.nekohasekai.sagernet.plugin.ACTION_NATIVE_PLUGIN" />
-            <data android:scheme="plugin" />
-        </intent>
-        <provider android:authorities="moe.meowbox.plugin.xray" />
-        <package android:name="moe.meowbox.plugin.xray" />
-        <package android:name="fr.husi.plugin.mieru" />
-        <package android:name="fr.husi.plugin.hysteria" />
-        <package android:name="fr.husi.plugin.hysteria2" />
-        <package android:name="fr.husi.plugin.juicity" />
-        <package android:name="fr.husi.plugin.shadowquic" />
-        <package android:name="fr.husi.plugin.naive" />
-        <package android:name="fr.husi.plugin.trojan_go" />
-        <package android:name="io.nekohasekai.sagernet.plugin.trojan_go" />
-        <package android:name="io.nekohasekai.sagernet.plugin.naive" />
-        <package android:name="io.nekohasekai.sagernet.plugin.hysteria" />
-        <package android:name="io.nekohasekai.sagernet.plugin.hysteria2" />
-        <package android:name="io.nekohasekai.sagernet.plugin.mieru" />
-        <package android:name="io.nekohasekai.sagernet.plugin.juicity" />
-        <package android:name="com.github.dyhkwong.hysteria" />
-        <package android:name="com.github.dyhkwong.hysteria2" />
-        <package android:name="com.github.dyhkwong.naive" />
-        <package android:name="com.github.dyhkwong.mieru" />
-        <package android:name="com.github.dyhkwong.juicity" />
-        <package android:name="com.github.dyhkwong.trojan_go" />
-        <package android:name="moe.matsuri.exe.hysteria" />
-        <package android:name="moe.matsuri.exe.hysteria2" />
-        <package android:name="moe.matsuri.exe.naive" />
-        <package android:name="moe.matsuri.exe.mieru" />
-        <package android:name="moe.matsuri.exe.juicity" />
-        <package android:name="moe.matsuri.exe.trojan_go" />
     </queries>
 
     <application

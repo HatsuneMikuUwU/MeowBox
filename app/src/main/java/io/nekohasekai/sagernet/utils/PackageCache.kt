@@ -7,97 +7,115 @@ import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import io.nekohasekai.sagernet.ktx.app
 import io.nekohasekai.sagernet.ktx.listenForPackageChanges
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import moe.matsuri.nb4a.plugin.Plugins
 
 object PackageCache {
 
-    lateinit var installedPackages: Map<String, PackageInfo>
-    lateinit var installedPluginPackages: Map<String, PackageInfo>
-    lateinit var installedApps: Map<String, ApplicationInfo>
-    lateinit var packageMap: Map<String, Int>
-    val uidMap = HashMap<Int, HashSet<String>>()
-    val loaded = Mutex(true)
-    var registerd = AtomicBoolean(false)
+    private data class Snapshot(
+        val installedPackages: Map<String, PackageInfo>,
+        val installedPluginPackages: Map<String, PackageInfo>,
+        val installedApps: Map<String, ApplicationInfo>,
+        val packageMap: Map<String, Int>,
+        val uidMap: Map<Int, Set<String>>,
+    )
+
+    private val snapshot = MutableStateFlow<Snapshot?>(null)
+    private val registered = AtomicBoolean(false)
+    private val reloadLock = Any()
+    private val labelMap = ConcurrentHashMap<String, String>()
+
+    val installedPackages: Map<String, PackageInfo>
+        get() = snapshot.value?.installedPackages.orEmpty()
+
+    val installedPluginPackages: Map<String, PackageInfo>
+        get() = snapshot.value?.installedPluginPackages.orEmpty()
+
+    val installedApps: Map<String, ApplicationInfo>
+        get() = snapshot.value?.installedApps.orEmpty()
+
+    val packageMap: Map<String, Int>
+        get() = snapshot.value?.packageMap.orEmpty()
+
+    val uidMap: Map<Int, Set<String>>
+        get() = snapshot.value?.uidMap.orEmpty()
 
     // called from init (suspend)
     fun register() {
-        if (registerd.getAndSet(true)) return
+        if (registered.getAndSet(true)) return
         reload()
         app.listenForPackageChanges(false) {
             reload()
             labelMap.clear()
         }
-        loaded.unlock()
     }
 
     @SuppressLint("InlinedApi")
     fun reload() {
-        val rawPackageInfo = app.packageManager.getInstalledPackages(
-            PackageManager.MATCH_UNINSTALLED_PACKAGES
-                or PackageManager.GET_PERMISSIONS
-                or PackageManager.GET_PROVIDERS
-                or PackageManager.GET_META_DATA,
-        )
+        synchronized(reloadLock) {
+            val rawPackageInfo = app.packageManager.getInstalledPackages(
+                PackageManager.MATCH_UNINSTALLED_PACKAGES
+                    or PackageManager.GET_PERMISSIONS
+                    or PackageManager.GET_PROVIDERS
+                    or PackageManager.GET_META_DATA,
+            )
 
-        installedPackages = rawPackageInfo.filter {
-            when (it.packageName) {
-                "android" -> true
-                else -> it.requestedPermissions?.contains(Manifest.permission.INTERNET) == true
+            val newInstalledPackages = rawPackageInfo.filter {
+                when (it.packageName) {
+                    "android" -> true
+                    else -> it.requestedPermissions?.contains(Manifest.permission.INTERNET) == true
+                }
+            }.associateBy { it.packageName }
+
+            val newInstalledPluginPackages = rawPackageInfo.filter {
+                Plugins.isExe(it)
+            }.associateBy { it.packageName }
+
+            val installed = app.packageManager.getInstalledApplications(PackageManager.GET_META_DATA)
+            val newInstalledApps = installed.associateBy { it.packageName }
+            val newPackageMap = installed.associate { it.packageName to it.uid }
+            val newUidMap = HashMap<Int, HashSet<String>>()
+            for (info in installed) {
+                newUidMap.getOrPut(info.uid) { HashSet() }.add(info.packageName)
             }
-        }.associateBy { it.packageName }
 
-        val mergedPlugins = LinkedHashMap<String, PackageInfo>()
-        rawPackageInfo.filter { Plugins.isExe(it) }.forEach { mergedPlugins[it.packageName] = it }
-        Plugins.queryAllExternalPluginPackages()
-            .filter { Plugins.isExe(it) }
-            .forEach { mergedPlugins.putIfAbsent(it.packageName, it) }
-        installedPluginPackages = mergedPlugins
-
-        val installed = app.packageManager.getInstalledApplications(PackageManager.GET_META_DATA)
-        val mergedApps = LinkedHashMap<String, ApplicationInfo>(installed.size + mergedPlugins.size)
-        installed.forEach { mergedApps[it.packageName] = it }
-        mergedPlugins.values.forEach { pkg ->
-            pkg.applicationInfo?.let { mergedApps.putIfAbsent(pkg.packageName, it) }
-        }
-        installedApps = mergedApps
-        packageMap = installed.associate { it.packageName to it.uid }
-        uidMap.clear()
-        for (info in installed) {
-            val uid = info.uid
-            uidMap.getOrPut(uid) { HashSet() }.add(info.packageName)
+            snapshot.value = Snapshot(
+                installedPackages = newInstalledPackages,
+                installedPluginPackages = newInstalledPluginPackages,
+                installedApps = newInstalledApps,
+                packageMap = newPackageMap,
+                uidMap = newUidMap,
+            )
         }
     }
 
-    operator fun get(uid: Int) = uidMap[uid]
-    operator fun get(packageName: String) = packageMap[packageName]
+    operator fun get(uid: Int): Set<String>? = snapshot.value?.uidMap?.get(uid)
+    operator fun get(packageName: String): Int? = snapshot.value?.packageMap?.get(packageName)
 
-    fun isLoaded(): Boolean = ::installedPluginPackages.isInitialized
+    fun isLoaded(): Boolean = snapshot.value != null
 
     fun awaitLoadSync() {
-        if (::packageMap.isInitialized) {
+        if (snapshot.value != null) {
             return
         }
-        if (!registerd.get()) {
+        if (!registered.get()) {
             register()
             return
         }
         runBlocking {
-            loaded.withLock {
-                // just await
-            }
+            snapshot.filterNotNull().first()
         }
     }
 
-    private val labelMap = mutableMapOf<String, String>()
     fun loadLabel(packageName: String): String {
-        var label = labelMap[packageName]
-        if (label != null) return label
-        val info = installedApps[packageName] ?: return packageName
-        label = info.loadLabel(app.packageManager).toString()
+        labelMap[packageName]?.let { return it }
+        val info = snapshot.value?.installedApps?.get(packageName) ?: return packageName
+        val label = info.loadLabel(app.packageManager).toString()
         labelMap[packageName] = label
         return label
     }

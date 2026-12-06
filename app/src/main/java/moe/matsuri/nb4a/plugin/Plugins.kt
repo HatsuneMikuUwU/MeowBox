@@ -1,15 +1,11 @@
 package moe.matsuri.nb4a.plugin
 
-import android.content.Intent
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.content.pm.ProviderInfo
 import android.content.pm.Signature
-import android.net.Uri
 import android.os.Build
-import android.widget.Toast
 import io.nekohasekai.sagernet.SagerNet
-import io.nekohasekai.sagernet.fmt.PluginEntry
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.ktx.Logs
 import io.nekohasekai.sagernet.plugin.PluginManager.loadString
@@ -78,19 +74,17 @@ object Plugins {
         .filter { it.isNotEmpty() && it != "." }
 
     fun isExe(pkg: PackageInfo): Boolean {
-        if (pkg.providers?.isEmpty() == true) return false
-        val provider = pkg.providers?.get(0) ?: return false
-        val auth = provider.authority ?: return false
+        val authority = pkg.providers?.firstOrNull()?.authority ?: return false
 
-        val publisher = PluginPublisher.ofAuthority(auth)
-            ?: return customPrefixes().any { auth.startsWith(it) }
+        val publisher = PluginPublisher.ofAuthority(authority)
+            ?: return customPrefixes().any { authority.startsWith(it) }
 
         val trusted = when (publisher) {
-            PluginPublisher.HUSI -> publisher.trustedCertificates + ownCertificates
-            else -> publisher.trustedCertificates + ownCertificates
+            PluginPublisher.MEOWBOX, PluginPublisher.HUSI -> publisher.trustedCertificates + ownCertificates
+            else -> publisher.trustedCertificates
         }
         val certs = SagerNet.application.packageManager.signingCertificates(pkg.packageName)
-        if (certs.isNotEmpty() && certs.none { it in trusted }) {
+        if (certs.none { it in trusted }) {
             Logs.w("plugin ${pkg.packageName} was not signed by ${publisher.displayName}: $certs")
             return false
         }
@@ -123,143 +117,21 @@ object Plugins {
     fun getPluginExternal(pluginId: String): ProviderInfo? {
         if (pluginId.isBlank()) return null
 
-        var providers = getExtPluginOld(pluginId)
-        if (providers.isEmpty()) providers = getExtPluginNew(pluginId)
-        if (providers.isEmpty()) return null
-
-        if (providers.size > 1) {
-            for (publisher in PluginPublisher.values()) {
-                val matched = providers.filter { it.authority.startsWith(publisher.authoritiesPrefix) }
-                if (matched.isNotEmpty()) {
-                    providers = matched
-                    break
-                }
+        val providers = getExtPlugin(pluginId)
+        for (builtin in PluginPublisher.values()) {
+            providers.find { it.authority.startsWith(builtin.authoritiesPrefix) }?.let {
+                return it
             }
         }
-
-        if (providers.size > 1) {
-            val message = "Conflicting plugins found from: ${providers.joinToString { it.packageName }}"
-            Toast.makeText(SagerNet.application, message, Toast.LENGTH_LONG).show()
-        }
-
-        return providers[0]
+        return providers.randomOrNull()
     }
 
-    private fun getExtPluginNew(pluginId: String): List<ProviderInfo> {
+    private fun getExtPlugin(pluginId: String): List<ProviderInfo> {
         PackageCache.awaitLoadSync()
         val pkgs = PackageCache.installedPluginPackages
             .map { it.value }
-            .filter { it.providers?.get(0)?.loadString(METADATA_KEY_ID) == pluginId }
-        return pkgs.mapNotNull { it.providers?.get(0) }
-    }
-
-    private fun buildUri(id: String, auth: String) = Uri.Builder()
-        .scheme("plugin")
-        .authority(auth)
-        .path("/$id")
-        .build()
-
-    private val knownPluginHosts = listOf(
-        "moe.meowbox",
-        "fr.husi",
-        "io.nekohasekai.sagernet",
-        "moe.matsuri.lite",
-        "com.github.dyhkwong",
-    )
-
-    private val knownPluginPackages = listOf(
-        "moe.meowbox.plugin.xray",
-        "fr.husi.plugin.mieru",
-        "fr.husi.plugin.hysteria",
-        "fr.husi.plugin.hysteria2",
-        "fr.husi.plugin.juicity",
-        "fr.husi.plugin.shadowquic",
-        "fr.husi.plugin.naive",
-        "fr.husi.plugin.trojan_go",
-        "io.nekohasekai.sagernet.plugin.trojan_go",
-        "io.nekohasekai.sagernet.plugin.naive",
-        "io.nekohasekai.sagernet.plugin.hysteria",
-        "io.nekohasekai.sagernet.plugin.hysteria2",
-        "io.nekohasekai.sagernet.plugin.mieru",
-        "io.nekohasekai.sagernet.plugin.juicity",
-        "com.github.dyhkwong.hysteria",
-        "com.github.dyhkwong.hysteria2",
-        "com.github.dyhkwong.naive",
-        "com.github.dyhkwong.mieru",
-        "com.github.dyhkwong.juicity",
-        "com.github.dyhkwong.trojan_go",
-        "moe.matsuri.exe.hysteria",
-        "moe.matsuri.exe.hysteria2",
-        "moe.matsuri.exe.naive",
-        "moe.matsuri.exe.mieru",
-        "moe.matsuri.exe.juicity",
-        "moe.matsuri.exe.trojan_go",
-    )
-
-    /**
-     * Fallback plugin discovery via queryIntentContentProviders + direct getPackageInfo()
-     * so plugins remain detectable on Android 11-16 / ColorOS / HyperOS even when
-     * GET_INSTALLED_APPS restricts getInstalledPackages().
-     */
-    fun queryAllExternalPluginPackages(): List<PackageInfo> {
-        val pm = SagerNet.application.packageManager
-        val discoveredPkgs = LinkedHashSet<String>()
-        var queryFlags = PackageManager.GET_META_DATA
-        if (Build.VERSION.SDK_INT >= 24) {
-            queryFlags = queryFlags or PackageManager.MATCH_DIRECT_BOOT_UNAWARE or PackageManager.MATCH_DIRECT_BOOT_AWARE
-        }
-        runCatching {
-            pm.queryIntentContentProviders(Intent(ACTION_NATIVE_PLUGIN), queryFlags).forEach {
-                it.providerInfo?.packageName?.let { pkg -> discoveredPkgs.add(pkg) }
-            }
-        }
-        for (entry in PluginEntry.values()) {
-            for (host in knownPluginHosts) {
-                runCatching {
-                    pm.queryIntentContentProviders(
-                        Intent(ACTION_NATIVE_PLUGIN, buildUri(entry.pluginId, host)),
-                        queryFlags,
-                    ).forEach {
-                        it.providerInfo?.packageName?.let { pkg -> discoveredPkgs.add(pkg) }
-                    }
-                }
-            }
-            discoveredPkgs.add(entry.packageName)
-        }
-        discoveredPkgs.addAll(knownPluginPackages)
-
-        val pkgFlags = PackageManager.GET_PROVIDERS or PackageManager.GET_META_DATA
-        return discoveredPkgs.mapNotNull { pkgName ->
-            runCatching { pm.getPackageInfo(pkgName, pkgFlags) }.getOrNull()
-        }
-    }
-
-    private fun getExtPluginOld(pluginId: String): List<ProviderInfo> {
-        val pm = SagerNet.application.packageManager
-        var flags = PackageManager.GET_META_DATA
-        if (Build.VERSION.SDK_INT >= 24) {
-            flags = flags or PackageManager.MATCH_DIRECT_BOOT_UNAWARE or PackageManager.MATCH_DIRECT_BOOT_AWARE
-        }
-        val found = mutableListOf<ProviderInfo>()
-        for (host in knownPluginHosts) {
-            runCatching {
-                pm.queryIntentContentProviders(
-                    Intent(ACTION_NATIVE_PLUGIN, buildUri(pluginId, host)),
-                    flags,
-                ).mapNotNullTo(found) { it.providerInfo }
-            }
-        }
-        if (found.isEmpty()) {
-            val pkgFlags = PackageManager.GET_PROVIDERS or PackageManager.GET_META_DATA
-            for (pkgName in knownPluginPackages) {
-                val provider = runCatching { pm.getPackageInfo(pkgName, pkgFlags) }
-                    .getOrNull()
-                    ?.providers
-                    ?.firstOrNull { it.loadString(METADATA_KEY_ID) == pluginId }
-                if (provider != null) found.add(provider)
-            }
-        }
-        return found.distinctBy { it.packageName }.filter { it.exported }
+            .filter { it.providers?.firstOrNull()?.loadString(METADATA_KEY_ID) == pluginId }
+        return pkgs.mapNotNull { it.providers?.firstOrNull() }
     }
 }
 
