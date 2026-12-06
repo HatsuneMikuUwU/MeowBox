@@ -9,6 +9,7 @@ import android.net.Uri
 import android.os.Build
 import android.widget.Toast
 import io.nekohasekai.sagernet.SagerNet
+import io.nekohasekai.sagernet.fmt.PluginEntry
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.ktx.Logs
 import io.nekohasekai.sagernet.plugin.PluginManager.loadString
@@ -158,30 +159,107 @@ object Plugins {
         .path("/$id")
         .build()
 
+    private val knownPluginHosts = listOf(
+        "moe.meowbox",
+        "fr.husi",
+        "io.nekohasekai.sagernet",
+        "moe.matsuri.lite",
+        "com.github.dyhkwong",
+    )
+
+    private val knownPluginPackages = listOf(
+        "moe.meowbox.plugin.xray",
+        "fr.husi.plugin.mieru",
+        "fr.husi.plugin.hysteria",
+        "fr.husi.plugin.hysteria2",
+        "fr.husi.plugin.juicity",
+        "fr.husi.plugin.shadowquic",
+        "fr.husi.plugin.naive",
+        "fr.husi.plugin.trojan_go",
+        "io.nekohasekai.sagernet.plugin.trojan_go",
+        "io.nekohasekai.sagernet.plugin.naive",
+        "io.nekohasekai.sagernet.plugin.hysteria",
+        "io.nekohasekai.sagernet.plugin.hysteria2",
+        "io.nekohasekai.sagernet.plugin.mieru",
+        "io.nekohasekai.sagernet.plugin.juicity",
+        "com.github.dyhkwong.hysteria",
+        "com.github.dyhkwong.hysteria2",
+        "com.github.dyhkwong.naive",
+        "com.github.dyhkwong.mieru",
+        "com.github.dyhkwong.juicity",
+        "com.github.dyhkwong.trojan_go",
+        "moe.matsuri.exe.hysteria",
+        "moe.matsuri.exe.hysteria2",
+        "moe.matsuri.exe.naive",
+        "moe.matsuri.exe.mieru",
+        "moe.matsuri.exe.juicity",
+        "moe.matsuri.exe.trojan_go",
+    )
+
+    /**
+     * Fallback plugin discovery via queryIntentContentProviders + direct getPackageInfo()
+     * so plugins remain detectable on Android 11-16 / ColorOS / HyperOS even when
+     * GET_INSTALLED_APPS restricts getInstalledPackages().
+     */
+    fun queryAllExternalPluginPackages(): List<PackageInfo> {
+        val pm = SagerNet.application.packageManager
+        val discoveredPkgs = LinkedHashSet<String>()
+        var queryFlags = PackageManager.GET_META_DATA
+        if (Build.VERSION.SDK_INT >= 24) {
+            queryFlags = queryFlags or PackageManager.MATCH_DIRECT_BOOT_UNAWARE or PackageManager.MATCH_DIRECT_BOOT_AWARE
+        }
+        runCatching {
+            pm.queryIntentContentProviders(Intent(ACTION_NATIVE_PLUGIN), queryFlags).forEach {
+                it.providerInfo?.packageName?.let { pkg -> discoveredPkgs.add(pkg) }
+            }
+        }
+        for (entry in PluginEntry.values()) {
+            for (host in knownPluginHosts) {
+                runCatching {
+                    pm.queryIntentContentProviders(
+                        Intent(ACTION_NATIVE_PLUGIN, buildUri(entry.pluginId, host)),
+                        queryFlags,
+                    ).forEach {
+                        it.providerInfo?.packageName?.let { pkg -> discoveredPkgs.add(pkg) }
+                    }
+                }
+            }
+            discoveredPkgs.add(entry.packageName)
+        }
+        discoveredPkgs.addAll(knownPluginPackages)
+
+        val pkgFlags = PackageManager.GET_PROVIDERS or PackageManager.GET_META_DATA
+        return discoveredPkgs.mapNotNull { pkgName ->
+            runCatching { pm.getPackageInfo(pkgName, pkgFlags) }.getOrNull()
+        }
+    }
+
     private fun getExtPluginOld(pluginId: String): List<ProviderInfo> {
+        val pm = SagerNet.application.packageManager
         var flags = PackageManager.GET_META_DATA
         if (Build.VERSION.SDK_INT >= 24) {
             flags = flags or PackageManager.MATCH_DIRECT_BOOT_UNAWARE or PackageManager.MATCH_DIRECT_BOOT_AWARE
         }
-        val listMeowBox = SagerNet.application.packageManager.queryIntentContentProviders(
-            Intent(ACTION_NATIVE_PLUGIN, buildUri(pluginId, "moe.meowbox")),
-            flags,
-        )
-        val listHusi = SagerNet.application.packageManager.queryIntentContentProviders(
-            Intent(ACTION_NATIVE_PLUGIN, buildUri(pluginId, "fr.husi")),
-            flags,
-        )
-        val list1 = SagerNet.application.packageManager.queryIntentContentProviders(
-            Intent(ACTION_NATIVE_PLUGIN, buildUri(pluginId, "io.nekohasekai.sagernet")),
-            flags,
-        )
-        val list2 = SagerNet.application.packageManager.queryIntentContentProviders(
-            Intent(ACTION_NATIVE_PLUGIN, buildUri(pluginId, "moe.matsuri.lite")),
-            flags,
-        )
-        return (listMeowBox + listHusi + list1 + list2).mapNotNull {
-            it.providerInfo
-        }.distinctBy { it.packageName }.filter { it.exported }
+        val found = mutableListOf<ProviderInfo>()
+        for (host in knownPluginHosts) {
+            runCatching {
+                pm.queryIntentContentProviders(
+                    Intent(ACTION_NATIVE_PLUGIN, buildUri(pluginId, host)),
+                    flags,
+                ).mapNotNullTo(found) { it.providerInfo }
+            }
+        }
+        if (found.isEmpty()) {
+            val pkgFlags = PackageManager.GET_PROVIDERS or PackageManager.GET_META_DATA
+            for (pkgName in knownPluginPackages) {
+                val provider = runCatching { pm.getPackageInfo(pkgName, pkgFlags) }
+                    .getOrNull()
+                    ?.providers
+                    ?.firstOrNull { it.loadString(METADATA_KEY_ID) == pluginId }
+                if (provider != null) found.add(provider)
+            }
+        }
+        return found.distinctBy { it.packageName }.filter { it.exported }
     }
 }
 

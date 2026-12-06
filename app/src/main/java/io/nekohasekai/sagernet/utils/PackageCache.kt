@@ -50,12 +50,20 @@ object PackageCache {
             }
         }.associateBy { it.packageName }
 
-        installedPluginPackages = rawPackageInfo.filter {
-            Plugins.isExe(it)
-        }.associateBy { it.packageName }
+        val mergedPlugins = LinkedHashMap<String, PackageInfo>()
+        rawPackageInfo.filter { Plugins.isExe(it) }.forEach { mergedPlugins[it.packageName] = it }
+        Plugins.queryAllExternalPluginPackages()
+            .filter { Plugins.isExe(it) }
+            .forEach { mergedPlugins.putIfAbsent(it.packageName, it) }
+        installedPluginPackages = mergedPlugins
 
         val installed = app.packageManager.getInstalledApplications(PackageManager.GET_META_DATA)
-        installedApps = installed.associateBy { it.packageName }
+        val mergedApps = LinkedHashMap<String, ApplicationInfo>(installed.size + mergedPlugins.size)
+        installed.forEach { mergedApps[it.packageName] = it }
+        mergedPlugins.values.forEach { pkg ->
+            pkg.applicationInfo?.let { mergedApps.putIfAbsent(pkg.packageName, it) }
+        }
+        installedApps = mergedApps
         packageMap = installed.associate { it.packageName to it.uid }
         uidMap.clear()
         for (info in installed) {
