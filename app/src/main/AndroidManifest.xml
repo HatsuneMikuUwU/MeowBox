@@ -224,7 +224,7 @@
         <activity android:name="io.nekohasekai.sagernet.ui.profile.CustomPluginSettingsActivity" android:configChanges="uiMode" />
         <activity android:name="io.nekohasekai.sagernet.ui.PluginManagerActivity" android:configChanges="uiMode" />
         <activity
-            android:name="io.nekohasekai.sagernet.xray.ui.ProtocolProviderActivity"
+            android:name="io.nekohasekai.sagernet.ui.ProtocolProviderActivity"
             android:configChanges="uiMode" />
         <activity
             android:name="io.nekohasekai.sagernet.xray.ui.XrayCoreSettingsActivity"

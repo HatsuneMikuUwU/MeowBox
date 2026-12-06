@@ -1,4 +1,4 @@
-package io.nekohasekai.sagernet.xray.ui
+package io.nekohasekai.sagernet.ui
 
 import android.content.Intent
 import android.os.Bundle
@@ -21,8 +21,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.nekohasekai.sagernet.Key
 import io.nekohasekai.sagernet.R
-import io.nekohasekai.sagernet.ui.PluginManagerActivity
-import io.nekohasekai.sagernet.ui.ThemedActivity
 import io.nekohasekai.sagernet.SagerNet
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.xray.XrayConfigBuilder

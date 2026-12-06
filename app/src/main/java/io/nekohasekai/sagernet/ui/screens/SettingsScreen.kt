@@ -958,7 +958,7 @@ fun SettingsScreen(
                             summary = stringResource(R.string.protocol_providers_summary),
                             icon = Icons.Rounded.AccountTree,
                             onClick = {
-                                context.startActivity(android.content.Intent(context, io.nekohasekai.sagernet.xray.ui.ProtocolProviderActivity::class.java))
+                                context.startActivity(android.content.Intent(context, io.nekohasekai.sagernet.ui.ProtocolProviderActivity::class.java))
                             },
                         )
                         PrefActionRow(
