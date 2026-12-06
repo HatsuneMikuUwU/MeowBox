@@ -45,6 +45,7 @@ object AppUpdateManager {
     const val KEY_AUTO_CHECK = "app_update_auto_check"
     const val KEY_INCLUDE_PREVIEW = "app_update_include_preview"
     const val KEY_IGNORED_TAG = "app_update_ignored_tag"
+    const val KEY_CACHED_RELEASE = "app_update_cached_release"
 
     val isCurrentPreview: Boolean
         get() = BuildConfig.PRE_VERSION_NAME.isNotBlank()
@@ -65,7 +66,66 @@ object AppUpdateManager {
 
     var ignoredTag: String
         get() = DataStore.configurationStore.getString(KEY_IGNORED_TAG, "").orEmpty()
-        set(value) = DataStore.configurationStore.putString(KEY_IGNORED_TAG, value)
+        set(value) {
+            DataStore.configurationStore.putString(KEY_IGNORED_TAG, value)
+            if (value.isNotEmpty() && readCachedRelease(KEY_CACHED_RELEASE)?.tagName == value) {
+                clearCachedPendingRelease()
+            }
+        }
+
+    fun saveCachedPendingRelease(release: AppReleaseInfo) {
+        DataStore.configurationStore.putString(KEY_CACHED_RELEASE, encodeRelease(release))
+    }
+
+    fun clearCachedPendingRelease() {
+        DataStore.configurationStore.putString(KEY_CACHED_RELEASE, "")
+    }
+
+    fun getValidCachedPendingRelease(respectIgnored: Boolean = true): AppReleaseInfo? {
+        val cached = readCachedRelease(KEY_CACHED_RELEASE) ?: return null
+        if (cached.isPrerelease && !includePreview) return null
+        if (isPluginRelease(cached.tagName, cached.name)) {
+            clearCachedPendingRelease()
+            return null
+        }
+        if (!isNewerRelease(cached.tagName, cached.isPrerelease, BuildConfig.VERSION_NAME, BuildConfig.PRE_VERSION_NAME)) {
+            clearCachedPendingRelease()
+            return null
+        }
+        if (respectIgnored && cached.tagName == ignoredTag) return null
+        return cached
+    }
+
+    internal fun encodeRelease(release: AppReleaseInfo): String = JSONObject().apply {
+        put("tagName", release.tagName)
+        put("name", release.name)
+        put("body", release.body)
+        put("htmlUrl", release.htmlUrl)
+        put("isPrerelease", release.isPrerelease)
+        put("apkDownloadUrl", release.apkDownloadUrl.orEmpty())
+        put("apkFileName", release.apkFileName.orEmpty())
+        put("apkSizeBytes", release.apkSizeBytes)
+    }.toString()
+
+    internal fun readCachedRelease(key: String): AppReleaseInfo? {
+        val raw = DataStore.configurationStore.getString(key, "").orEmpty()
+        if (raw.isBlank()) return null
+        return runCatching {
+            val obj = JSONObject(raw)
+            val tag = obj.optString("tagName").trim()
+            if (tag.isEmpty()) return null
+            AppReleaseInfo(
+                tagName = tag,
+                name = obj.optString("name").ifBlank { tag },
+                body = obj.optString("body"),
+                htmlUrl = obj.optString("htmlUrl"),
+                isPrerelease = obj.optBoolean("isPrerelease", false),
+                apkDownloadUrl = obj.optString("apkDownloadUrl").takeIf { it.isNotBlank() },
+                apkFileName = obj.optString("apkFileName").takeIf { it.isNotBlank() },
+                apkSizeBytes = obj.optLong("apkSizeBytes", -1L),
+            )
+        }.getOrNull()
+    }
 
     suspend fun checkForUpdate(
         includePreview: Boolean = this.includePreview,
@@ -110,10 +170,13 @@ object AppUpdateManager {
             }
 
             if (bestCandidate == null) {
+                clearCachedPendingRelease()
                 UpdateCheckResult.UpToDate
             } else if (respectIgnored && bestCandidate.tagName == ignoredTag) {
+                clearCachedPendingRelease()
                 UpdateCheckResult.UpToDate
             } else {
+                saveCachedPendingRelease(bestCandidate)
                 UpdateCheckResult.Available(bestCandidate)
             }
         } catch (e: CancellationException) {

@@ -172,6 +172,7 @@ import io.nekohasekai.sagernet.ui.settings.AppearanceSettingsSheet
 import io.nekohasekai.sagernet.ui.theme.Appearance
 import io.nekohasekai.sagernet.ui.theme.NavigationBarStyle
 import io.nekohasekai.sagernet.utils.AppReleaseInfo
+import io.nekohasekai.sagernet.bg.UpdateCheckWorker
 import io.nekohasekai.sagernet.utils.AppUpdateManager
 import io.nekohasekai.sagernet.utils.UpdateCheckResult
 import kotlinx.coroutines.delay
@@ -311,7 +312,11 @@ class MainActivity :
         var pendingAppUpdate by remember { mutableStateOf<AppReleaseInfo?>(null) }
 
         LaunchedEffect(Unit) {
+            UpdateCheckWorker.schedule(AppUpdateManager.autoCheckEnabled)
             if (AppUpdateManager.autoCheckEnabled) {
+                AppUpdateManager.getValidCachedPendingRelease(respectIgnored = true)?.let { cached ->
+                    pendingAppUpdate = cached
+                }
                 delay(1500L)
                 val result = AppUpdateManager.checkForUpdate(respectIgnored = true)
                 if (result is UpdateCheckResult.Available) {

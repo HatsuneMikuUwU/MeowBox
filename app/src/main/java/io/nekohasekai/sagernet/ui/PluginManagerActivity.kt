@@ -167,6 +167,15 @@ class PluginManagerActivity : ThemedActivity() {
                     refreshPluginsAsync(forceReload = false)
                 }
             }
+            LaunchedEffect(installedPlugins) {
+                if (installedPlugins.isNotEmpty() && pendingPluginRelease == null) {
+                    val map = installedPlugins.associate { it.pluginId to it.version }
+                    PluginUpdateManager.getValidCachedPendingRelease(map)?.let { cached ->
+                        pendingPluginRelease = cached
+                        PluginUpdateManager.clearCachedPendingRelease()
+                    }
+                }
+            }
             val notInstalledPlugins = remember(installedPlugins) {
                 val installedIds = installedPlugins.mapTo(HashSet()) { it.pluginId }
                 PluginEntry.values().filter { it.pluginId !in installedIds }

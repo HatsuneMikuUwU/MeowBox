@@ -129,6 +129,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material.icons.rounded.NewReleases
+import io.nekohasekai.sagernet.bg.UpdateCheckWorker
 import io.nekohasekai.sagernet.utils.AppUpdateManager
 import androidx.compose.material.icons.rounded.Notifications
 
@@ -307,6 +308,13 @@ fun SettingsScreen(
                             titleRes = R.string.app_update_auto_check,
                             summaryRes = R.string.app_update_auto_check_summary,
                             defaultValue = true,
+                            onChanged = { enabled ->
+                                UpdateCheckWorker.schedule(enabled)
+                                if (!enabled) {
+                                    AppUpdateManager.clearCachedPendingRelease()
+                                }
+                                true
+                            },
                         )
                         StoreSwitchPref(
                             store = store,
@@ -316,6 +324,10 @@ fun SettingsScreen(
                             summaryRes = R.string.app_update_include_preview_summary,
                             defaultValue = AppUpdateManager.defaultIncludePreview,
                             position = ExpressiveGroupPosition.BOTTOM,
+                            onChanged = {
+                                AppUpdateManager.clearCachedPendingRelease()
+                                true
+                            },
                         )
                     }
                 }
