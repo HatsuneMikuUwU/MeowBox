@@ -117,19 +117,6 @@ object XrayConfigBuilder {
         }
     }
 
-    fun protocolKeyOf(entity: ProxyEntity): String? = when (entity.type) {
-        ProxyEntity.TYPE_VMESS -> if (entity.vmessBean?.isVLESS == true) "vless" else "vmess"
-        ProxyEntity.TYPE_TROJAN -> "trojan"
-        ProxyEntity.TYPE_SS -> "shadowsocks"
-        ProxyEntity.TYPE_SOCKS -> "socks"
-        ProxyEntity.TYPE_HTTP -> "http"
-        ProxyEntity.TYPE_WG -> "wireguard"
-        ProxyEntity.TYPE_HYSTERIA -> if (entity.hysteriaBean?.protocolVersion == 2) "hysteria2" else null
-        ProxyEntity.TYPE_MASQUE -> "masque"
-        ProxyEntity.TYPE_DIRECT -> "direct"
-        else -> null
-    }
-
     /**
      * Builds a complete Xray-core JSON configuration with a local SOCKS5 inbound on [localPort]
      * bridged from sing-box and an outbound built from [bean].

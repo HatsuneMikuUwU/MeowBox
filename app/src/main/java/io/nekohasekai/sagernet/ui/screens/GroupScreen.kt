@@ -191,6 +191,7 @@ fun GroupScreen(
         ) {
             val topInset = LocalTopInset.current
             val bottomInset = LocalBottomInset.current
+            val listState = rememberLazyListState()
             if (groups.isEmpty()) {
                 ExpressiveEmptyState(
                     icon = Icons.Rounded.FolderCopy,
@@ -202,7 +203,6 @@ fun GroupScreen(
                         .padding(top = topInset, bottom = bottomInset),
                 )
             } else {
-                val listState = rememberLazyListState()
                 val canReorderGroups = groups.size > 1
                 val dragDropState = rememberDragDropState(
                     listState = listState,

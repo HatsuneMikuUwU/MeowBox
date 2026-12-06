@@ -359,6 +359,7 @@ class MainActivity :
                         )
                     }
                     val backToSettings: () -> Unit = { currentDestination.value = MainDestination.SETTINGS }
+                    val saveableStateHolder = rememberSaveableStateHolder()
                     val density = LocalDensity.current
                     val slidePx = remember(density) {
                         with(density) { AppMotion.SHARED_AXIS_SLIDE_DP.dp.roundToPx() }
@@ -378,7 +379,8 @@ class MainActivity :
                         label = "mainDestinationTransition",
                         modifier = Modifier.fillMaxSize(),
                     ) { target ->
-                        when (target) {
+                        saveableStateHolder.SaveableStateProvider(key = target) {
+                            when (target) {
                             MainDestination.CONFIGURATION -> ConfigurationScreen(
                                 refreshSignal = refreshTick,
                                 onShowMessage = { showComposeSnackbar(it) },
@@ -429,6 +431,7 @@ class MainActivity :
                                     onBack = backToSettings,
                                     onShowMessage = { showComposeSnackbar(it) },
                                 )
+                            }
                             }
                         }
                     }

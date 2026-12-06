@@ -908,6 +908,8 @@ fun ConfigurationScreen(
         ) {
             val topInset = LocalTopInset.current
             val bottomInset = LocalBottomInset.current
+            val listState = rememberLazyListState()
+            val staggeredState = rememberLazyStaggeredGridState()
             if (filteredProfiles.isEmpty() && groups.size <= 1) {
                 ExpressiveEmptyState(
                     icon = Icons.Rounded.Router,
@@ -923,8 +925,6 @@ fun ConfigurationScreen(
                         .padding(top = topInset, bottom = bottomInset),
                 )
             } else {
-                val listState = rememberLazyListState()
-                val staggeredState = rememberLazyStaggeredGridState()
                 val appearance by Appearance.settings.collectAsStateWithLifecycle()
                 val prefStore = rememberComposePreferenceStore(DataStore.configurationStore)
                 val alwaysShowAddress = prefStore.getBoolean(Key.ALWAYS_SHOW_ADDRESS, false)

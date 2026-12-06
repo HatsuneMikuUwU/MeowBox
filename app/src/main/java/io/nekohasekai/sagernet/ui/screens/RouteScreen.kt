@@ -147,6 +147,7 @@ fun RouteScreen(
         ) {
             val topInset = LocalTopInset.current
             val bottomInset = LocalBottomInset.current
+            val listState = rememberLazyListState()
             if (rules.isEmpty()) {
                 ExpressiveEmptyState(
                     icon = Icons.Rounded.AccountTree,
@@ -158,7 +159,6 @@ fun RouteScreen(
                         .padding(top = topInset, bottom = bottomInset),
                 )
             } else {
-                val listState = rememberLazyListState()
                 val canReorderRules = rules.size > 1
                 val dragDropState = rememberDragDropState(
                     listState = listState,
