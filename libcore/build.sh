@@ -47,7 +47,7 @@ gomobile bind -v \
   -o libcore.aar \
   -trimpath \
   -buildvcs=false \
-  -ldflags="-s -w -buildid= -checklinkname=0 -X github.com/sagernet/sing-box/constant.Version=${CORE_VERSION#v}" \
+  -ldflags="-s -w -buildid= -checklinkname=0 -X runtime.godebugDefault=multipathtcp=0,tlssha1=1 -X github.com/sagernet/sing-box/constant.Version=${CORE_VERSION#v}" \
   -tags="$CORE_TAGS" \
   .
 
