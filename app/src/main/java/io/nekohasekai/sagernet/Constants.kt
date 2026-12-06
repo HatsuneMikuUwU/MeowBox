@@ -653,6 +653,23 @@ object Key {
     const val RECONNECT_TIMEOUT = "reconnectTimeout"
     const val TROJAN_INTERVAL = "trojanInterval"
     const val QUEUE_LENGTH = "queueLength"
+
+    // Xray-core settings
+    const val XRAY_LOG_LEVEL = "xrayLogLevel"
+    const val XRAY_ROUTING_DOMAIN_STRATEGY = "xrayRoutingDomainStrategy"
+    const val XRAY_SOCKS_UDP = "xraySocksUdp"
+    const val XRAY_HYSTERIA_PORT_HOPPING_INTERVAL = "xrayHysteriaPortHoppingInterval"
+    const val XRAY_SNIFFING_ENABLED = "xraySniffingEnabled"
+    const val XRAY_ROUTE_ONLY_ENABLED = "xrayRouteOnlyEnabled"
+    const val XRAY_MUX_ENABLED = "xrayMuxEnabled"
+    const val XRAY_MUX_CONCURRENCY = "xrayMuxConcurrency"
+    const val XRAY_MUX_XUDP_CONCURRENCY = "xrayMuxXudpConcurrency"
+    const val XRAY_MUX_XUDP_QUIC = "xrayMuxXudpQuic"
+    const val XRAY_FRAGMENT_ENABLED = "xrayFragmentEnabled"
+    const val XRAY_FRAGMENT_PACKETS = "xrayFragmentPackets"
+    const val XRAY_FRAGMENT_LENGTH = "xrayFragmentLength"
+    const val XRAY_FRAGMENT_INTERVAL = "xrayFragmentInterval"
+    const val XRAY_FRAGMENT_MAXSPLIT = "xrayFragmentMaxSplit"
 }
 
 object TunImplementation {

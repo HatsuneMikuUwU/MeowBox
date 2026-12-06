@@ -398,4 +398,21 @@ object DataStore : OnPreferenceDataStoreChangeListener {
 
     override fun onPreferenceDataStoreChanged(store: PreferenceDataStore, key: String) {
     }
+
+    // Xray-core settings
+    var xrayLogLevel by configurationStore.string(Key.XRAY_LOG_LEVEL) { "warning" }
+    var xrayRoutingDomainStrategy by configurationStore.string(Key.XRAY_ROUTING_DOMAIN_STRATEGY) { "AsIs" }
+    var xraySocksUdp by configurationStore.boolean(Key.XRAY_SOCKS_UDP) { true }
+    var xrayHysteriaPortHoppingInterval by configurationStore.string(Key.XRAY_HYSTERIA_PORT_HOPPING_INTERVAL) { "30" }
+    var xraySniffingEnabled by configurationStore.boolean(Key.XRAY_SNIFFING_ENABLED) { true }
+    var xrayRouteOnlyEnabled by configurationStore.boolean(Key.XRAY_ROUTE_ONLY_ENABLED) { true }
+    var xrayMuxEnabled by configurationStore.boolean(Key.XRAY_MUX_ENABLED) { false }
+    var xrayMuxConcurrency by configurationStore.string(Key.XRAY_MUX_CONCURRENCY) { "8" }
+    var xrayMuxXudpConcurrency by configurationStore.string(Key.XRAY_MUX_XUDP_CONCURRENCY) { "8" }
+    var xrayMuxXudpQuic by configurationStore.string(Key.XRAY_MUX_XUDP_QUIC) { "skip" }
+    var xrayFragmentEnabled by configurationStore.boolean(Key.XRAY_FRAGMENT_ENABLED) { false }
+    var xrayFragmentPackets by configurationStore.string(Key.XRAY_FRAGMENT_PACKETS) { "tlshello" }
+    var xrayFragmentLength by configurationStore.string(Key.XRAY_FRAGMENT_LENGTH) { "50-100" }
+    var xrayFragmentInterval by configurationStore.string(Key.XRAY_FRAGMENT_INTERVAL) { "10-20" }
+    var xrayFragmentMaxSplit by configurationStore.string(Key.XRAY_FRAGMENT_MAXSPLIT) { "10" }
 }
