@@ -11,7 +11,7 @@
     <string name="xray_plugin_not_installed_bulletin">Поддерживается только плагином Xray-core — сначала установите APK плагина Xray-core</string>
     <string name="xray_plugin_not_applied_bulletin">Поддерживается только плагином Xray-core — выберите Xray-core в настройках провайдера протокола</string>
     <string name="xray_core_settings">Настройки Xray-core</string>
-    <string name="xray_core_settings_summary">Независимые настройки журнала, DNS, политики, sniffing, Mux, Fragment и транспорта для Xray-core</string>
+    <string name="xray_core_settings_summary">Настройте журнал, стратегию доменов, UDP-ретрансляцию, сниффинг, Mux и Fragment для Xray-core отдельно от sing-box</string>
     <string name="xray_sec_core">Ядро и политика</string>
     <string name="xray_sec_sniffing">Sniffing</string>
     <string name="xray_sec_mux">Mux (XUDP / QUIC)</string>

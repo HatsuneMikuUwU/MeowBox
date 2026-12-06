@@ -11,7 +11,7 @@
     <string name="xray_plugin_not_installed_bulletin">Hanya mendukung Plugin Xray-core — install APK Plugin Xray-core terlebih dahulu</string>
     <string name="xray_plugin_not_applied_bulletin">Hanya mendukung Plugin Xray-core — pilih Xray-core pada penyedia protokol untuk menerapkannya</string>
     <string name="xray_core_settings">Pengaturan Xray-core</string>
-    <string name="xray_core_settings_summary">Atur log, DNS, policy, sniffing, Mux, Fragment, dan transport Xray-core terpisah dari sing-box</string>
+    <string name="xray_core_settings_summary">Atur log, strategi domain, relay UDP, sniffing, Mux, dan Fragment Xray-core secara terpisah dari sing-box</string>
     <string name="xray_sec_core">Core &amp; Policy</string>
     <string name="xray_sec_sniffing">Sniffing</string>
     <string name="xray_sec_mux">Mux (XUDP / QUIC)</string>

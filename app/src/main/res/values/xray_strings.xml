@@ -11,7 +11,7 @@
     <string name="xray_plugin_not_installed_bulletin">Only supported by Xray-core Plugin — install the Xray-core Plugin APK first</string>
     <string name="xray_plugin_not_applied_bulletin">Only supported by Xray-core Plugin — select Xray-core in protocol provider settings to apply</string>
     <string name="xray_core_settings">Xray-core Settings</string>
-    <string name="xray_core_settings_summary">Configure Xray-core log, DNS, policy, sniffing, Mux, Fragment, and transport independently from sing-box</string>
+    <string name="xray_core_settings_summary">Configure Xray-core log, domain strategy, UDP relay, sniffing, Mux, and Fragment independently from sing-box</string>
     <string name="xray_sec_core">Core &amp; Policy</string>
     <string name="xray_sec_sniffing">Sniffing</string>
     <string name="xray_sec_mux">Mux (XUDP / QUIC)</string>

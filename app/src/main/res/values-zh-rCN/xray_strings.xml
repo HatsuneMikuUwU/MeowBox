@@ -11,7 +11,7 @@
     <string name="xray_plugin_not_installed_bulletin">仅支持 Xray-core 插件 — 请先安装 Xray-core 插件 APK</string>
     <string name="xray_plugin_not_applied_bulletin">仅支持 Xray-core 插件 — 请在协议提供者中选择 Xray-core 以生效</string>
     <string name="xray_core_settings">Xray-core 设置</string>
-    <string name="xray_core_settings_summary">独立配置 Xray-core 日志、DNS、策略、流量探测、Mux、分片及传输选项</string>
+    <string name="xray_core_settings_summary">独立于 sing-box 配置 Xray-core 的日志、域名策略、UDP 转发、嗅探、Mux 和分片</string>
     <string name="xray_sec_core">内核与策略</string>
     <string name="xray_sec_sniffing">流量探测 (Sniffing)</string>
     <string name="xray_sec_mux">Mux 多路复用 (XUDP / QUIC)</string>
