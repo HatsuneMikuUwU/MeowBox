@@ -22,6 +22,7 @@ source "$SCRIPT_DIR/lib/core/get_source_env.sh"
 XRAY_CORE_REPO="${XRAY_CORE_REPO:-https://github.com/XTLS/Xray-core.git}"
 XRAY_CORE_VERSION="${XRAY_CORE_VERSION:-v26.11.9}"
 FORCE_XRAY="${FORCE_XRAY:-0}"
+XRAY_CORE_SRC="${XRAY_CORE_SRC:-}"
 API_LEVEL="${XRAY_ANDROID_API:-${ANDROID_MIN_API:-24}}"
 
 OUT_DIR="$REPO_DIR/plugin/xray/src/main/jniLibs"
@@ -44,22 +45,40 @@ if [ "$FORCE_XRAY" != "1" ]; then
     fi
 fi
 
-echo ">> syncing Xray-core ($XRAY_CORE_VERSION) from $XRAY_CORE_REPO"
 mkdir -p "$BUILD_DIR"
-if [ ! -d "$XRAY_SRC/.git" ]; then
-    if ! git clone --depth 1 --branch "$XRAY_CORE_VERSION" "$XRAY_CORE_REPO" "$XRAY_SRC" 2>/dev/null; then
-        git clone --filter=blob:none "$XRAY_CORE_REPO" "$XRAY_SRC"
+if [ -n "$XRAY_CORE_SRC" ]; then
+    if [ ! -f "$XRAY_CORE_SRC/go.mod" ]; then
+        echo "error: XRAY_CORE_SRC=$XRAY_CORE_SRC is not a Go module directory" >&2
+        exit 1
     fi
+    echo ">> using local Xray-core source from $XRAY_CORE_SRC"
+    rm -rf "$XRAY_SRC"
+    mkdir -p "$XRAY_SRC"
+    cp -a "$XRAY_CORE_SRC/." "$XRAY_SRC/"
+    pushd "$XRAY_SRC" > /dev/null
+    XRAY_CORE_VERSION="$(grep -E 'Version_[xyz] +byte' core/core.go | sed -E 's/.*= *([0-9]+).*/\1/' | paste -sd. -)"
+    XRAY_CORE_VERSION="v${XRAY_CORE_VERSION}"
+    if [ -d .git ]; then
+        COMMIT_SHORT="$(git rev-parse --short=7 HEAD)"
+    else
+        COMMIT_SHORT="local"
+    fi
+else
+    echo ">> syncing Xray-core ($XRAY_CORE_VERSION) from $XRAY_CORE_REPO"
+    if [ ! -d "$XRAY_SRC/.git" ]; then
+        if ! git clone --depth 1 --branch "$XRAY_CORE_VERSION" "$XRAY_CORE_REPO" "$XRAY_SRC" 2>/dev/null; then
+            git clone --filter=blob:none "$XRAY_CORE_REPO" "$XRAY_SRC"
+        fi
+    fi
+    pushd "$XRAY_SRC" > /dev/null
+    git remote set-url origin "$XRAY_CORE_REPO"
+    if ! git fetch --depth 1 origin "refs/tags/${XRAY_CORE_VERSION}" 2>/dev/null; then
+        git fetch --depth 1 origin "$XRAY_CORE_VERSION"
+    fi
+    git checkout --force FETCH_HEAD
+    git clean -fdxq
+    COMMIT_SHORT="$(git rev-parse --short=7 HEAD)"
 fi
-
-pushd "$XRAY_SRC" > /dev/null
-git remote set-url origin "$XRAY_CORE_REPO"
-if ! git fetch --depth 1 origin "refs/tags/${XRAY_CORE_VERSION}" 2>/dev/null; then
-    git fetch --depth 1 origin "$XRAY_CORE_VERSION"
-fi
-git checkout --force FETCH_HEAD
-git clean -fdxq
-COMMIT_SHORT="$(git rev-parse --short=7 HEAD)"
 echo ">> building Xray-core ${XRAY_CORE_VERSION} @ ${COMMIT_SHORT}"
 
 # Locate NDK LLVM toolchain
@@ -105,10 +124,24 @@ build_abi() {
     chmod 755 "$out_file"
 }
 
-build_abi "arm64-v8a"   "arm64" ""  "$TOOLCHAIN_BIN/aarch64-linux-android${API_LEVEL}-clang"
-build_abi "armeabi-v7a" "arm"   "7" "$TOOLCHAIN_BIN/armv7a-linux-androideabi${API_LEVEL}-clang"
-build_abi "x86"         "386"   ""  "$TOOLCHAIN_BIN/i686-linux-android${API_LEVEL}-clang"
-build_abi "x86_64"      "amd64" ""  "$TOOLCHAIN_BIN/x86_64-linux-android${API_LEVEL}-clang"
+PIDS=()
+build_abi "arm64-v8a"   "arm64" ""  "$TOOLCHAIN_BIN/aarch64-linux-android${API_LEVEL}-clang" &
+PIDS+=($!)
+build_abi "armeabi-v7a" "arm"   "7" "$TOOLCHAIN_BIN/armv7a-linux-androideabi${API_LEVEL}-clang" &
+PIDS+=($!)
+build_abi "x86"         "386"   ""  "$TOOLCHAIN_BIN/i686-linux-android${API_LEVEL}-clang" &
+PIDS+=($!)
+build_abi "x86_64"      "amd64" ""  "$TOOLCHAIN_BIN/x86_64-linux-android${API_LEVEL}-clang" &
+PIDS+=($!)
+
+FAILED=0
+for pid in "${PIDS[@]}"; do
+    wait "$pid" || FAILED=1
+done
+if [ "$FAILED" != "0" ]; then
+    echo "error: one or more Xray-core ABI builds failed" >&2
+    exit 1
+fi
 
 popd > /dev/null
 echo ">> Xray-core plugin binaries built successfully:"

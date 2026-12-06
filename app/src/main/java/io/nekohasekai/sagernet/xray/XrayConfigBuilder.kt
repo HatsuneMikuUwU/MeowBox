@@ -80,6 +80,19 @@ object XrayConfigBuilder {
         else -> false
     }
 
+    private val removedTransports = setOf("h2", "h3", "http", "quic")
+
+    private fun transportTypeOf(bean: AbstractBean): String? = when (bean) {
+        is StandardV2RayBean -> bean.type
+        is ShadowsocksBean -> bean.type
+        else -> null
+    }?.trim()?.lowercase()
+
+    fun usesRemovedTransport(entity: ProxyEntity): Boolean {
+        val bean = runCatching { entity.requireBean() }.getOrNull() ?: return false
+        return transportTypeOf(bean)?.let { it in removedTransports } == true
+    }
+
     /**
      * Returns true when this profile requires Xray-core because of Xray-exclusive features
      * (e.g. XHTTP/SplitHTTP, mKCP, VLESS ML-KEM encryption, or custom finalMask).
@@ -100,6 +113,7 @@ object XrayConfigBuilder {
      */
     fun shouldUseXrayPlugin(entity: ProxyEntity): Boolean {
         if (!isProtocolSupported(entity)) return false
+        if (usesRemovedTransport(entity)) return false
         if (requiresXrayPlugin(entity)) return true
         return when (entity.type) {
             ProxyEntity.TYPE_VMESS -> if (entity.vmessBean?.isVLESS == true) {
@@ -758,9 +772,9 @@ object XrayConfigBuilder {
 
     private fun populateStandardTransport(stream: JsonObject, bean: StandardV2RayBean): String? {
         val rawType = bean.type?.lowercase()?.trim().orEmpty().ifEmpty { "tcp" }
+        val legacyH2 = rawType == "http" || rawType == "h2"
         val network = when (rawType) {
-            "splithttp" -> "xhttp"
-            "http" -> "h2"
+            "splithttp", "http", "h2" -> "xhttp"
             else -> rawType
         }
         stream.addProperty("network", network)
@@ -844,30 +858,23 @@ object XrayConfigBuilder {
             }
 
             "xhttp" -> {
+                val xhttpHost = if (legacyH2) {
+                    host.split(",", "\n").map { it.trim() }.firstOrNull { it.isNotEmpty() }.orEmpty()
+                } else {
+                    host
+                }
                 val xhttpSettings = JsonObject().apply {
-                    if (host.isNotEmpty()) addProperty("host", host)
+                    if (xhttpHost.isNotEmpty()) addProperty("host", xhttpHost)
                     addProperty("path", path.ifEmpty { "/" })
-                    bean.xhttpMode?.trim()?.takeIf { it.isNotEmpty() }?.let {
-                        addProperty("mode", it)
-                    }
+                    val mode = bean.xhttpMode?.trim()?.takeIf { it.isNotEmpty() }
+                        ?: if (legacyH2) "stream-one" else null
+                    if (mode != null) addProperty("mode", mode)
                     bean.xhttpExtra?.trim()?.takeIf { it.isNotEmpty() }?.let { extra ->
                         parseJsonElementSafe(extra)?.let { add("extra", it) }
                     }
                 }
-                sniExt = host.takeIf { it.isNotEmpty() }
+                sniExt = xhttpHost.takeIf { it.isNotEmpty() }
                 stream.add("xhttpSettings", xhttpSettings)
-            }
-
-            "h2" -> {
-                val hosts = host.split("\n", ",").map { it.trim() }.filter { it.isNotEmpty() }
-                val httpSettings = JsonObject().apply {
-                    if (hosts.isNotEmpty()) {
-                        add("host", JsonArray().apply { hosts.forEach { add(it) } })
-                    }
-                    addProperty("path", path.ifEmpty { "/" })
-                }
-                sniExt = hosts.firstOrNull()
-                stream.add("httpSettings", httpSettings)
             }
 
             "grpc" -> {
