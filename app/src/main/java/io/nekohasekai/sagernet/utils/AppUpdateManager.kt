@@ -38,7 +38,7 @@ sealed interface UpdateCheckResult {
 
 object AppUpdateManager {
     private const val RELEASES_API_URL =
-        "https://api.github.com/repos/HatsuneMikuUwU/MeowBox/releases?per_page=20"
+        "https://api.github.com/repos/HatsuneMikuUwU/MeowBox/releases?per_page=30"
     private const val CONNECT_TIMEOUT_MS = 15_000
     private const val READ_TIMEOUT_MS = 20_000
 
@@ -97,7 +97,8 @@ object AppUpdateManager {
                 if (prerelease && !includePreview) continue
 
                 val tag = obj.optString("tag_name").trim()
-                if (tag.isEmpty()) continue
+                val releaseName = obj.optString("name").trim()
+                if (tag.isEmpty() || isPluginRelease(tag, releaseName)) continue
                 if (!isNewerRelease(tag, prerelease, BuildConfig.VERSION_NAME, BuildConfig.PRE_VERSION_NAME)) {
                     continue
                 }
@@ -235,7 +236,7 @@ object AppUpdateManager {
         for (i in 0 until assets.length()) {
             val asset = assets.optJSONObject(i) ?: continue
             val name = asset.optString("name")
-            if (name.endsWith(".apk", ignoreCase = true)) {
+            if (name.endsWith(".apk", ignoreCase = true) && !name.contains("plugin", ignoreCase = true)) {
                 apks.add(asset)
             }
         }
@@ -248,6 +249,12 @@ object AppUpdateManager {
         }
         return apks.firstOrNull { it.optString("name").contains("universal", ignoreCase = true) }
             ?: apks.firstOrNull()
+    }
+
+    internal fun isPluginRelease(tag: String, name: String = ""): Boolean {
+        val t = tag.trim().lowercase()
+        val n = name.trim().lowercase()
+        return t.startsWith("plugin-") || t.contains("plugin") || n.contains("plugin")
     }
 
     internal fun isNewerRelease(

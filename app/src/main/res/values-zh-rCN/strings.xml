@@ -1735,4 +1735,9 @@
 
 
     <!-- Dedicated Xray-core Settings -->
+    <string name="plugin_check_update">检查插件更新</string>
+    <string name="plugin_check_update_summary">在 GitHub Releases 中检查最新的 MeowBox 和 husi 插件 APK</string>
+    <string name="plugin_checking_update">正在检查插件更新…</string>
+    <string name="plugin_up_to_date">已安装的插件均为最新版本</string>
+    <string name="plugin_update_failed">检查插件更新失败：%1$s</string>
 </resources>

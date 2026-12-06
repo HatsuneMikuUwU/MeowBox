@@ -1829,4 +1829,9 @@
 
 
     <!-- Dedicated Xray-core Settings -->
+    <string name="plugin_check_update">Check Plugin Updates</string>
+    <string name="plugin_check_update_summary">Check GitHub Releases for newer MeowBox and husi plugin APKs</string>
+    <string name="plugin_checking_update">Checking for plugin updates…</string>
+    <string name="plugin_up_to_date">Installed plugins are up to date</string>
+    <string name="plugin_update_failed">Plugin update check failed: %1$s</string>
 </resources>

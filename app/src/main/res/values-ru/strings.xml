@@ -1686,4 +1686,9 @@
 
 
     <!-- Dedicated Xray-core Settings -->
+    <string name="plugin_check_update">Проверить обновления плагинов</string>
+    <string name="plugin_check_update_summary">Проверить GitHub Releases на наличие новых APK плагинов MeowBox и husi</string>
+    <string name="plugin_checking_update">Проверка обновлений плагина…</string>
+    <string name="plugin_up_to_date">Установленные плагины уже актуальны</string>
+    <string name="plugin_update_failed">Не удалось проверить обновления плагина: %1$s</string>
 </resources>

@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -24,6 +26,7 @@ import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Security
+import androidx.compose.material.icons.rounded.SystemUpdate
 import io.nekohasekai.sagernet.ui.theme.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -33,6 +36,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -44,6 +48,7 @@ import io.nekohasekai.sagernet.fmt.PluginEntry
 import io.nekohasekai.sagernet.ui.background.screenContainerColor
 import io.nekohasekai.sagernet.ui.components.ExpressiveGroupPosition
 import io.nekohasekai.sagernet.ui.components.dialogs.AppDialog
+import io.nekohasekai.sagernet.ui.components.dialogs.AppUpdateDialog
 import io.nekohasekai.sagernet.ui.components.dialogs.ApprovedCustomPluginsDialog
 import io.nekohasekai.sagernet.ui.components.dialogs.DialogCancelButton
 import io.nekohasekai.sagernet.ui.components.dialogs.DialogConfirmButton
@@ -53,13 +58,17 @@ import io.nekohasekai.sagernet.ui.components.dialogs.loadInstalledPluginOptions
 import io.nekohasekai.sagernet.ui.components.dialogs.parseApprovedPluginIds
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingBarHeight
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingGlassButton
+import io.nekohasekai.sagernet.ui.components.navigation.FloatingBulletinHost
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingTopBar
 import io.nekohasekai.sagernet.ui.components.navigation.blurBackdropSource
 import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
 import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
 import io.nekohasekai.sagernet.ui.components.preferences.PrefActionRow
 import io.nekohasekai.sagernet.ui.components.preferences.PrefCategory
+import io.nekohasekai.sagernet.utils.AppReleaseInfo
 import io.nekohasekai.sagernet.utils.PackageCache
+import io.nekohasekai.sagernet.utils.PluginUpdateManager
+import io.nekohasekai.sagernet.utils.UpdateCheckResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -112,6 +121,44 @@ class PluginManagerActivity : ThemedActivity() {
             var showPrefixDialog by remember { mutableStateOf(false) }
             var approvedSummaryTick by remember { mutableStateOf(0) }
             var prefixText by remember { mutableStateOf(DataStore.customPluginPrefix) }
+            var checkingPluginUpdate by remember { mutableStateOf(false) }
+            var pendingPluginRelease by remember { mutableStateOf<AppReleaseInfo?>(null) }
+
+            fun checkPluginUpdates(targetPluginId: String? = null, fallbackUrl: String? = null) {
+                if (checkingPluginUpdate) return
+                checkingPluginUpdate = true
+                lifecycleScope.launch {
+                    val installedMap = installedPlugins.associate { it.pluginId to it.version }
+                    val result = if (targetPluginId != null) {
+                        PluginUpdateManager.checkPluginUpdate(
+                            pluginId = targetPluginId,
+                            installedVersion = installedMap[targetPluginId],
+                        )
+                    } else {
+                        PluginUpdateManager.checkInstalledPlugins(installedMap)
+                    }
+                    checkingPluginUpdate = false
+                    when (result) {
+                        is UpdateCheckResult.Available -> {
+                            pendingPluginRelease = result.release
+                        }
+                        UpdateCheckResult.UpToDate -> {
+                            if (targetPluginId != null && targetPluginId !in installedMap && !fallbackUrl.isNullOrBlank()) {
+                                runCatching {
+                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(fallbackUrl)))
+                                }
+                            } else {
+                                showComposeSnackbar(context.getString(R.string.plugin_up_to_date))
+                            }
+                        }
+                        is UpdateCheckResult.Error -> {
+                            showComposeSnackbar(
+                                context.getString(R.string.plugin_update_failed, result.message),
+                            )
+                        }
+                    }
+                }
+            }
 
             LaunchedEffect(Unit) {
                 if (PackageCache.isLoaded()) {
@@ -193,7 +240,16 @@ class PluginManagerActivity : ThemedActivity() {
                                         summary = stringResource(R.string.plugin_not_installed_summary),
                                         icon = Icons.Rounded.Download,
                                         position = pluginRowPosition(index, notInstalledPlugins.size),
-                                        onClick = { openUrl(entry.downloadSource.downloadLink) },
+                                        onClick = {
+                                            if (PluginUpdateManager.isSupported(entry.pluginId)) {
+                                                checkPluginUpdates(
+                                                    targetPluginId = entry.pluginId,
+                                                    fallbackUrl = entry.downloadSource.downloadLink,
+                                                )
+                                            } else {
+                                                openUrl(entry.downloadSource.downloadLink)
+                                            }
+                                        },
                                     )
                                 }
                             }
@@ -203,6 +259,18 @@ class PluginManagerActivity : ThemedActivity() {
                     item(key = "sec_settings") {
                         PrefCategory(titleRes = R.string.settings) {
                             PrefActionRow(
+                                title = stringResource(R.string.plugin_check_update),
+                                summary = if (checkingPluginUpdate) {
+                                    stringResource(R.string.plugin_checking_update)
+                                } else {
+                                    stringResource(R.string.plugin_check_update_summary)
+                                },
+                                icon = Icons.Rounded.SystemUpdate,
+                                enabled = !checkingPluginUpdate,
+                                position = ExpressiveGroupPosition.TOP,
+                                onClick = { checkPluginUpdates() },
+                            )
+                            PrefActionRow(
                                 title = stringResource(R.string.custom_plugin_approved_ids),
                                 summary = if (approvedIds.isEmpty()) {
                                     stringResource(R.string.custom_plugin_approved_ids_summary)
@@ -210,7 +278,6 @@ class PluginManagerActivity : ThemedActivity() {
                                     approvedIds.joinToString(", ")
                                 },
                                 icon = Icons.Rounded.Security,
-                                position = ExpressiveGroupPosition.TOP,
                                 onClick = { showApprovedDialog = true },
                             )
                             PrefActionRow(
@@ -244,6 +311,24 @@ class PluginManagerActivity : ThemedActivity() {
                             )
                         }
                     },
+                )
+
+                FloatingBulletinHost(
+                    hostState = composeSnackbarHostState,
+                    backdrop = backdrop,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .navigationBarsPadding()
+                        .padding(bottom = 16.dp),
+                )
+            }
+
+            pendingPluginRelease?.let { release ->
+                AppUpdateDialog(
+                    release = release,
+                    showSkipButton = false,
+                    onDismiss = { pendingPluginRelease = null },
+                    onShowMessage = { showComposeSnackbar(it) },
                 )
             }
 

@@ -1677,4 +1677,9 @@
 
 
     <!-- Dedicated Xray-core Settings -->
+    <string name="plugin_check_update">Cek Pembaruan Plugin</string>
+    <string name="plugin_check_update_summary">Periksa GitHub Releases untuk APK plugin MeowBox dan husi terbaru</string>
+    <string name="plugin_checking_update">Memeriksa pembaruan plugin…</string>
+    <string name="plugin_up_to_date">Semua plugin terpasang sudah versi terbaru</string>
+    <string name="plugin_update_failed">Gagal memeriksa pembaruan plugin: %1$s</string>
 </resources>
