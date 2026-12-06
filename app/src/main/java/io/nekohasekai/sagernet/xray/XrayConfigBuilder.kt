@@ -22,6 +22,7 @@ import io.nekohasekai.sagernet.fmt.v2ray.VMessBean
 import io.nekohasekai.sagernet.fmt.wireguard.WireGuardBean
 import io.nekohasekai.sagernet.ktx.isIpAddress
 import io.nekohasekai.sagernet.ktx.wrapIPV6Host
+import java.net.IDN
 import moe.matsuri.nb4a.plugin.Plugins
 
 /**
@@ -325,7 +326,13 @@ object XrayConfigBuilder {
         return prettyGson.toJson(root)
     }
 
-    private fun targetAddress(bean: AbstractBean): String = bean.finalAddress?.takeIf { it.isNotBlank() } ?: bean.serverAddress.orEmpty()
+    private fun toIdnHost(raw: String): String {
+        val trimmed = raw.trim()
+        if (trimmed.isEmpty() || trimmed.isIpAddress()) return trimmed
+        return runCatching { IDN.toASCII(trimmed) }.getOrDefault(trimmed)
+    }
+
+    private fun targetAddress(bean: AbstractBean): String = toIdnHost(bean.finalAddress?.takeIf { it.isNotBlank() } ?: bean.serverAddress.orEmpty())
 
     private fun targetPort(bean: AbstractBean): Int = if (bean.finalPort > 0) bean.finalPort else (bean.serverPort ?: 443)
 
@@ -373,7 +380,7 @@ object XrayConfigBuilder {
         val out = JsonObject()
         out.addProperty("protocol", "vless")
         val vlessEnc = bean.vlessEncryption?.trim()?.takeIf { it.isNotEmpty() } ?: "none"
-        val flow = bean.encryption?.trim()?.takeIf { it.isNotEmpty() && it != "none" }
+        val flow = if (bean.type.equals("xdrive", ignoreCase = true)) null else bean.encryption?.trim()?.takeIf { it.isNotEmpty() && it != "none" }
         val settings = JsonObject().apply {
             addProperty("address", targetAddress(bean))
             addProperty("port", targetPort(bean))
@@ -791,6 +798,13 @@ object XrayConfigBuilder {
                                         if (hosts.isNotEmpty()) {
                                             add("Host", JsonArray().apply { hosts.forEach { add(it) } })
                                         }
+                                        add(
+                                            "User-Agent",
+                                            JsonArray().apply {
+                                                add("Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.6478.122 Mobile Safari/537.36")
+                                            },
+                                        )
+                                        add("Accept-Encoding", JsonArray().apply { add("gzip, deflate") })
                                         add("Connection", JsonArray().apply { add("keep-alive") })
                                         addProperty("Pragma", "no-cache")
                                     },
@@ -1005,6 +1019,8 @@ object XrayConfigBuilder {
     private fun applyOutboundFragment(stream: JsonObject, security: String, bean: StandardV2RayBean) {
         if (!DataStore.xrayFragmentEnabled) return
         if (security != "tls" && security != "reality") return
+        val dialerProxy = stream.getAsJsonObject("sockopt")?.get("dialerProxy")?.asString
+        if (!dialerProxy.isNullOrBlank()) return
 
         var packets = DataStore.xrayFragmentPackets.trim().ifBlank { "tlshello" }
         if (security == "reality" && packets == "tlshello") {
@@ -1072,13 +1088,12 @@ object XrayConfigBuilder {
         val mux = JsonObject()
         if (muxEnabled) {
             var concurrency = DataStore.xrayMuxConcurrency.trim().toIntOrNull() ?: 8
-            val xudpConcurrency = DataStore.xrayMuxXudpConcurrency.trim().toIntOrNull() ?: 8
+            var xudpConcurrency = DataStore.xrayMuxXudpConcurrency.trim().toIntOrNull() ?: 8
             var xudpQuic = DataStore.xrayMuxXudpQuic.trim().ifBlank { "skip" }
-            if (network == "xdrive" && xudpQuic == "skip") {
-                xudpQuic = "allow"
-            }
-            if (network == "xdrive" && concurrency <= 0) {
-                concurrency = 8
+            if (network == "xdrive") {
+                if (xudpQuic == "skip") xudpQuic = "reject"
+                if (concurrency <= 0) concurrency = 8
+                if (xudpConcurrency < 0) xudpConcurrency = 8
             }
             if (network != "xdrive" && protocol == "vless" && bean is VMessBean && !bean.encryption.isNullOrBlank() && bean.encryption != "none") {
                 concurrency = -1
