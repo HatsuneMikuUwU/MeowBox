@@ -52,8 +52,10 @@ import io.nekohasekai.sagernet.fmt.wireguard.WireGuardBean
 import io.nekohasekai.sagernet.fmt.wireguard.buildSingBoxEndpointAwgBean
 import io.nekohasekai.sagernet.fmt.wireguard.buildSingBoxOutboundWireguardBean
 import io.nekohasekai.sagernet.xray.XrayConfigBuilder
+import io.nekohasekai.sagernet.ktx.Logs
 import io.nekohasekai.sagernet.ktx.isIpAddress
 import io.nekohasekai.sagernet.ktx.mkPort
+import io.nekohasekai.sagernet.ktx.runOnMainDispatcher
 import io.nekohasekai.sagernet.utils.PackageCache
 import moe.matsuri.nb4a.*
 import moe.matsuri.nb4a.SingBoxOptions.*
@@ -820,16 +822,15 @@ fun buildConfig(
                 if (rule.packages.isNotEmpty()) {
                     PackageCache.awaitLoadSync()
                 }
-                val uidList = rule.packages.map {
-                    if (!isVPN) {
-                        Toast.makeText(
-                            SagerNet.application,
-                            SagerNet.application.getString(R.string.route_need_vpn, rule.displayName()),
-                            Toast.LENGTH_SHORT,
-                        ).show()
+                if (!isVPN && rule.packages.isNotEmpty()) {
+                    val msg = SagerNet.application.getString(R.string.route_need_vpn, rule.displayName())
+                    runOnMainDispatcher {
+                        Toast.makeText(SagerNet.application, msg, Toast.LENGTH_SHORT).show()
                     }
+                }
+                val uidList = rule.packages.mapNotNull {
                     PackageCache[it]?.takeIf { uid -> uid >= 1000 }
-                }.toHashSet().filterNotNull()
+                }.toHashSet()
                 val ruleSets = mutableListOf<RuleSet>()
 
                 val ruleObj = Rule_DefaultOptions().apply {
@@ -1100,11 +1101,11 @@ fun buildConfig(
 
                 if (!rule.dnsOnly && !ruleObj.checkEmpty()) {
                     if (ruleObj.action.isNullOrBlank() && ruleObj.outbound.isNullOrBlank()) {
-                        Toast.makeText(
-                            SagerNet.application,
-                            "Warning: " + rule.displayName() + ": A non-existent outbound was specified.",
-                            Toast.LENGTH_LONG,
-                        ).show()
+                        val warnMsg = "Warning: " + rule.displayName() + ": A non-existent outbound was specified."
+                        Logs.w(warnMsg)
+                        runOnMainDispatcher {
+                            Toast.makeText(SagerNet.application, warnMsg, Toast.LENGTH_LONG).show()
+                        }
                     } else {
                         // block 改用新的写法
                         if (ruleObj.outbound == TAG_BLOCK) {
@@ -1114,6 +1115,42 @@ fun buildConfig(
                         route.rules.add(ruleObj)
                         route.rule_set.addAll(ruleSets)
                     }
+                }
+            }
+        }
+
+        // Prevent VPN routing loops for standalone Xray-core child processes (which share MeowBox's UID)
+        if (isVPN && !forTest && !forExport) {
+            val xrayProfiles = externalIndexMap.flatMap { it.chain.values }.filter { XrayConfigBuilder.shouldUseXrayPlugin(it) }
+            if (xrayProfiles.isNotEmpty()) {
+                val selfPkg = listOf(SagerNet.application.packageName)
+                route.rules.add(
+                    0,
+                    Rule_DefaultOptions().apply {
+                        package_name = selfPkg
+                        ip_cidr = listOf("1.1.1.1/32", "8.8.8.8/32")
+                        port = listOf(53)
+                        outbound = TAG_DIRECT
+                    },
+                )
+                val hasXdrive = xrayProfiles.any { ent ->
+                    val b = runCatching { ent.requireBean() }.getOrNull()
+                    val t = when (b) {
+                        is StandardV2RayBean -> b.type
+                        is ShadowsocksBean -> b.type
+                        else -> null
+                    }
+                    t.equals("xdrive", ignoreCase = true)
+                }
+                if (hasXdrive) {
+                    route.rules.add(
+                        0,
+                        Rule_DefaultOptions().apply {
+                            package_name = selfPkg
+                            domain_suffix = listOf("googleapis.com")
+                            outbound = TAG_DIRECT
+                        },
+                    )
                 }
             }
         }

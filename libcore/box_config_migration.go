@@ -166,6 +166,15 @@ func migrateConfig(input string) ([]byte, error) {
 		var rules []any
 		hasUntaggedEvaluate := false
 		evalServer := str(dns["final"])
+		if _, isRcode := rcodeServers[evalServer]; isRcode {
+			evalServer = ""
+		}
+		for _, fakeTag := range fakeTags {
+			if evalServer == fakeTag {
+				evalServer = ""
+				break
+			}
+		}
 		if evalServer == "" {
 			for _, rawServer := range servers {
 				s := object(rawServer)
@@ -551,7 +560,11 @@ func migrateWireguard(out configObject) configObject {
 			e[k] = out[k]
 		}
 	}
-	peer := configObject{"address": out["server"], "port": out["server_port"], "public_key": out["peer_public_key"], "allowed_ips": []any{"0.0.0.0/0", "::/0"}}
+	allowedIPs := array(out["allowed_ips"])
+	if len(allowedIPs) == 0 {
+		allowedIPs = []any{"0.0.0.0/0", "::/0"}
+	}
+	peer := configObject{"address": out["server"], "port": out["server_port"], "public_key": out["peer_public_key"], "allowed_ips": allowedIPs}
 	for _, k := range []string{"pre_shared_key", "reserved", "persistent_keepalive_interval"} {
 		if out[k] != nil {
 			peer[k] = out[k]

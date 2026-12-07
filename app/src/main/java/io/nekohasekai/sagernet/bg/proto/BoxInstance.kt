@@ -199,7 +199,7 @@ abstract class BoxInstance(
                     bean is TrojanGoBean -> {
                         val configFile = File(
                             cacheDir,
-                            "trojan_go_" + SystemClock.elapsedRealtime() + ".json",
+                            "trojan_go_${port}_" + SystemClock.elapsedRealtime() + ".json",
                         )
                         configFile.parentFile?.mkdirs()
                         configFile.writeText(config)
@@ -217,7 +217,7 @@ abstract class BoxInstance(
                     bean is MieruBean -> {
                         val configFile = File(
                             cacheDir,
-                            "mieru_" + SystemClock.elapsedRealtime() + ".json",
+                            "mieru_${port}_" + SystemClock.elapsedRealtime() + ".json",
                         )
 
                         configFile.parentFile?.mkdirs()
@@ -239,7 +239,7 @@ abstract class BoxInstance(
                     bean is ShadowQUICBean -> {
                         val configFile = File(
                             cacheDir,
-                            "shadowquic_" + SystemClock.elapsedRealtime() + ".json",
+                            "shadowquic_${port}_" + SystemClock.elapsedRealtime() + ".json",
                         )
 
                         configFile.parentFile?.mkdirs()
@@ -258,7 +258,7 @@ abstract class BoxInstance(
                     bean is NaiveBean -> {
                         val configFile = File(
                             cacheDir,
-                            "naive_" + SystemClock.elapsedRealtime() + ".json",
+                            "naive_${port}_" + SystemClock.elapsedRealtime() + ".json",
                         )
 
                         configFile.parentFile?.mkdirs()
@@ -270,7 +270,7 @@ abstract class BoxInstance(
                         if (bean.certificates.isNotBlank()) {
                             val certFile = File(
                                 cacheDir,
-                                "naive_" + SystemClock.elapsedRealtime() + ".crt",
+                                "naive_${port}_" + SystemClock.elapsedRealtime() + ".crt",
                             )
 
                             certFile.parentFile?.mkdirs()
@@ -291,7 +291,7 @@ abstract class BoxInstance(
                     bean is JuicityBean -> {
                         val configFile = File(
                             cacheDir,
-                            "juicity_" + SystemClock.elapsedRealtime() + ".json",
+                            "juicity_${port}_" + SystemClock.elapsedRealtime() + ".json",
                         )
 
                         configFile.parentFile?.mkdirs()
@@ -336,7 +336,7 @@ abstract class BoxInstance(
                     bean is HysteriaBean -> {
                         val configFile = File(
                             cacheDir,
-                            "hysteria_" + SystemClock.elapsedRealtime() + ".json",
+                            "hysteria_${port}_" + SystemClock.elapsedRealtime() + ".json",
                         )
 
                         configFile.parentFile?.mkdirs()

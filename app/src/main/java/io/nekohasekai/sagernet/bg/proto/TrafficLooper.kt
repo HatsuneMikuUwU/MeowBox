@@ -177,11 +177,15 @@ class TrafficLooper(
                 delay(delayMs)
                 continue
             }
-            if (!proxy.isInitialized()) continue
+            if (!proxy.isInitialized()) {
+                delay(delayMs)
+                continue
+            }
 
             val snapshot = withStateLock {
                 if (trafficUpdater == null) {
                     idMap.clear()
+                    tagMap.clear()
                     idMap[-1] = itemBypass
                     //
                     val tags = hashSetOf(TAG_PROXY, TAG_BYPASS)

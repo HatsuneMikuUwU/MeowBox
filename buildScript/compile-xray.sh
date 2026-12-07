@@ -96,6 +96,7 @@ fi
 TOOLCHAIN_BIN="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/$HOST_TAG/bin"
 
 export GOTOOLCHAIN=auto
+export CGO_LDFLAGS="${CGO_LDFLAGS:-} -Wl,-z,max-page-size=16384"
 go mod download
 
 build_abi() {

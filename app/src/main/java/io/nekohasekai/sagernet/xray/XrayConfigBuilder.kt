@@ -99,13 +99,26 @@ object XrayConfigBuilder {
      */
     fun requiresXrayPlugin(entity: ProxyEntity): Boolean {
         val bean = runCatching { entity.requireBean() }.getOrNull() ?: return false
-        if (bean is StandardV2RayBean) {
-            val t = bean.type?.lowercase().orEmpty()
-            if (t == "xhttp" || t == "splithttp" || t == "kcp" || t == "xdrive") return true
-            if (bean.isVLESS && !bean.vlessEncryption.isNullOrBlank() && bean.vlessEncryption != "none") return true
-            if (!bean.finalMask.isNullOrBlank()) return true
+        return when (bean) {
+            is StandardV2RayBean -> {
+                val t = bean.type?.lowercase().orEmpty()
+                t == "xhttp" || t == "splithttp" || t == "kcp" || t == "xdrive" ||
+                    (bean.isVLESS && !bean.vlessEncryption.isNullOrBlank() && bean.vlessEncryption != "none") ||
+                    !bean.finalMask.isNullOrBlank()
+            }
+            is ShadowsocksBean -> {
+                val t = bean.type?.lowercase().orEmpty()
+                t == "xhttp" || t == "splithttp" || t == "kcp" || t == "xdrive" ||
+                    !bean.finalMask.isNullOrBlank()
+            }
+            is WireGuardBean -> !bean.finalMask.isNullOrBlank()
+            is MASQUEBean -> !bean.finalMask.isNullOrBlank()
+            is HysteriaBean -> bean.protocolVersion == 2 && (
+                !bean.finalMask.isNullOrBlank() ||
+                    bean.obfsType.equals("gecko", ignoreCase = true)
+            )
+            else -> false
         }
-        return false
     }
 
     /**
@@ -590,10 +603,7 @@ object XrayConfigBuilder {
             add("address", JsonArray().apply { addresses.forEach { add(it) } })
             add("peers", JsonArray().apply { add(peer) })
             addProperty("mtu", bean.mtu?.takeIf { it > 0 } ?: 1420)
-            val reserved = bean.reserved
-                ?.split(",")
-                ?.mapNotNull { it.trim().toIntOrNull() }
-                ?.takeIf { it.isNotEmpty() }
+            val reserved = parseWireGuardReservedBytes(bean.reserved)
             if (reserved != null) {
                 add("reserved", JsonArray().apply { reserved.forEach { add(it) } })
             }
@@ -632,7 +642,7 @@ object XrayConfigBuilder {
                     addProperty("version", 2)
                     addProperty("auth", bean.authPayload.orEmpty())
                     parseSeconds(bean.idleTimeout)?.takeIf { it > 0 }?.let {
-                        addProperty("udpIdleTimeout", it)
+                        addProperty("udpIdleTimeout", it.coerceIn(2, 600))
                     }
                 },
             )
@@ -679,8 +689,8 @@ object XrayConfigBuilder {
                                 if (bean.obfsType.equals("gecko", ignoreCase = true) ||
                                     (bean.obfsMinPacketSize ?: 0) > 0 || (bean.obfsMaxPacketSize ?: 0) > 0
                                 ) {
-                                    val minP = bean.obfsMinPacketSize?.takeIf { it > 0 } ?: 512
-                                    val maxP = bean.obfsMaxPacketSize?.takeIf { it > 0 } ?: 1200
+                                    val minP = (bean.obfsMinPacketSize?.takeIf { it > 0 } ?: 512).coerceIn(1, 2048)
+                                    val maxP = (bean.obfsMaxPacketSize?.takeIf { it > 0 } ?: 1200).coerceIn(minP, 2048)
                                     addProperty("packetSize", "$minP-$maxP")
                                 }
                             },
@@ -688,7 +698,11 @@ object XrayConfigBuilder {
                     },
                 )
             }
-            val portHopping = bean.serverPorts?.trim()?.takeIf { it.contains("-") || it.contains(",") }
+            val portHopping = if (targetAddress(bean) == LOCALHOST) {
+                null
+            } else {
+                bean.serverPorts?.trim()?.takeIf { it.contains("-") || it.contains(",") }
+            }
             if (!portHopping.isNullOrBlank()) {
                 val rawInterval = bean.hopInterval?.takeIf { it >= 5 }?.toString() ?: normalizePortHoppingInterval(DataStore.xrayHysteriaPortHoppingInterval)
                 udpMasks.add(
@@ -827,9 +841,8 @@ object XrayConfigBuilder {
 
     private fun populateStandardTransport(stream: JsonObject, bean: StandardV2RayBean): String? {
         val rawType = bean.type?.lowercase()?.trim().orEmpty().ifEmpty { "tcp" }
-        val legacyH2 = rawType == "http" || rawType == "h2" || rawType == "quic"
         val network = when (rawType) {
-            "splithttp", "http", "h2", "quic" -> "xhttp"
+            "splithttp" -> "xhttp"
             else -> rawType
         }
         stream.addProperty("network", network)
@@ -913,22 +926,16 @@ object XrayConfigBuilder {
             }
 
             "xhttp" -> {
-                val xhttpHost = if (legacyH2) {
-                    host.split(",", "\n").map { it.trim() }.firstOrNull { it.isNotEmpty() }.orEmpty()
-                } else {
-                    host
-                }
                 val xhttpSettings = JsonObject().apply {
-                    if (xhttpHost.isNotEmpty()) addProperty("host", xhttpHost)
+                    if (host.isNotEmpty()) addProperty("host", host)
                     addProperty("path", path.ifEmpty { "/" })
                     val mode = bean.xhttpMode?.trim()?.takeIf { it.isNotEmpty() }
-                        ?: if (legacyH2) "stream-one" else null
                     if (mode != null) addProperty("mode", mode)
                     bean.xhttpExtra?.trim()?.takeIf { it.isNotEmpty() }?.let { extra ->
                         parseJsonElementSafe(extra)?.let { add("extra", it) }
                     }
                 }
-                sniExt = xhttpHost.takeIf { it.isNotEmpty() }
+                sniExt = host.takeIf { it.isNotEmpty() }
                 stream.add("xhttpSettings", xhttpSettings)
             }
 
@@ -1079,18 +1086,27 @@ object XrayConfigBuilder {
     }
 
     private fun applyOutboundFragment(stream: JsonObject, security: String, bean: StandardV2RayBean) {
-        if (!DataStore.xrayFragmentEnabled) return
+        val profileEnabled = bean.tlsFragment == true
+        if (!profileEnabled && !DataStore.xrayFragmentEnabled) return
         if (security != "tls" && security != "reality") return
         val dialerProxy = stream.getAsJsonObject("sockopt")?.get("dialerProxy")?.asString
         if (!dialerProxy.isNullOrBlank()) return
 
-        var packets = DataStore.xrayFragmentPackets.trim().ifBlank { "tlshello" }
+        var packets = (if (profileEnabled) bean.xrayFragmentPackets?.trim().orEmpty() else "")
+            .ifBlank { DataStore.xrayFragmentPackets.trim() }
+            .ifBlank { "tlshello" }
         if (security == "reality" && packets == "tlshello") {
             packets = "1-3"
         }
-        val length = DataStore.xrayFragmentLength.trim().ifBlank { "50-100" }
-        val delay = DataStore.xrayFragmentInterval.trim().ifBlank { "10-20" }
-        val maxSplit = DataStore.xrayFragmentMaxSplit.trim().ifBlank { "10" }
+        val length = (if (profileEnabled) bean.xrayFragmentLength?.trim().orEmpty() else "")
+            .ifBlank { DataStore.xrayFragmentLength.trim() }
+            .ifBlank { "50-100" }
+        val delay = (if (profileEnabled) bean.xrayFragmentInterval?.trim().orEmpty() else "")
+            .ifBlank { DataStore.xrayFragmentInterval.trim() }
+            .ifBlank { "10-20" }
+        val maxSplit = (if (profileEnabled) bean.xrayFragmentMaxSplit?.trim().orEmpty() else "")
+            .ifBlank { DataStore.xrayFragmentMaxSplit.trim() }
+            .ifBlank { "10" }
 
         val fragmentMask = JsonObject().apply {
             addProperty("type", "fragment")
@@ -1272,6 +1288,19 @@ object XrayConfigBuilder {
     private fun parseJsonElementSafe(raw: String): JsonElement? = runCatching {
         JsonParser.parseString(raw)
     }.getOrNull()
+
+    private fun parseWireGuardReservedBytes(raw: String?): List<Int>? {
+        val trimmed = raw?.trim()?.removePrefix("[")?.removeSuffix("]")?.trim().orEmpty()
+        if (trimmed.isEmpty()) return null
+        val asInts = trimmed.split(",").mapNotNull { it.trim().toIntOrNull() }
+        if (asInts.size == 3 && asInts.all { it in 0..255 }) {
+            return asInts
+        }
+        return runCatching {
+            val decoded = android.util.Base64.decode(trimmed, android.util.Base64.DEFAULT)
+            if (decoded.size == 3) decoded.map { it.toInt() and 0xFF } else null
+        }.getOrNull()
+    }
 
     private fun parseJsonObjectSafe(raw: String): JsonObject? = parseJsonElementSafe(raw)?.takeIf { it.isJsonObject }?.asJsonObject
 }

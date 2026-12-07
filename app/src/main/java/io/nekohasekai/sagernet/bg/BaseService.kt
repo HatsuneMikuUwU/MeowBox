@@ -194,9 +194,18 @@ class BaseService {
             }.getOrDefault("")
         }
 
-        private val logCallbacks = RemoteCallbackList<ILogCallback>()
         private val logLock = Any()
         private var logSubscription: LogStreamSubscription? = null
+        private val logCallbacks = object : RemoteCallbackList<ILogCallback>() {
+            override fun onCallbackDied(callback: ILogCallback?) {
+                synchronized(logLock) {
+                    if (registeredCallbackCount == 0) {
+                        runCatching { logSubscription?.close() }
+                        logSubscription = null
+                    }
+                }
+            }
+        }
 
         private fun dispatchLogs(reset: Boolean, batch: LogBatch?) {
             val count = batch?.len() ?: 0

@@ -121,7 +121,8 @@ fun WireGuardBean.buildWireGuardConfig(): String = buildString {
         append("PresharedKey = ").append(peerPreSharedKey).append('\n')
     }
     append("Endpoint = ").append(serverAddress.wrapIPV6Host()).append(':').append(serverPort).append('\n')
-    append("AllowedIPs = 0.0.0.0/0, ::/0\n")
+    val allowedIps = beanAllowedIps(this)
+    append("AllowedIPs = ").append(allowedIps.joinToString(", ")).append('\n')
     if ((persistentKeepaliveInterval ?: 0) > 0) {
         append("PersistentKeepalive = ").append(persistentKeepaliveInterval).append('\n')
     }
@@ -130,11 +131,17 @@ fun WireGuardBean.buildWireGuardConfig(): String = buildString {
     }
 }
 
+private fun beanAllowedIps(bean: WireGuardBean): List<String> = bean.allowedIPs
+    ?.listByLineOrComma()
+    ?.filter { it.isNotBlank() }
+    ?.ifEmpty { null }
+    ?: listOf("0.0.0.0/0", "::/0")
+
 fun buildSingBoxOutboundWireguardBean(bean: WireGuardBean): SingBoxOptions.Outbound_WireGuardOptions = SingBoxOptions.Outbound_WireGuardOptions().apply {
     type = "wireguard"
     server = bean.serverAddress
     server_port = bean.serverPort
-    local_address = bean.localAddress.listByLineOrComma()
+    local_address = normalizeWireGuardAddressList(bean.localAddress)
     private_key = bean.privateKey
     peer_public_key = bean.peerPublicKey
     pre_shared_key = bean.peerPreSharedKey
@@ -147,4 +154,6 @@ fun buildSingBoxOutboundWireguardBean(bean: WireGuardBean): SingBoxOptions.Outbo
     bean.udpFiltering.blankAsNull()?.let { _hack_config_map["udp_filtering"] = it }
     if ((bean.udpNatMax ?: 0) > 0) _hack_config_map["udp_nat_max"] = bean.udpNatMax
     if (bean.onDemand == true) _hack_config_map["on_demand"] = true
+    val customAllowedIps = bean.allowedIPs?.listByLineOrComma()?.filter { it.isNotBlank() }
+    if (!customAllowedIps.isNullOrEmpty()) _hack_config_map["allowed_ips"] = customAllowedIps
 }

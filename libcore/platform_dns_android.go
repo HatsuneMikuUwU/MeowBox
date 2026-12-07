@@ -80,7 +80,10 @@ func init() {
 	}
 
 	// set rawQueryFunc
-	rawQueryFunc = func(networkHandle int64, request []byte) ([]byte, error) {
+	rawQueryFunc = func(ctx context.Context, networkHandle int64, request []byte) ([]byte, error) {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
 		fd, err := callAndroidResNSend(uint64(networkHandle), request)
 		if err != nil {
 			return nil, err
@@ -89,21 +92,37 @@ func init() {
 			return nil, unix.Errno(-fd)
 		}
 
-		// wait for response (timeout 5000 ms), retrying on EINTR
+		// wait for response (timeout 5000 ms) while honoring context cancellation
 		pfds := []unix.PollFd{{Fd: int32(fd), Events: unix.POLLIN | unix.POLLERR}}
 		deadline := time.Now().Add(5 * time.Second)
+		if ctxDeadline, ok := ctx.Deadline(); ok && ctxDeadline.Before(deadline) {
+			deadline = ctxDeadline
+		}
 		var nReady int
 		for {
+			if err := ctx.Err(); err != nil {
+				unix.Close(fd)
+				return nil, err
+			}
 			remaining := time.Until(deadline)
 			if remaining <= 0 {
 				unix.Close(fd)
 				return nil, context.DeadlineExceeded
 			}
-			nReady, err = unix.Poll(pfds, int(remaining.Milliseconds())+1)
+			sliceMs := int(remaining.Milliseconds()) + 1
+			if sliceMs > 100 {
+				sliceMs = 100
+			}
+			nReady, err = unix.Poll(pfds, sliceMs)
 			if errors.Is(err, unix.EINTR) {
 				continue
 			}
-			break
+			if err != nil {
+				break
+			}
+			if nReady > 0 {
+				break
+			}
 		}
 		if err != nil {
 			unix.Close(fd)

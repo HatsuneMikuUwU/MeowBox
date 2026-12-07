@@ -1606,6 +1606,12 @@
     <string name="stun_value_unknown">不可用</string>
     <string name="stun_warning_response_address_mismatch">响应来自不同的 IP 地址或端口，结果可靠度可能降低。</string>
     <string name="stun_warning_value">警告：%1$s</string>
+    <string name="stun_custom_servers">自定义 STUN 服务器</string>
+    <string name="stun_privacy_notice">所选第三方服务器将在测试期间看到你的公网源 IP。</string>
+    <string name="stun_result_disclaimer">此结果仅反映当前网络路径，不代表连接速度。切换 Wi-Fi、移动网络、VPN、热点共享或 CGNAT 时结果可能会变化。</string>
+    <string name="stun_server_preset">服务器套件</string>
+    <string name="stun_server_results">服务器结果</string>
+    <string name="stun_technical_summary">技术摘要</string>
     <plurals name="stun_testing_servers">
         <item quantity="other">正在并行测试 %1$d 个服务器…</item>
     </plurals>

@@ -1548,6 +1548,12 @@
     <string name="stun_value_unknown">Tidak tersedia</string>
     <string name="stun_warning_response_address_mismatch">Respons datang dari alamat IP atau port berbeda. Hasil mungkin kurang akurat.</string>
     <string name="stun_warning_value">Peringatan: %1$s</string>
+    <string name="stun_custom_servers">Server STUN kustom</string>
+    <string name="stun_privacy_notice">Server pihak ketiga yang dipilih akan melihat IP publik asal kamu selama tes ini.</string>
+    <string name="stun_result_disclaimer">Ini menggambarkan jalur jaringan saat ini, bukan kecepatan koneksi. Hasil bisa berubah saat ganti Wi-Fi atau data seluler, VPN, tethering, atau CGNAT.</string>
+    <string name="stun_server_preset">Paket server</string>
+    <string name="stun_server_results">Hasil server</string>
+    <string name="stun_technical_summary">Ringkasan teknis</string>
     <plurals name="stun_testing_servers">
         <item quantity="other">Menguji %1$d server secara paralel…</item>
     </plurals>
