@@ -196,7 +196,7 @@ public class SingBoxOptions {
 
         public Boolean timestamp;
 
-        public Boolean disable_color;
+        // Generate note: option type:  public Boolean DisableColor;
 
     }
 
