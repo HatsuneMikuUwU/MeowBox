@@ -26,7 +26,7 @@ object SendLog {
 
         var report = CrashHandler.buildReportHeader()
 
-        report += "=== Logcat ===\n\n"
+        report += "Logcat: \n\n"
 
         logFile.writeText(report)
 
@@ -43,11 +43,8 @@ object SendLog {
             logFile.appendText("Export logcat error: " + CrashHandler.formatThrowable(e))
         }
 
-        val formattedCoreLog = LogFormatter.formatCoreLogText(String(getNekoLog(0)))
-        if (formattedCoreLog.isNotBlank()) {
-            logFile.appendText("\n=== Core Log ===\n\n")
-            logFile.appendText(formattedCoreLog)
-        }
+        logFile.appendText("\n")
+        logFile.appendText(LogFormatter.stripAnsi(String(getNekoLog(0))))
 
         context.startActivity(
             Intent.createChooser(

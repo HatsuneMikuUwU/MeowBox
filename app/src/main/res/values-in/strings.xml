@@ -1686,4 +1686,6 @@
     <string name="wg_allowed_ips">Allowed IPs</string>
     <string name="wg_no_kernel_tun">TUN Userspace (No Kernel TUN)</string>
     <string name="wg_no_kernel_tun_sum">Paksa network stack userspace Xray alih-alih kernel WireGuard TUN</string>
+    <string name="logcat_pause">Jeda</string>
+    <string name="logcat_resume">Lanjutkan</string>
 </resources>

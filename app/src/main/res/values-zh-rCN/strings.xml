@@ -1744,4 +1744,6 @@
     <string name="wg_allowed_ips">Allowed IPs</string>
     <string name="wg_no_kernel_tun">用户态 TUN (No Kernel TUN)</string>
     <string name="wg_no_kernel_tun_sum">强制使用 Xray 用户态网络栈而非内核 WireGuard TUN</string>
+    <string name="logcat_pause">暂停</string>
+    <string name="logcat_resume">继续</string>
 </resources>

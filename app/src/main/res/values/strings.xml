@@ -1838,4 +1838,6 @@
     <string name="wg_allowed_ips">Allowed IPs</string>
     <string name="wg_no_kernel_tun">Userspace TUN (No Kernel TUN)</string>
     <string name="wg_no_kernel_tun_sum">Force Xray userspace network stack instead of kernel WireGuard TUN</string>
+    <string name="logcat_pause">Pause</string>
+    <string name="logcat_resume">Resume</string>
 </resources>

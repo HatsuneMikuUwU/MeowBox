@@ -135,11 +135,11 @@ type boxPlatformLogWriterWrapper struct {
 
 var boxPlatformLogWriter sblog.PlatformWriter = &boxPlatformLogWriterWrapper{}
 
-func (w *boxPlatformLogWriterWrapper) DisableColors() bool { return true }
+func (w *boxPlatformLogWriterWrapper) DisableColors() bool { return false }
 
 func (w *boxPlatformLogWriterWrapper) WriteMessage(level uint8, message string) {
+	pushCoreLogEntry(level, message)
 	clean := stripANSI(message)
-	pushCoreLogEntry(level, clean)
 	if !strings.HasSuffix(clean, "\n") {
 		clean += "\n"
 	}

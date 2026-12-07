@@ -1695,4 +1695,6 @@
     <string name="wg_allowed_ips">Разрешённые IP (Allowed IPs)</string>
     <string name="wg_no_kernel_tun">Userspace TUN (No Kernel TUN)</string>
     <string name="wg_no_kernel_tun_sum">Использовать userspace-стек Xray вместо kernel WireGuard TUN</string>
+    <string name="logcat_pause">Пауза</string>
+    <string name="logcat_resume">Продолжить</string>
 </resources>

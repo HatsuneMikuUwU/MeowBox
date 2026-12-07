@@ -101,7 +101,7 @@ func detectLogLevel(message string) uint8 {
 }
 
 func pushCoreLogEntry(level uint8, message string) {
-	trimmed := strings.TrimRight(stripANSI(message), "\r\n")
+	trimmed := strings.TrimRight(message, "\r\n")
 	if trimmed == "" {
 		return
 	}
