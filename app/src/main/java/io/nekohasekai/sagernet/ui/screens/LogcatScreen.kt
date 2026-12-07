@@ -28,7 +28,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -98,6 +100,8 @@ fun LogcatScreen(
     val listState = rememberLazyListState()
 
     var logLines by remember { mutableStateOf<List<ParsedLogLine>>(emptyList()) }
+    var logRevision by remember { mutableLongStateOf(0L) }
+    var pendingClear by remember { mutableStateOf(false) }
     var activeLogLevel by remember { mutableIntStateOf(DataStore.logLevel.coerceIn(0, 6)) }
     var searchActive by remember { mutableStateOf(false) }
     var filterQuery by remember { mutableStateOf("") }
@@ -117,15 +121,23 @@ fun LogcatScreen(
                 }
                 val maxLines = DataStore.logMaxLine.coerceIn(64, 50000)
                 runOnMainDispatcher {
-                    logLines = if (reset) {
-                        if (incoming.size > maxLines) incoming.takeLast(maxLines) else incoming
-                    } else if (incoming.isEmpty()) {
-                        logLines
-                    } else {
+                    if (reset) {
+                        if (pendingClear) {
+                            pendingClear = false
+                            logLines = if (incoming.size > maxLines) incoming.takeLast(maxLines) else incoming
+                            logRevision++
+                        } else if (incoming.isNotEmpty()) {
+                            logLines = if (incoming.size > maxLines) incoming.takeLast(maxLines) else incoming
+                            logRevision++
+                        }
+                        // If reset arrives with empty incoming (e.g. fresh service start before first log),
+                        // keep existing fallback neko.log entries instead of wiping the screen.
+                    } else if (incoming.isNotEmpty()) {
                         val merged = ArrayList<ParsedLogLine>(logLines.size + incoming.size)
                         merged.addAll(logLines)
                         merged.addAll(incoming)
-                        if (merged.size > maxLines) merged.takeLast(maxLines) else merged
+                        logLines = if (merged.size > maxLines) merged.takeLast(maxLines) else merged
+                        logRevision++
                     }
                 }
             }
@@ -141,7 +153,11 @@ fun LogcatScreen(
             }
             val nonBlank = raw.lines().filter { it.isNotBlank() }
             val trimmed = if (nonBlank.size > maxLines) nonBlank.takeLast(maxLines) else nonBlank
-            logLines = parseFallbackLogLines(trimmed)
+            val parsed = parseFallbackLogLines(trimmed)
+            if (parsed.isNotEmpty()) {
+                logLines = parsed
+                logRevision++
+            }
         }
     }
 
@@ -158,6 +174,11 @@ fun LogcatScreen(
         } else {
             loadFallbackFileLogs()
         }
+    }
+
+    // Immediately load existing neko.log history so logs are never blank on open or when VPN is stopped
+    LaunchedEffect(Unit) {
+        loadFallbackFileLogs()
     }
 
     // Subscribe to live sing-box logRing stream via SagerConnection (falls back to neko.log when stopped)
@@ -193,8 +214,16 @@ fun LogcatScreen(
         }
     }
 
-    LaunchedEffect(visibleLines.size) {
-        if (visibleLines.isNotEmpty()) {
+    val isNearBottom by remember {
+        derivedStateOf {
+            val info = listState.layoutInfo
+            val lastVisible = info.visibleItemsInfo.lastOrNull()?.index ?: return@derivedStateOf true
+            lastVisible >= info.totalItemsCount - 2
+        }
+    }
+
+    LaunchedEffect(logRevision, visibleLines.size) {
+        if (visibleLines.isNotEmpty() && isNearBottom) {
             listState.scrollToItem(visibleLines.lastIndex)
         }
     }
@@ -243,10 +272,15 @@ fun LogcatScreen(
                         onClick = hapticClick {
                             runOnDefaultDispatcher {
                                 try {
+                                    onMainDispatcher { pendingClear = true }
                                     boundService?.clearLogs()
                                     Libcore.nekoLogClear()
                                     runCatching { Runtime.getRuntime().exec("/system/bin/logcat -c") }
-                                    onMainDispatcher { logLines = emptyList() }
+                                    onMainDispatcher {
+                                        logLines = emptyList()
+                                        logRevision++
+                                        pendingClear = false
+                                    }
                                 } catch (e: Exception) {
                                     onMainDispatcher { onShowMessage(e.readableMessage) }
                                 }

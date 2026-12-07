@@ -218,8 +218,8 @@ class BaseService {
         override fun registerLogCallback(cb: ILogCallback) {
             synchronized(logLock) {
                 logCallbacks.register(cb)
+                Libcore.setLogMaxLines(DataStore.logMaxLine.coerceIn(64, 50000))
                 if (logSubscription == null) {
-                    Libcore.setLogMaxLines(DataStore.logMaxLine.coerceIn(64, 50000))
                     logSubscription = Libcore.subscribeLogs(object : LogStreamListener {
                         override fun onLogs(reset: Boolean, batch: LogBatch?) {
                             dispatchLogs(reset, batch)
