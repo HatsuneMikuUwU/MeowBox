@@ -81,7 +81,25 @@ object LogFormatter {
     private fun parseAnsi(input: String): AnnotatedString {
         val matches = ANSI_ANY_SGR_REGEX.findAll(input).toList()
         if (matches.isEmpty()) {
-            return AnnotatedString(input)
+            val lvlMatch = LOG_LEVEL_REGEX.find(input) ?: return AnnotatedString(input)
+            val token = lvlMatch.groupValues[1].ifEmpty { lvlMatch.groupValues[2] }.lowercase()
+            val color = when (token) {
+                "panic", "fatal", "error" -> LogColors.red
+                "warn", "warning" -> LogColors.yellow
+                "info" -> LogColors.blueLight
+                "debug" -> LogColors.white
+                else -> return AnnotatedString(input)
+            }
+            val group = if (lvlMatch.groupValues[1].isNotEmpty()) lvlMatch.groups[1] else lvlMatch.groups[2]
+            if (group == null) return AnnotatedString(input)
+            return buildAnnotatedString {
+                append(input)
+                addStyle(
+                    SpanStyle(color = color, fontWeight = FontWeight.Bold),
+                    group.range.first,
+                    group.range.last + 1,
+                )
+            }
         }
         val plainText = input.replace(ANSI_ANY_SGR_REGEX, "")
         return buildAnnotatedString {

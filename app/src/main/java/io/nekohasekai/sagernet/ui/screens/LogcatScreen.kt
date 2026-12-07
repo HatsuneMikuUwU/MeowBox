@@ -75,26 +75,12 @@ import io.nekohasekai.sagernet.ui.components.navigation.LocalBottomInset
 import io.nekohasekai.sagernet.ui.components.navigation.contentTopPadding
 import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
 import io.nekohasekai.sagernet.ui.theme.Icon
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import libcore.Libcore
 import moe.matsuri.nb4a.utils.LogFormatter
 import moe.matsuri.nb4a.utils.SendLog
 
 private typealias ParsedLogLine = LogFormatter.ParsedLogLine
-
-private fun parseFallbackLogLines(lines: List<String>): List<ParsedLogLine> {
-    var currentLevel = 4
-    return lines.mapNotNull { raw ->
-        if (raw.isBlank()) return@mapNotNull null
-        val detected = LogFormatter.detectLogLevel(raw)
-        if (detected != null) {
-            currentLevel = detected
-        }
-        ParsedLogLine(text = raw, level = currentLevel)
-    }
-}
 
 @Composable
 fun LogcatScreen(
@@ -161,40 +147,13 @@ fun LogcatScreen(
         }
     }
 
-    fun loadFallbackFileLogs() {
-        scope.launch {
-            val maxLines = DataStore.logMaxLine.coerceIn(64, 50000)
-            val maxBytes = (maxLines * 256).coerceIn(50 * 1024, 2 * 1024 * 1024)
-            val raw = withContext(Dispatchers.IO) {
-                runCatching { String(SendLog.getNekoLog(maxBytes.toLong())) }.getOrDefault("")
-            }
-            val nonBlank = raw.lines().filter { it.isNotBlank() }
-            val trimmed = if (nonBlank.size > maxLines) nonBlank.takeLast(maxLines) else nonBlank
-            val parsed = parseFallbackLogLines(trimmed)
-            if (parsed.isNotEmpty()) {
-                logLines = parsed
-                logRevision++
-            }
-        }
-    }
-
     fun reloadLogs() {
         activeLogLevel = DataStore.logLevel.coerceIn(0, 6)
-        val svc = boundService
-        if (svc != null) {
-            runCatching {
-                svc.unregisterLogCallback(logCallback)
-                svc.registerLogCallback(logCallback)
-            }.onFailure {
-                loadFallbackFileLogs()
-            }
-        } else {
-            loadFallbackFileLogs()
+        val svc = boundService ?: return
+        runCatching {
+            svc.unregisterLogCallback(logCallback)
+            svc.registerLogCallback(logCallback)
         }
-    }
-
-    LaunchedEffect(Unit) {
-        loadFallbackFileLogs()
     }
 
     DisposableEffect(context) {
@@ -207,7 +166,6 @@ fun LogcatScreen(
                 override fun onServiceConnected(service: ISagerNetService) {
                     boundService = service
                     runCatching { service.registerLogCallback(logCallback) }
-                        .onFailure { loadFallbackFileLogs() }
                 }
 
                 override fun onServiceDisconnected() {
