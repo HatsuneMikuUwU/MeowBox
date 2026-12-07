@@ -69,120 +69,22 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import libcore.Libcore
+import moe.matsuri.nb4a.utils.LogFormatter
 import moe.matsuri.nb4a.utils.SendLog
 import androidx.compose.material3.IconButtonDefaults
 
-private data class ParsedLogLine(
-    val text: String,
-    val level: Int,
-    val timeTag: String? = null,
-    val body: String = text,
-)
-
-private val ANSI_ESCAPE_REGEX = Regex("""\u001B\[[0-9;?]*[ -/]*[@-~]""")
-private val ORPHAN_SGR_REGEX = Regex("""\[(?:\d{1,3}(?:;\d{1,3})*)m""")
-private val XRAY_PREFIX_REGEX = Regex(
-    """^(?:\[([^\]]+)\]\s+)?(?:\d{4}[/-]\d{2}[/-]\d{2}[T\s](\d{2}:\d{2}:\d{2})(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?\s+)?\[(PANIC|FATAL|ERROR|WARN|WARNING|INFO|DEBUG|TRACE)\]\s*(.*)$""",
-    RegexOption.IGNORE_CASE,
-)
-private val SINGBOX_PREFIX_REGEX = Regex(
-    """^(?:\+?\d{4}-\d{2}-\d{2}[T\s]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?\s+)?(?:\[?(PANIC|FATAL|ERROR|WARN|WARNING|INFO|DEBUG|TRACE)\]?)(?:\[([^\]]+)\])?[:\s]+(.*)$""",
-    RegexOption.IGNORE_CASE,
-)
-
-private val LOG_LEVEL_REGEX = Regex(
-    """(?:\[(Panic|Fatal|Error|Warning|Warn|Info|Debug|Trace)\]|\b(PANIC|FATAL|ERROR|WARN|WARNING|INFO|DEBUG|TRACE)(?:\[|\s|:))""",
-    RegexOption.IGNORE_CASE,
-)
-
-private fun sanitizeLogLine(raw: String): String = raw
-    .replace(ANSI_ESCAPE_REGEX, "")
-    .replace(ORPHAN_SGR_REGEX, "")
-    .trimEnd()
-
-private fun parseLevelToken(token: String, fallback: Int): Int = when (token.lowercase()) {
-    "panic" -> 0
-    "fatal" -> 1
-    "error" -> 2
-    "warn", "warning" -> 3
-    "info" -> 4
-    "debug" -> 5
-    "trace" -> 6
-    else -> fallback
-}
-
-private fun buildParsedLogLine(raw: String, fallbackLevel: Int): ParsedLogLine {
-    val clean = sanitizeLogLine(raw)
-    val xrayMatch = XRAY_PREFIX_REGEX.matchEntire(clean)
-    if (xrayMatch != null) {
-        val rawSource = xrayMatch.groupValues[1].trim()
-        val time = xrayMatch.groupValues[2].takeIf { it.isNotBlank() }
-        val parsedLevel = parseLevelToken(xrayMatch.groupValues[3], fallbackLevel)
-        val rest = xrayMatch.groupValues[4].trimStart()
-        val sourcePrefix = when {
-            rawSource.equals("libxray.so", ignoreCase = true) -> "[xray] "
-            rawSource.isNotEmpty() -> "[$rawSource] "
-            else -> ""
-        }
-        val body = (sourcePrefix + rest).trim()
-        return ParsedLogLine(text = clean, level = parsedLevel, timeTag = time, body = body.ifEmpty { clean })
-    }
-    val match = SINGBOX_PREFIX_REGEX.matchEntire(clean)
-    if (match != null) {
-        val lvlToken = match.groupValues[1].lowercase()
-        val parsedLevel = when (lvlToken) {
-            "panic" -> 0
-            "fatal" -> 1
-            "error" -> 2
-            "warn", "warning" -> 3
-            "info" -> 4
-            "debug" -> 5
-            "trace" -> 6
-            else -> fallbackLevel
-        }
-        val tag = match.groupValues[2].takeIf { it.isNotBlank() }
-        val body = match.groupValues[3].trimStart()
-        return ParsedLogLine(text = clean, level = parsedLevel, timeTag = tag, body = body.ifEmpty { clean })
-    }
-    return ParsedLogLine(text = clean, level = fallbackLevel, body = clean)
-}
-
-private fun levelShortLabel(level: Int): String = when (level) {
-    0 -> "PANIC"
-    1 -> "FATAL"
-    2 -> "ERROR"
-    3 -> "WARN "
-    4 -> "INFO "
-    5 -> "DEBUG"
-    6 -> "TRACE"
-    else -> "INFO "
-}
-
-private fun detectLogLevel(line: String): Int? {
-    val m = LOG_LEVEL_REGEX.find(line) ?: return null
-    val token = (m.groupValues[1].ifEmpty { m.groupValues[2] }).lowercase()
-    return when (token) {
-        "panic" -> 0
-        "fatal" -> 1
-        "error" -> 2
-        "warn", "warning" -> 3
-        "info" -> 4
-        "debug" -> 5
-        "trace" -> 6
-        else -> null
-    }
-}
+private typealias ParsedLogLine = LogFormatter.ParsedLogLine
 
 private fun parseFallbackLogLines(lines: List<String>): List<ParsedLogLine> {
     var currentLevel = 4
     return lines.mapNotNull { raw ->
-        val clean = sanitizeLogLine(raw)
+        val clean = LogFormatter.sanitizeLogLine(raw)
         if (clean.isBlank()) return@mapNotNull null
-        val detected = detectLogLevel(clean)
+        val detected = LogFormatter.detectLogLevel(clean)
         if (detected != null) {
             currentLevel = detected
         }
-        buildParsedLogLine(clean, currentLevel)
+        LogFormatter.parseLogLine(clean, currentLevel)
     }
 }
 
@@ -208,9 +110,9 @@ fun LogcatScreen(
                 val msgs = messages ?: emptyArray()
                 val incoming = ArrayList<ParsedLogLine>(minOf(lvls.size, msgs.size))
                 for (i in 0 until minOf(lvls.size, msgs.size)) {
-                    val msg = sanitizeLogLine(msgs[i])
+                    val msg = LogFormatter.sanitizeLogLine(msgs[i])
                     if (msg.isNotBlank()) {
-                        incoming.add(buildParsedLogLine(msg, lvls[i]))
+                        incoming.add(LogFormatter.parseLogLine(msg, lvls[i]))
                     }
                 }
                 val maxLines = DataStore.logMaxLine.coerceIn(64, 50000)
@@ -409,7 +311,7 @@ fun LogcatScreen(
                                     val mutedColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f)
                                     val formatted = buildAnnotatedString {
                                         withStyle(SpanStyle(color = levelColor, fontWeight = FontWeight.SemiBold)) {
-                                            append(levelShortLabel(entry.level))
+                                            append(LogFormatter.levelShortLabel(entry.level))
                                         }
                                         if (!entry.timeTag.isNullOrBlank()) {
                                             withStyle(SpanStyle(color = mutedColor)) {
