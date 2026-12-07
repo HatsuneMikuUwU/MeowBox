@@ -114,7 +114,9 @@ object RootClient {
                     }
 
                     continuation.invokeOnCancellation {
-                        RootService.unbind(conn)
+                        ContextCompat.getMainExecutor(app).execute {
+                            runCatching { RootService.unbind(conn) }
+                        }
                     }
                 }
             }

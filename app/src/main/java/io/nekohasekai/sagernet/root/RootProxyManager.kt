@@ -147,7 +147,14 @@ object RootProxyManager {
     private fun remoteDnsIps(): List<String> = DataStore.remoteDns.lineSequence()
         .map { it.trim() }
         .filter { it.isNotEmpty() && !it.startsWith("#") }
-        .map { it.substringAfter("://").substringBefore('/').substringBefore(':').trim('[', ']') }
+        .map { raw ->
+            val hostPort = raw.substringAfter("://").substringBefore('/')
+            when {
+                hostPort.startsWith("[") -> hostPort.substringAfter('[').substringBefore(']')
+                hostPort.count { it == ':' } > 1 -> hostPort
+                else -> hostPort.substringBefore(':')
+            }
+        }
         .filter { it.isIpAddress() }
         .toList()
 
