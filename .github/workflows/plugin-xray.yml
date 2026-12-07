@@ -70,7 +70,7 @@ jobs:
 
       - name: Setup Go
         if: steps.xray_cache.outputs.cache-hit != 'true'
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7
         with:
           go-version: ${{ steps.xray_ver.outputs.go_version }}
 
