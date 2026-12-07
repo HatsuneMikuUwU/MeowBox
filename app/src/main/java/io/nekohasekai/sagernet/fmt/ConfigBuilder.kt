@@ -830,7 +830,7 @@ fun buildConfig(
                 }
                 val uidList = rule.packages.mapNotNull {
                     PackageCache[it]?.takeIf { uid -> uid >= 1000 }
-                }.toHashSet()
+                }.distinct()
                 val ruleSets = mutableListOf<RuleSet>()
 
                 val ruleObj = Rule_DefaultOptions().apply {

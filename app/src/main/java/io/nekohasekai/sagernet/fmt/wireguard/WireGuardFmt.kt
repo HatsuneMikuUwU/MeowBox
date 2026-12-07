@@ -121,7 +121,7 @@ fun WireGuardBean.buildWireGuardConfig(): String = buildString {
         append("PresharedKey = ").append(peerPreSharedKey).append('\n')
     }
     append("Endpoint = ").append(serverAddress.wrapIPV6Host()).append(':').append(serverPort).append('\n')
-    val allowedIps = beanAllowedIps(this)
+    val allowedIps = beanAllowedIps(this@buildWireGuardConfig)
     append("AllowedIPs = ").append(allowedIps.joinToString(", ")).append('\n')
     if ((persistentKeepaliveInterval ?: 0) > 0) {
         append("PersistentKeepalive = ").append(persistentKeepaliveInterval).append('\n')
