@@ -297,6 +297,7 @@ fun buildConfig(
 
         log = LogOptions().apply {
             level = logLevelString(DataStore.logLevel)
+            disable_color = true
         }
 
         dns = DNSOptions().apply {

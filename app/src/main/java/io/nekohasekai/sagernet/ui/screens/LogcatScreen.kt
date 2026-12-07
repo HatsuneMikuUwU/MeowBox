@@ -37,7 +37,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.nekohasekai.sagernet.R
@@ -70,12 +75,88 @@ import androidx.compose.material3.IconButtonDefaults
 private data class ParsedLogLine(
     val text: String,
     val level: Int,
+    val timeTag: String? = null,
+    val body: String = text,
+)
+
+private val ANSI_ESCAPE_REGEX = Regex("""\u001B\[[0-9;?]*[ -/]*[@-~]""")
+private val ORPHAN_SGR_REGEX = Regex("""\[(?:\d{1,3}(?:;\d{1,3})*)m""")
+private val XRAY_PREFIX_REGEX = Regex(
+    """^(?:\[([^\]]+)\]\s+)?(?:\d{4}[/-]\d{2}[/-]\d{2}[T\s](\d{2}:\d{2}:\d{2})(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?\s+)?\[(PANIC|FATAL|ERROR|WARN|WARNING|INFO|DEBUG|TRACE)\]\s*(.*)$""",
+    RegexOption.IGNORE_CASE,
+)
+private val SINGBOX_PREFIX_REGEX = Regex(
+    """^(?:\+?\d{4}-\d{2}-\d{2}[T\s]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?\s+)?(?:\[?(PANIC|FATAL|ERROR|WARN|WARNING|INFO|DEBUG|TRACE)\]?)(?:\[([^\]]+)\])?[:\s]+(.*)$""",
+    RegexOption.IGNORE_CASE,
 )
 
 private val LOG_LEVEL_REGEX = Regex(
     """(?:\[(Panic|Fatal|Error|Warning|Warn|Info|Debug|Trace)\]|\b(PANIC|FATAL|ERROR|WARN|WARNING|INFO|DEBUG|TRACE)(?:\[|\s|:))""",
     RegexOption.IGNORE_CASE,
 )
+
+private fun sanitizeLogLine(raw: String): String = raw
+    .replace(ANSI_ESCAPE_REGEX, "")
+    .replace(ORPHAN_SGR_REGEX, "")
+    .trimEnd()
+
+private fun parseLevelToken(token: String, fallback: Int): Int = when (token.lowercase()) {
+    "panic" -> 0
+    "fatal" -> 1
+    "error" -> 2
+    "warn", "warning" -> 3
+    "info" -> 4
+    "debug" -> 5
+    "trace" -> 6
+    else -> fallback
+}
+
+private fun buildParsedLogLine(raw: String, fallbackLevel: Int): ParsedLogLine {
+    val clean = sanitizeLogLine(raw)
+    val xrayMatch = XRAY_PREFIX_REGEX.matchEntire(clean)
+    if (xrayMatch != null) {
+        val rawSource = xrayMatch.groupValues[1].trim()
+        val time = xrayMatch.groupValues[2].takeIf { it.isNotBlank() }
+        val parsedLevel = parseLevelToken(xrayMatch.groupValues[3], fallbackLevel)
+        val rest = xrayMatch.groupValues[4].trimStart()
+        val sourcePrefix = when {
+            rawSource.equals("libxray.so", ignoreCase = true) -> "[xray] "
+            rawSource.isNotEmpty() -> "[$rawSource] "
+            else -> ""
+        }
+        val body = (sourcePrefix + rest).trim()
+        return ParsedLogLine(text = clean, level = parsedLevel, timeTag = time, body = body.ifEmpty { clean })
+    }
+    val match = SINGBOX_PREFIX_REGEX.matchEntire(clean)
+    if (match != null) {
+        val lvlToken = match.groupValues[1].lowercase()
+        val parsedLevel = when (lvlToken) {
+            "panic" -> 0
+            "fatal" -> 1
+            "error" -> 2
+            "warn", "warning" -> 3
+            "info" -> 4
+            "debug" -> 5
+            "trace" -> 6
+            else -> fallbackLevel
+        }
+        val tag = match.groupValues[2].takeIf { it.isNotBlank() }
+        val body = match.groupValues[3].trimStart()
+        return ParsedLogLine(text = clean, level = parsedLevel, timeTag = tag, body = body.ifEmpty { clean })
+    }
+    return ParsedLogLine(text = clean, level = fallbackLevel, body = clean)
+}
+
+private fun levelShortLabel(level: Int): String = when (level) {
+    0 -> "PANIC"
+    1 -> "FATAL"
+    2 -> "ERROR"
+    3 -> "WARN "
+    4 -> "INFO "
+    5 -> "DEBUG"
+    6 -> "TRACE"
+    else -> "INFO "
+}
 
 private fun detectLogLevel(line: String): Int? {
     val m = LOG_LEVEL_REGEX.find(line) ?: return null
@@ -94,12 +175,14 @@ private fun detectLogLevel(line: String): Int? {
 
 private fun parseFallbackLogLines(lines: List<String>): List<ParsedLogLine> {
     var currentLevel = 4
-    return lines.map { line ->
-        val detected = detectLogLevel(line)
+    return lines.mapNotNull { raw ->
+        val clean = sanitizeLogLine(raw)
+        if (clean.isBlank()) return@mapNotNull null
+        val detected = detectLogLevel(clean)
         if (detected != null) {
             currentLevel = detected
         }
-        ParsedLogLine(text = line, level = currentLevel)
+        buildParsedLogLine(clean, currentLevel)
     }
 }
 
@@ -125,9 +208,9 @@ fun LogcatScreen(
                 val msgs = messages ?: emptyArray()
                 val incoming = ArrayList<ParsedLogLine>(minOf(lvls.size, msgs.size))
                 for (i in 0 until minOf(lvls.size, msgs.size)) {
-                    val msg = msgs[i]
+                    val msg = sanitizeLogLine(msgs[i])
                     if (msg.isNotBlank()) {
-                        incoming.add(ParsedLogLine(text = msg, level = lvls[i]))
+                        incoming.add(buildParsedLogLine(msg, lvls[i]))
                     }
                 }
                 val maxLines = DataStore.logMaxLine.coerceIn(64, 50000)
@@ -307,23 +390,52 @@ fun LogcatScreen(
                         SelectionContainer {
                             LazyColumn(
                                 state = listState,
-                                contentPadding = PaddingValues(14.dp),
-                                verticalArrangement = Arrangement.spacedBy(2.dp),
+                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp),
                             ) {
                                 items(visibleLines) { entry ->
-                                    val lineColor = when (entry.level) {
+                                    val levelColor = when (entry.level) {
                                         0, 1, 2 -> Color(0xFFEF5350)
                                         3 -> Color(0xFFFFA726)
                                         4 -> Color(0xFF66BB6A)
+                                        else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
+                                    }
+                                    val bodyColor = when (entry.level) {
+                                        0, 1, 2 -> Color(0xFFEF9A9A)
+                                        3 -> Color(0xFFFFCC80)
+                                        4 -> MaterialTheme.colorScheme.onSurface
                                         else -> MaterialTheme.colorScheme.onSurfaceVariant
                                     }
+                                    val mutedColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f)
+                                    val formatted = buildAnnotatedString {
+                                        withStyle(SpanStyle(color = levelColor, fontWeight = FontWeight.SemiBold)) {
+                                            append(levelShortLabel(entry.level))
+                                        }
+                                        if (!entry.timeTag.isNullOrBlank()) {
+                                            withStyle(SpanStyle(color = mutedColor)) {
+                                                append(" ")
+                                                append(entry.timeTag)
+                                            }
+                                        }
+                                        withStyle(SpanStyle(color = mutedColor)) {
+                                            append(" │ ")
+                                        }
+                                        withStyle(SpanStyle(color = bodyColor)) {
+                                            append(entry.body)
+                                        }
+                                    }
                                     Text(
-                                        text = entry.text,
+                                        text = formatted,
                                         fontFamily = FontFamily.Monospace,
                                         fontSize = 11.5.sp,
-                                        lineHeight = 16.sp,
-                                        color = lineColor,
-                                        modifier = Modifier.fillMaxWidth(),
+                                        lineHeight = 16.5.sp,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(bottom = 4.dp),
+                                    )
+                                    HorizontalDivider(
+                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.22f),
+                                        thickness = 0.5.dp,
                                     )
                                 }
                             }

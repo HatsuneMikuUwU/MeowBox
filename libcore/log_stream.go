@@ -1,6 +1,7 @@
 package libcore
 
 import (
+	"regexp"
 	"strings"
 	"sync"
 
@@ -9,6 +10,15 @@ import (
 )
 
 const defaultLogMaxLines = 3000
+
+var ansiEscapeRegex = regexp.MustCompile(`\x1b\[[0-9;?]*[ -/]*[@-~]`)
+
+func stripANSI(s string) string {
+	if !strings.ContainsRune(s, 0x1b) {
+		return s
+	}
+	return ansiEscapeRegex.ReplaceAllString(s, "")
+}
 
 type logRing struct {
 	entries  []*sblog.Entry
@@ -70,8 +80,28 @@ func SetLogMaxLines(maxLines int32) {
 	}
 }
 
+func detectLogLevel(message string) uint8 {
+	upper := strings.ToUpper(message)
+	switch {
+	case strings.Contains(upper, "[PANIC]") || strings.Contains(upper, "PANIC["):
+		return uint8(sblog.LevelPanic)
+	case strings.Contains(upper, "[FATAL]") || strings.Contains(upper, "FATAL["):
+		return uint8(sblog.LevelFatal)
+	case strings.Contains(upper, "[ERROR]") || strings.Contains(upper, "ERROR["):
+		return uint8(sblog.LevelError)
+	case strings.Contains(upper, "[WARNING]") || strings.Contains(upper, "[WARN]") || strings.Contains(upper, "WARN["):
+		return uint8(sblog.LevelWarn)
+	case strings.Contains(upper, "[DEBUG]") || strings.Contains(upper, "DEBUG["):
+		return uint8(sblog.LevelDebug)
+	case strings.Contains(upper, "[TRACE]") || strings.Contains(upper, "TRACE["):
+		return uint8(sblog.LevelTrace)
+	default:
+		return uint8(sblog.LevelInfo)
+	}
+}
+
 func pushCoreLogEntry(level uint8, message string) {
-	trimmed := strings.TrimRight(message, "\r\n")
+	trimmed := strings.TrimRight(stripANSI(message), "\r\n")
 	if trimmed == "" {
 		return
 	}

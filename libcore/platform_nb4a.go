@@ -25,7 +25,9 @@ func init() {
 var resourcePaths []string
 
 func NekoLogPrintln(s string) {
-	log.Println(s)
+	clean := stripANSI(s)
+	pushCoreLogEntry(detectLogLevel(clean), clean)
+	log.Println(clean)
 }
 
 func NekoLogClear() {

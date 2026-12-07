@@ -138,11 +138,12 @@ var boxPlatformLogWriter sblog.PlatformWriter = &boxPlatformLogWriterWrapper{}
 func (w *boxPlatformLogWriterWrapper) DisableColors() bool { return true }
 
 func (w *boxPlatformLogWriterWrapper) WriteMessage(level uint8, message string) {
-	pushCoreLogEntry(level, message)
-	if !strings.HasSuffix(message, "\n") {
-		message += "\n"
+	clean := stripANSI(message)
+	pushCoreLogEntry(level, clean)
+	if !strings.HasSuffix(clean, "\n") {
+		clean += "\n"
 	}
-	_, _ = coreLogWriter.Write([]byte(message))
+	_, _ = coreLogWriter.Write([]byte(clean))
 }
 
 func (w *boxPlatformInterfaceWrapper) UsePlatformInterface() bool             { return true }
