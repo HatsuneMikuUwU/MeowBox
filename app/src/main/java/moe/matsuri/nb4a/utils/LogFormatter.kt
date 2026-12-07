@@ -97,7 +97,7 @@ object LogFormatter {
                 val style = parseAnsiCode(code)
 
                 if (currentStyle != null && currentStart < codeStart) {
-                    addStyle(currentStyle!!, currentStart, codeStart)
+                    addStyle(currentStyle, currentStart, codeStart)
                 }
                 currentStyle = style
                 currentStart = codeStart
@@ -105,7 +105,7 @@ object LogFormatter {
             }
 
             if (currentStyle != null && currentStart < plainText.length) {
-                addStyle(currentStyle!!, currentStart, plainText.length)
+                addStyle(currentStyle, currentStart, plainText.length)
             }
         }
     }

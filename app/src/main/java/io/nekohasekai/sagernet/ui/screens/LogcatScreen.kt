@@ -2,7 +2,16 @@ package io.nekohasekai.sagernet.ui.screens
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -20,8 +29,11 @@ import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Terminal
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.Scaffold
@@ -38,6 +50,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -260,32 +273,9 @@ fun LogcatScreen(
     val parentBottomInset = LocalBottomInset.current
     val topBackdrop = rememberBlurBackdrop()
 
+    Box(modifier = Modifier.fillMaxSize()) {
     Scaffold(
         containerColor = Color.Transparent,
-        floatingActionButton = {
-            if (visibleLines.isNotEmpty()) {
-                ExtendedFloatingActionButton(
-                    onClick = hapticClick {
-                        paused = !paused
-                        if (!paused && isAtBottom) {
-                            autoScroll = true
-                        }
-                    },
-                    expanded = fabExpanded,
-                    shape = RoundedCornerShape(16.dp),
-                    icon = {
-                        Icon(
-                            if (paused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
-                            contentDescription = stringResource(if (paused) R.string.logcat_resume else R.string.logcat_pause),
-                        )
-                    },
-                    text = {
-                        Text(stringResource(if (paused) R.string.logcat_resume else R.string.logcat_pause))
-                    },
-                    modifier = Modifier.padding(bottom = parentBottomInset),
-                )
-            }
-        },
         topBar = {
             FloatingMorphTopBar(
                 searchActive = searchActive,
@@ -302,17 +292,6 @@ fun LogcatScreen(
                 actions = {
                     IconButton(onClick = hapticClick { searchActive = true }, shapes = IconButtonDefaults.shapes()) {
                         Icon(Icons.Rounded.Search, contentDescription = stringResource(R.string.search))
-                    }
-                    IconButton(
-                        onClick = hapticClick {
-                            if (visibleLines.isNotEmpty()) {
-                                autoScroll = true
-                                scope.launch { listState.animateScrollToItem(visibleLines.lastIndex) }
-                            }
-                        },
-                        shapes = IconButtonDefaults.shapes(),
-                    ) {
-                        Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = "Scroll to bottom")
                     }
                     IconButton(onClick = hapticClick { reloadLogs() }, shapes = IconButtonDefaults.shapes()) {
                         Icon(Icons.Rounded.Refresh, contentDescription = "Refresh")
@@ -382,7 +361,7 @@ fun LogcatScreen(
                                 start = 8.dp,
                                 end = 8.dp,
                                 top = contentTopPadding(),
-                                bottom = bottomInset + 88.dp,
+                                bottom = bottomInset + 140.dp,
                             ),
                         ) {
                             itemsIndexed(
@@ -401,6 +380,55 @@ fun LogcatScreen(
             }
         }
     }
+
+    if (visibleLines.isNotEmpty()) {
+        Column(
+            horizontalAlignment = Alignment.End,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .navigationBarsPadding()
+                .padding(16.dp),
+        ) {
+            AnimatedVisibility(
+                visible = !isAtBottom,
+                enter = fadeIn() + scaleIn(),
+                exit = fadeOut() + scaleOut(),
+            ) {
+                SmallFloatingActionButton(
+                    onClick = hapticClick {
+                        autoScroll = true
+                        scope.launch { listState.animateScrollToItem(visibleLines.lastIndex) }
+                    },
+                    shape = RoundedCornerShape(12.dp),
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                ) {
+                    Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = "Scroll to bottom")
+                }
+            }
+            ExtendedFloatingActionButton(
+                onClick = hapticClick {
+                    paused = !paused
+                    if (!paused && isAtBottom) {
+                        autoScroll = true
+                    }
+                },
+                expanded = fabExpanded,
+                shape = RoundedCornerShape(16.dp),
+                icon = {
+                    Icon(
+                        if (paused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
+                        contentDescription = stringResource(if (paused) R.string.logcat_resume else R.string.logcat_pause),
+                    )
+                },
+                text = {
+                    Text(stringResource(if (paused) R.string.logcat_resume else R.string.logcat_pause))
+                },
+            )
+        }
+    }
+    }
 }
 
 @Composable
@@ -413,6 +441,9 @@ private fun LogCard(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 8.dp, vertical = 4.dp),
+        colors = CardDefaults.elevatedCardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        ),
     ) {
         Text(
             text = LogFormatter.ansiEscape(logLine, highlightQuery),
