@@ -41,6 +41,7 @@ public class HysteriaBean extends AbstractBean {
     public Integer obfsMinPacketSize;
     public Integer obfsMaxPacketSize;
     public String finalMask;
+    public String verifyPeerCertByName;
 
     // HY1 & 2
 
@@ -126,11 +127,12 @@ public class HysteriaBean extends AbstractBean {
         if (obfsMinPacketSize == null) obfsMinPacketSize = 0;
         if (obfsMaxPacketSize == null) obfsMaxPacketSize = 0;
         if (finalMask == null) finalMask = "";
+        if (verifyPeerCertByName == null) verifyPeerCertByName = "";
     }
 
     @Override
     public void serialize(ByteBufferOutput output) {
-        output.writeInt(12);
+        output.writeInt(13);
         super.serialize(output);
 
         output.writeInt(protocolVersion);
@@ -178,6 +180,7 @@ public class HysteriaBean extends AbstractBean {
         output.writeInt(obfsMinPacketSize);
         output.writeInt(obfsMaxPacketSize);
         output.writeString(finalMask);
+        output.writeString(verifyPeerCertByName);
     }
 
     @Override
@@ -255,6 +258,9 @@ public class HysteriaBean extends AbstractBean {
         }
         if (version >= 12) {
             finalMask = input.readString();
+        }
+        if (version >= 13) {
+            verifyPeerCertByName = input.readString();
         }
     }
 

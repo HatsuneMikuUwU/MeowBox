@@ -325,7 +325,22 @@ object XrayConfigBuilder {
                 add(
                     JsonObject().apply {
                         addProperty("tag", "block")
-                        addProperty("protocol", "blackhole")
+                        addProperty("protocol", "freedom")
+                        add(
+                            "settings",
+                            JsonObject().apply {
+                                add(
+                                    "firewall",
+                                    JsonArray().apply {
+                                        add(
+                                            JsonObject().apply {
+                                                addProperty("action", "block")
+                                            },
+                                        )
+                                    },
+                                )
+                            },
+                        )
                     },
                 )
             },
@@ -402,6 +417,9 @@ object XrayConfigBuilder {
             addProperty("encryption", vlessEnc)
             if (!flow.isNullOrEmpty()) {
                 addProperty("flow", flow)
+            }
+            bean.vlessSeed?.trim()?.takeIf { it.isNotEmpty() }?.let {
+                addProperty("seed", it)
             }
             addProperty("level", 8)
         }
@@ -510,6 +528,19 @@ object XrayConfigBuilder {
                 addProperty("user", bean.username)
                 addProperty("pass", bean.password.orEmpty())
             }
+            bean.headers?.trim()?.takeIf { it.isNotEmpty() }?.let { raw ->
+                val headersObj = parseJsonObjectSafe(raw) ?: JsonObject().apply {
+                    for (line in raw.lines()) {
+                        val idx = line.indexOf(':')
+                        if (idx > 0) {
+                            val k = line.substring(0, idx).trim()
+                            val v = line.substring(idx + 1).trim()
+                            if (k.isNotEmpty()) addProperty(k, v)
+                        }
+                    }
+                }
+                if (headersObj.size() > 0) add("headers", headersObj)
+            }
         }
         out.add("settings", settings)
         if (bean.security == "tls") {
@@ -549,6 +580,9 @@ object XrayConfigBuilder {
             bean.persistentKeepaliveInterval?.takeIf { it > 0 }?.let {
                 addProperty("keepAlive", it)
             }
+            bean.allowedIPs?.split(",", "\n")?.map { it.trim() }?.filter { it.isNotEmpty() }?.takeIf { it.isNotEmpty() }?.let { ips ->
+                add("allowedIPs", JsonArray().apply { ips.forEach { add(it) } })
+            }
         }
 
         val settings = JsonObject().apply {
@@ -567,6 +601,9 @@ object XrayConfigBuilder {
             val rawDns = bean.remoteDNS?.split(",", "\n")?.map { it.trim() }?.filter { it.isNotEmpty() }?.ifEmpty { null } ?: defaultDns
             val remoteDns = if (ipv6Enabled) rawDns else rawDns.filter { !it.contains(":") }.ifEmpty { listOf("1.1.1.1", "1.0.0.1") }
             add("remoteDNS", JsonArray().apply { remoteDns.forEach { add(it) } })
+            if (bean.noKernelTun == true) {
+                addProperty("noKernelTun", true)
+            }
         }
         out.add("settings", settings)
         bean.finalMask?.trim()?.takeIf { it.isNotEmpty() }?.let { rawMask ->
@@ -618,10 +655,10 @@ object XrayConfigBuilder {
                     if (bean.enableECH == true && !bean.echConfig.isNullOrBlank()) {
                         addProperty("echConfigList", bean.echConfig)
                     }
-                    if (wantRelaxedVerify) {
-                        buildRelaxedVerifyNames(sni, null, bean.serverAddress)?.let {
-                            addProperty("verifyPeerCertByName", it)
-                        }
+                    val vcn = bean.verifyPeerCertByName?.trim()?.takeIf { it.isNotEmpty() }
+                        ?: if (wantRelaxedVerify) buildRelaxedVerifyNames(sni, null, bean.serverAddress) else null
+                    if (!vcn.isNullOrBlank()) {
+                        addProperty("verifyPeerCertByName", vcn)
                     }
                     if (!pinnedSha.isNullOrBlank()) {
                         addProperty("pinnedPeerCertSha256", pinnedSha)
@@ -674,7 +711,18 @@ object XrayConfigBuilder {
             val quicParams = JsonObject().apply {
                 if (upMbps != null) addProperty("brutalUp", "${upMbps}mbps")
                 if (downMbps != null) addProperty("brutalDown", "${downMbps}mbps")
-                if (upMbps != null || downMbps != null) addProperty("congestion", "brutal")
+                if (upMbps != null || downMbps != null) {
+                    addProperty("congestion", "brutal")
+                } else {
+                    bean.bbrProfile?.trim()?.takeIf { it.isNotEmpty() }?.let {
+                        addProperty("congestion", "bbr")
+                        addProperty("bbrProfile", it)
+                    }
+                }
+                parseSeconds(bean.keepAlivePeriod)?.takeIf { it > 0 }?.let { addProperty("keepAlivePeriod", it) }
+                if (bean.disableMtuDiscovery == true) addProperty("disablePathMTUDiscovery", true)
+                bean.streamReceiveWindow?.takeIf { it > 0 }?.let { addProperty("initStreamReceiveWindow", it) }
+                bean.connectionReceiveWindow?.takeIf { it > 0 }?.let { addProperty("initConnReceiveWindow", it) }
             }
 
             val finalMask = JsonObject().apply {
@@ -703,25 +751,26 @@ object XrayConfigBuilder {
         val settings = JsonObject().apply {
             addProperty("address", targetAddress(bean))
             addProperty("port", targetPort(bean))
-            bean.mtu?.takeIf { it > 0 }?.let { addProperty("mtu", it) }
-            bean.password?.trim()?.takeIf { it.isNotEmpty() }?.let { addProperty("pass", it) }
             add("remoteDNS", JsonArray().apply { remoteDns.forEach { add(it) } })
         }
         out.add("settings", settings)
 
         val stream = JsonObject().apply {
             addProperty("network", "masque")
+            val isWarp = !bean.warpPrivateKey.isNullOrBlank() || !bean.warpPublicKey.isNullOrBlank()
             val reqHost = bean.requestHost?.trim()?.takeIf { it.isNotEmpty() }
-                ?: bean.sni?.trim()?.takeIf { it.isNotEmpty() }
+                ?: if (!isWarp) bean.sni?.trim()?.takeIf { it.isNotEmpty() } else null
             val masqueSettings = JsonObject().apply {
                 if (!reqHost.isNullOrBlank()) addProperty("host", reqHost)
                 bean.path?.takeIf { it.isNotBlank() }?.let { addProperty("path", it) }
-                bean.username?.trim()?.takeIf { it.isNotEmpty() }?.let { addProperty("user", it) }
-                bean.password?.trim()?.takeIf { it.isNotEmpty() }?.let { addProperty("pass", it) }
+                if (!isWarp) {
+                    bean.username?.trim()?.takeIf { it.isNotEmpty() }?.let { addProperty("user", it) }
+                    bean.password?.trim()?.takeIf { it.isNotEmpty() }?.let { addProperty("pass", it) }
+                }
                 if (!bean.headers.isNullOrBlank()) {
                     parseJsonObjectSafe(bean.headers)?.let { add("headers", it) }
                 }
-                if (!bean.warpPrivateKey.isNullOrBlank() || !bean.warpPublicKey.isNullOrBlank()) {
+                if (isWarp) {
                     val rawAddrs = bean.localAddress?.split(",", "\n")?.map { it.trim() }?.filter { it.isNotEmpty() }?.ifEmpty { null }
                         ?: listOf("172.16.0.2/32", "2606:4700:110:8a36::2/128")
                     val addrs = if (ipv6Enabled) rawAddrs else rawAddrs.filter { !it.contains(":") }.ifEmpty { listOf("172.16.0.2/32") }
@@ -744,7 +793,7 @@ object XrayConfigBuilder {
                 ?.map { it.trim() }
                 ?.filter { it.isNotEmpty() }
                 ?.ifEmpty { null }
-                ?: listOf("h3")
+                ?: if (bean.httpVersion == 2) listOf("h2") else listOf("h3")
             add(
                 "tlsSettings",
                 JsonObject().apply {
@@ -752,6 +801,12 @@ object XrayConfigBuilder {
                     val wantRelaxedVerify = (bean.allowInsecure == true || DataStore.globalAllowInsecure) && pinnedSha.isNullOrEmpty()
                     if (!sni.isNullOrBlank()) addProperty("serverName", sni)
                     add("alpn", JsonArray().apply { alpnList.forEach { add(it) } })
+                    bean.utlsFingerprint?.trim()?.takeIf { it.isNotEmpty() }?.let {
+                        addProperty("fingerprint", it)
+                    }
+                    if (bean.enableECH == true && !bean.echConfig.isNullOrBlank()) {
+                        addProperty("echConfigList", bean.echConfig.trim())
+                    }
                     val vcn = bean.verifyPeerCertByName?.trim()?.takeIf { it.isNotEmpty() }
                         ?: if (wantRelaxedVerify) buildRelaxedVerifyNames(sni, bean.requestHost, bean.serverAddress) else null
                     if (!vcn.isNullOrBlank()) {
@@ -772,9 +827,9 @@ object XrayConfigBuilder {
 
     private fun populateStandardTransport(stream: JsonObject, bean: StandardV2RayBean): String? {
         val rawType = bean.type?.lowercase()?.trim().orEmpty().ifEmpty { "tcp" }
-        val legacyH2 = rawType == "http" || rawType == "h2"
+        val legacyH2 = rawType == "http" || rawType == "h2" || rawType == "quic"
         val network = when (rawType) {
-            "splithttp", "http", "h2" -> "xhttp"
+            "splithttp", "http", "h2", "quic" -> "xhttp"
             else -> rawType
         }
         stream.addProperty("network", network)

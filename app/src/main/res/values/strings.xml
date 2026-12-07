@@ -1834,4 +1834,8 @@
     <string name="plugin_checking_update">Checking for plugin updates…</string>
     <string name="plugin_up_to_date">Installed plugins are up to date</string>
     <string name="plugin_update_failed">Plugin update check failed: %1$s</string>
+    <string name="vless_seed">VLESS Seed</string>
+    <string name="wg_allowed_ips">Allowed IPs</string>
+    <string name="wg_no_kernel_tun">Userspace TUN (No Kernel TUN)</string>
+    <string name="wg_no_kernel_tun_sum">Force Xray userspace network stack instead of kernel WireGuard TUN</string>
 </resources>

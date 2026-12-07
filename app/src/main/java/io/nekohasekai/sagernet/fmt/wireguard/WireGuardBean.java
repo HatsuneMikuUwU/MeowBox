@@ -27,6 +27,8 @@ public class WireGuardBean extends AbstractBean {
     public Boolean onDemand;
     public String remoteDNS;
     public String finalMask;
+    public String allowedIPs;
+    public Boolean noKernelTun;
 
     @Override
     public void initializeDefaultValues() {
@@ -46,11 +48,13 @@ public class WireGuardBean extends AbstractBean {
         if (onDemand == null) onDemand = false;
         if (remoteDNS == null) remoteDNS = "";
         if (finalMask == null) finalMask = "";
+        if (allowedIPs == null) allowedIPs = "";
+        if (noKernelTun == null) noKernelTun = false;
     }
 
     @Override
     public void serialize(ByteBufferOutput output) {
-        output.writeInt(5);
+        output.writeInt(6);
         super.serialize(output);
         output.writeString(localAddress);
         output.writeString(privateKey);
@@ -67,6 +71,8 @@ public class WireGuardBean extends AbstractBean {
         output.writeBoolean(onDemand);
         output.writeString(remoteDNS);
         output.writeString(finalMask);
+        output.writeString(allowedIPs);
+        output.writeBoolean(noKernelTun);
     }
 
     @Override
@@ -93,6 +99,10 @@ public class WireGuardBean extends AbstractBean {
         if (version >= 5) {
             remoteDNS = input.readString();
             finalMask = input.readString();
+        }
+        if (version >= 6) {
+            allowedIPs = input.readString();
+            noKernelTun = input.readBoolean();
         }
     }
 

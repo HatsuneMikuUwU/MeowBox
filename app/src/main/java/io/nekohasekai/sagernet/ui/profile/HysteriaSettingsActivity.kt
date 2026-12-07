@@ -22,6 +22,7 @@ class HysteriaSettingsActivity : ProfileSettingsActivity<HysteriaBean>() {
         add(PreferenceBinding(Type.Text, Key.CLIENT_CERT))
         add(PreferenceBinding(Type.Text, Key.CLIENT_KEY))
         add(PreferenceBinding(Type.Text, Key.CERT_PUBLIC_KEY_SHA256))
+        add(PreferenceBinding(Type.Text, Key.VERIFY_PEER_CERT_BY_NAME))
         add(PreferenceBinding(Type.Text, Key.CERTIFICATE_SHA256))
         add(PreferenceBinding(Type.Bool, Key.ENABLE_ECH))
         add(PreferenceBinding(Type.Text, Key.ECH_CONFIG))
@@ -99,10 +100,6 @@ class HysteriaSettingsActivity : ProfileSettingsActivity<HysteriaBean>() {
             key !in setOf(
                 Key.SERVER_AUTH_TYPE,
                 Key.SERVER_PROTOCOL,
-                Key.SERVER_ALPN,
-                Key.SERVER_STREAM_RECEIVE_WINDOW,
-                Key.SERVER_CONNECTION_RECEIVE_WINDOW,
-                Key.SERVER_DISABLE_MTU_DISCOVERY,
             )
         } else {
             if (key in setOf("hopIntervalMax", "disableChromeParrot")) {

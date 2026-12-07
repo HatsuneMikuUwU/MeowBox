@@ -106,6 +106,8 @@ public abstract class StandardV2RayBean extends AbstractBean {
     public String xrayFragmentLength;
     public String xrayFragmentInterval;
     public String xrayFragmentMaxSplit;
+    // v15 (Xray-core VLESS Seed)
+    public String vlessSeed;
 
     @Override
     public void initializeDefaultValues() {
@@ -190,12 +192,13 @@ public abstract class StandardV2RayBean extends AbstractBean {
         if (JavaUtil.isNullOrBlank(xrayFragmentLength)) xrayFragmentLength = "50-100";
         if (JavaUtil.isNullOrBlank(xrayFragmentInterval)) xrayFragmentInterval = "10-20";
         if (JavaUtil.isNullOrBlank(xrayFragmentMaxSplit)) xrayFragmentMaxSplit = "10";
+        if (vlessSeed == null) vlessSeed = "";
 
     }
 
     @Override
     public void serialize(ByteBufferOutput output) {
-        output.writeInt(14);
+        output.writeInt(15);
         super.serialize(output);
         output.writeString(uuid);
         output.writeString(encryption);
@@ -299,6 +302,8 @@ public abstract class StandardV2RayBean extends AbstractBean {
         output.writeString(xrayFragmentLength);
         output.writeString(xrayFragmentInterval);
         output.writeString(xrayFragmentMaxSplit);
+        // v15
+        output.writeString(vlessSeed);
     }
 
     @Override
@@ -457,6 +462,10 @@ public abstract class StandardV2RayBean extends AbstractBean {
             xrayFragmentLength = input.readString();
             xrayFragmentInterval = input.readString();
             xrayFragmentMaxSplit = input.readString();
+        }
+        // v15
+        if (version >= 15) {
+            vlessSeed = input.readString();
         }
 
         // Note: xhttp fields are read in the switch case above when version >= 4

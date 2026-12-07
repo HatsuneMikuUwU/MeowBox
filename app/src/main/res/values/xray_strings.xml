@@ -48,4 +48,7 @@
     <string name="xray_pref_help_remote_dns_profile">Comma-separated DNS servers used inside the WireGuard/MASQUE tunnel (e.g. 1.1.1.1,1.0.0.1).</string>
     <string name="xray_pref_help_request_host">HTTP Host header value for MASQUE CONNECT-UDP/CONNECT-IP requests.</string>
     <string name="xray_pref_help_warp_keys">Cloudflare WARP key used by Xray MASQUE WARP transport.</string>
+    <string name="xray_pref_help_vless_seed">Optional VLESS Seed string used with VLESS Flow &amp; Seed in Xray-core.</string>
+    <string name="xray_pref_help_wg_allowed_ips">Comma- or newline-separated CIDR ranges routed through the WireGuard peer (e.g. 0.0.0.0/0,::/0).</string>
+    <string name="xray_pref_help_wg_no_kernel_tun">Force Xray userspace gVisor/netstack TUN instead of kernel WireGuard interface.</string>
 </resources>

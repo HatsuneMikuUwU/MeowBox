@@ -43,6 +43,7 @@ abstract class StandardV2RaySettingsActivity : ProfileSettingsActivity<StandardV
     private val realityShortId = pbm.add(PreferenceBinding(Type.Text, Key.REALITY_SHORT_ID))
     private val realitySpiderX = pbm.add(PreferenceBinding(Type.Text, Key.REALITY_SPIDER_X))
     private val vlessEncryption = pbm.add(PreferenceBinding(Type.Text, Key.VLESS_ENCRYPTION))
+    private val vlessSeed = pbm.add(PreferenceBinding(Type.Text, Key.VLESS_SEED))
     private val xhttpMode = pbm.add(PreferenceBinding(Type.Text, Key.XHTTP_MODE))
     private val xhttpExtra = pbm.add(PreferenceBinding(Type.Text, Key.XHTTP_EXTRA))
     private val finalMask = pbm.add(PreferenceBinding(Type.Text, Key.FINAL_MASK))
@@ -72,6 +73,7 @@ abstract class StandardV2RaySettingsActivity : ProfileSettingsActivity<StandardV
     private val authenticatedLength = pbm.add(PreferenceBinding(Type.Bool, Key.AUTHENTICATED_LENGTH))
     private val httpVersion = pbm.add(PreferenceBinding(Type.TextToInt, Key.HTTP_VERSION))
     private val disableVersionFallback = pbm.add(PreferenceBinding(Type.Bool, Key.DISABLE_VERSION_FALLBACK))
+    private val headers = pbm.add(PreferenceBinding(Type.Text, Key.HEADERS))
 
     private val enableMux = pbm.add(PreferenceBinding(Type.Bool, Key.ENABLE_MUX))
     private val muxPadding = pbm.add(PreferenceBinding(Type.Bool, Key.MUX_PADDING))
@@ -121,8 +123,8 @@ abstract class StandardV2RaySettingsActivity : ProfileSettingsActivity<StandardV
             "packetEncoding" -> isVmess || isVless
             "alterId", "authenticatedLength" -> isVmess
             "encryption" -> isVmess || isVless || isTrojan
-            "vlessEncryption" -> isVless
-            "username", "password", "httpVersion", "disableVersionFallback" -> isHttp
+            "vlessEncryption", "vlessSeed" -> isVless
+            "username", "password", "httpVersion", "disableVersionFallback", "headers" -> isHttp
             "host" -> !isHttp && network in setOf("tcp", "http", "ws", "httpupgrade", "xhttp", "grpc", "kcp")
             "path" -> !isHttp && network in setOf("tcp", "http", "ws", "grpc", "httpupgrade", "xhttp", "kcp", "xdrive")
             "headerType" -> !isHttp && network in setOf("tcp", "kcp")

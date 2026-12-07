@@ -32,6 +32,8 @@ class WireGuardSettingsActivity : ProfileSettingsActivity<WireGuardBean>() {
     private val onDemand = pbm.add(PreferenceBinding(Type.Bool, Key.ON_DEMAND))
     private val remoteDNS = pbm.add(PreferenceBinding(Type.Text, Key.REMOTE_DNS_PROFILE))
     private val finalMask = pbm.add(PreferenceBinding(Type.Text, Key.FINAL_MASK))
+    private val allowedIPs = pbm.add(PreferenceBinding(Type.Text, Key.WG_ALLOWED_IPS))
+    private val noKernelTun = pbm.add(PreferenceBinding(Type.Bool, Key.WG_NO_KERNEL_TUN))
 
     override fun WireGuardBean.init() {
         pbm.writeToCacheAll(this)

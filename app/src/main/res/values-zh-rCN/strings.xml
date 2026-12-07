@@ -1740,4 +1740,8 @@
     <string name="plugin_checking_update">正在检查插件更新…</string>
     <string name="plugin_up_to_date">已安装的插件均为最新版本</string>
     <string name="plugin_update_failed">检查插件更新失败：%1$s</string>
+    <string name="vless_seed">VLESS Seed</string>
+    <string name="wg_allowed_ips">Allowed IPs</string>
+    <string name="wg_no_kernel_tun">用户态 TUN (No Kernel TUN)</string>
+    <string name="wg_no_kernel_tun_sum">强制使用 Xray 用户态网络栈而非内核 WireGuard TUN</string>
 </resources>

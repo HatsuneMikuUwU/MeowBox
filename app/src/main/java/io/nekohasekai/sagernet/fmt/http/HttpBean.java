@@ -16,6 +16,7 @@ public class HttpBean extends StandardV2RayBean {
     public String password;
     public Integer httpVersion;
     public Boolean disableVersionFallback;
+    public String headers;
 
     @Override
     public void initializeDefaultValues() {
@@ -24,16 +25,18 @@ public class HttpBean extends StandardV2RayBean {
         if (password == null) password = "";
         if (httpVersion == null) httpVersion = 0;
         if (disableVersionFallback == null) disableVersionFallback = false;
+        if (headers == null) headers = "";
     }
 
     @Override
     public void serialize(ByteBufferOutput output) {
-        output.writeInt(1);
+        output.writeInt(2);
         super.serialize(output);
         output.writeString(username);
         output.writeString(password);
         output.writeInt(httpVersion);
         output.writeBoolean(disableVersionFallback);
+        output.writeString(headers);
     }
 
     @Override
@@ -45,6 +48,9 @@ public class HttpBean extends StandardV2RayBean {
         if (version >= 1) {
             httpVersion = input.readInt();
             disableVersionFallback = input.readBoolean();
+        }
+        if (version >= 2) {
+            headers = input.readString();
         }
     }
 

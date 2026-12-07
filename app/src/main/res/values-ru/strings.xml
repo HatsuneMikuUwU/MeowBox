@@ -1691,4 +1691,8 @@
     <string name="plugin_checking_update">Проверка обновлений плагина…</string>
     <string name="plugin_up_to_date">Установленные плагины уже актуальны</string>
     <string name="plugin_update_failed">Не удалось проверить обновления плагина: %1$s</string>
+    <string name="vless_seed">VLESS Seed</string>
+    <string name="wg_allowed_ips">Разрешённые IP (Allowed IPs)</string>
+    <string name="wg_no_kernel_tun">Userspace TUN (No Kernel TUN)</string>
+    <string name="wg_no_kernel_tun_sum">Использовать userspace-стек Xray вместо kernel WireGuard TUN</string>
 </resources>

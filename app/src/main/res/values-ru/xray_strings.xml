@@ -48,4 +48,7 @@
     <string name="xray_pref_help_remote_dns_profile">DNS-серверы через запятую внутри туннеля WireGuard/MASQUE (напр. 1.1.1.1,1.0.0.1).</string>
     <string name="xray_pref_help_request_host">Значение HTTP-заголовка Host для запросов MASQUE.</string>
     <string name="xray_pref_help_warp_keys">Ключ Cloudflare WARP для транспорта Xray MASQUE WARP.</string>
+    <string name="xray_pref_help_vless_seed">Необязательная строка VLESS Seed для VLESS Flow &amp; Seed в Xray-core.</string>
+    <string name="xray_pref_help_wg_allowed_ips">Список CIDR через запятую или с новой строки для пира WireGuard (напр. 0.0.0.0/0,::/0).</string>
+    <string name="xray_pref_help_wg_no_kernel_tun">Принудительно использовать userspace TUN Xray вместо ядерного интерфейса WireGuard.</string>
 </resources>

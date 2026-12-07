@@ -185,6 +185,7 @@ fun resolvePreferenceHelpRes(key: String): Int? = when (key) {
     Key.XDRIVE_SECRETS -> R.string.xray_pref_help_xdrive_secrets
     Key.XDRIVE_EXTRA -> R.string.xray_pref_help_xdrive_extra
     Key.VLESS_ENCRYPTION -> R.string.xray_pref_help_vless_encryption
+    Key.VLESS_SEED -> R.string.xray_pref_help_vless_seed
     Key.REALITY_SPIDER_X -> R.string.xray_pref_help_reality_spider_x
     Key.MLDSA65_VERIFY -> R.string.xray_pref_help_mldsa65_verify
     Key.VERIFY_PEER_CERT_BY_NAME -> R.string.xray_pref_help_verify_peer_cert_by_name
@@ -193,6 +194,8 @@ fun resolvePreferenceHelpRes(key: String): Int? = when (key) {
     Key.REMOTE_DNS_PROFILE -> R.string.xray_pref_help_remote_dns_profile
     Key.REQUEST_HOST -> R.string.xray_pref_help_request_host
     Key.WARP_PRIVATE_KEY, Key.WARP_PUBLIC_KEY -> R.string.xray_pref_help_warp_keys
+    Key.WG_ALLOWED_IPS -> R.string.xray_pref_help_wg_allowed_ips
+    Key.WG_NO_KERNEL_TUN -> R.string.xray_pref_help_wg_no_kernel_tun
 
     else -> null
 }

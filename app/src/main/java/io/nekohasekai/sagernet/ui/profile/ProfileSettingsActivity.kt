@@ -68,6 +68,7 @@ import io.nekohasekai.sagernet.database.preference.OnPreferenceDataStoreChangeLi
 import io.nekohasekai.sagernet.database.preference.PreferenceDataStore
 import io.nekohasekai.sagernet.fmt.AbstractBean
 import io.nekohasekai.sagernet.fmt.buildConfig
+import io.nekohasekai.sagernet.fmt.http.HttpBean
 import io.nekohasekai.sagernet.fmt.shadowsocks.ShadowsocksBean
 import io.nekohasekai.sagernet.xray.XrayConfigBuilder
 import io.nekohasekai.sagernet.xray.CertSha256Fetcher
@@ -188,6 +189,7 @@ abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
             DisposableEffect(Unit) {
                 val xrayOnlyKeys = setOf(
                     Key.VLESS_ENCRYPTION,
+                    Key.VLESS_SEED,
                     Key.XHTTP_MODE,
                     Key.XHTTP_EXTRA,
                     Key.REALITY_SPIDER_X,
@@ -205,6 +207,7 @@ abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
                     Key.REQUEST_HOST,
                     Key.WARP_PRIVATE_KEY,
                     Key.WARP_PUBLIC_KEY,
+                    Key.WG_ALLOWED_IPS,
                 )
                 val listener = object : OnPreferenceDataStoreChangeListener {
                     override fun onPreferenceDataStoreChanged(store: PreferenceDataStore, key: String) {
@@ -222,6 +225,8 @@ abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
                         Key.HEADER_TYPE -> raw.isNotEmpty() && !raw.equals("none", ignoreCase = true)
                         Key.GRPC_MODE -> raw.equals("multi", ignoreCase = true)
                         Key.KCP_MTU, Key.KCP_TTI -> (raw.toIntOrNull() ?: 0) > 0
+                        Key.WG_NO_KERNEL_TUN -> runCatching { store.getBoolean(key, false) }.getOrDefault(false)
+                        Key.HEADERS -> bean is HttpBean && raw.isNotEmpty()
                         in xrayOnlyKeys -> raw.isNotEmpty()
                         else -> false
                     }

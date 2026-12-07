@@ -48,4 +48,7 @@
     <string name="xray_pref_help_remote_dns_profile">WireGuard/MASQUE 隧道内使用的 DNS 服务器（逗号分隔，如 1.1.1.1,1.0.0.1）。</string>
     <string name="xray_pref_help_request_host">MASQUE CONNECT-UDP/CONNECT-IP 请求使用的 HTTP Host 头。</string>
     <string name="xray_pref_help_warp_keys">Xray MASQUE WARP 传输所使用的 Cloudflare WARP 密钥。</string>
+    <string name="xray_pref_help_vless_seed">用于 Xray-core VLESS Flow &amp; Seed 的可选 Seed 字符串。</string>
+    <string name="xray_pref_help_wg_allowed_ips">WireGuard 对端允许路由的 CIDR 列表（逗号或换行分隔，如 0.0.0.0/0,::/0）。</string>
+    <string name="xray_pref_help_wg_no_kernel_tun">强制使用 Xray 用户态 TUN（gVisor/netstack）而非内核 WireGuard 接口。</string>
 </resources>
