@@ -107,7 +107,7 @@ object PluginUpdateManager {
                 }
             }
             if (lastError != null && repoCache.values.all { it.length() == 0 }) {
-                UpdateCheckResult.Error(lastError!!)
+                UpdateCheckResult.Error(lastError)
             } else {
                 clearCachedPendingRelease()
                 UpdateCheckResult.UpToDate

@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AltRoute
+import androidx.compose.material.icons.automirrored.rounded.AltRoute
 import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.Domain
@@ -120,7 +120,7 @@ class XrayCoreSettingsActivity : ThemedActivity() {
                             StoreListPref(
                                 store = store,
                                 key = Key.XRAY_ROUTING_DOMAIN_STRATEGY,
-                                icon = Icons.Rounded.AltRoute,
+                                icon = Icons.AutoMirrored.Rounded.AltRoute,
                                 titleRes = R.string.xray_routing_domain_strategy,
                                 entriesRes = R.array.xray_routing_domain_strategy_entry,
                                 defaultValue = "AsIs",
@@ -170,7 +170,7 @@ class XrayCoreSettingsActivity : ThemedActivity() {
                                 StoreSwitchPref(
                                     store = store,
                                     key = Key.XRAY_ROUTE_ONLY_ENABLED,
-                                    icon = Icons.Rounded.AltRoute,
+                                    icon = Icons.AutoMirrored.Rounded.AltRoute,
                                     titleRes = R.string.xray_route_only,
                                     summaryRes = R.string.xray_route_only_summary,
                                     defaultValue = true,
