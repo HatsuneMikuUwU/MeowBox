@@ -1680,6 +1680,7 @@
     <string name="mihomo_mux_protocol">Protokol Mux</string>
     <string name="mihomo_mux_max_connections">Maksimal Koneksi</string>
     <string name="mihomo_mux_padding">Padding</string>
+    <string name="custom_config_core">Core</string>
     <string name="core_compat_plugin_required_title">Plugin Diperlukan</string>
     <string name="core_compat_plugin_not_installed_msg">Profil "%1$s" diatur memakai %2$s, tetapi plugin belum terpasang. Pasang plugin dulu atau ganti core di Protocol Core Providers.</string>
     <string name="core_compat_unsupported_title">Core Tidak Mendukung Fitur</string>

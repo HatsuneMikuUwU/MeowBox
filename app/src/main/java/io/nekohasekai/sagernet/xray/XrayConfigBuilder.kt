@@ -5,6 +5,9 @@ import com.google.gson.JsonArray
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
+import com.google.gson.stream.JsonReader
+import java.io.StringReader
+import moe.matsuri.nb4a.proxy.config.ConfigBean
 import io.nekohasekai.sagernet.IPv6Mode
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.database.ProxyEntity
@@ -77,6 +80,7 @@ object XrayConfigBuilder {
         -> true
 
         ProxyEntity.TYPE_HYSTERIA -> entity.hysteriaBean?.protocolVersion == 2
+        ProxyEntity.TYPE_CONFIG -> entity.configBean?.core == 1
         else -> false
     }
 
@@ -98,6 +102,7 @@ object XrayConfigBuilder {
             ProxyEntity.TYPE_WG -> DataStore.providerWireguard == 1
             ProxyEntity.TYPE_HYSTERIA -> entity.hysteriaBean?.protocolVersion == 2 && DataStore.providerHysteria2 == 2
             ProxyEntity.TYPE_MASQUE -> DataStore.providerMasque == 1
+            ProxyEntity.TYPE_CONFIG -> entity.configBean?.core == 1
             else -> false
         }
     }
@@ -107,6 +112,9 @@ object XrayConfigBuilder {
      * bridged from sing-box and an outbound built from [bean].
      */
     fun buildConfig(bean: AbstractBean, localPort: Int): String {
+        if (bean is ConfigBean) {
+            return buildCustomConfig(bean, localPort)
+        }
         val root = JsonObject()
 
         // 1. Log (matching v2rayNG PREF_LOGLEVEL)
@@ -213,7 +221,72 @@ object XrayConfigBuilder {
      * Exports a standalone v2rayNG-compatible Xray-core JSON configuration using the real
      * serverAddress/serverPort (no sing-box localhost mapping).
      */
+    private fun buildCustomConfig(bean: ConfigBean, localPort: Int): String {
+        val raw = bean.config.orEmpty().trim()
+        val parsed = runCatching {
+            JsonParser.parseReader(JsonReader(StringReader(raw)).apply { isLenient = true })
+        }.getOrNull()?.takeIf { it.isJsonObject }?.asJsonObject
+            ?: throw IllegalArgumentException("Invalid Xray-core JSON configuration")
+
+        val socksInbound = JsonObject().apply {
+            addProperty("tag", "meowbox-socks-in")
+            addProperty("listen", LOCALHOST)
+            addProperty("port", localPort)
+            addProperty("protocol", "socks")
+            add(
+                "settings",
+                JsonObject().apply {
+                    addProperty("auth", "noauth")
+                    addProperty("udp", DataStore.xraySocksUdp)
+                },
+            )
+            add(
+                "sniffing",
+                JsonObject().apply {
+                    addProperty("enabled", DataStore.xraySniffingEnabled)
+                    add("destOverride", JsonArray().apply { add("http"); add("tls"); add("quic") })
+                    addProperty("routeOnly", DataStore.xrayRouteOnlyEnabled)
+                },
+            )
+        }
+
+        if (bean.type == 1) {
+            if (!parsed.has("tag")) parsed.addProperty("tag", "proxy")
+            val root = JsonObject().apply {
+                add("log", JsonObject().apply { addProperty("loglevel", DataStore.xrayLogLevel.ifBlank { "warning" }) })
+                add("inbounds", JsonArray().apply { add(socksInbound) })
+                add(
+                    "outbounds",
+                    JsonArray().apply {
+                        add(parsed)
+                        add(JsonObject().apply { addProperty("tag", "direct"); addProperty("protocol", "freedom") })
+                    },
+                )
+                add(
+                    "dns",
+                    JsonObject().apply {
+                        add("servers", JsonArray().apply { add("1.1.1.1"); add("8.8.8.8") })
+                    },
+                )
+                add("routing", JsonObject().apply { addProperty("domainStrategy", DataStore.xrayRoutingDomainStrategy.ifBlank { "AsIs" }) })
+            }
+            return prettyGson.toJson(root)
+        }
+
+        val newInbounds = JsonArray().apply { add(socksInbound) }
+        parsed.get("inbounds")?.takeIf { it.isJsonArray }?.asJsonArray?.forEach { elem ->
+            val obj = elem.takeIf { it.isJsonObject }?.asJsonObject ?: return@forEach
+            val proto = obj.get("protocol")?.asString?.lowercase().orEmpty()
+            val port = obj.get("port")?.takeIf { it.isJsonPrimitive }?.asString?.toIntOrNull()
+            if (proto == "tun" || port == localPort) return@forEach
+            newInbounds.add(obj)
+        }
+        parsed.add("inbounds", newInbounds)
+        return prettyGson.toJson(parsed)
+    }
+
     fun exportV2rayNGConfig(entity: ProxyEntity): String {
+        entity.configBean?.let { return it.config.orEmpty() }
         val bean = entity.requireBean().clone()
         bean.finalAddress = bean.serverAddress
         bean.finalPort = bean.serverPort ?: 443

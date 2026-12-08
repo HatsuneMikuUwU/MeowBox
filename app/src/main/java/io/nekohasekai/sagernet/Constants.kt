@@ -421,6 +421,7 @@ object Key {
     const val INITIAL_MTU = "initialMTU"
     const val INITIAL_PACKET_SIZE = "initialPacketSize"
     const val IS_OUTBOUND_ONLY = "isOutboundOnly"
+    const val CONFIG_CORE = "configCore"
     const val JC = "jc"
     const val JMAX = "jmax"
     const val JMIN = "jmin"

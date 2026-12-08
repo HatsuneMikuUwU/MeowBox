@@ -507,6 +507,7 @@ object ProtocolPreferenceSchemas {
             title = null,
             items = listOf(
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.PROFILE_NAME, title = PrefText.Res(R.string.profile_name), icon = Icons.Rounded.Badge, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.LIST, key = Key.CONFIG_CORE, title = PrefText.Res(R.string.custom_config_core), icon = Icons.Rounded.Extension, summary = null, defaultValue = "0", entriesRes = R.array.xray_provider_entry, entryValuesRes = R.array.xray_provider_value, dependency = null),
                 PrefFieldSpec(type = PrefFieldType.SWITCH, key = Key.IS_OUTBOUND_ONLY, title = PrefText.Res(R.string.is_outbound_only), icon = Icons.Rounded.CallMade, summary = PrefText.Res(R.string.pref_sum_is_outbound_only), defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
                 PrefFieldSpec(type = PrefFieldType.CONFIG, key = Key.SERVER_CONFIG, title = PrefText.Res(R.string.custom_config), icon = Icons.Rounded.Code, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
             ),

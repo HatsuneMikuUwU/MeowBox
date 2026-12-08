@@ -29,6 +29,7 @@ import io.nekohasekai.sagernet.ktx.isIpAddress
 import java.net.IDN
 import moe.matsuri.nb4a.plugin.Plugins
 import moe.matsuri.nb4a.proxy.anytls.AnyTLSBean
+import moe.matsuri.nb4a.proxy.config.ConfigBean
 
 /**
  * Mihomo (Clash Meta) configuration builder so supported MeowBox protocols can run via the
@@ -97,6 +98,7 @@ object MihomoConfigBuilder {
         -> true
 
         ProxyEntity.TYPE_HYSTERIA -> entity.hysteriaBean?.protocolVersion == 2
+        ProxyEntity.TYPE_CONFIG -> entity.configBean?.core == 2
         else -> false
     }
 
@@ -120,6 +122,7 @@ object MihomoConfigBuilder {
             ProxyEntity.TYPE_SSH -> DataStore.providerSsh == 1
             ProxyEntity.TYPE_SNELL -> DataStore.providerSnell == 1
             ProxyEntity.TYPE_TRUST_TUNNEL -> DataStore.providerTrusttunnel == 1
+            ProxyEntity.TYPE_CONFIG -> entity.configBean?.core == 2
             else -> false
         }
     }
@@ -129,6 +132,9 @@ object MihomoConfigBuilder {
      * bridged from sing-box and a single `"proxy"` outbound built from [bean].
      */
     fun buildConfig(bean: AbstractBean, localPort: Int): String {
+        if (bean is ConfigBean) {
+            return buildCustomConfig(bean, localPort)
+        }
         val ipv6Enabled = DataStore.ipv6Mode != IPv6Mode.DISABLE
         val root = JsonObject().apply {
             addProperty("socks-port", localPort)
@@ -199,7 +205,118 @@ object MihomoConfigBuilder {
     /**
      * Exports a standalone Mihomo (Clash Meta) configuration using the real serverAddress/serverPort.
      */
+    private fun buildCustomConfig(bean: ConfigBean, localPort: Int): String {
+        val raw = bean.config.orEmpty().trim()
+        if (raw.isEmpty()) {
+            throw IllegalArgumentException("Empty Mihomo configuration")
+        }
+
+        if (bean.type == 1) {
+            val ipv6Enabled = DataStore.ipv6Mode != IPv6Mode.DISABLE
+            if (raw.startsWith("{")) {
+                val proxyObj = parseJsonObjectSafe(raw)
+                    ?: throw IllegalArgumentException("Invalid Mihomo proxy JSON")
+                val proxyName = proxyObj.get("name")?.asString?.takeIf { it.isNotBlank() } ?: "proxy"
+                proxyObj.addProperty("name", proxyName)
+                val root = JsonObject().apply {
+                    addProperty("socks-port", localPort)
+                    addProperty("bind-address", LOCALHOST)
+                    addProperty("allow-lan", false)
+                    addProperty("mode", "rule")
+                    addProperty("log-level", DataStore.mihomoLogLevel.ifBlank { "warning" })
+                    addProperty("ipv6", ipv6Enabled)
+                    addProperty("geodata-mode", false)
+                    addProperty("geo-auto-update", false)
+                    addProperty("external-controller", "")
+                    add(
+                        "dns",
+                        JsonObject().apply {
+                            addProperty("enable", true)
+                            addProperty("ipv6", ipv6Enabled)
+                            add("nameserver", JsonArray().apply { add("1.1.1.1"); add("8.8.8.8") })
+                        },
+                    )
+                    add("proxies", JsonArray().apply { add(proxyObj) })
+                    add("rules", JsonArray().apply { add("MATCH,$proxyName") })
+                }
+                return prettyGson.toJson(root)
+            } else {
+                val proxyName = raw.lineSequence()
+                    .map { it.trim().removePrefix("-").trim() }
+                    .firstOrNull { it.startsWith("name:") }
+                    ?.substringAfter(":")
+                    ?.substringBefore("#")
+                    ?.trim()
+                    ?.trim('"', '\'')
+                    ?.ifEmpty { null }
+                    ?: "proxy"
+                val indentedProxy = raw.lines().mapIndexed { idx, line ->
+                    val stripped = if (idx == 0) line.trimStart().removePrefix("-").trimStart() else line
+                    if (idx == 0) "  - $stripped" else "    $stripped"
+                }.joinToString("\n")
+                return buildString {
+                    appendLine("socks-port: $localPort")
+                    appendLine("bind-address: $LOCALHOST")
+                    appendLine("allow-lan: false")
+                    appendLine("mode: rule")
+                    appendLine("log-level: ${DataStore.mihomoLogLevel.ifBlank { "warning" }}")
+                    appendLine("ipv6: $ipv6Enabled")
+                    appendLine("geodata-mode: false")
+                    appendLine("geo-auto-update: false")
+                    appendLine("dns:")
+                    appendLine("  enable: true")
+                    appendLine("  ipv6: $ipv6Enabled")
+                    appendLine("  nameserver:")
+                    appendLine("    - 1.1.1.1")
+                    appendLine("    - 8.8.8.8")
+                    appendLine("proxies:")
+                    appendLine(indentedProxy)
+                    appendLine("rules:")
+                    appendLine("  - MATCH,$proxyName")
+                }
+            }
+        }
+
+        if (raw.startsWith("{")) {
+            val root = parseJsonObjectSafe(raw)
+                ?: throw IllegalArgumentException("Invalid Mihomo JSON configuration")
+            root.addProperty("socks-port", localPort)
+            root.addProperty("bind-address", LOCALHOST)
+            root.addProperty("allow-lan", false)
+            root.remove("port")
+            root.remove("mixed-port")
+            root.remove("redir-port")
+            root.remove("tproxy-port")
+            root.get("tun")?.takeIf { it.isJsonObject }?.asJsonObject?.addProperty("enable", false)
+            return prettyGson.toJson(root)
+        }
+
+        val stripTopKeys = setOf("socks-port", "mixed-port", "port", "redir-port", "tproxy-port", "bind-address", "allow-lan")
+        val outLines = ArrayList<String>()
+        outLines.add("socks-port: $localPort")
+        outLines.add("bind-address: $LOCALHOST")
+        outLines.add("allow-lan: false")
+
+        var inTunBlock = false
+        for (line in raw.lines()) {
+            val isTopLevel = line.isNotEmpty() && !line[0].isWhitespace() && !line.startsWith("#")
+            if (isTopLevel) {
+                val key = line.substringBefore(':').trim()
+                inTunBlock = (key == "tun")
+                if (key in stripTopKeys) continue
+                outLines.add(line)
+            } else if (inTunBlock && line.trimStart().startsWith("enable:")) {
+                val indent = line.takeWhile { it.isWhitespace() }
+                outLines.add("${indent}enable: false")
+            } else {
+                outLines.add(line)
+            }
+        }
+        return outLines.joinToString("\n")
+    }
+
     fun exportMihomoConfig(entity: ProxyEntity): String {
+        entity.configBean?.let { return it.config.orEmpty() }
         val bean = entity.requireBean().clone()
         bean.finalAddress = bean.serverAddress
         bean.finalPort = bean.serverPort ?: 443

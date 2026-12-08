@@ -133,7 +133,7 @@ fun buildConfig(
 ): ConfigBuildResult {
     if (proxy.type == TYPE_CONFIG) {
         val bean = proxy.requireBean() as ConfigBean
-        if (bean.type == 0) {
+        if (bean.type == 0 && (bean.core ?: 0) == 0) {
             val tagProxy = proxy.displayName()
             return ConfigBuildResult(
                 bean.config,
@@ -1127,15 +1127,26 @@ fun buildConfig(
             val mihomoProfiles = externalProfiles.filter { MihomoConfigBuilder.shouldUseMihomoPlugin(it) }
             if (xrayProfiles.isNotEmpty() || mihomoProfiles.isNotEmpty()) {
                 val selfPkg = listOf(SagerNet.application.packageName)
-                route.rules.add(
-                    0,
-                    Rule_DefaultOptions().apply {
-                        package_name = selfPkg
-                        ip_cidr = listOf("1.1.1.1/32", "8.8.8.8/32")
-                        port = listOf(53)
-                        outbound = TAG_DIRECT
-                    },
-                )
+                val hasCustomExternal = (xrayProfiles + mihomoProfiles).any { it.type == TYPE_CONFIG }
+                if (hasCustomExternal) {
+                    route.rules.add(
+                        0,
+                        Rule_DefaultOptions().apply {
+                            package_name = selfPkg
+                            outbound = TAG_DIRECT
+                        },
+                    )
+                } else {
+                    route.rules.add(
+                        0,
+                        Rule_DefaultOptions().apply {
+                            package_name = selfPkg
+                            ip_cidr = listOf("1.1.1.1/32", "8.8.8.8/32")
+                            port = listOf(53)
+                            outbound = TAG_DIRECT
+                        },
+                    )
+                }
                 val hasXdrive = xrayProfiles.any { ent ->
                     val b = runCatching { ent.requireBean() }.getOrNull()
                     val t = when (b) {

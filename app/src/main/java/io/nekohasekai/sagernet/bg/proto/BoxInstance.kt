@@ -204,13 +204,16 @@ abstract class BoxInstance(
 
                     MihomoConfigBuilder.shouldUseMihomoPlugin(profile) -> {
                         val mihomoHome = File(
-                            cacheDir,
-                            "mihomo_home_${port}_" + SystemClock.elapsedRealtime(),
+                            SagerNet.application.getExternalFilesDir(null) ?: SagerNet.application.filesDir,
+                            "mihomo",
                         ).apply { mkdirs() }
-                        val configFile = File(mihomoHome, "config.yaml")
+                        val configFile = File(
+                            cacheDir,
+                            "mihomo_${port}_" + SystemClock.elapsedRealtime() + ".yaml",
+                        )
+                        configFile.parentFile?.mkdirs()
                         configFile.writeText(config)
                         cacheFiles.add(configFile)
-                        cacheFiles.add(mihomoHome)
 
                         val commands = mutableListOf(
                             initPlugin(MihomoConfigBuilder.PLUGIN_ID).path,

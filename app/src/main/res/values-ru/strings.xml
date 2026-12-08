@@ -1683,6 +1683,7 @@
     <string name="mihomo_mux_protocol">Протокол Mux</string>
     <string name="mihomo_mux_max_connections">Макс. соединений</string>
     <string name="mihomo_mux_padding">Дополнение (Padding)</string>
+    <string name="custom_config_core">Ядро</string>
     <string name="core_compat_plugin_required_title">Требуется плагин</string>
     <string name="core_compat_plugin_not_installed_msg">Профиль «%1$s» настроен на использование %2$s, но плагин ещё не установлен. Установите плагин или смените ядро в разделе «Провайдеры протоколов».</string>
     <string name="core_compat_unsupported_title">Ядро не поддерживает функцию</string>

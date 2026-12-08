@@ -16,20 +16,23 @@ public class ConfigBean extends InternalBean {
 
     public Integer type; // 0=config 1=outbound
     public String config;
+    public Integer core; // 0=sing-box 1=xray 2=mihomo
 
     @Override
     public void initializeDefaultValues() {
         super.initializeDefaultValues();
         if (type == null) type = 0;
         if (config == null) config = "";
+        if (core == null) core = 0;
     }
 
     @Override
     public void serialize(ByteBufferOutput output) {
-        output.writeInt(0);
+        output.writeInt(1);
         super.serialize(output);
         output.writeInt(type);
         output.writeString(config);
+        output.writeInt(core != null ? core : 0);
     }
 
     @Override
@@ -38,6 +41,11 @@ public class ConfigBean extends InternalBean {
         super.deserialize(input);
         type = input.readInt();
         config = input.readString();
+        if (version >= 1) {
+            core = input.readInt();
+        } else {
+            core = 0;
+        }
     }
 
     @Override
@@ -50,6 +58,13 @@ public class ConfigBean extends InternalBean {
     }
 
     public String displayType() {
+        int c = core != null ? core : 0;
+        if (c == 1) {
+            return type != null && type == 1 ? "Xray-core outbound" : "Xray-core config";
+        }
+        if (c == 2) {
+            return type != null && type == 1 ? "Mihomo outbound" : "Mihomo config";
+        }
         if (type != null && type == 1 && JavaUtil.isNotBlank(config)) {
             try {
                 JsonObject json = JavaUtil.gson.fromJson(config, JsonObject.class);

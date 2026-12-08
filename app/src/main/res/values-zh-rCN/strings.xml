@@ -1738,6 +1738,7 @@
     <string name="mihomo_mux_protocol">Mux 协议</string>
     <string name="mihomo_mux_max_connections">最大连接数</string>
     <string name="mihomo_mux_padding">填充 (Padding)</string>
+    <string name="custom_config_core">内核</string>
     <string name="core_compat_plugin_required_title">需要安装插件</string>
     <string name="core_compat_plugin_not_installed_msg">配置“%1$s”已指定使用 %2$s，但尚未安装该插件。请先安装插件或在协议内核提供者中切换内核。</string>
     <string name="core_compat_unsupported_title">当前内核不支持此功能</string>
