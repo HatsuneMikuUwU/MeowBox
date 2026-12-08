@@ -20,8 +20,8 @@ import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilledTonalIconButton
-import io.nekohasekai.sagernet.ui.theme.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -43,11 +43,11 @@ import io.nekohasekai.sagernet.plugin.PluginManager.loadString
 import io.nekohasekai.sagernet.ui.components.ExpressiveGroupPosition
 import io.nekohasekai.sagernet.ui.components.ExpressiveIconBadge
 import io.nekohasekai.sagernet.ui.components.ExpressiveSurfaceItem
+import io.nekohasekai.sagernet.ui.theme.Icon
 import io.nekohasekai.sagernet.utils.PackageCache
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import moe.matsuri.nb4a.plugin.Plugins
-import androidx.compose.material3.IconButtonDefaults
 
 data class InstalledPluginOption(
     val pluginId: String,

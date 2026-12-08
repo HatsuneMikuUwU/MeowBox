@@ -21,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.text.TextStyle
@@ -36,7 +37,6 @@ import com.materialkolor.dynamiccolor.DynamicScheme as KolorDynamicScheme
 import com.materialkolor.material3.DynamicMaterialExpressiveTheme
 import com.materialkolor.material3.dynamicColorScheme as kolorScheme
 import com.materialkolor.material3.rememberDynamicMaterialThemeState
-import androidx.compose.ui.platform.LocalContext
 
 val MeowBoxExpressiveShapes = Shapes(
     extraSmall = RoundedCornerShape(10.dp),

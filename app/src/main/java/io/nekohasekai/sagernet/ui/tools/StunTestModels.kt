@@ -53,6 +53,7 @@ internal enum class StunPreset(
 
 internal sealed interface StunServerParseResult {
     data class Valid(val servers: List<String>) : StunServerParseResult
+
     data class Invalid(val reason: Reason, val line: String = "") : StunServerParseResult
 
     enum class Reason {

@@ -62,7 +62,6 @@ import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.Terminal
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
-import io.nekohasekai.sagernet.ui.theme.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -108,6 +107,7 @@ import io.nekohasekai.sagernet.aidl.SpeedDisplayData
 import io.nekohasekai.sagernet.aidl.TrafficDataBatch
 import io.nekohasekai.sagernet.bg.BaseService
 import io.nekohasekai.sagernet.bg.SagerConnection
+import io.nekohasekai.sagernet.bg.UpdateCheckWorker
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.database.GroupManager
 import io.nekohasekai.sagernet.database.ProfileManager
@@ -119,7 +119,6 @@ import io.nekohasekai.sagernet.database.preference.PreferenceDataStore
 import io.nekohasekai.sagernet.fmt.AbstractBean
 import io.nekohasekai.sagernet.fmt.KryoConverters
 import io.nekohasekai.sagernet.fmt.PluginEntry
-import io.nekohasekai.sagernet.utils.CoreCompatibilityChecker
 import io.nekohasekai.sagernet.group.GroupInterfaceAdapter
 import io.nekohasekai.sagernet.group.GroupUpdater
 import io.nekohasekai.sagernet.ktx.Logs
@@ -172,10 +171,11 @@ import io.nekohasekai.sagernet.ui.screens.ToolsScreen
 import io.nekohasekai.sagernet.ui.screens.WebviewScreen
 import io.nekohasekai.sagernet.ui.settings.AppearanceSettingsSheet
 import io.nekohasekai.sagernet.ui.theme.Appearance
+import io.nekohasekai.sagernet.ui.theme.Icon
 import io.nekohasekai.sagernet.ui.theme.NavigationBarStyle
 import io.nekohasekai.sagernet.utils.AppReleaseInfo
-import io.nekohasekai.sagernet.bg.UpdateCheckWorker
 import io.nekohasekai.sagernet.utils.AppUpdateManager
+import io.nekohasekai.sagernet.utils.CoreCompatibilityChecker
 import io.nekohasekai.sagernet.utils.UpdateCheckResult
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -391,57 +391,57 @@ class MainActivity :
                     ) { target ->
                         saveableStateHolder.SaveableStateProvider(key = target) {
                             when (target) {
-                            MainDestination.CONFIGURATION -> ConfigurationScreen(
-                                refreshSignal = refreshTick,
-                                onShowMessage = { showComposeSnackbar(it) },
-                                onSearchActiveChanged = { configSearchActive = it },
-                            )
+                                MainDestination.CONFIGURATION -> ConfigurationScreen(
+                                    refreshSignal = refreshTick,
+                                    onShowMessage = { showComposeSnackbar(it) },
+                                    onSearchActiveChanged = { configSearchActive = it },
+                                )
 
-                            MainDestination.GROUP -> GroupScreen(
-                                onShowMessage = { showComposeSnackbar(it) },
-                            )
-
-                            MainDestination.ROUTE -> RouteScreen(
-                                onShowMessage = { showComposeSnackbar(it) },
-                            )
-
-                            MainDestination.SETTINGS -> SettingsScreen(
-                                clashApiEnabled = clashApiEnabled,
-                                onOpenTools = { currentDestination.value = MainDestination.TOOLS },
-                                onOpenLogcat = { currentDestination.value = MainDestination.LOGCAT },
-                                onOpenDashboard = { currentDestination.value = MainDestination.TRAFFIC },
-                                onOpenAbout = { currentDestination.value = MainDestination.ABOUT },
-                                onClashApiChanged = { enableClashApiFlow.value = it },
-                                onHideFromRecentAppsChanged = { applyHideFromRecentApps(it) },
-                                onShowMessage = { msg, actionLabel, onAction ->
-                                    showComposeSnackbar(msg, actionLabel = actionLabel, onAction = onAction)
-                                },
-                            )
-
-                            MainDestination.TRAFFIC -> CompositionLocalProvider(LocalBottomInset provides navBarInset) {
-                                WebviewScreen(onBack = backToSettings)
-                            }
-
-                            MainDestination.TOOLS -> CompositionLocalProvider(LocalBottomInset provides navBarInset) {
-                                ToolsScreen(
-                                    onBack = backToSettings,
+                                MainDestination.GROUP -> GroupScreen(
                                     onShowMessage = { showComposeSnackbar(it) },
                                 )
-                            }
 
-                            MainDestination.LOGCAT -> CompositionLocalProvider(LocalBottomInset provides navBarInset) {
-                                LogcatScreen(
-                                    onBack = backToSettings,
+                                MainDestination.ROUTE -> RouteScreen(
                                     onShowMessage = { showComposeSnackbar(it) },
                                 )
-                            }
 
-                            MainDestination.ABOUT -> CompositionLocalProvider(LocalBottomInset provides navBarInset) {
-                                AboutScreen(
-                                    onBack = backToSettings,
-                                    onShowMessage = { showComposeSnackbar(it) },
+                                MainDestination.SETTINGS -> SettingsScreen(
+                                    clashApiEnabled = clashApiEnabled,
+                                    onOpenTools = { currentDestination.value = MainDestination.TOOLS },
+                                    onOpenLogcat = { currentDestination.value = MainDestination.LOGCAT },
+                                    onOpenDashboard = { currentDestination.value = MainDestination.TRAFFIC },
+                                    onOpenAbout = { currentDestination.value = MainDestination.ABOUT },
+                                    onClashApiChanged = { enableClashApiFlow.value = it },
+                                    onHideFromRecentAppsChanged = { applyHideFromRecentApps(it) },
+                                    onShowMessage = { msg, actionLabel, onAction ->
+                                        showComposeSnackbar(msg, actionLabel = actionLabel, onAction = onAction)
+                                    },
                                 )
-                            }
+
+                                MainDestination.TRAFFIC -> CompositionLocalProvider(LocalBottomInset provides navBarInset) {
+                                    WebviewScreen(onBack = backToSettings)
+                                }
+
+                                MainDestination.TOOLS -> CompositionLocalProvider(LocalBottomInset provides navBarInset) {
+                                    ToolsScreen(
+                                        onBack = backToSettings,
+                                        onShowMessage = { showComposeSnackbar(it) },
+                                    )
+                                }
+
+                                MainDestination.LOGCAT -> CompositionLocalProvider(LocalBottomInset provides navBarInset) {
+                                    LogcatScreen(
+                                        onBack = backToSettings,
+                                        onShowMessage = { showComposeSnackbar(it) },
+                                    )
+                                }
+
+                                MainDestination.ABOUT -> CompositionLocalProvider(LocalBottomInset provides navBarInset) {
+                                    AboutScreen(
+                                        onBack = backToSettings,
+                                        onShowMessage = { showComposeSnackbar(it) },
+                                    )
+                                }
                             }
                         }
                     }

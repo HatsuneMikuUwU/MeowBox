@@ -25,8 +25,8 @@ import androidx.compose.material.icons.rounded.CleaningServices
 import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.Refresh
-import io.nekohasekai.sagernet.ui.theme.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -55,8 +55,8 @@ import io.nekohasekai.sagernet.ui.components.hapticClick
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingTopBar
 import io.nekohasekai.sagernet.ui.components.navigation.LocalBottomInset
 import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
+import io.nekohasekai.sagernet.ui.theme.Icon
 import moe.matsuri.nb4a.utils.WebViewUtil
-import androidx.compose.material3.IconButtonDefaults
 
 @SuppressLint("SetJavaScriptEnabled")
 @Composable

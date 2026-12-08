@@ -121,7 +121,10 @@ abstract class SagerDatabase : RoomDatabase() {
     }
 
     abstract fun groupDao(): ProxyGroup.Dao
+
     abstract fun proxyDao(): ProxyEntity.Dao
+
     abstract fun rulesDao(): RuleEntity.Dao
+
     abstract fun assetDao(): AssetEntity.Dao
 }

@@ -18,9 +18,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.AutoFixHigh
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
-import io.nekohasekai.sagernet.ui.theme.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -44,15 +45,14 @@ import io.nekohasekai.sagernet.ui.ThemedActivity
 import io.nekohasekai.sagernet.ui.background.screenContainerColor
 import io.nekohasekai.sagernet.ui.components.dialogs.CustomPluginPlaceholderReferenceDialog
 import io.nekohasekai.sagernet.ui.components.hapticClick
+import io.nekohasekai.sagernet.ui.components.navigation.FloatingBulletinHost
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingTopBar
 import io.nekohasekai.sagernet.ui.components.navigation.blurBackdropSource
 import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
 import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
+import io.nekohasekai.sagernet.ui.theme.Icon
 import org.json.JSONArray
 import org.json.JSONObject
-import io.nekohasekai.sagernet.ui.components.navigation.FloatingBulletinHost
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.IconButtonDefaults
 
 class ConfigEditActivity : ThemedActivity() {
 

@@ -47,7 +47,6 @@ import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularWavyProgressIndicator
-import io.nekohasekai.sagernet.ui.theme.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearWavyProgressIndicator
@@ -99,6 +98,7 @@ import com.google.zxing.MultiFormatWriter
 import io.nekohasekai.sagernet.ui.components.dialogs.AppDialog
 import io.nekohasekai.sagernet.ui.components.dialogs.DialogCancelButton
 import io.nekohasekai.sagernet.ui.components.dialogs.DialogConfirmButton
+import io.nekohasekai.sagernet.ui.theme.Icon
 import io.nekohasekai.sagernet.ui.theme.LocalArrowBadgeShape
 import io.nekohasekai.sagernet.ui.theme.LocalArrowIconStyle
 import io.nekohasekai.sagernet.ui.theme.LocalIconBadgeShape

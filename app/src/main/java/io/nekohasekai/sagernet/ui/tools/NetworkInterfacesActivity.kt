@@ -66,6 +66,7 @@ class NetworkInterfacesActivity :
     private var requestedEnabled: Boolean? = null
 
     private data class SharingChange(val mode: SharingMode, val enabled: Boolean, val port: Int)
+
     private var sharingDeadline = 0L
     private var awaitingPermission = false
     private var applyOnConnection = false

@@ -32,7 +32,9 @@ data class AppReleaseInfo(
 
 sealed interface UpdateCheckResult {
     data class Available(val release: AppReleaseInfo) : UpdateCheckResult
+
     data object UpToDate : UpdateCheckResult
+
     data class Error(val message: String) : UpdateCheckResult
 }
 
@@ -378,6 +380,5 @@ object AppUpdateManager {
         return 0
     }
 
-    private fun extractDateStamp(raw: String): Long? =
-        Regex("""(\d{8})""").find(raw)?.groupValues?.getOrNull(1)?.toLongOrNull()
+    private fun extractDateStamp(raw: String): Long? = Regex("""(\d{8})""").find(raw)?.groupValues?.getOrNull(1)?.toLongOrNull()
 }

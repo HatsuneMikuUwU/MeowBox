@@ -56,7 +56,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalIconButton
-import io.nekohasekai.sagernet.ui.theme.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
@@ -92,6 +91,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.ui.components.AppMotion
 import io.nekohasekai.sagernet.ui.components.hapticClick
+import io.nekohasekai.sagernet.ui.theme.Icon
 import kotlin.math.absoluteValue
 import kotlinx.coroutines.launch
 

@@ -57,6 +57,7 @@ object UpdateCheckWorker {
                     Logs.w("UpdateCheckWorker app check failed: ${appRes.message}")
                     anyError = true
                 }
+
                 else -> Unit
             }
 

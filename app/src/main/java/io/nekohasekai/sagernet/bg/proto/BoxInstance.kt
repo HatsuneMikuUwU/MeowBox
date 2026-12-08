@@ -8,8 +8,6 @@ import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.database.ProxyEntity
 import io.nekohasekai.sagernet.fmt.ConfigBuildResult
 import io.nekohasekai.sagernet.fmt.buildConfig
-import io.nekohasekai.sagernet.mihomo.MihomoConfigBuilder
-import io.nekohasekai.sagernet.xray.XrayConfigBuilder
 import io.nekohasekai.sagernet.fmt.hysteria.HysteriaBean
 import io.nekohasekai.sagernet.fmt.hysteria.buildHysteria1Config
 import io.nekohasekai.sagernet.fmt.hysteria.buildHysteria2Config
@@ -30,7 +28,9 @@ import io.nekohasekai.sagernet.fmt.shadowquic.buildShadowQUICConfig
 import io.nekohasekai.sagernet.fmt.trojan_go.TrojanGoBean
 import io.nekohasekai.sagernet.fmt.trojan_go.buildTrojanGoConfig
 import io.nekohasekai.sagernet.ktx.*
+import io.nekohasekai.sagernet.mihomo.MihomoConfigBuilder
 import io.nekohasekai.sagernet.plugin.PluginManager
+import io.nekohasekai.sagernet.xray.XrayConfigBuilder
 import java.io.File
 import kotlinx.coroutines.*
 import kotlinx.coroutines.Dispatchers
@@ -52,6 +52,7 @@ abstract class BoxInstance(
     val externalInstances = hashMapOf<Int, AbstractInstance>()
     open lateinit var processes: GuardedProcessPool
     private var cacheFiles = ArrayList<File>()
+
     fun isInitialized(): Boolean = ::config.isInitialized && ::box.isInitialized
 
     protected fun initPlugin(name: String): PluginManager.InitResult = pluginPath.getOrPut(name) { PluginManager.init(name)!! }

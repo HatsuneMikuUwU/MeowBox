@@ -22,8 +22,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.FlashOff
 import androidx.compose.material.icons.rounded.FlashOn
 import androidx.compose.material.icons.rounded.PhotoLibrary
-import io.nekohasekai.sagernet.ui.theme.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.DisposableEffect
@@ -55,9 +55,9 @@ import io.nekohasekai.sagernet.ui.components.navigation.FloatingTopBar
 import io.nekohasekai.sagernet.ui.components.navigation.blurBackdropSource
 import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
 import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
+import io.nekohasekai.sagernet.ui.theme.Icon
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
-import androidx.compose.material3.IconButtonDefaults
 
 class ScannerActivity : ThemedActivity() {
 

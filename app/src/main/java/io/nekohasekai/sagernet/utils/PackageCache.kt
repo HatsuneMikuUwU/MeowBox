@@ -95,6 +95,7 @@ object PackageCache {
     }
 
     operator fun get(uid: Int): Set<String>? = snapshot.value?.uidMap?.get(uid)
+
     operator fun get(packageName: String): Int? = snapshot.value?.packageMap?.get(packageName)
 
     fun isLoaded(): Boolean = snapshot.value != null

@@ -28,8 +28,8 @@ import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
-import io.nekohasekai.sagernet.ui.theme.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
@@ -60,13 +60,14 @@ import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.database.preference.OnPreferenceDataStoreChangeListener
 import io.nekohasekai.sagernet.database.preference.PreferenceDataStore
 import io.nekohasekai.sagernet.database.preference.RoomPreferenceDataStore
+import io.nekohasekai.sagernet.ui.components.ExpressiveArrowBadge
 import io.nekohasekai.sagernet.ui.components.ExpressiveGroupPosition
 import io.nekohasekai.sagernet.ui.components.ExpressiveGroupedContainer
-import io.nekohasekai.sagernet.ui.components.ExpressiveArrowBadge
 import io.nekohasekai.sagernet.ui.components.ExpressiveIconBadge
 import io.nekohasekai.sagernet.ui.components.ExpressiveSectionHeader
 import io.nekohasekai.sagernet.ui.components.ExpressiveSurfaceItem
 import io.nekohasekai.sagernet.ui.components.ExpressiveSwitch
+import io.nekohasekai.sagernet.ui.components.ExpressiveToggleChip
 import io.nekohasekai.sagernet.ui.components.dialogs.AppDialog
 import io.nekohasekai.sagernet.ui.components.dialogs.DialogCancelButton
 import io.nekohasekai.sagernet.ui.components.dialogs.DialogCheckRow
@@ -75,9 +76,8 @@ import io.nekohasekai.sagernet.ui.components.dialogs.DialogOptionRow
 import io.nekohasekai.sagernet.ui.components.hapticBooleanChange
 import io.nekohasekai.sagernet.ui.components.hapticClick
 import io.nekohasekai.sagernet.ui.theme.ArrowIconStyle
+import io.nekohasekai.sagernet.ui.theme.Icon
 import io.nekohasekai.sagernet.ui.theme.LocalArrowIconStyle
-import io.nekohasekai.sagernet.ui.components.ExpressiveToggleChip
-import androidx.compose.material3.IconButtonDefaults
 
 /**
  * Reactive state bridge between RoomPreferenceDataStore and Jetpack Compose.

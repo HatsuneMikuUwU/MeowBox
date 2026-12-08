@@ -28,7 +28,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
-import io.nekohasekai.sagernet.ui.theme.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.RadioButton
@@ -59,12 +58,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.nekohasekai.sagernet.ui.components.hapticClick
-import io.nekohasekai.sagernet.ui.theme.LocalIconBadgeShape
-import io.nekohasekai.sagernet.ui.theme.toComposeShape
 import io.nekohasekai.sagernet.ui.components.hapticToggle
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingGlassMenu
 import io.nekohasekai.sagernet.ui.theme.Appearance
+import io.nekohasekai.sagernet.ui.theme.Icon
+import io.nekohasekai.sagernet.ui.theme.LocalIconBadgeShape
 import io.nekohasekai.sagernet.ui.theme.UiScaled
+import io.nekohasekai.sagernet.ui.theme.toComposeShape
 import java.util.function.Consumer
 
 private const val DefaultWindowBlurRadius = 10

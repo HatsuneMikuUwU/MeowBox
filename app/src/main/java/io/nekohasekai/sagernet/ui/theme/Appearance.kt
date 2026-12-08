@@ -11,13 +11,13 @@ import io.nekohasekai.sagernet.ui.background.BackgroundType
 import io.nekohasekai.sagernet.ui.background.presets.RandomInterval
 import java.util.Locale
 import kotlin.math.abs
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 enum class SchemePlatform(
@@ -488,18 +488,17 @@ object Appearance {
         if (prev.seasonalThemes != next.seasonalThemes) store.putBoolean(AppearancePrefKeys.SEASONAL_THEMES, next.seasonalThemes)
     }
 
-    private fun hasThemeColorChanged(prev: AppearanceSettings, next: AppearanceSettings): Boolean =
-        prev.mode != next.mode ||
-            prev.dynamicColor != next.dynamicColor ||
-            prev.accent != next.accent ||
-            prev.amoled != next.amoled ||
-            prev.paletteStyle != next.paletteStyle ||
-            prev.colorSpec != next.colorSpec ||
-            prev.schemePlatform != next.schemePlatform ||
-            prev.contrast != next.contrast ||
-            prev.customSeed != next.customSeed ||
-            prev.cmfTertiarySeed != next.cmfTertiarySeed ||
-            prev.roleOverrides != next.roleOverrides
+    private fun hasThemeColorChanged(prev: AppearanceSettings, next: AppearanceSettings): Boolean = prev.mode != next.mode ||
+        prev.dynamicColor != next.dynamicColor ||
+        prev.accent != next.accent ||
+        prev.amoled != next.amoled ||
+        prev.paletteStyle != next.paletteStyle ||
+        prev.colorSpec != next.colorSpec ||
+        prev.schemePlatform != next.schemePlatform ||
+        prev.contrast != next.contrast ||
+        prev.customSeed != next.customSeed ||
+        prev.cmfTertiarySeed != next.cmfTertiarySeed ||
+        prev.roleOverrides != next.roleOverrides
 
     private fun update(block: (AppearanceSettings) -> AppearanceSettings) {
         val prev = _settings.value

@@ -36,8 +36,8 @@ import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExtendedFloatingActionButton
-import io.nekohasekai.sagernet.ui.theme.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -70,13 +70,11 @@ import io.nekohasekai.sagernet.fmt.AbstractBean
 import io.nekohasekai.sagernet.fmt.buildConfig
 import io.nekohasekai.sagernet.fmt.http.HttpBean
 import io.nekohasekai.sagernet.fmt.shadowsocks.ShadowsocksBean
-import io.nekohasekai.sagernet.mihomo.MihomoConfigBuilder
-import io.nekohasekai.sagernet.xray.XrayConfigBuilder
-import io.nekohasekai.sagernet.xray.CertSha256Fetcher
 import io.nekohasekai.sagernet.ktx.applyDefaultValues
 import io.nekohasekai.sagernet.ktx.onMainDispatcher
 import io.nekohasekai.sagernet.ktx.readableMessage
 import io.nekohasekai.sagernet.ktx.runOnDefaultDispatcher
+import io.nekohasekai.sagernet.mihomo.MihomoConfigBuilder
 import io.nekohasekai.sagernet.ui.ThemedActivity
 import io.nekohasekai.sagernet.ui.background.screenContainerColor
 import io.nekohasekai.sagernet.ui.components.QrCodeDialog
@@ -86,6 +84,7 @@ import io.nekohasekai.sagernet.ui.components.dialogs.DialogConfirmButton
 import io.nekohasekai.sagernet.ui.components.dialogs.DialogDestructiveButton
 import io.nekohasekai.sagernet.ui.components.dialogs.DialogOptionRow
 import io.nekohasekai.sagernet.ui.components.hapticClick
+import io.nekohasekai.sagernet.ui.components.navigation.FloatingBulletinHost
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingGlassMenu
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingGlassMenuItem
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingTopBar
@@ -100,10 +99,11 @@ import io.nekohasekai.sagernet.ui.components.preferences.PrefSectionSpec
 import io.nekohasekai.sagernet.ui.components.preferences.ProtocolPreferenceComposeScreen
 import io.nekohasekai.sagernet.ui.components.preferences.ProtocolPreferenceSchemas
 import io.nekohasekai.sagernet.ui.components.preferences.rememberComposePreferenceStore
+import io.nekohasekai.sagernet.ui.theme.Icon
+import io.nekohasekai.sagernet.xray.CertSha256Fetcher
+import io.nekohasekai.sagernet.xray.XrayConfigBuilder
 import kotlin.properties.Delegates
 import libcore.Libcore
-import io.nekohasekai.sagernet.ui.components.navigation.FloatingBulletinHost
-import androidx.compose.material3.IconButtonDefaults
 
 @Suppress("UNCHECKED_CAST")
 abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
@@ -114,7 +114,9 @@ abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
     }
 
     abstract fun createEntity(): T
+
     abstract fun T.init()
+
     abstract fun T.serialize()
 
     open val preferenceSchema: List<PrefSectionSpec> = emptyList()
@@ -122,9 +124,13 @@ abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
     open val passwordKeys: Set<String> = emptySet()
 
     open fun isPreferenceVisible(key: String, store: ComposePreferenceStore): Boolean = true
+
     open fun isPreferenceEnabled(key: String, store: ComposePreferenceStore): Boolean = true
+
     open fun resolvePreferenceTitleRes(key: String, store: ComposePreferenceStore): Int? = null
+
     open fun resolvePreferenceListOptions(key: String, store: ComposePreferenceStore): Pair<List<String>, List<String>>? = null
+
     open fun onPreferenceAction(key: String, store: ComposePreferenceStore) {}
 
     val proxyEntity by lazy { SagerDatabase.proxyDao.getById(DataStore.editingId) }
@@ -212,32 +218,41 @@ abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
                 )
                 val listener = object : OnPreferenceDataStoreChangeListener {
                     override fun onPreferenceDataStoreChanged(store: PreferenceDataStore, key: String) {
-                    val bean = proxyEntity?.let { runCatching { it.requireBean() }.getOrNull() } ?: createEntity()
-                    val isShadowsocks = bean is ShadowsocksBean
-                    val raw = runCatching { store.getString(key, "") }.getOrNull().orEmpty().trim()
-                    val isXrayFeatureActivated = when (key) {
-                        Key.TYPE -> if (isShadowsocks) {
-                            raw.isNotEmpty() && !raw.equals("tcp", ignoreCase = true)
-                        } else {
-                            raw.lowercase() in setOf("xhttp", "splithttp", "kcp", "xdrive")
+                        val bean = proxyEntity?.let { runCatching { it.requireBean() }.getOrNull() } ?: createEntity()
+                        val isShadowsocks = bean is ShadowsocksBean
+                        val raw = runCatching { store.getString(key, "") }.getOrNull().orEmpty().trim()
+                        val isXrayFeatureActivated = when (key) {
+                            Key.TYPE -> if (isShadowsocks) {
+                                raw.isNotEmpty() && !raw.equals("tcp", ignoreCase = true)
+                            } else {
+                                raw.lowercase() in setOf("xhttp", "splithttp", "kcp", "xdrive")
+                            }
+
+                            Key.SECURITY -> isShadowsocks && raw.isNotEmpty() && !raw.equals("none", ignoreCase = true)
+
+                            Key.ENCRYPTION -> raw.equals("xtls-rprx-vision-udp443", ignoreCase = true)
+
+                            Key.HEADER_TYPE -> raw.isNotEmpty() && !raw.equals("none", ignoreCase = true)
+
+                            Key.GRPC_MODE -> raw.equals("multi", ignoreCase = true)
+
+                            Key.KCP_MTU, Key.KCP_TTI -> (raw.toIntOrNull() ?: 0) > 0
+
+                            Key.WG_NO_KERNEL_TUN -> runCatching { store.getBoolean(key, false) }.getOrDefault(false)
+
+                            Key.HEADERS -> bean is HttpBean && raw.isNotEmpty()
+
+                            in xrayOnlyKeys -> raw.isNotEmpty()
+
+                            else -> false
                         }
-                        Key.SECURITY -> isShadowsocks && raw.isNotEmpty() && !raw.equals("none", ignoreCase = true)
-                        Key.ENCRYPTION -> raw.equals("xtls-rprx-vision-udp443", ignoreCase = true)
-                        Key.HEADER_TYPE -> raw.isNotEmpty() && !raw.equals("none", ignoreCase = true)
-                        Key.GRPC_MODE -> raw.equals("multi", ignoreCase = true)
-                        Key.KCP_MTU, Key.KCP_TTI -> (raw.toIntOrNull() ?: 0) > 0
-                        Key.WG_NO_KERNEL_TUN -> runCatching { store.getBoolean(key, false) }.getOrDefault(false)
-                        Key.HEADERS -> bean is HttpBean && raw.isNotEmpty()
-                        in xrayOnlyKeys -> raw.isNotEmpty()
-                        else -> false
-                    }
-                    if (isXrayFeatureActivated) {
-                        if (!XrayConfigBuilder.isXrayPluginInstalled()) {
-                            showComposeSnackbar(getString(R.string.xray_plugin_not_installed_bulletin))
-                        } else if (!XrayConfigBuilder.isBeanProtocolUsingXray(bean)) {
-                            showComposeSnackbar(getString(R.string.xray_plugin_not_applied_bulletin))
+                        if (isXrayFeatureActivated) {
+                            if (!XrayConfigBuilder.isXrayPluginInstalled()) {
+                                showComposeSnackbar(getString(R.string.xray_plugin_not_installed_bulletin))
+                            } else if (!XrayConfigBuilder.isBeanProtocolUsingXray(bean)) {
+                                showComposeSnackbar(getString(R.string.xray_plugin_not_applied_bulletin))
+                            }
                         }
-                    }
                     }
                 }
                 DataStore.profileCacheStore.registerChangeListener(listener)
@@ -626,7 +641,6 @@ abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
             },
         )
     }
-
 
     private fun fetchCertSha256(store: ComposePreferenceStore) {
         val host = store.getString(Key.SERVER_ADDRESS, "").trim()

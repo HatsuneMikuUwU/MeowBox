@@ -18,8 +18,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.ContentCopy
-import io.nekohasekai.sagernet.ui.theme.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -52,7 +52,7 @@ import io.nekohasekai.sagernet.fmt.plugin.PLACEHOLDER_SERVER_PORT
 import io.nekohasekai.sagernet.ui.components.ExpressiveGroupPosition
 import io.nekohasekai.sagernet.ui.components.ExpressiveSurfaceItem
 import io.nekohasekai.sagernet.ui.components.hapticClick
-import androidx.compose.material3.IconButtonDefaults
+import io.nekohasekai.sagernet.ui.theme.Icon
 
 private data class CustomPluginPlaceholderDoc(
     val token: String,

@@ -20,8 +20,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Share
-import io.nekohasekai.sagernet.ui.theme.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
@@ -40,11 +41,14 @@ import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.ui.background.screenContainerColor
 import io.nekohasekai.sagernet.ui.components.ExpressiveGroupPosition
 import io.nekohasekai.sagernet.ui.components.ExpressiveSurfaceItem
+import io.nekohasekai.sagernet.ui.components.ExpressiveSwitch
 import io.nekohasekai.sagernet.ui.components.hapticClick
+import io.nekohasekai.sagernet.ui.components.navigation.FloatingBulletinHost
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingTopBar
 import io.nekohasekai.sagernet.ui.components.navigation.blurBackdropSource
 import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
 import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
+import io.nekohasekai.sagernet.ui.theme.Icon
 import io.nekohasekai.sagernet.utils.network.HotspotKind
 import io.nekohasekai.sagernet.utils.network.InterfaceKind
 import io.nekohasekai.sagernet.utils.network.NetworkInterfaceInfo
@@ -52,10 +56,6 @@ import io.nekohasekai.sagernet.utils.network.NetworkInterfacesPolicy
 import io.nekohasekai.sagernet.utils.network.NetworkInterfacesSnapshot
 import io.nekohasekai.sagernet.utils.network.ProxyListenerInfo
 import io.nekohasekai.sagernet.utils.network.SharingWarning
-import androidx.compose.material3.LinearWavyProgressIndicator
-import io.nekohasekai.sagernet.ui.components.ExpressiveSwitch
-import io.nekohasekai.sagernet.ui.components.navigation.FloatingBulletinHost
-import androidx.compose.material3.IconButtonDefaults
 
 @Composable
 internal fun NetworkInterfacesScreen(

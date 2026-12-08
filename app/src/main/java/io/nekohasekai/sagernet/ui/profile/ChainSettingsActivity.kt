@@ -23,8 +23,9 @@ import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Title
 import androidx.compose.material3.Button
-import io.nekohasekai.sagernet.ui.theme.Icon
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -56,10 +57,9 @@ import io.nekohasekai.sagernet.ui.components.navigation.LocalEditorListState
 import io.nekohasekai.sagernet.ui.components.preferences.ComposePreferenceStore
 import io.nekohasekai.sagernet.ui.components.preferences.PrefCategory
 import io.nekohasekai.sagernet.ui.components.preferences.StoreEditTextPref
+import io.nekohasekai.sagernet.ui.theme.Icon
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.IconButtonDefaults
 
 class ChainSettingsActivity : ProfileSettingsActivity<ChainBean>() {
 

@@ -6,18 +6,29 @@ import io.nekohasekai.sagernet.database.preference.PreferenceDataStore
 open class RoomPreferenceDataStore(private val kvPairDao: KeyValuePair.Dao) : PreferenceDataStore() {
 
     fun getBoolean(key: String) = kvPairDao[key]?.boolean
+
     fun getFloat(key: String) = kvPairDao[key]?.float
+
     fun getInt(key: String) = kvPairDao[key]?.long?.toInt()
+
     fun getLong(key: String) = kvPairDao[key]?.long
+
     fun getString(key: String) = kvPairDao[key]?.string
+
     fun getStringSet(key: String) = kvPairDao[key]?.stringSet
+
     fun reset() = kvPairDao.reset()
 
     override fun getBoolean(key: String, defValue: Boolean) = getBoolean(key) ?: defValue
+
     override fun getFloat(key: String, defValue: Float) = getFloat(key) ?: defValue
+
     override fun getInt(key: String, defValue: Int) = getInt(key) ?: defValue
+
     override fun getLong(key: String, defValue: Long) = getLong(key) ?: defValue
+
     override fun getString(key: String, defValue: String?) = getString(key) ?: defValue
+
     override fun getStringSet(key: String, defValues: Set<String>?) = getStringSet(key) ?: defValues
 
     fun putBoolean(key: String, value: Boolean?) = if (value == null) remove(key) else putBoolean(key, value)
@@ -27,6 +38,7 @@ open class RoomPreferenceDataStore(private val kvPairDao: KeyValuePair.Dao) : Pr
     fun putInt(key: String, value: Int?) = if (value == null) remove(key) else putLong(key, value.toLong())
 
     fun putLong(key: String, value: Long?) = if (value == null) remove(key) else putLong(key, value)
+
     override fun putBoolean(key: String, value: Boolean) {
         kvPairDao.put(KeyValuePair(key).put(value))
         fireChangeListener(key)
@@ -67,6 +79,7 @@ open class RoomPreferenceDataStore(private val kvPairDao: KeyValuePair.Dao) : Pr
     }
 
     private val listeners = HashSet<OnPreferenceDataStoreChangeListener>()
+
     private fun fireChangeListener(key: String) {
         val listeners = synchronized(listeners) {
             listeners.toList()

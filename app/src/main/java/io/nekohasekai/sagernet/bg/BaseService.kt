@@ -128,6 +128,7 @@ class BaseService {
         override val coroutineContext = Dispatchers.Main.immediate + Job()
 
         override fun getState(): Int = (data?.state ?: State.Idle).ordinal
+
         override fun getProfileName(): String = data?.proxy?.displayProfileName ?: "Idle"
 
         override fun registerCallback(cb: ISagerNetServiceCallback, id: Int) {
@@ -425,6 +426,7 @@ class BaseService {
     interface Interface {
         val data: Data
         val tag: String
+
         fun createNotification(profileName: String): ServiceNotification
 
         fun onBind(intent: Intent): IBinder? = if (intent.action == Action.SERVICE) data.binder else null
@@ -554,6 +556,7 @@ class BaseService {
         }
 
         var wakeLock: PowerManager.WakeLock?
+
         fun acquireWakeLock()
 
         suspend fun lateInit() {

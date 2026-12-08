@@ -31,7 +31,6 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import io.nekohasekai.sagernet.ui.theme.Icon
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -55,6 +54,7 @@ import io.nekohasekai.sagernet.ui.components.dialogs.WindowBlurEffect
 import io.nekohasekai.sagernet.ui.components.hapticClick
 import io.nekohasekai.sagernet.ui.theme.AccentPalette
 import io.nekohasekai.sagernet.ui.theme.Appearance
+import io.nekohasekai.sagernet.ui.theme.Icon
 import io.nekohasekai.sagernet.ui.theme.paletteColorScheme
 import io.nekohasekai.sagernet.ui.theme.seedColor
 import java.util.concurrent.ConcurrentHashMap

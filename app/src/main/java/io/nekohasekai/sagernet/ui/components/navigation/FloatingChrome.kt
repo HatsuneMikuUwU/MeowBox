@@ -69,8 +69,8 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.HorizontalDivider
-import io.nekohasekai.sagernet.ui.theme.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
@@ -157,6 +157,7 @@ import io.nekohasekai.sagernet.ui.components.rememberHapticAction
 import io.nekohasekai.sagernet.ui.liquid.liquidGlass
 import io.nekohasekai.sagernet.ui.theme.Appearance
 import io.nekohasekai.sagernet.ui.theme.BarEffect
+import io.nekohasekai.sagernet.ui.theme.Icon
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -172,7 +173,6 @@ import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.blur.textureBlur
 import top.yukonga.miuix.kmp.shader.isRenderEffectSupported
-import androidx.compose.material3.IconButtonDefaults
 
 val FloatingBarHeight = 56.dp
 val FloatingBarHorizontalPadding = 16.dp
@@ -221,6 +221,7 @@ fun contentTopPadding(): Dp {
 
 @Composable
 fun contentBottomPadding(): Dp = LocalBottomInset.current + 16.dp
+
 val LocalBlurBackdrop = compositionLocalOf<LayerBackdrop?> { null }
 val LocalEditorListState = compositionLocalOf<LazyListState?> { null }
 val LocalEditorContentPadding = compositionLocalOf<PaddingValues?> { null }

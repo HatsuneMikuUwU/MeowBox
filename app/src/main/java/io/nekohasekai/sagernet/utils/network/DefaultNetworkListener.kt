@@ -20,6 +20,7 @@ import kotlinx.coroutines.runBlocking
 object DefaultNetworkListener {
     private sealed class NetworkMessage {
         class Start(val key: Any, val listener: (Network?) -> Unit) : NetworkMessage()
+
         class Get : NetworkMessage() {
             val response = CompletableDeferred<Network>()
         }
@@ -27,7 +28,9 @@ object DefaultNetworkListener {
         class Stop(val key: Any) : NetworkMessage()
 
         class Put(val network: Network) : NetworkMessage()
+
         class Update(val network: Network) : NetworkMessage()
+
         class Lost(val network: Network) : NetworkMessage()
     }
 
@@ -143,8 +146,7 @@ object DefaultNetworkListener {
             fallback = false
             when (Build.VERSION.SDK_INT) {
                 in 31..Int.MAX_VALUE ->
-                    @TargetApi(31)
-                    {
+                    @TargetApi(31) {
                         SagerNet.connectivity.registerBestMatchingNetworkCallback(
                             request,
                             Callback,
@@ -153,20 +155,17 @@ object DefaultNetworkListener {
                     }
 
                 in 28 until 31 ->
-                    @TargetApi(28)
-                    { // we want REQUEST here instead of LISTEN
+                    @TargetApi(28) { // we want REQUEST here instead of LISTEN
                         SagerNet.connectivity.requestNetwork(request, Callback, callbackHandler)
                     }
 
                 in 26 until 28 ->
-                    @TargetApi(26)
-                    {
+                    @TargetApi(26) {
                         SagerNet.connectivity.registerDefaultNetworkCallback(Callback, callbackHandler)
                     }
 
                 in 24 until 26 ->
-                    @TargetApi(24)
-                    {
+                    @TargetApi(24) {
                         SagerNet.connectivity.registerDefaultNetworkCallback(Callback)
                     }
 

@@ -35,8 +35,8 @@ import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import io.nekohasekai.sagernet.ui.theme.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -79,9 +79,9 @@ import io.nekohasekai.sagernet.ui.components.navigation.LocalTopInset
 import io.nekohasekai.sagernet.ui.components.navigation.contentTopPadding
 import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
 import io.nekohasekai.sagernet.ui.components.rememberHeldPhase
+import io.nekohasekai.sagernet.ui.theme.Icon
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import androidx.compose.material3.IconButtonDefaults
 
 data class InstalledAppItem(
     val packageName: String,

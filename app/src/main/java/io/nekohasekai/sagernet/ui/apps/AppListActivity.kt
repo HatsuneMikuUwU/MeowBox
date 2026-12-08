@@ -29,8 +29,8 @@ import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import io.nekohasekai.sagernet.ui.theme.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -58,6 +58,7 @@ import io.nekohasekai.sagernet.ui.components.ExpressiveEmptyState
 import io.nekohasekai.sagernet.ui.components.ExpressiveGroupPosition
 import io.nekohasekai.sagernet.ui.components.ExpressiveSearchField
 import io.nekohasekai.sagernet.ui.components.ExpressiveSurfaceItem
+import io.nekohasekai.sagernet.ui.components.ExpressiveToggleChip
 import io.nekohasekai.sagernet.ui.components.animateItemExpressive
 import io.nekohasekai.sagernet.ui.components.hapticClick
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingGlassMenu
@@ -67,10 +68,9 @@ import io.nekohasekai.sagernet.ui.components.navigation.blurBackdropSource
 import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
 import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
 import io.nekohasekai.sagernet.ui.components.rememberHeldPhase
+import io.nekohasekai.sagernet.ui.theme.Icon
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import io.nekohasekai.sagernet.ui.components.ExpressiveToggleChip
-import androidx.compose.material3.IconButtonDefaults
 
 class AppListActivity : ThemedActivity() {
 

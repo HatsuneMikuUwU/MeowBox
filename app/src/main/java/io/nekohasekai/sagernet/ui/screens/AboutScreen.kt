@@ -46,13 +46,11 @@ import androidx.compose.material.icons.filled.Hub
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.NewReleases
-import androidx.compose.material.icons.filled.Update
-import androidx.compose.material.icons.filled.Update
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Router
+import androidx.compose.material.icons.filled.Update
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import io.nekohasekai.sagernet.ui.theme.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -84,16 +82,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.SagerNet
+import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.ktx.launchCustomTab
 import io.nekohasekai.sagernet.plugin.PluginManager.loadString
 import io.nekohasekai.sagernet.ui.components.AppMotion
-import io.nekohasekai.sagernet.ui.components.RotatingCookieFrame
 import io.nekohasekai.sagernet.ui.components.ExpressiveArrowBadge
+import io.nekohasekai.sagernet.ui.components.RotatingCookieFrame
+import io.nekohasekai.sagernet.ui.components.dialogs.AppUpdateDialog
 import io.nekohasekai.sagernet.ui.components.hapticClick
-import io.nekohasekai.sagernet.ui.theme.ArrowIconStyle
-import io.nekohasekai.sagernet.ui.theme.LocalArrowIconStyle
-import io.nekohasekai.sagernet.ui.theme.LocalIconBadgeShape
-import io.nekohasekai.sagernet.ui.theme.toComposeShape
 import io.nekohasekai.sagernet.ui.components.navigation.BlurContentBox
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingTopBar
 import io.nekohasekai.sagernet.ui.components.navigation.LocalBottomInset
@@ -101,18 +97,21 @@ import io.nekohasekai.sagernet.ui.components.navigation.LocalTopInset
 import io.nekohasekai.sagernet.ui.components.navigation.blurBackdropSource
 import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
 import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
+import io.nekohasekai.sagernet.ui.components.preferences.rememberComposePreferenceStore
+import io.nekohasekai.sagernet.ui.theme.ArrowIconStyle
+import io.nekohasekai.sagernet.ui.theme.Icon
+import io.nekohasekai.sagernet.ui.theme.LocalArrowIconStyle
+import io.nekohasekai.sagernet.ui.theme.LocalIconBadgeShape
+import io.nekohasekai.sagernet.ui.theme.toComposeShape
+import io.nekohasekai.sagernet.utils.AppReleaseInfo
+import io.nekohasekai.sagernet.utils.AppUpdateManager
 import io.nekohasekai.sagernet.utils.PackageCache
+import io.nekohasekai.sagernet.utils.UpdateCheckResult
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import libcore.Libcore
 import moe.matsuri.nb4a.plugin.Plugins
-import io.nekohasekai.sagernet.ui.components.dialogs.AppUpdateDialog
-import io.nekohasekai.sagernet.utils.AppReleaseInfo
-import io.nekohasekai.sagernet.utils.AppUpdateManager
-import io.nekohasekai.sagernet.utils.UpdateCheckResult
-import kotlinx.coroutines.launch
-import io.nekohasekai.sagernet.database.DataStore
-import io.nekohasekai.sagernet.ui.components.preferences.rememberComposePreferenceStore
 
 private const val REPO_URL = "https://github.com/HatsuneMikuUwU/MeowBox"
 private const val UPSTREAM_URL = "https://github.com/MatsuriDayo/NekoBoxForAndroid"
@@ -207,9 +206,11 @@ fun AboutScreen(
                     updateScope.launch {
                         when (val result = AppUpdateManager.checkForUpdate(respectIgnored = false)) {
                             is UpdateCheckResult.Available -> availableUpdate = result.release
+
                             UpdateCheckResult.UpToDate -> {
                                 onShowMessage(context.getString(R.string.app_update_up_to_date))
                             }
+
                             is UpdateCheckResult.Error -> {
                                 onShowMessage(context.getString(R.string.app_update_check_failed, result.message))
                             }

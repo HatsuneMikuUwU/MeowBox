@@ -23,7 +23,6 @@ import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.AdminPanelSettings
 import androidx.compose.material.icons.rounded.AvTimer
 import androidx.compose.material.icons.rounded.Badge
-import androidx.compose.material.icons.rounded.Cloud
 import androidx.compose.material.icons.rounded.BlurOn
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.BookmarkBorder
@@ -31,6 +30,7 @@ import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.CallMade
 import androidx.compose.material.icons.rounded.CallSplit
 import androidx.compose.material.icons.rounded.Category
+import androidx.compose.material.icons.rounded.Cloud
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.DataObject
 import androidx.compose.material.icons.rounded.DeviceHub
@@ -94,7 +94,7 @@ import androidx.compose.material.icons.rounded.ViewStream
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.VpnKey
 import androidx.compose.material.icons.rounded.WorkspacePremium
-import io.nekohasekai.sagernet.ui.theme.Icon
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -123,10 +123,11 @@ import io.nekohasekai.sagernet.ui.components.hapticClick
 import io.nekohasekai.sagernet.ui.components.navigation.LocalEditorContentPadding
 import io.nekohasekai.sagernet.ui.components.navigation.LocalEditorListState
 import io.nekohasekai.sagernet.ui.profile.ConfigEditActivity
-import androidx.compose.material3.ButtonDefaults
+import io.nekohasekai.sagernet.ui.theme.Icon
 
 sealed interface PrefText {
     data class Res(@StringRes val id: Int) : PrefText
+
     data class Literal(val value: String) : PrefText
 
     @Composable

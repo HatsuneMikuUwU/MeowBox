@@ -51,13 +51,13 @@ import io.nekohasekai.sagernet.fmt.wireguard.AmneziaWGBean
 import io.nekohasekai.sagernet.fmt.wireguard.WireGuardBean
 import io.nekohasekai.sagernet.fmt.wireguard.buildSingBoxEndpointAwgBean
 import io.nekohasekai.sagernet.fmt.wireguard.buildSingBoxOutboundWireguardBean
-import io.nekohasekai.sagernet.mihomo.MihomoConfigBuilder
-import io.nekohasekai.sagernet.xray.XrayConfigBuilder
 import io.nekohasekai.sagernet.ktx.Logs
 import io.nekohasekai.sagernet.ktx.isIpAddress
 import io.nekohasekai.sagernet.ktx.mkPort
 import io.nekohasekai.sagernet.ktx.runOnMainDispatcher
+import io.nekohasekai.sagernet.mihomo.MihomoConfigBuilder
 import io.nekohasekai.sagernet.utils.PackageCache
+import io.nekohasekai.sagernet.xray.XrayConfigBuilder
 import moe.matsuri.nb4a.*
 import moe.matsuri.nb4a.SingBoxOptions.*
 import moe.matsuri.nb4a.plugin.Plugins
@@ -1026,6 +1026,7 @@ fun buildConfig(
                         }
                         if (map.isNotEmpty()) _hack_config_map["network_interface_address"] = map
                     }
+
                     fun parseKeyedListMap(raw: String): Map<String, List<String>> {
                         val map = linkedMapOf<String, MutableList<String>>()
                         raw.lineSequence().map { l -> l.trim() }.filter { l -> l.isNotEmpty() }.forEach { line ->

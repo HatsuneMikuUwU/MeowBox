@@ -42,7 +42,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilledTonalButton
-import io.nekohasekai.sagernet.ui.theme.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -90,6 +89,7 @@ import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
 import io.nekohasekai.sagernet.ui.components.preferences.PrefActionRow
 import io.nekohasekai.sagernet.ui.components.preferences.PrefCategory
 import io.nekohasekai.sagernet.ui.components.preferences.PrefSwitchRow
+import io.nekohasekai.sagernet.ui.theme.Icon
 import io.nekohasekai.sagernet.ui.tools.CellularNetworkActivity
 import io.nekohasekai.sagernet.ui.tools.NetworkInterfacesActivity
 import io.nekohasekai.sagernet.ui.tools.RuleSetMatchActivity

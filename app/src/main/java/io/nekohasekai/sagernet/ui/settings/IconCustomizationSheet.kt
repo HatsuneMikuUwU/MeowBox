@@ -27,7 +27,6 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import io.nekohasekai.sagernet.ui.theme.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,6 +44,7 @@ import io.nekohasekai.sagernet.ui.components.dialogs.AppModalBottomSheet
 import io.nekohasekai.sagernet.ui.components.dialogs.WindowBlurEffect
 import io.nekohasekai.sagernet.ui.components.hapticClick
 import io.nekohasekai.sagernet.ui.theme.ArrowIconStyle
+import io.nekohasekai.sagernet.ui.theme.Icon
 import io.nekohasekai.sagernet.ui.theme.IconBadgeShape
 import io.nekohasekai.sagernet.ui.theme.toComposeShape
 import io.nekohasekai.sagernet.ui.theme.toImageVector

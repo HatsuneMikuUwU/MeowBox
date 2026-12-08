@@ -11,9 +11,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -32,11 +32,11 @@ import androidx.compose.material.icons.rounded.Terminal
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -199,8 +199,11 @@ fun LogcatScreen(
                 if (wasScrolling) {
                     val scrollingDown = idx > prevIndex || (idx == prevIndex && offset > prevOffset)
                     val scrollingUp = idx < prevIndex || (idx == prevIndex && offset < prevOffset)
-                    if (scrollingDown) fabExpanded = false
-                    else if (scrollingUp) fabExpanded = true
+                    if (scrollingDown) {
+                        fabExpanded = false
+                    } else if (scrollingUp) {
+                        fabExpanded = true
+                    }
                 }
                 wasScrolling = true
                 prevIndex = idx
@@ -232,160 +235,160 @@ fun LogcatScreen(
     val topBackdrop = rememberBlurBackdrop()
 
     Box(modifier = Modifier.fillMaxSize()) {
-    Scaffold(
-        containerColor = Color.Transparent,
-        topBar = {
-            FloatingMorphTopBar(
-                searchActive = searchActive,
-                searchQuery = filterQuery,
-                onSearchQueryChange = { filterQuery = it },
-                searchPlaceholder = stringResource(R.string.search),
-                onSearchClose = {
-                    searchActive = false
-                    filterQuery = ""
-                },
-                backdrop = topBackdrop,
-                title = null,
-                onBack = onBack,
-                actions = {
-                    IconButton(onClick = hapticClick { searchActive = true }, shapes = IconButtonDefaults.shapes()) {
-                        Icon(Icons.Rounded.Search, contentDescription = stringResource(R.string.search))
-                    }
-                    IconButton(onClick = hapticClick { reloadLogs() }, shapes = IconButtonDefaults.shapes()) {
-                        Icon(Icons.Rounded.Refresh, contentDescription = "Refresh")
-                    }
-                    IconButton(
-                        onClick = hapticClick {
-                            runOnDefaultDispatcher {
-                                SendLog.sendLog(context, "MeowBox")
-                            }
-                        },
-                        shapes = IconButtonDefaults.shapes(),
-                    ) {
-                        Icon(Icons.Rounded.Share, contentDescription = "Send Log")
-                    }
-                    IconButton(
-                        onClick = hapticClick {
-                            runOnDefaultDispatcher {
-                                try {
-                                    onMainDispatcher { pendingClear = true }
-                                    boundService?.clearLogs()
-                                    Libcore.nekoLogClear()
-                                    runCatching { Runtime.getRuntime().exec("/system/bin/logcat -c") }
-                                    onMainDispatcher {
-                                        logLines = emptyList()
-                                        logRevision++
-                                        pendingClear = false
-                                    }
-                                } catch (e: Exception) {
-                                    onMainDispatcher { onShowMessage(e.readableMessage) }
+        Scaffold(
+            containerColor = Color.Transparent,
+            topBar = {
+                FloatingMorphTopBar(
+                    searchActive = searchActive,
+                    searchQuery = filterQuery,
+                    onSearchQueryChange = { filterQuery = it },
+                    searchPlaceholder = stringResource(R.string.search),
+                    onSearchClose = {
+                        searchActive = false
+                        filterQuery = ""
+                    },
+                    backdrop = topBackdrop,
+                    title = null,
+                    onBack = onBack,
+                    actions = {
+                        IconButton(onClick = hapticClick { searchActive = true }, shapes = IconButtonDefaults.shapes()) {
+                            Icon(Icons.Rounded.Search, contentDescription = stringResource(R.string.search))
+                        }
+                        IconButton(onClick = hapticClick { reloadLogs() }, shapes = IconButtonDefaults.shapes()) {
+                            Icon(Icons.Rounded.Refresh, contentDescription = "Refresh")
+                        }
+                        IconButton(
+                            onClick = hapticClick {
+                                runOnDefaultDispatcher {
+                                    SendLog.sendLog(context, "MeowBox")
                                 }
-                            }
-                        },
-                        shapes = IconButtonDefaults.shapes(),
-                    ) {
-                        Icon(Icons.Rounded.DeleteSweep, contentDescription = "Clear")
-                    }
-                },
-            )
-        },
-    ) { pad ->
-        BlurContentBox(
-            pad = pad,
-            backdrop = topBackdrop,
-            overrideBottomInset = parentBottomInset,
-        ) {
-            val bottomInset = LocalBottomInset.current
-            AnimatedContent(
-                targetState = visibleLines.isEmpty(),
-                transitionSpec = { AppMotion.fadeThrough() },
-                label = "logcatEmptyTransition",
-                modifier = Modifier.fillMaxSize(),
-            ) { isEmpty ->
-                if (isEmpty) {
-                    ExpressiveEmptyState(
-                        icon = Icons.Rounded.Terminal,
-                        title = stringResource(R.string.menu_log),
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(top = contentTopPadding(), bottom = bottomInset + 16.dp),
-                    )
-                } else {
-                    SelectionContainer {
-                        LazyColumn(
-                            state = listState,
-                            modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(
-                                start = 8.dp,
-                                end = 8.dp,
-                                top = contentTopPadding(),
-                                bottom = bottomInset + 140.dp,
-                            ),
+                            },
+                            shapes = IconButtonDefaults.shapes(),
                         ) {
-                            itemsIndexed(
-                                items = visibleLines,
-                                key = { index, _ -> index },
-                                contentType = { _, _ -> 0 },
-                            ) { _, entry ->
-                                LogCard(
-                                    logLine = entry.text,
-                                    highlightQuery = queryLowerCase,
-                                )
+                            Icon(Icons.Rounded.Share, contentDescription = "Send Log")
+                        }
+                        IconButton(
+                            onClick = hapticClick {
+                                runOnDefaultDispatcher {
+                                    try {
+                                        onMainDispatcher { pendingClear = true }
+                                        boundService?.clearLogs()
+                                        Libcore.nekoLogClear()
+                                        runCatching { Runtime.getRuntime().exec("/system/bin/logcat -c") }
+                                        onMainDispatcher {
+                                            logLines = emptyList()
+                                            logRevision++
+                                            pendingClear = false
+                                        }
+                                    } catch (e: Exception) {
+                                        onMainDispatcher { onShowMessage(e.readableMessage) }
+                                    }
+                                }
+                            },
+                            shapes = IconButtonDefaults.shapes(),
+                        ) {
+                            Icon(Icons.Rounded.DeleteSweep, contentDescription = "Clear")
+                        }
+                    },
+                )
+            },
+        ) { pad ->
+            BlurContentBox(
+                pad = pad,
+                backdrop = topBackdrop,
+                overrideBottomInset = parentBottomInset,
+            ) {
+                val bottomInset = LocalBottomInset.current
+                AnimatedContent(
+                    targetState = visibleLines.isEmpty(),
+                    transitionSpec = { AppMotion.fadeThrough() },
+                    label = "logcatEmptyTransition",
+                    modifier = Modifier.fillMaxSize(),
+                ) { isEmpty ->
+                    if (isEmpty) {
+                        ExpressiveEmptyState(
+                            icon = Icons.Rounded.Terminal,
+                            title = stringResource(R.string.menu_log),
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(top = contentTopPadding(), bottom = bottomInset + 16.dp),
+                        )
+                    } else {
+                        SelectionContainer {
+                            LazyColumn(
+                                state = listState,
+                                modifier = Modifier.fillMaxSize(),
+                                contentPadding = PaddingValues(
+                                    start = 8.dp,
+                                    end = 8.dp,
+                                    top = contentTopPadding(),
+                                    bottom = bottomInset + 140.dp,
+                                ),
+                            ) {
+                                itemsIndexed(
+                                    items = visibleLines,
+                                    key = { index, _ -> index },
+                                    contentType = { _, _ -> 0 },
+                                ) { _, entry ->
+                                    LogCard(
+                                        logLine = entry.text,
+                                        highlightQuery = queryLowerCase,
+                                    )
+                                }
                             }
                         }
                     }
                 }
             }
         }
-    }
 
-    if (visibleLines.isNotEmpty()) {
-        Column(
-            horizontalAlignment = Alignment.End,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .navigationBarsPadding()
-                .padding(16.dp),
-        ) {
-            AnimatedVisibility(
-                visible = !isAtBottom,
-                enter = fadeIn() + scaleIn(),
-                exit = fadeOut() + scaleOut(),
+        if (visibleLines.isNotEmpty()) {
+            Column(
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .navigationBarsPadding()
+                    .padding(16.dp),
             ) {
-                SmallFloatingActionButton(
-                    onClick = hapticClick {
-                        autoScroll = true
-                        scope.launch { listState.animateScrollToItem(visibleLines.lastIndex) }
-                    },
-                    shape = RoundedCornerShape(12.dp),
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                AnimatedVisibility(
+                    visible = !isAtBottom,
+                    enter = fadeIn() + scaleIn(),
+                    exit = fadeOut() + scaleOut(),
                 ) {
-                    Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = "Scroll to bottom")
-                }
-            }
-            ExtendedFloatingActionButton(
-                onClick = hapticClick {
-                    paused = !paused
-                    if (!paused && isAtBottom) {
-                        autoScroll = true
+                    SmallFloatingActionButton(
+                        onClick = hapticClick {
+                            autoScroll = true
+                            scope.launch { listState.animateScrollToItem(visibleLines.lastIndex) }
+                        },
+                        shape = RoundedCornerShape(12.dp),
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    ) {
+                        Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = "Scroll to bottom")
                     }
-                },
-                expanded = fabExpanded,
-                shape = RoundedCornerShape(16.dp),
-                icon = {
-                    Icon(
-                        if (paused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
-                        contentDescription = stringResource(if (paused) R.string.logcat_resume else R.string.logcat_pause),
-                    )
-                },
-                text = {
-                    Text(stringResource(if (paused) R.string.logcat_resume else R.string.logcat_pause))
-                },
-            )
+                }
+                ExtendedFloatingActionButton(
+                    onClick = hapticClick {
+                        paused = !paused
+                        if (!paused && isAtBottom) {
+                            autoScroll = true
+                        }
+                    },
+                    expanded = fabExpanded,
+                    shape = RoundedCornerShape(16.dp),
+                    icon = {
+                        Icon(
+                            if (paused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
+                            contentDescription = stringResource(if (paused) R.string.logcat_resume else R.string.logcat_pause),
+                        )
+                    },
+                    text = {
+                        Text(stringResource(if (paused) R.string.logcat_resume else R.string.logcat_pause))
+                    },
+                )
+            }
         }
-    }
     }
 }
 

@@ -21,8 +21,8 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.FolderZip
 import androidx.compose.material.icons.rounded.RestartAlt
-import io.nekohasekai.sagernet.ui.theme.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
@@ -73,10 +73,10 @@ import io.nekohasekai.sagernet.ui.components.navigation.contentTopPadding
 import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
 import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
 import io.nekohasekai.sagernet.ui.components.rememberDragDropState
+import io.nekohasekai.sagernet.ui.theme.Icon
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import androidx.compose.material3.IconButtonDefaults
 
 @Composable
 fun RouteScreen(
@@ -99,8 +99,11 @@ fun RouteScreen(
     DisposableEffect(Unit) {
         val listener = object : ProfileManager.RuleListener {
             override suspend fun onAdd(rule: RuleEntity) = reload()
+
             override suspend fun onUpdated(rule: RuleEntity) = reload()
+
             override suspend fun onRemoved(ruleId: Long) = reload()
+
             override suspend fun onCleared() = reload()
         }
         ProfileManager.addListener(listener)

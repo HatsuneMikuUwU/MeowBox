@@ -44,8 +44,8 @@ import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.ExtendedFloatingActionButton
-import io.nekohasekai.sagernet.ui.theme.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
@@ -88,7 +88,7 @@ import io.nekohasekai.sagernet.ui.components.preferences.StoreListPref
 import io.nekohasekai.sagernet.ui.components.preferences.StoreSwitchPref
 import io.nekohasekai.sagernet.ui.components.preferences.rememberComposePreferenceStore
 import io.nekohasekai.sagernet.ui.profile.ConfigEditActivity
-import androidx.compose.material3.IconButtonDefaults
+import io.nekohasekai.sagernet.ui.theme.Icon
 
 class RouteSettingsActivity : ThemedActivity() {
 

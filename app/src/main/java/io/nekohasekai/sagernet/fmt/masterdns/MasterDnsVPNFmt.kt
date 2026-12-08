@@ -13,6 +13,7 @@ private const val StormDnsVersion = 1
 
 fun MasterDnsVPNBean.buildClientConfigText(): String {
     fun q(value: String) = "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
+
     fun b(value: Boolean) = value.toString()
     val domainList = domains.split(',', '\n')
         .map { it.trim() }

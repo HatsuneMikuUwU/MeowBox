@@ -26,8 +26,7 @@ object CustomFontStorage {
     private const val DIR_NAME = "fonts"
     private const val FILE_NAME = "custom_font.ttf"
 
-    fun fontFile(context: Context): File =
-        File(File(context.filesDir, DIR_NAME).apply { mkdirs() }, FILE_NAME)
+    fun fontFile(context: Context): File = File(File(context.filesDir, DIR_NAME).apply { mkdirs() }, FILE_NAME)
 
     fun importFromUri(context: Context, uri: Uri): Result<String> = runCatching {
         val displayName = queryDisplayName(context, uri) ?: FILE_NAME
@@ -54,7 +53,7 @@ object CustomFontStorage {
                             (header[0] == 'O'.code.toByte() && header[1] == 'T'.code.toByte() && header[2] == 'T'.code.toByte() && header[3] == 'O'.code.toByte()) ||
                             (header[0] == 't'.code.toByte() && header[1] == 'r'.code.toByte() && header[2] == 'u'.code.toByte() && header[3] == 'e'.code.toByte()) ||
                             (header[0] == 't'.code.toByte() && header[1] == 't'.code.toByte() && header[2] == 'c'.code.toByte() && header[3] == 'f'.code.toByte())
-                    )
+                        )
                 if (!isFontHeader) error("Unsupported font format")
             }
             if (target.exists()) target.delete()

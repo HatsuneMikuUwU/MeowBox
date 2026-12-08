@@ -48,21 +48,20 @@ object MihomoConfigBuilder {
         Plugins.getPluginExternal(PLUGIN_ID) != null
     }.getOrDefault(false)
 
-    fun isAnyProtocolUsingMihomo(): Boolean =
-        DataStore.providerVless == 2 ||
-            DataStore.providerVmess == 2 ||
-            DataStore.providerTrojan == 2 ||
-            DataStore.providerShadowsocks == 2 ||
-            DataStore.providerSocks == 2 ||
-            DataStore.providerHttp == 2 ||
-            DataStore.providerWireguard == 2 ||
-            DataStore.providerHysteria2 == 3 ||
-            DataStore.providerMasque == 2 ||
-            DataStore.providerTuic == 1 ||
-            DataStore.providerAnytls == 1 ||
-            DataStore.providerSsh == 1 ||
-            DataStore.providerSnell == 1 ||
-            DataStore.providerTrusttunnel == 1
+    fun isAnyProtocolUsingMihomo(): Boolean = DataStore.providerVless == 2 ||
+        DataStore.providerVmess == 2 ||
+        DataStore.providerTrojan == 2 ||
+        DataStore.providerShadowsocks == 2 ||
+        DataStore.providerSocks == 2 ||
+        DataStore.providerHttp == 2 ||
+        DataStore.providerWireguard == 2 ||
+        DataStore.providerHysteria2 == 3 ||
+        DataStore.providerMasque == 2 ||
+        DataStore.providerTuic == 1 ||
+        DataStore.providerAnytls == 1 ||
+        DataStore.providerSsh == 1 ||
+        DataStore.providerSnell == 1 ||
+        DataStore.providerTrusttunnel == 1
 
     fun isBeanProtocolUsingMihomo(bean: AbstractBean): Boolean = when (bean) {
         is VMessBean -> if (bean.isVLESS) DataStore.providerVless == 2 else DataStore.providerVmess == 2
@@ -98,7 +97,9 @@ object MihomoConfigBuilder {
         -> true
 
         ProxyEntity.TYPE_HYSTERIA -> entity.hysteriaBean?.protocolVersion == 2
+
         ProxyEntity.TYPE_CONFIG -> entity.configBean?.core == 2
+
         else -> false
     }
 
@@ -110,19 +111,33 @@ object MihomoConfigBuilder {
             } else {
                 DataStore.providerVmess == 2
             }
+
             ProxyEntity.TYPE_TROJAN -> DataStore.providerTrojan == 2
+
             ProxyEntity.TYPE_SS -> DataStore.providerShadowsocks == 2
+
             ProxyEntity.TYPE_SOCKS -> DataStore.providerSocks == 2
+
             ProxyEntity.TYPE_HTTP -> DataStore.providerHttp == 2
+
             ProxyEntity.TYPE_WG -> DataStore.providerWireguard == 2
+
             ProxyEntity.TYPE_HYSTERIA -> entity.hysteriaBean?.protocolVersion == 2 && DataStore.providerHysteria2 == 3
+
             ProxyEntity.TYPE_MASQUE -> DataStore.providerMasque == 2
+
             ProxyEntity.TYPE_TUIC -> DataStore.providerTuic == 1
+
             ProxyEntity.TYPE_ANYTLS -> DataStore.providerAnytls == 1
+
             ProxyEntity.TYPE_SSH -> DataStore.providerSsh == 1
+
             ProxyEntity.TYPE_SNELL -> DataStore.providerSnell == 1
+
             ProxyEntity.TYPE_TRUST_TUNNEL -> DataStore.providerTrusttunnel == 1
+
             ProxyEntity.TYPE_CONFIG -> entity.configBean?.core == 2
+
             else -> false
         }
     }
@@ -233,7 +248,13 @@ object MihomoConfigBuilder {
                         JsonObject().apply {
                             addProperty("enable", true)
                             addProperty("ipv6", ipv6Enabled)
-                            add("nameserver", JsonArray().apply { add("1.1.1.1"); add("8.8.8.8") })
+                            add(
+                                "nameserver",
+                                JsonArray().apply {
+                                    add("1.1.1.1")
+                                    add("8.8.8.8")
+                                },
+                            )
                         },
                     )
                     add("proxies", JsonArray().apply { add(proxyObj) })
@@ -404,8 +425,11 @@ object MihomoConfigBuilder {
         bean.vlessEncryption?.trim()?.takeIf { it.isNotEmpty() && it != "none" }?.let {
             addProperty("encryption", it)
         }
-        if (bean.packetEncoding == 1) addProperty("packet-encoding", "packetaddr")
-        else if (bean.packetEncoding == 2) addProperty("packet-encoding", "xudp")
+        if (bean.packetEncoding == 1) {
+            addProperty("packet-encoding", "packetaddr")
+        } else if (bean.packetEncoding == 2) {
+            addProperty("packet-encoding", "xudp")
+        }
 
         val sniExt = populateTransport(this, bean, allowXhttp = true)
         populateTls(this, bean, sniExt, sniKey = "servername")
@@ -419,8 +443,11 @@ object MihomoConfigBuilder {
         addProperty("alterId", bean.alterId ?: 0)
         addProperty("cipher", bean.encryption?.takeIf { it.isNotBlank() } ?: "auto")
         addProperty("udp", true)
-        if (bean.packetEncoding == 1) addProperty("packet-encoding", "packetaddr")
-        else if (bean.packetEncoding == 2) addProperty("packet-encoding", "xudp")
+        if (bean.packetEncoding == 1) {
+            addProperty("packet-encoding", "packetaddr")
+        } else if (bean.packetEncoding == 2) {
+            addProperty("packet-encoding", "xudp")
+        }
 
         val sniExt = populateTransport(this, bean, allowXhttp = false)
         populateTls(this, bean, sniExt, sniKey = "servername")
@@ -788,7 +815,7 @@ object MihomoConfigBuilder {
             if (targetAddress(bean) == LOCALHOST) {
                 bean.sni?.trim()?.takeIf { it.isNotEmpty() }
                     ?: bean.serverAddress?.trim()?.takeIf { it.isNotEmpty() && !it.isIpAddress() }
-                    .orEmpty()
+                        .orEmpty()
             } else {
                 ""
             }

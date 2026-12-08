@@ -11,6 +11,7 @@ internal class NetworkInterfacesRepository(private val connectivity: Connectivit
     @Suppress("DEPRECATION") // Snapshot all registered networks, not only the default network.
     fun collect(tethered: Set<String>?): NetworkInterfacesSnapshot {
         var partial = false
+
         fun <T> read(block: () -> T): T? = try {
             block()
         } catch (_: Exception) {
@@ -46,6 +47,7 @@ internal class NetworkInterfacesRepository(private val connectivity: Connectivit
                 addresses = NetworkInterfacesPolicy.mergeAddresses(addresses, fallback),
             )
         }
+
         fun mergeLink(link: LinkProperties, kind: InterfaceKind) {
             val name = link.interfaceName ?: return
             val previous = records[name] ?: NetworkInterfaceInfo(name)

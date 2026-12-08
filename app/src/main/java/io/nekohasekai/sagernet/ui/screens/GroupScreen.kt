@@ -30,11 +30,12 @@ import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Sync
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalButton
-import io.nekohasekai.sagernet.ui.theme.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
@@ -87,17 +88,16 @@ import io.nekohasekai.sagernet.ui.components.navigation.FloatingGlassMenuItem
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingTopBar
 import io.nekohasekai.sagernet.ui.components.navigation.LocalBottomInset
 import io.nekohasekai.sagernet.ui.components.navigation.LocalTopInset
+import io.nekohasekai.sagernet.ui.components.navigation.RollingNumberText
 import io.nekohasekai.sagernet.ui.components.navigation.blurBackdropSource
 import io.nekohasekai.sagernet.ui.components.navigation.contentTopPadding
 import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
 import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
 import io.nekohasekai.sagernet.ui.components.rememberDragDropState
+import io.nekohasekai.sagernet.ui.theme.Icon
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.IconButtonDefaults
-import io.nekohasekai.sagernet.ui.components.navigation.RollingNumberText
 
 @Composable
 fun GroupScreen(
@@ -151,8 +151,11 @@ fun GroupScreen(
     DisposableEffect(Unit) {
         val listener = object : GroupManager.Listener {
             override suspend fun groupAdd(group: ProxyGroup) = reload()
+
             override suspend fun groupUpdated(group: ProxyGroup) = reload()
+
             override suspend fun groupRemoved(groupId: Long) = reload()
+
             override suspend fun groupUpdated(groupId: Long) = reload()
         }
         GroupManager.addListener(listener)

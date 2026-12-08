@@ -42,15 +42,21 @@ object ProfileManager {
 
     interface Listener {
         suspend fun onAdd(profile: ProxyEntity)
+
         suspend fun onUpdated(data: List<TrafficData>)
+
         suspend fun onUpdated(profile: ProxyEntity, noTraffic: Boolean)
+
         suspend fun onRemoved(groupId: Long, profileId: Long)
     }
 
     interface RuleListener {
         suspend fun onAdd(rule: RuleEntity)
+
         suspend fun onUpdated(rule: RuleEntity)
+
         suspend fun onRemoved(ruleId: Long)
+
         suspend fun onCleared()
     }
 

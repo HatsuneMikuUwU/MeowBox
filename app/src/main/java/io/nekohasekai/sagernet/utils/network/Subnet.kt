@@ -49,6 +49,7 @@ class Subnet(val address: InetAddress, val prefixSize: Int) : Comparable<Subnet>
         }
 
         fun matches(b: Immutable) = matches(b.a)
+
         fun matches(b: ByteArray): Boolean {
             if (a.size != b.size) return false
             var i = 0
@@ -78,6 +79,7 @@ class Subnet(val address: InetAddress, val prefixSize: Int) : Comparable<Subnet>
     }
 
     private fun Byte.unsigned() = toInt() and 0xFF
+
     override fun compareTo(other: Subnet): Int {
         val addrThis = address.address
         val addrThat = other.address.address

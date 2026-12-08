@@ -257,6 +257,7 @@ object Key {
     const val PROVIDER_HYSTERIA2 = "providerHysteria2"
     const val PROVIDER_JUICITY = "providerJuicity"
     const val PROVIDER_NAIVE = "providerNaive"
+
     // Per-protocol Xray-core Plugin providers (matching v2rayNG supported protocols)
     const val PROVIDER_VLESS = "providerVless"
     const val PROVIDER_VMESS = "providerVmess"

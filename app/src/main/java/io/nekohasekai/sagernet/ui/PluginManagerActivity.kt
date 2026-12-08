@@ -27,7 +27,6 @@ import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.SystemUpdate
-import io.nekohasekai.sagernet.ui.theme.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -57,14 +56,15 @@ import io.nekohasekai.sagernet.ui.components.dialogs.loadCachedInstalledPluginOp
 import io.nekohasekai.sagernet.ui.components.dialogs.loadInstalledPluginOptions
 import io.nekohasekai.sagernet.ui.components.dialogs.parseApprovedPluginIds
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingBarHeight
-import io.nekohasekai.sagernet.ui.components.navigation.FloatingGlassButton
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingBulletinHost
+import io.nekohasekai.sagernet.ui.components.navigation.FloatingGlassButton
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingTopBar
 import io.nekohasekai.sagernet.ui.components.navigation.blurBackdropSource
 import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
 import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
 import io.nekohasekai.sagernet.ui.components.preferences.PrefActionRow
 import io.nekohasekai.sagernet.ui.components.preferences.PrefCategory
+import io.nekohasekai.sagernet.ui.theme.Icon
 import io.nekohasekai.sagernet.utils.AppReleaseInfo
 import io.nekohasekai.sagernet.utils.PackageCache
 import io.nekohasekai.sagernet.utils.PluginUpdateManager
@@ -142,6 +142,7 @@ class PluginManagerActivity : ThemedActivity() {
                         is UpdateCheckResult.Available -> {
                             pendingPluginRelease = result.release
                         }
+
                         UpdateCheckResult.UpToDate -> {
                             if (targetPluginId != null && targetPluginId !in installedMap && !fallbackUrl.isNullOrBlank()) {
                                 runCatching {
@@ -151,6 +152,7 @@ class PluginManagerActivity : ThemedActivity() {
                                 showComposeSnackbar(context.getString(R.string.plugin_up_to_date))
                             }
                         }
+
                         is UpdateCheckResult.Error -> {
                             showComposeSnackbar(
                                 context.getString(R.string.plugin_update_failed, result.message),

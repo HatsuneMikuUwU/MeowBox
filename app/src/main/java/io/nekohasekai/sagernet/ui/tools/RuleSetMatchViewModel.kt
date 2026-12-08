@@ -21,6 +21,7 @@ internal data class RuleSetMatchUiState(
 
 internal sealed interface RuleSetMatchEvent {
     data object NotFound : RuleSetMatchEvent
+
     data class Error(val message: String) : RuleSetMatchEvent
 }
 

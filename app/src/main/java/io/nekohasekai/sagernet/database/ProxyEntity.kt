@@ -1,8 +1,5 @@
 package io.nekohasekai.sagernet.database
 
-import io.nekohasekai.sagernet.mihomo.MihomoConfigBuilder
-import io.nekohasekai.sagernet.xray.XrayConfigBuilder
-
 import android.content.Context
 import android.content.Intent
 import androidx.room.*
@@ -57,7 +54,9 @@ import io.nekohasekai.sagernet.fmt.wireguard.hasAmneziaWG31Options
 import io.nekohasekai.sagernet.fmt.wireguard.hasAmneziaWG3Options
 import io.nekohasekai.sagernet.fmt.wireguard.toAmneziaWGUri
 import io.nekohasekai.sagernet.ktx.app
+import io.nekohasekai.sagernet.mihomo.MihomoConfigBuilder
 import io.nekohasekai.sagernet.ui.profile.*
+import io.nekohasekai.sagernet.xray.XrayConfigBuilder
 import kotlinx.coroutines.flow.Flow
 import moe.matsuri.nb4a.SingBoxOptions.BrutalOptions
 import moe.matsuri.nb4a.SingBoxOptions.MultiplexOptions
@@ -326,6 +325,7 @@ data class ProxyEntity(
     }
 
     fun displayName() = requireBean().displayName()
+
     fun displayAddress() = requireBean().displayAddress()
 
     fun requireBean(): AbstractBean = when (type) {
@@ -485,15 +485,15 @@ data class ProxyEntity(
         if (XrayConfigBuilder.shouldUseXrayPlugin(this)) return true
         if (MihomoConfigBuilder.shouldUseMihomoPlugin(this)) return true
         return when (type) {
-        TYPE_TROJAN_GO -> true
-        TYPE_MIERU -> true
-        TYPE_SHADOWQUIC -> true
-        TYPE_JUICITY -> DataStore.providerJuicity == 1
-        TYPE_CUSTOM_PLUGIN -> true
-        TYPE_NAIVE -> DataStore.providerNaive != 0
-        TYPE_HYSTERIA -> !hysteriaBean!!.canUseSingBox()
-        TYPE_NEKO -> true
-        else -> false
+            TYPE_TROJAN_GO -> true
+            TYPE_MIERU -> true
+            TYPE_SHADOWQUIC -> true
+            TYPE_JUICITY -> DataStore.providerJuicity == 1
+            TYPE_CUSTOM_PLUGIN -> true
+            TYPE_NAIVE -> DataStore.providerNaive != 0
+            TYPE_HYSTERIA -> !hysteriaBean!!.canUseSingBox()
+            TYPE_NEKO -> true
+            else -> false
         }
     }
 

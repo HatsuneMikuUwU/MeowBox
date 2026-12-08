@@ -7,7 +7,9 @@ import com.esotericsoftware.kryo.io.ByteBufferOutput
 
 abstract class Serializable : Parcelable {
     abstract fun initializeDefaultValues()
+
     abstract fun serializeToBuffer(output: ByteBufferOutput)
+
     abstract fun deserializeFromBuffer(input: ByteBufferInput)
 
     override fun describeContents() = 0

@@ -121,14 +121,20 @@ object CoreCompatibilityChecker {
                     val cores = if (bean.isVLESS) listOf(SelectedCore.XRAY, SelectedCore.MIHOMO) else listOf(SelectedCore.XRAY)
                     "XHTTP / SplitHTTP" to cores
                 }
+
                 t == "kcp" -> "mKCP" to listOf(SelectedCore.XRAY)
+
                 t == "xdrive" -> "XDrive" to listOf(SelectedCore.XRAY)
+
                 bean.isVLESS && !bean.vlessEncryption.isNullOrBlank() && bean.vlessEncryption != "none" ->
                     "VLESS Encryption" to listOf(SelectedCore.XRAY, SelectedCore.MIHOMO)
+
                 !bean.finalMask.isNullOrBlank() -> "FinalMask" to listOf(SelectedCore.XRAY)
+
                 else -> null
             }
         }
+
         is ShadowsocksBean -> {
             val t = bean.type?.trim()?.lowercase().orEmpty()
             when {
@@ -139,18 +145,24 @@ object CoreCompatibilityChecker {
                 else -> null
             }
         }
+
         is WireGuardBean -> if (!bean.finalMask.isNullOrBlank()) "FinalMask" to listOf(SelectedCore.XRAY) else null
+
         is MASQUEBean -> if (!bean.finalMask.isNullOrBlank()) "FinalMask" to listOf(SelectedCore.XRAY) else null
+
         is HysteriaBean -> if (bean.protocolVersion == 2) {
             when {
                 !bean.finalMask.isNullOrBlank() -> "FinalMask" to listOf(SelectedCore.XRAY)
+
                 bean.obfsType.equals("gecko", ignoreCase = true) ->
                     "Gecko Obfs" to listOf(SelectedCore.XRAY, SelectedCore.MIHOMO)
+
                 else -> null
             }
         } else {
             null
         }
+
         else -> null
     }
 
@@ -179,6 +191,7 @@ object CoreCompatibilityChecker {
                 else -> null
             }
         }
+
         is ShadowsocksBean -> {
             val t = bean.type?.trim()?.lowercase().orEmpty()
             when {
@@ -189,18 +202,24 @@ object CoreCompatibilityChecker {
                 else -> null
             }
         }
+
         is WireGuardBean -> if (!bean.finalMask.isNullOrBlank()) "FinalMask" to listOf(SelectedCore.XRAY) else null
+
         is MASQUEBean -> when {
             !bean.finalMask.isNullOrBlank() -> "FinalMask" to listOf(SelectedCore.XRAY)
+
             bean.warpPrivateKey.isNullOrBlank() || bean.warpPublicKey.isNullOrBlank() ->
                 "MASQUE (non-WARP)" to listOf(SelectedCore.SING_BOX, SelectedCore.XRAY)
+
             else -> null
         }
+
         is HysteriaBean -> if (bean.protocolVersion == 2 && !bean.finalMask.isNullOrBlank()) {
             "FinalMask" to listOf(SelectedCore.XRAY)
         } else {
             null
         }
+
         else -> null
     }
 }

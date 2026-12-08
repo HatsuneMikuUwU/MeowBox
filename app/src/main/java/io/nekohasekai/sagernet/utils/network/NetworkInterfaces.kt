@@ -6,6 +6,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 internal enum class InterfaceKind { WIFI, ETHERNET, CELLULAR, VPN, OTHER }
+
 internal enum class HotspotKind { NONE, POSSIBLE, CONFIRMED }
 
 internal data class InterfaceIp(
@@ -120,6 +121,7 @@ internal object NetworkInterfacesPolicy {
     fun endpoint(address: String, port: Int): String = if (address.contains(':')) "[$address]:$port" else "$address:$port"
 
     fun isLinkLocal(address: String): Boolean = literal(address)?.isLinkLocalAddress == true
+
     fun isLoopback(address: String): Boolean = literal(address)?.isLoopbackAddress == true
 
     fun canShare(info: NetworkInterfaceInfo, ip: InterfaceIp): Boolean = info.up == true && !info.loopback && info.kind !in listOf(InterfaceKind.VPN, InterfaceKind.CELLULAR) &&
@@ -150,7 +152,9 @@ internal object NetworkInterfacesPolicy {
 }
 
 internal enum class SharingAction { SAVE, RESTART, UNAVAILABLE }
+
 internal enum class SharingMode { PROXY, VPN, ROOT }
+
 internal enum class SharingWarning { LAN_DISABLED, PERMISSION, CUSTOM_CONFIG, NOT_APPLIED }
 
 internal data class NetworkSharingSettings(

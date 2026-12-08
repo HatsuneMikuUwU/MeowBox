@@ -45,7 +45,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import io.nekohasekai.sagernet.ui.theme.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -101,6 +100,7 @@ import io.nekohasekai.sagernet.ui.theme.Appearance
 import io.nekohasekai.sagernet.ui.theme.COLOR_ANIM_DEFAULT_MS
 import io.nekohasekai.sagernet.ui.theme.COLOR_ANIM_OPTIONS_MS
 import io.nekohasekai.sagernet.ui.theme.ContrastPreset
+import io.nekohasekai.sagernet.ui.theme.Icon
 import io.nekohasekai.sagernet.ui.theme.PaletteRole
 import io.nekohasekai.sagernet.ui.theme.PaletteStyle
 import io.nekohasekai.sagernet.ui.theme.coerceToColorAnimMs

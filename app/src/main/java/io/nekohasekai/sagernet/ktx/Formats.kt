@@ -105,6 +105,7 @@ fun String.decodeBase64UrlSafe(): String = String(Util.b64Decode(this))
 // Sub
 
 class SubscriptionFoundException(val link: String) : RuntimeException()
+
 class AmneziaApiKeyUnsupportedException : RuntimeException("Amnezia API VPN keys are not supported")
 
 fun String.linesNoComments(): List<String> = split('\n').map { it.trim() }.filterNot { it.startsWith("#") }

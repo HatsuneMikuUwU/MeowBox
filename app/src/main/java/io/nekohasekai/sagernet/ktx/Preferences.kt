@@ -61,5 +61,6 @@ class PreferenceProxy<T>(
     val setter: (String, value: T) -> Unit,
 ) {
     operator fun setValue(thisObj: Any?, property: KProperty<*>, value: T) = setter(name, value)
+
     operator fun getValue(thisObj: Any?, property: KProperty<*>) = getter(name, defaultValue())!!
 }

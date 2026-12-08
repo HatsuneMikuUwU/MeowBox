@@ -47,6 +47,8 @@ import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.LockOpen
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.NetworkCheck
+import androidx.compose.material.icons.rounded.NewReleases
+import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Numbers
 import androidx.compose.material.icons.rounded.Policy
 import androidx.compose.material.icons.rounded.PowerSettingsNew
@@ -76,8 +78,8 @@ import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material.icons.rounded.WifiTethering
-import io.nekohasekai.sagernet.ui.theme.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -99,6 +101,7 @@ import androidx.compose.ui.unit.dp
 import io.nekohasekai.sagernet.Key
 import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.SagerNet
+import io.nekohasekai.sagernet.bg.UpdateCheckWorker
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.ktx.triggerFullRestart
 import io.nekohasekai.sagernet.root.RootClient
@@ -123,15 +126,12 @@ import io.nekohasekai.sagernet.ui.components.preferences.StoreListPref
 import io.nekohasekai.sagernet.ui.components.preferences.StoreSwitchPref
 import io.nekohasekai.sagernet.ui.components.preferences.rememberComposePreferenceStore
 import io.nekohasekai.sagernet.ui.profile.ConfigEditActivity
+import io.nekohasekai.sagernet.ui.theme.Icon
+import io.nekohasekai.sagernet.utils.AppUpdateManager
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material.icons.rounded.NewReleases
-import io.nekohasekai.sagernet.bg.UpdateCheckWorker
-import io.nekohasekai.sagernet.utils.AppUpdateManager
-import androidx.compose.material.icons.rounded.Notifications
 
 @Composable
 fun SettingsScreen(
@@ -159,7 +159,6 @@ fun SettingsScreen(
             )
         }
     }
-
 
     fun notifyNeedRestart() {
         onShowMessage(

@@ -35,7 +35,9 @@ object CertSha256Fetcher {
             val trustAll = arrayOf<TrustManager>(
                 object : X509TrustManager {
                     override fun checkClientTrusted(chain: Array<out X509Certificate>?, authType: String?) = Unit
+
                     override fun checkServerTrusted(chain: Array<out X509Certificate>?, authType: String?) = Unit
+
                     override fun getAcceptedIssuers(): Array<X509Certificate> = emptyArray()
                 },
             )
@@ -52,12 +54,14 @@ object CertSha256Fetcher {
                     connect(InetSocketAddress(cleanHost, port), TIMEOUT_MS)
                     soTimeout = TIMEOUT_MS
                 }
-                sslSocket = (sslContext.socketFactory.createSocket(
-                    rawSocket,
-                    effectiveSni ?: cleanHost,
-                    port,
-                    true,
-                ) as SSLSocket).apply {
+                sslSocket = (
+                    sslContext.socketFactory.createSocket(
+                        rawSocket,
+                        effectiveSni ?: cleanHost,
+                        port,
+                        true,
+                    ) as SSLSocket
+                    ).apply {
                     soTimeout = TIMEOUT_MS
                     if (!effectiveSni.isNullOrEmpty() && !effectiveSni.isIpAddress()) {
                         val params = sslParameters

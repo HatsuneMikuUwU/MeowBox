@@ -140,17 +140,29 @@ object LogFormatter {
         while (i < codes.size) {
             when (val c = codes[i]) {
                 "0" -> return null
+
                 "1" -> fontWeight = FontWeight.Bold
+
                 "3" -> fontStyle = FontStyle.Italic
+
                 "4" -> textDecoration = TextDecoration.Underline
+
                 "30" -> color = Color.Gray
+
                 "31" -> color = LogColors.red
+
                 "32" -> color = LogColors.green
+
                 "33" -> color = LogColors.yellow
+
                 "34" -> color = LogColors.blue
+
                 "35" -> color = LogColors.purple
+
                 "36" -> color = LogColors.blueLight
+
                 "37" -> color = LogColors.white
+
                 "38" -> {
                     if (i + 2 < codes.size && codes[i + 1] == "5") {
                         val idx = codes[i + 2].toIntOrNull()
@@ -166,6 +178,7 @@ object LogFormatter {
                         i += 4
                     }
                 }
+
                 else -> {
                     val codeInt = c.toIntOrNull()
                     if (codeInt != null && codeInt in 90..97) {
@@ -199,6 +212,7 @@ object LogFormatter {
 
     private fun xterm256Color(index: Int): Color = when {
         index < 0 -> Color.Unspecified
+
         index < 16 -> when (index) {
             0 -> Color.Black
             1 -> LogColors.red
@@ -217,18 +231,22 @@ object LogFormatter {
             14 -> LogColors.blueLight
             else -> LogColors.white
         }
+
         index in 16..231 -> {
             val n = index - 16
             val r = n / 36
             val g = (n % 36) / 6
             val b = n % 6
+
             fun level(v: Int) = if (v == 0) 0 else 55 + v * 40
             Color(level(r), level(g), level(b))
         }
+
         index in 232..255 -> {
             val gray = 8 + (index - 232) * 10
             Color(gray, gray, gray)
         }
+
         else -> Color.Unspecified
     }
 }

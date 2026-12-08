@@ -47,8 +47,11 @@ class SagerConnection(
         // smaller ISagerNetServiceCallback
 
         fun cbSpeedUpdate(stats: SpeedDisplayData) {}
+
         suspend fun cbTrafficUpdate(data: TrafficDataBatch) {}
+
         fun cbSelectorUpdate(id: Long) {}
+
         fun cbSpeedTestUpdate(status: SpeedTestData) {}
 
         fun stateChanged(state: BaseService.State, profileName: String?, msg: String?)
@@ -61,6 +64,7 @@ class SagerConnection(
          * Different from Android framework, this method will be called even when you call `detachService`.
          */
         fun onServiceDisconnected() {}
+
         fun onBinderDied() {}
     }
 

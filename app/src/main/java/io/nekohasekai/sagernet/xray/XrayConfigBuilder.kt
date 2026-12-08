@@ -6,8 +6,6 @@ import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import com.google.gson.stream.JsonReader
-import java.io.StringReader
-import moe.matsuri.nb4a.proxy.config.ConfigBean
 import io.nekohasekai.sagernet.IPv6Mode
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.database.ProxyEntity
@@ -25,8 +23,10 @@ import io.nekohasekai.sagernet.fmt.v2ray.VMessBean
 import io.nekohasekai.sagernet.fmt.wireguard.WireGuardBean
 import io.nekohasekai.sagernet.ktx.isIpAddress
 import io.nekohasekai.sagernet.ktx.wrapIPV6Host
+import java.io.StringReader
 import java.net.IDN
 import moe.matsuri.nb4a.plugin.Plugins
+import moe.matsuri.nb4a.proxy.config.ConfigBean
 
 /**
  * Xray-core JSON configuration builder mirroring v2rayNG (CoreOutboundBuilder + CoreConfigManager)
@@ -42,16 +42,15 @@ object XrayConfigBuilder {
         Plugins.getPluginExternal(PLUGIN_ID) != null
     }.getOrDefault(false)
 
-    fun isAnyProtocolUsingXray(): Boolean =
-        DataStore.providerVless == 1 ||
-            DataStore.providerVmess == 1 ||
-            DataStore.providerTrojan == 1 ||
-            DataStore.providerShadowsocks == 1 ||
-            DataStore.providerSocks == 1 ||
-            DataStore.providerHttp == 1 ||
-            DataStore.providerWireguard == 1 ||
-            DataStore.providerHysteria2 == 2 ||
-            DataStore.providerMasque == 1
+    fun isAnyProtocolUsingXray(): Boolean = DataStore.providerVless == 1 ||
+        DataStore.providerVmess == 1 ||
+        DataStore.providerTrojan == 1 ||
+        DataStore.providerShadowsocks == 1 ||
+        DataStore.providerSocks == 1 ||
+        DataStore.providerHttp == 1 ||
+        DataStore.providerWireguard == 1 ||
+        DataStore.providerHysteria2 == 2 ||
+        DataStore.providerMasque == 1
 
     fun isBeanProtocolUsingXray(bean: AbstractBean): Boolean = when (bean) {
         is VMessBean -> if (bean.isVLESS) DataStore.providerVless == 1 else DataStore.providerVmess == 1
@@ -80,7 +79,9 @@ object XrayConfigBuilder {
         -> true
 
         ProxyEntity.TYPE_HYSTERIA -> entity.hysteriaBean?.protocolVersion == 2
+
         ProxyEntity.TYPE_CONFIG -> entity.configBean?.core == 1
+
         else -> false
     }
 
@@ -95,14 +96,23 @@ object XrayConfigBuilder {
             } else {
                 DataStore.providerVmess == 1
             }
+
             ProxyEntity.TYPE_TROJAN -> DataStore.providerTrojan == 1
+
             ProxyEntity.TYPE_SS -> DataStore.providerShadowsocks == 1
+
             ProxyEntity.TYPE_SOCKS -> DataStore.providerSocks == 1
+
             ProxyEntity.TYPE_HTTP -> DataStore.providerHttp == 1
+
             ProxyEntity.TYPE_WG -> DataStore.providerWireguard == 1
+
             ProxyEntity.TYPE_HYSTERIA -> entity.hysteriaBean?.protocolVersion == 2 && DataStore.providerHysteria2 == 2
+
             ProxyEntity.TYPE_MASQUE -> DataStore.providerMasque == 1
+
             ProxyEntity.TYPE_CONFIG -> entity.configBean?.core == 1
+
             else -> false
         }
     }
@@ -244,7 +254,14 @@ object XrayConfigBuilder {
                 "sniffing",
                 JsonObject().apply {
                     addProperty("enabled", DataStore.xraySniffingEnabled)
-                    add("destOverride", JsonArray().apply { add("http"); add("tls"); add("quic") })
+                    add(
+                        "destOverride",
+                        JsonArray().apply {
+                            add("http")
+                            add("tls")
+                            add("quic")
+                        },
+                    )
                     addProperty("routeOnly", DataStore.xrayRouteOnlyEnabled)
                 },
             )
@@ -259,13 +276,24 @@ object XrayConfigBuilder {
                     "outbounds",
                     JsonArray().apply {
                         add(parsed)
-                        add(JsonObject().apply { addProperty("tag", "direct"); addProperty("protocol", "freedom") })
+                        add(
+                            JsonObject().apply {
+                                addProperty("tag", "direct")
+                                addProperty("protocol", "freedom")
+                            },
+                        )
                     },
                 )
                 add(
                     "dns",
                     JsonObject().apply {
-                        add("servers", JsonArray().apply { add("1.1.1.1"); add("8.8.8.8") })
+                        add(
+                            "servers",
+                            JsonArray().apply {
+                                add("1.1.1.1")
+                                add("8.8.8.8")
+                            },
+                        )
                     },
                 )
                 add("routing", JsonObject().apply { addProperty("domainStrategy", DataStore.xrayRoutingDomainStrategy.ifBlank { "AsIs" }) })
@@ -347,7 +375,14 @@ object XrayConfigBuilder {
                             "sniffing",
                             JsonObject().apply {
                                 addProperty("enabled", DataStore.xraySniffingEnabled)
-                                add("destOverride", JsonArray().apply { add("http"); add("tls"); add("quic") })
+                                add(
+                                    "destOverride",
+                                    JsonArray().apply {
+                                        add("http")
+                                        add("tls")
+                                        add("quic")
+                                    },
+                                )
                                 addProperty("routeOnly", DataStore.xrayRouteOnlyEnabled)
                             },
                         )
@@ -411,13 +446,21 @@ object XrayConfigBuilder {
     private fun buildOutbound(bean: AbstractBean): JsonObject {
         val outbound = when (bean) {
             is VMessBean -> if (bean.isVLESS) buildVlessOutbound(bean) else buildVmessOutbound(bean)
+
             is TrojanBean -> buildTrojanOutbound(bean)
+
             is ShadowsocksBean -> buildShadowsocksOutbound(bean)
+
             is SOCKSBean -> buildSocksOutbound(bean)
+
             is HttpBean -> buildHttpOutbound(bean)
+
             is WireGuardBean -> buildWireGuardOutbound(bean)
+
             is HysteriaBean -> buildHysteria2Outbound(bean)
+
             is MASQUEBean -> buildMasqueOutbound(bean)
+
             is DirectBean -> JsonObject().apply {
                 addProperty("protocol", "freedom")
             }
@@ -882,7 +925,7 @@ object XrayConfigBuilder {
             if (targetAddress(bean) == LOCALHOST) {
                 bean.sni?.trim()?.takeIf { it.isNotEmpty() }
                     ?: bean.serverAddress?.trim()?.takeIf { it.isNotEmpty() && !it.isIpAddress() }
-                    .orEmpty()
+                        .orEmpty()
             } else {
                 ""
             }
@@ -1172,6 +1215,7 @@ object XrayConfigBuilder {
         }
 
         val finalMaskObj = stream.get("finalmask")?.takeIf { it.isJsonObject }?.asJsonObject ?: JsonObject()
+
         fun appendIfEmpty(scope: String, mask: JsonObject) {
             val current = finalMaskObj.get(scope)
             if (current != null && current.isJsonArray && current.asJsonArray.size() > 0) return

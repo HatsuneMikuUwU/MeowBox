@@ -27,6 +27,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
+import androidx.compose.foundation.lazy.staggeredgrid.itemsIndexed as staggeredItemsIndexed
+import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -83,8 +88,8 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
-import io.nekohasekai.sagernet.ui.theme.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -105,6 +110,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -112,6 +118,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.nekohasekai.sagernet.GroupOrder
 import io.nekohasekai.sagernet.GroupType
 import io.nekohasekai.sagernet.Key
@@ -138,6 +145,7 @@ import io.nekohasekai.sagernet.ui.components.ExpressiveGroupPosition
 import io.nekohasekai.sagernet.ui.components.ExpressivePillBadge
 import io.nekohasekai.sagernet.ui.components.ExpressiveSurfaceItem
 import io.nekohasekai.sagernet.ui.components.QrCodeDialog
+import io.nekohasekai.sagernet.ui.components.StaggeredDraggableItem
 import io.nekohasekai.sagernet.ui.components.dialogs.AppDialog
 import io.nekohasekai.sagernet.ui.components.dialogs.DialogCancelButton
 import io.nekohasekai.sagernet.ui.components.dialogs.DialogDestructiveButton
@@ -159,8 +167,13 @@ import io.nekohasekai.sagernet.ui.components.navigation.blurBackdropSource
 import io.nekohasekai.sagernet.ui.components.navigation.contentTopPadding
 import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
 import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
+import io.nekohasekai.sagernet.ui.components.preferences.rememberComposePreferenceStore
 import io.nekohasekai.sagernet.ui.components.rememberDragDropState
+import io.nekohasekai.sagernet.ui.components.rememberStaggeredDragDropState
+import io.nekohasekai.sagernet.ui.components.staggeredDragContainer
 import io.nekohasekai.sagernet.ui.profile.*
+import io.nekohasekai.sagernet.ui.theme.Appearance
+import io.nekohasekai.sagernet.ui.theme.Icon
 import java.net.Inet6Address
 import java.net.InetAddress
 import java.net.InetSocketAddress
@@ -177,19 +190,6 @@ import moe.matsuri.nb4a.proxy.anytls.AnyTLSSettingsActivity
 import moe.matsuri.nb4a.proxy.byedpi.ByeDPISettingsActivity
 import moe.matsuri.nb4a.proxy.config.ConfigSettingActivity
 import moe.matsuri.nb4a.proxy.shadowtls.ShadowTLSSettingsActivity
-import androidx.compose.material3.IconButtonDefaults
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.nekohasekai.sagernet.ui.theme.Appearance
-import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
-import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
-import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
-import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
-import androidx.compose.foundation.lazy.staggeredgrid.itemsIndexed as staggeredItemsIndexed
-import androidx.compose.ui.platform.LocalDensity
-import io.nekohasekai.sagernet.ui.components.StaggeredDraggableItem
-import io.nekohasekai.sagernet.ui.components.rememberStaggeredDragDropState
-import io.nekohasekai.sagernet.ui.components.staggeredDragContainer
-import io.nekohasekai.sagernet.ui.components.preferences.rememberComposePreferenceStore
 
 @Composable
 fun ConfigurationScreen(
@@ -428,6 +428,7 @@ fun ConfigurationScreen(
     DisposableEffect(Unit) {
         val profileListener = object : ProfileManager.Listener {
             override suspend fun onAdd(profile: ProxyEntity) = reloadData()
+
             override suspend fun onUpdated(data: List<TrafficData>) {
                 if (data.isEmpty()) return
                 val byId = data.associateBy { it.id }
@@ -445,6 +446,7 @@ fun ConfigurationScreen(
                     }
                 }
             }
+
             override suspend fun onUpdated(profile: ProxyEntity, noTraffic: Boolean) {
                 if (!noTraffic) {
                     reloadData()
@@ -464,12 +466,16 @@ fun ConfigurationScreen(
                     }
                 }
             }
+
             override suspend fun onRemoved(groupId: Long, profileId: Long) = reloadData()
         }
         val groupListener = object : GroupManager.Listener {
             override suspend fun groupAdd(group: ProxyGroup) = reloadData()
+
             override suspend fun groupUpdated(group: ProxyGroup) = reloadData()
+
             override suspend fun groupRemoved(groupId: Long) = reloadData()
+
             override suspend fun groupUpdated(groupId: Long) = reloadData()
         }
         ProfileManager.addListener(profileListener)
@@ -1073,40 +1079,40 @@ fun ConfigurationScreen(
                                 val isSelected = entity.id == selectedProxyId
                                 StaggeredDraggableItem(dragDropState = staggeredDragDropState, index = index) { _ ->
                                     ProfileExpressiveCard(
-                                    entity = entity,
-                                    profileName = entity.displayName(),
-                                    profileAddress = entity.displayAddress(),
-                                    selected = isSelected,
-                                    position = ExpressiveGroupPosition.SINGLE,
-                                    selectMode = selectMode,
-                                    showAddress = alwaysShowAddress,
-                                    blurAddress = blurredAddress,
-                                    showProfileTraffic = showProfileTraffic,
-                                    securityAdvisory = securityAdvisory,
-                                    compact = true,
-                                    onSelect = {
-                                        if (selectMode) {
-                                            onProfileSelected?.invoke(entity)
-                                        } else {
-                                            val oldId = DataStore.selectedProxy
-                                            DataStore.selectedProxy = entity.id
-                                            selectedProxyId = entity.id
-                                            if (DataStore.serviceState.canStop && oldId != entity.id) {
-                                                SagerNet.reloadService()
+                                        entity = entity,
+                                        profileName = entity.displayName(),
+                                        profileAddress = entity.displayAddress(),
+                                        selected = isSelected,
+                                        position = ExpressiveGroupPosition.SINGLE,
+                                        selectMode = selectMode,
+                                        showAddress = alwaysShowAddress,
+                                        blurAddress = blurredAddress,
+                                        showProfileTraffic = showProfileTraffic,
+                                        securityAdvisory = securityAdvisory,
+                                        compact = true,
+                                        onSelect = {
+                                            if (selectMode) {
+                                                onProfileSelected?.invoke(entity)
+                                            } else {
+                                                val oldId = DataStore.selectedProxy
+                                                DataStore.selectedProxy = entity.id
+                                                selectedProxyId = entity.id
+                                                if (DataStore.serviceState.canStop && oldId != entity.id) {
+                                                    SagerNet.reloadService()
+                                                }
                                             }
-                                        }
-                                    },
-                                    onEdit = { context.startActivity(entity.settingIntent(context, false)) },
-                                    onShareQr = { qrDialogData = entity.displayName() to entity.toStdLink() },
-                                    onCopyLink = {
-                                        SagerNet.trySetPrimaryClip(entity.toStdLink())
-                                        onShowMessage(context.getString(R.string.copy_success))
-                                    },
-                                    onDuplicate = {
-                                        runOnDefaultDispatcher {
-                                            ProfileManager.createProfile(entity.groupId, entity.requireBean())
-                                        }
-                                    },
+                                        },
+                                        onEdit = { context.startActivity(entity.settingIntent(context, false)) },
+                                        onShareQr = { qrDialogData = entity.displayName() to entity.toStdLink() },
+                                        onCopyLink = {
+                                            SagerNet.trySetPrimaryClip(entity.toStdLink())
+                                            onShowMessage(context.getString(R.string.copy_success))
+                                        },
+                                        onDuplicate = {
+                                            runOnDefaultDispatcher {
+                                                ProfileManager.createProfile(entity.groupId, entity.requireBean())
+                                            }
+                                        },
                                         onDelete = {
                                             deleteConfirmEntity = entity
                                         },

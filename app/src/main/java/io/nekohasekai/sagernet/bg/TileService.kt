@@ -21,6 +21,7 @@ class TileService :
     private var tapPending = false
 
     private val connection = SagerConnection(SagerConnection.CONNECTION_ID_TILE)
+
     override fun stateChanged(state: BaseService.State, profileName: String?, msg: String?) = updateTile(state, profileName)
 
     override fun onServiceConnected(service: ISagerNetService) {
