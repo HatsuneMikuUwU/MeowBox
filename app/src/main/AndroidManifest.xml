@@ -230,6 +230,9 @@
             android:name="io.nekohasekai.sagernet.xray.ui.XrayCoreSettingsActivity"
             android:configChanges="uiMode" />
         <activity
+            android:name="io.nekohasekai.sagernet.mihomo.ui.MihomoSettingsActivity"
+            android:configChanges="uiMode" />
+        <activity
             android:name="io.nekohasekai.sagernet.ui.profile.OpenConnectSettingsActivity"
             android:configChanges="uiMode" />
         <activity

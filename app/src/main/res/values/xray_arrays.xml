@@ -35,6 +35,49 @@
         <item>0</item>
         <item>1</item>
     </string-array>
+    <string-array name="mihomo_loglevel_entry" translatable="false">
+        <item>debug</item>
+        <item>info</item>
+        <item>warning</item>
+        <item>error</item>
+        <item>silent</item>
+    </string-array>
+    <string-array name="mihomo_fingerprint_entry" translatable="false">
+        <item>Default</item>
+        <item>chrome</item>
+        <item>firefox</item>
+        <item>safari</item>
+        <item>ios</item>
+        <item>android</item>
+        <item>edge</item>
+        <item>360</item>
+        <item>qq</item>
+        <item>random</item>
+        <item>none</item>
+    </string-array>
+    <string-array name="mihomo_fingerprint_value" translatable="false">
+        <item />
+        <item>chrome</item>
+        <item>firefox</item>
+        <item>safari</item>
+        <item>ios</item>
+        <item>android</item>
+        <item>edge</item>
+        <item>360</item>
+        <item>qq</item>
+        <item>random</item>
+        <item>none</item>
+    </string-array>
+    <string-array name="mihomo_find_process_mode_entry" translatable="false">
+        <item>off</item>
+        <item>strict</item>
+        <item>always</item>
+    </string-array>
+    <string-array name="mihomo_mux_protocol_entry" translatable="false">
+        <item>h2mux</item>
+        <item>smux</item>
+        <item>yamux</item>
+    </string-array>
     <string-array name="xray_loglevel_entry" translatable="false">
         <item>debug</item>
         <item>info</item>

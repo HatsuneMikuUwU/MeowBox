@@ -387,6 +387,24 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var providerSsh by configurationStore.stringToInt(Key.PROVIDER_SSH) { 0 }
     var providerSnell by configurationStore.stringToInt(Key.PROVIDER_SNELL) { 0 }
     var providerTrusttunnel by configurationStore.stringToInt(Key.PROVIDER_TRUSTTUNNEL) { 0 }
+
+    // Mihomo Plugin settings
+    var mihomoLogLevel by configurationStore.string(Key.MIHOMO_LOG_LEVEL) { "warning" }
+    var mihomoTcpConcurrent by configurationStore.boolean(Key.MIHOMO_TCP_CONCURRENT) { true }
+    var mihomoUnifiedDelay by configurationStore.boolean(Key.MIHOMO_UNIFIED_DELAY) { true }
+    var mihomoGlobalClientFingerprint by configurationStore.string(Key.MIHOMO_GLOBAL_CLIENT_FINGERPRINT) { "" }
+    var mihomoFindProcessMode by configurationStore.string(Key.MIHOMO_FIND_PROCESS_MODE) { "off" }
+    var mihomoDisableKeepAlive by configurationStore.boolean(Key.MIHOMO_DISABLE_KEEP_ALIVE) { false }
+    var mihomoKeepAliveIdle by configurationStore.string(Key.MIHOMO_KEEP_ALIVE_IDLE) { "15" }
+    var mihomoKeepAliveInterval by configurationStore.string(Key.MIHOMO_KEEP_ALIVE_INTERVAL) { "15" }
+    var mihomoInboundTfo by configurationStore.boolean(Key.MIHOMO_INBOUND_TFO) { false }
+    var mihomoInboundMptcp by configurationStore.boolean(Key.MIHOMO_INBOUND_MPTCP) { false }
+    var mihomoSnifferEnabled by configurationStore.boolean(Key.MIHOMO_SNIFFER_ENABLED) { false }
+    var mihomoSnifferOverrideDest by configurationStore.boolean(Key.MIHOMO_SNIFFER_OVERRIDE_DEST) { true }
+    var mihomoMuxEnabled by configurationStore.boolean(Key.MIHOMO_MUX_ENABLED) { false }
+    var mihomoMuxProtocol by configurationStore.string(Key.MIHOMO_MUX_PROTOCOL) { "h2mux" }
+    var mihomoMuxMaxConnections by configurationStore.string(Key.MIHOMO_MUX_MAX_CONNECTIONS) { "4" }
+    var mihomoMuxPadding by configurationStore.boolean(Key.MIHOMO_MUX_PADDING) { false }
     var uploadSpeed by configurationStore.stringToInt(Key.UPLOAD_SPEED) { 0 }
     var downloadSpeed by configurationStore.stringToInt(Key.DOWNLOAD_SPEED) { 0 }
     var securityAdvisory by configurationStore.boolean(Key.SECURITY_ADVISORY) { true }

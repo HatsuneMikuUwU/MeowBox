@@ -135,8 +135,34 @@ object MihomoConfigBuilder {
             addProperty("bind-address", LOCALHOST)
             addProperty("allow-lan", false)
             addProperty("mode", "rule")
-            addProperty("log-level", mapLogLevel(DataStore.logLevel))
+            addProperty("log-level", DataStore.mihomoLogLevel.ifBlank { mapLogLevel(DataStore.logLevel) })
             addProperty("ipv6", ipv6Enabled)
+            addProperty("unified-delay", DataStore.mihomoUnifiedDelay)
+            addProperty("tcp-concurrent", DataStore.mihomoTcpConcurrent)
+            addProperty("find-process-mode", DataStore.mihomoFindProcessMode.ifBlank { "off" })
+            DataStore.mihomoGlobalClientFingerprint.trim().takeIf { it.isNotEmpty() }?.let {
+                addProperty("global-client-fingerprint", it)
+            }
+            addProperty("disable-keep-alive", DataStore.mihomoDisableKeepAlive)
+            if (!DataStore.mihomoDisableKeepAlive) {
+                (DataStore.mihomoKeepAliveIdle.trim().toIntOrNull() ?: 15).coerceAtLeast(1).let {
+                    addProperty("keep-alive-idle", it)
+                }
+                (DataStore.mihomoKeepAliveInterval.trim().toIntOrNull() ?: 15).coerceAtLeast(1).let {
+                    addProperty("keep-alive-interval", it)
+                }
+            }
+            if (DataStore.mihomoInboundTfo) addProperty("inbound-tfo", true)
+            if (DataStore.mihomoInboundMptcp) addProperty("inbound-mptcp", true)
+            if (DataStore.mihomoSnifferEnabled) {
+                add(
+                    "sniffer",
+                    JsonObject().apply {
+                        addProperty("enable", true)
+                        addProperty("override-destination", DataStore.mihomoSnifferOverrideDest)
+                    },
+                )
+            }
             addProperty("geodata-mode", false)
             addProperty("geo-auto-update", false)
             addProperty("external-controller", "")
@@ -185,8 +211,13 @@ object MihomoConfigBuilder {
             addProperty("bind-address", LOCALHOST)
             addProperty("allow-lan", false)
             addProperty("mode", "rule")
-            addProperty("log-level", mapLogLevel(DataStore.logLevel))
+            addProperty("log-level", DataStore.mihomoLogLevel.ifBlank { mapLogLevel(DataStore.logLevel) })
             addProperty("ipv6", ipv6Enabled)
+            addProperty("unified-delay", DataStore.mihomoUnifiedDelay)
+            addProperty("tcp-concurrent", DataStore.mihomoTcpConcurrent)
+            DataStore.mihomoGlobalClientFingerprint.trim().takeIf { it.isNotEmpty() }?.let {
+                addProperty("global-client-fingerprint", it)
+            }
             add(
                 "proxies",
                 JsonArray().apply {
@@ -240,6 +271,7 @@ object MihomoConfigBuilder {
             else -> throw IllegalArgumentException("Unsupported Mihomo protocol: ${bean.javaClass.simpleName}")
         }
         proxy.addProperty("name", name)
+        applySingMux(proxy, bean)
         return proxy
     }
 
@@ -797,6 +829,22 @@ object MihomoConfigBuilder {
                 )
             }
         }
+    }
+
+    private fun applySingMux(proxy: JsonObject, bean: AbstractBean) {
+        if (!DataStore.mihomoMuxEnabled) return
+        val type = proxy.get("type")?.asString.orEmpty()
+        if (type !in setOf("vless", "vmess", "trojan", "ss")) return
+        if (type == "vless" && bean is VMessBean && !bean.encryption.isNullOrBlank() && bean.encryption != "none") return
+        proxy.add(
+            "smux",
+            JsonObject().apply {
+                addProperty("enabled", true)
+                addProperty("protocol", DataStore.mihomoMuxProtocol.ifBlank { "h2mux" })
+                addProperty("max-connections", (DataStore.mihomoMuxMaxConnections.trim().toIntOrNull() ?: 4).coerceIn(1, 32))
+                if (DataStore.mihomoMuxPadding) addProperty("padding", true)
+            },
+        )
     }
 
     private fun addAlpn(target: JsonObject, rawAlpn: String?) {

@@ -272,6 +272,24 @@ object Key {
     const val PROVIDER_SNELL = "providerSnell"
     const val PROVIDER_TRUSTTUNNEL = "providerTrusttunnel"
 
+    // Mihomo Plugin settings
+    const val MIHOMO_LOG_LEVEL = "mihomoLogLevel"
+    const val MIHOMO_TCP_CONCURRENT = "mihomoTcpConcurrent"
+    const val MIHOMO_UNIFIED_DELAY = "mihomoUnifiedDelay"
+    const val MIHOMO_GLOBAL_CLIENT_FINGERPRINT = "mihomoGlobalClientFingerprint"
+    const val MIHOMO_FIND_PROCESS_MODE = "mihomoFindProcessMode"
+    const val MIHOMO_DISABLE_KEEP_ALIVE = "mihomoDisableKeepAlive"
+    const val MIHOMO_KEEP_ALIVE_IDLE = "mihomoKeepAliveIdle"
+    const val MIHOMO_KEEP_ALIVE_INTERVAL = "mihomoKeepAliveInterval"
+    const val MIHOMO_INBOUND_TFO = "mihomoInboundTfo"
+    const val MIHOMO_INBOUND_MPTCP = "mihomoInboundMptcp"
+    const val MIHOMO_SNIFFER_ENABLED = "mihomoSnifferEnabled"
+    const val MIHOMO_SNIFFER_OVERRIDE_DEST = "mihomoSnifferOverrideDest"
+    const val MIHOMO_MUX_ENABLED = "mihomoMuxEnabled"
+    const val MIHOMO_MUX_PROTOCOL = "mihomoMuxProtocol"
+    const val MIHOMO_MUX_MAX_CONNECTIONS = "mihomoMuxMaxConnections"
+    const val MIHOMO_MUX_PADDING = "mihomoMuxPadding"
+
     // Xray-core Plugin settings (matching v2rayNG)
     const val UPLOAD_SPEED = "uploadSpeed"
     const val DOWNLOAD_SPEED = "downloadSpeed"
