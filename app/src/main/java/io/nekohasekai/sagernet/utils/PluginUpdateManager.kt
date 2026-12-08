@@ -30,6 +30,7 @@ object PluginUpdateManager {
 
     private val sources = listOf(
         PluginUpdateSource("xray-plugin", "HatsuneMikuUwU/MeowBox", "plugin-xray"),
+        PluginUpdateSource("mihomo-plugin", "HatsuneMikuUwU/MeowBox", "plugin-mihomo"),
         PluginUpdateSource("hysteria2-plugin", "xchacha20-poly1305/husi", "plugin-hysteria2"),
         PluginUpdateSource("juicity-plugin", "xchacha20-poly1305/husi", "plugin-juicity"),
         PluginUpdateSource("mieru-plugin", "xchacha20-poly1305/husi", "plugin-mieru"),

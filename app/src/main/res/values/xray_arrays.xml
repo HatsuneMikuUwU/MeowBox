@@ -20,8 +20,18 @@
     <string-array name="xray_provider_entry" translatable="false">
         <item>sing-box (Core)</item>
         <item>Xray-core (Plugin)</item>
+        <item>Mihomo (Plugin)</item>
     </string-array>
     <string-array name="xray_provider_value" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+    </string-array>
+    <string-array name="mihomo_provider_entry" translatable="false">
+        <item>sing-box (Core)</item>
+        <item>Mihomo (Plugin)</item>
+    </string-array>
+    <string-array name="mihomo_provider_value" translatable="false">
         <item>0</item>
         <item>1</item>
     </string-array>

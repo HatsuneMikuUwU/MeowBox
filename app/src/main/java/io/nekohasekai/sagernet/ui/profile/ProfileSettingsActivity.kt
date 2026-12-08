@@ -70,6 +70,7 @@ import io.nekohasekai.sagernet.fmt.AbstractBean
 import io.nekohasekai.sagernet.fmt.buildConfig
 import io.nekohasekai.sagernet.fmt.http.HttpBean
 import io.nekohasekai.sagernet.fmt.shadowsocks.ShadowsocksBean
+import io.nekohasekai.sagernet.mihomo.MihomoConfigBuilder
 import io.nekohasekai.sagernet.xray.XrayConfigBuilder
 import io.nekohasekai.sagernet.xray.CertSha256Fetcher
 import io.nekohasekai.sagernet.ktx.applyDefaultValues
@@ -347,7 +348,11 @@ abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
                                             proxyEntity?.let { ent ->
                                                 runOnDefaultDispatcher {
                                                     try {
-                                                        val json = if (XrayConfigBuilder.shouldUseXrayPlugin(ent)) XrayConfigBuilder.exportV2rayNGConfig(ent) else Libcore.migrateConfig(buildConfig(ent, forExport = true).config)
+                                                        val json = when {
+                                                            XrayConfigBuilder.shouldUseXrayPlugin(ent) -> XrayConfigBuilder.exportV2rayNGConfig(ent)
+                                                            MihomoConfigBuilder.shouldUseMihomoPlugin(ent) -> MihomoConfigBuilder.exportMihomoConfig(ent)
+                                                            else -> Libcore.migrateConfig(buildConfig(ent, forExport = true).config)
+                                                        }
                                                         onMainDispatcher {
                                                             SagerNet.trySetPrimaryClip(json)
                                                             showComposeSnackbar(getString(R.string.copy_success))
@@ -367,7 +372,11 @@ abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
                                             proxyEntity?.let { ent ->
                                                 runOnDefaultDispatcher {
                                                     try {
-                                                        val json = if (XrayConfigBuilder.shouldUseXrayPlugin(ent)) XrayConfigBuilder.exportV2rayNGConfig(ent) else Libcore.migrateConfig(buildConfig(ent, forExport = true).config)
+                                                        val json = when {
+                                                            XrayConfigBuilder.shouldUseXrayPlugin(ent) -> XrayConfigBuilder.exportV2rayNGConfig(ent)
+                                                            MihomoConfigBuilder.shouldUseMihomoPlugin(ent) -> MihomoConfigBuilder.exportMihomoConfig(ent)
+                                                            else -> Libcore.migrateConfig(buildConfig(ent, forExport = true).config)
+                                                        }
                                                         onMainDispatcher {
                                                             pendingExportConfig = json
                                                             exportConfigLauncher.launch("${ent.displayName()}.json")

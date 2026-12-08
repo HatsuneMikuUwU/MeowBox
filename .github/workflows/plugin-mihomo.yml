@@ -1,0 +1,158 @@
+name: Build Mihomo Plugin APK
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'plugin/mihomo/**'
+      - 'buildScript/compile-mihomo.sh'
+      - 'buildScript/lib/core/get_source_env.sh'
+      - '.github/workflows/plugin-mihomo.yml'
+  workflow_dispatch:
+    inputs:
+      mihomo_version:
+        description: "Override MIHOMO_VERSION tag/branch/commit (blank = use get_source_env.sh)"
+        required: false
+        type: string
+        default: ""
+      publish:
+        description: "Publish APK to GitHub Releases"
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: plugin-mihomo-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build Mihomo Plugin APK
+    runs-on: ubuntu-latest
+    outputs:
+      artifact_name: ${{ steps.gradle_build.outputs.artifact_name }}
+      release_tag: ${{ steps.gradle_build.outputs.release_tag }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Resolve Mihomo Version
+        id: mihomo_ver
+        run: |
+          source buildScript/lib/core/get_source_env.sh
+          VER="${{ inputs.mihomo_version }}"
+          if [ -z "$VER" ]; then
+            VER="${MIHOMO_VERSION}"
+          fi
+          echo "version=${VER}" >> "$GITHUB_OUTPUT"
+          echo "go_version=${GO_VERSION:-stable}" >> "$GITHUB_OUTPUT"
+          echo ">> Mihomo version: ${VER} (Go: ${GO_VERSION:-stable})"
+
+      - name: Setup Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Mihomo Binary Cache
+        id: mihomo_cache
+        uses: actions/cache@v6
+        with:
+          path: |
+            plugin/mihomo/src/main/jniLibs/arm64-v8a/libmihomo.so
+            plugin/mihomo/src/main/jniLibs/armeabi-v7a/libmihomo.so
+            plugin/mihomo/src/main/jniLibs/x86/libmihomo.so
+            plugin/mihomo/src/main/jniLibs/x86_64/libmihomo.so
+          key: mihomo-plugin-bin-${{ steps.mihomo_ver.outputs.version }}-${{ hashFiles('buildScript/compile-mihomo.sh', 'buildScript/lib/core/get_source_env.sh') }}
+
+      - name: Setup Go
+        if: steps.mihomo_cache.outputs.cache-hit != 'true'
+        uses: actions/setup-go@v7
+        with:
+          go-version: ${{ steps.mihomo_ver.outputs.go_version }}
+
+      - name: Build Mihomo Binaries
+        if: steps.mihomo_cache.outputs.cache-hit != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MIHOMO_VERSION: ${{ steps.mihomo_ver.outputs.version }}
+        run: |
+          bash buildScript/compile-mihomo.sh
+
+      - name: Gradle Dependencies Cache
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches/modules-2/files-2.1
+            ~/.gradle/wrapper
+          key: gradle-deps-${{ hashFiles('**/*.gradle.kts', 'gradle/wrapper/gradle-wrapper.properties') }}
+
+      - name: Build Plugin APK
+        id: gradle_build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MIHOMO_VERSION: ${{ steps.mihomo_ver.outputs.version }}
+        run: |
+          echo "sdk.dir=${ANDROID_HOME}" > local.properties
+          export LOCAL_PROPERTIES="${{ secrets.LOCAL_PROPERTIES }}"
+          if [ -n "${{ secrets.KEYSTORE_BASE64 }}" ]; then
+            printf '%s' "${{ secrets.KEYSTORE_BASE64 }}" | tr -d '\r\n ' | base64 --decode > release.keystore
+          fi
+          chmod +x gradlew
+          KEYSTORE_PASS="${{ secrets.KEYSTORE_PASS }}" ALIAS_NAME="${{ secrets.ALIAS_NAME }}" ALIAS_PASS="${{ secrets.ALIAS_PASS }}" ./gradlew :plugin:mihomo:assembleRelease
+          CLEAN_VER="${MIHOMO_VERSION#v}"
+          RELEASE_TAG="plugin-mihomo-${CLEAN_VER}"
+          ARTIFACT_NAME="MeowBox-Mihomo-Plugin-${CLEAN_VER}"
+          mkdir -p upload_apks
+          while IFS= read -r -d '' apk; do
+            base=$(basename "$apk")
+            case "$base" in
+              *arm64-v8a*) abi="arm64-v8a" ;;
+              *armeabi-v7a*) abi="armeabi-v7a" ;;
+              *x86_64*) abi="x86_64" ;;
+              *x86*) abi="x86" ;;
+              *) abi="universal" ;;
+            esac
+            cp "$apk" "upload_apks/MeowBox-Mihomo-Plugin-${CLEAN_VER}-${abi}.apk"
+          done < <(find plugin/mihomo/build/outputs/apk/release -name '*.apk' -print0)
+          ls -la upload_apks/*.apk
+          echo "artifact_name=${ARTIFACT_NAME}" >> "$GITHUB_OUTPUT"
+          echo "release_tag=${RELEASE_TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload Artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.gradle_build.outputs.artifact_name }}
+          path: upload_apks/*.apk
+
+  publish:
+    name: Publish Mihomo Plugin Release
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish }}
+    runs-on: ubuntu-latest
+    needs: build
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Download Artifacts
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ needs.build.outputs.artifact_name }}
+          path: apks
+      - name: Publish Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.build.outputs.release_tag }}
+        run: |
+          set -euo pipefail
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" apks/*.apk --clobber
+          else
+            gh release create "$RELEASE_TAG" apks/*.apk \
+              --title "MeowBox Mihomo Plugin ${RELEASE_TAG#plugin-mihomo-}" \
+              --notes "Standalone Mihomo (Clash Meta) plugin APK for MeowBox (built from MetaCubeX/mihomo via get_source_env.sh)."
+          fi

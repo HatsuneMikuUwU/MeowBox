@@ -1,5 +1,6 @@
 package io.nekohasekai.sagernet.database
 
+import io.nekohasekai.sagernet.mihomo.MihomoConfigBuilder
 import io.nekohasekai.sagernet.xray.XrayConfigBuilder
 
 import android.content.Context
@@ -474,6 +475,7 @@ data class ProxyEntity(
 
     fun needExternal(): Boolean {
         if (XrayConfigBuilder.shouldUseXrayPlugin(this)) return true
+        if (MihomoConfigBuilder.shouldUseMihomoPlugin(this)) return true
         return when (type) {
         TYPE_TROJAN_GO -> true
         TYPE_MIERU -> true

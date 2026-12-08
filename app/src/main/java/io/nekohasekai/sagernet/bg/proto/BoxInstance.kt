@@ -8,6 +8,7 @@ import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.database.ProxyEntity
 import io.nekohasekai.sagernet.fmt.ConfigBuildResult
 import io.nekohasekai.sagernet.fmt.buildConfig
+import io.nekohasekai.sagernet.mihomo.MihomoConfigBuilder
 import io.nekohasekai.sagernet.xray.XrayConfigBuilder
 import io.nekohasekai.sagernet.fmt.hysteria.HysteriaBean
 import io.nekohasekai.sagernet.fmt.hysteria.buildHysteria1Config
@@ -80,6 +81,11 @@ abstract class BoxInstance(
                 if (XrayConfigBuilder.shouldUseXrayPlugin(profile)) {
                     initPlugin(XrayConfigBuilder.PLUGIN_ID)
                     pluginConfigs[port] = profile.type to XrayConfigBuilder.buildConfig(bean, port)
+                    return@forEachIndexed
+                }
+                if (MihomoConfigBuilder.shouldUseMihomoPlugin(profile)) {
+                    initPlugin(MihomoConfigBuilder.PLUGIN_ID)
+                    pluginConfigs[port] = profile.type to MihomoConfigBuilder.buildConfig(bean, port)
                     return@forEachIndexed
                 }
                 when (bean) {
@@ -194,6 +200,26 @@ abstract class BoxInstance(
                             configFile.absolutePath,
                         )
                         processes.start(commands, envMap)
+                    }
+
+                    MihomoConfigBuilder.shouldUseMihomoPlugin(profile) -> {
+                        val mihomoHome = File(
+                            cacheDir,
+                            "mihomo_home_${port}_" + SystemClock.elapsedRealtime(),
+                        ).apply { mkdirs() }
+                        val configFile = File(mihomoHome, "config.yaml")
+                        configFile.writeText(config)
+                        cacheFiles.add(configFile)
+                        cacheFiles.add(mihomoHome)
+
+                        val commands = mutableListOf(
+                            initPlugin(MihomoConfigBuilder.PLUGIN_ID).path,
+                            "-d",
+                            mihomoHome.absolutePath,
+                            "-f",
+                            configFile.absolutePath,
+                        )
+                        processes.start(commands)
                     }
 
                     bean is TrojanGoBean -> {
@@ -390,7 +416,7 @@ abstract class BoxInstance(
         }
 
         cacheFiles.removeAll {
-            it.delete()
+            if (it.isDirectory) it.deleteRecursively() else it.delete()
             true
         }
 

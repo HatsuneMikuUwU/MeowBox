@@ -23,6 +23,7 @@ import io.nekohasekai.sagernet.Key
 import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.SagerNet
 import io.nekohasekai.sagernet.database.DataStore
+import io.nekohasekai.sagernet.mihomo.MihomoConfigBuilder
 import io.nekohasekai.sagernet.xray.XrayConfigBuilder
 import io.nekohasekai.sagernet.ui.background.screenContainerColor
 import io.nekohasekai.sagernet.ui.components.ExpressiveGroupPosition
@@ -57,10 +58,18 @@ class ProtocolProviderActivity : ThemedActivity() {
                 }
             }
 
-            fun notifyXrayProviderSelected(selectedValue: String, xrayValue: String = "1") {
-                if (selectedValue == xrayValue && !XrayConfigBuilder.isXrayPluginInstalled()) {
+            fun notifyProviderSelected(selectedValue: String, xrayValue: String? = "1", mihomoValue: String? = "2") {
+                if (xrayValue != null && selectedValue == xrayValue && !XrayConfigBuilder.isXrayPluginInstalled()) {
                     showComposeSnackbar(
                         message = context.getString(R.string.xray_plugin_not_installed_bulletin),
+                        actionLabel = context.getString(R.string.plugin),
+                        onAction = {
+                            context.startActivity(Intent(context, PluginManagerActivity::class.java))
+                        },
+                    )
+                } else if (mihomoValue != null && selectedValue == mihomoValue && !MihomoConfigBuilder.isMihomoPluginInstalled()) {
+                    showComposeSnackbar(
+                        message = context.getString(R.string.mihomo_plugin_not_installed_bulletin),
                         actionLabel = context.getString(R.string.plugin),
                         onAction = {
                             context.startActivity(Intent(context, PluginManagerActivity::class.java))
@@ -96,7 +105,7 @@ class ProtocolProviderActivity : ThemedActivity() {
                                 entryValuesRes = R.array.xray_provider_value,
                                 defaultValue = "0",
                                 position = ExpressiveGroupPosition.TOP,
-                                onChanged = { notifyXrayProviderSelected(it, "1") },
+                                onChanged = { notifyProviderSelected(it, xrayValue = "1", mihomoValue = "2") },
                             )
                             StoreListPref(
                                 store = store,
@@ -106,7 +115,7 @@ class ProtocolProviderActivity : ThemedActivity() {
                                 entriesRes = R.array.xray_provider_entry,
                                 entryValuesRes = R.array.xray_provider_value,
                                 defaultValue = "0",
-                                onChanged = { notifyXrayProviderSelected(it, "1") },
+                                onChanged = { notifyProviderSelected(it, xrayValue = "1", mihomoValue = "2") },
                             )
                             StoreListPref(
                                 store = store,
@@ -116,7 +125,7 @@ class ProtocolProviderActivity : ThemedActivity() {
                                 entriesRes = R.array.xray_provider_entry,
                                 entryValuesRes = R.array.xray_provider_value,
                                 defaultValue = "0",
-                                onChanged = { notifyXrayProviderSelected(it, "1") },
+                                onChanged = { notifyProviderSelected(it, xrayValue = "1", mihomoValue = "2") },
                             )
                             StoreListPref(
                                 store = store,
@@ -126,7 +135,7 @@ class ProtocolProviderActivity : ThemedActivity() {
                                 entriesRes = R.array.xray_provider_entry,
                                 entryValuesRes = R.array.xray_provider_value,
                                 defaultValue = "0",
-                                onChanged = { notifyXrayProviderSelected(it, "1") },
+                                onChanged = { notifyProviderSelected(it, xrayValue = "1", mihomoValue = "2") },
                             )
                             StoreListPref(
                                 store = store,
@@ -136,7 +145,7 @@ class ProtocolProviderActivity : ThemedActivity() {
                                 entriesRes = R.array.xray_provider_entry,
                                 entryValuesRes = R.array.xray_provider_value,
                                 defaultValue = "0",
-                                onChanged = { notifyXrayProviderSelected(it, "1") },
+                                onChanged = { notifyProviderSelected(it, xrayValue = "1", mihomoValue = "2") },
                             )
                             StoreListPref(
                                 store = store,
@@ -146,7 +155,7 @@ class ProtocolProviderActivity : ThemedActivity() {
                                 entriesRes = R.array.xray_provider_entry,
                                 entryValuesRes = R.array.xray_provider_value,
                                 defaultValue = "0",
-                                onChanged = { notifyXrayProviderSelected(it, "1") },
+                                onChanged = { notifyProviderSelected(it, xrayValue = "1", mihomoValue = "2") },
                             )
                             StoreListPref(
                                 store = store,
@@ -156,7 +165,7 @@ class ProtocolProviderActivity : ThemedActivity() {
                                 entriesRes = R.array.xray_provider_entry,
                                 entryValuesRes = R.array.xray_provider_value,
                                 defaultValue = "0",
-                                onChanged = { notifyXrayProviderSelected(it, "1") },
+                                onChanged = { notifyProviderSelected(it, xrayValue = "1", mihomoValue = "2") },
                             )
                             StoreListPref(
                                 store = store,
@@ -166,7 +175,7 @@ class ProtocolProviderActivity : ThemedActivity() {
                                 entriesRes = R.array.hysteria2_provider_entry,
                                 entryValuesRes = R.array.hysteria2_provider_value,
                                 defaultValue = "0",
-                                onChanged = { notifyXrayProviderSelected(it, "2") },
+                                onChanged = { notifyProviderSelected(it, xrayValue = "2", mihomoValue = "3") },
                             )
                             StoreListPref(
                                 store = store,
@@ -176,7 +185,7 @@ class ProtocolProviderActivity : ThemedActivity() {
                                 entriesRes = R.array.xray_provider_entry,
                                 entryValuesRes = R.array.xray_provider_value,
                                 defaultValue = "0",
-                                onChanged = { notifyXrayProviderSelected(it, "1") },
+                                onChanged = { notifyProviderSelected(it, xrayValue = "1", mihomoValue = "2") },
                             )
                             StoreListPref(
                                 store = store,
@@ -187,6 +196,56 @@ class ProtocolProviderActivity : ThemedActivity() {
                                 entryValuesRes = R.array.plugin_provider_value,
                                 defaultValue = "0",
                                 onChanged = { notifyNeedReload() },
+                            )
+                            StoreListPref(
+                                store = store,
+                                key = Key.PROVIDER_TUIC,
+                                icon = Icons.Rounded.Extension,
+                                titleRes = R.string.provider_tuic,
+                                entriesRes = R.array.mihomo_provider_entry,
+                                entryValuesRes = R.array.mihomo_provider_value,
+                                defaultValue = "0",
+                                onChanged = { notifyProviderSelected(it, xrayValue = null, mihomoValue = "1") },
+                            )
+                            StoreListPref(
+                                store = store,
+                                key = Key.PROVIDER_ANYTLS,
+                                icon = Icons.Rounded.Extension,
+                                titleRes = R.string.provider_anytls,
+                                entriesRes = R.array.mihomo_provider_entry,
+                                entryValuesRes = R.array.mihomo_provider_value,
+                                defaultValue = "0",
+                                onChanged = { notifyProviderSelected(it, xrayValue = null, mihomoValue = "1") },
+                            )
+                            StoreListPref(
+                                store = store,
+                                key = Key.PROVIDER_SSH,
+                                icon = Icons.Rounded.Extension,
+                                titleRes = R.string.provider_ssh,
+                                entriesRes = R.array.mihomo_provider_entry,
+                                entryValuesRes = R.array.mihomo_provider_value,
+                                defaultValue = "0",
+                                onChanged = { notifyProviderSelected(it, xrayValue = null, mihomoValue = "1") },
+                            )
+                            StoreListPref(
+                                store = store,
+                                key = Key.PROVIDER_SNELL,
+                                icon = Icons.Rounded.Extension,
+                                titleRes = R.string.provider_snell,
+                                entriesRes = R.array.mihomo_provider_entry,
+                                entryValuesRes = R.array.mihomo_provider_value,
+                                defaultValue = "0",
+                                onChanged = { notifyProviderSelected(it, xrayValue = null, mihomoValue = "1") },
+                            )
+                            StoreListPref(
+                                store = store,
+                                key = Key.PROVIDER_TRUSTTUNNEL,
+                                icon = Icons.Rounded.Extension,
+                                titleRes = R.string.provider_trusttunnel,
+                                entriesRes = R.array.mihomo_provider_entry,
+                                entryValuesRes = R.array.mihomo_provider_value,
+                                defaultValue = "0",
+                                onChanged = { notifyProviderSelected(it, xrayValue = null, mihomoValue = "1") },
                             )
                             StoreListPref(
                                 store = store,

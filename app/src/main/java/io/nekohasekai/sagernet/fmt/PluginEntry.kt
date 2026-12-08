@@ -84,6 +84,16 @@ enum class PluginEntry(
             downloadLink = "https://github.com/HatsuneMikuUwU/MeowBox/releases?q=plugin-xray",
         ),
     ),
+    Mihomo(
+        "mihomo-plugin",
+        "Mihomo",
+        "moe.meowbox.plugin.mihomo",
+        DownloadSource(
+            playStore = false,
+            fdroid = false,
+            downloadLink = "https://github.com/HatsuneMikuUwU/MeowBox/releases?q=plugin-mihomo",
+        ),
+    ),
     ;
 
     data class DownloadSource(

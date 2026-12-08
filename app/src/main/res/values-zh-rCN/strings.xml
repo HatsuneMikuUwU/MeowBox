@@ -1705,6 +1705,12 @@
     <string name="provider_http">HTTP 提供者</string>
     <string name="provider_wireguard">WireGuard 提供者</string>
     <string name="provider_masque">MASQUE 提供者</string>
+    <string name="provider_tuic">TUIC 提供者</string>
+    <string name="provider_anytls">AnyTLS 提供者</string>
+    <string name="provider_ssh">SSH 提供者</string>
+    <string name="provider_snell">Snell 提供者</string>
+    <string name="provider_trusttunnel">TrustTunnel 提供者</string>
+    <string name="mihomo_plugin_not_installed_bulletin">尚未安装 Mihomo 插件。请在“插件”中安装后再使用 Mihomo。</string>
     <string name="xhttp_host">XHTTP 主机</string>
     <string name="xhttp_path">XHTTP 路径</string>
     <string name="xhttp_mode">XHTTP 模式</string>

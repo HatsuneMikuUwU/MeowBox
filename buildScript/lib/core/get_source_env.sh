@@ -18,3 +18,6 @@ export ANDROID_MIN_API="24"
 
 export XRAY_CORE_REPO="https://github.com/XTLS/Xray-core.git"
 export XRAY_CORE_VERSION="v26.11.9"
+
+export MIHOMO_REPO="https://github.com/MetaCubeX/mihomo.git"
+export MIHOMO_VERSION="Prerelease-Alpha"

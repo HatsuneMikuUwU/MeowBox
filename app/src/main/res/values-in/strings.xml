@@ -1647,6 +1647,12 @@
     <string name="provider_http">Penyedia HTTP</string>
     <string name="provider_wireguard">Penyedia WireGuard</string>
     <string name="provider_masque">Penyedia MASQUE</string>
+    <string name="provider_tuic">Penyedia TUIC</string>
+    <string name="provider_anytls">Penyedia AnyTLS</string>
+    <string name="provider_ssh">Penyedia SSH</string>
+    <string name="provider_snell">Penyedia Snell</string>
+    <string name="provider_trusttunnel">Penyedia TrustTunnel</string>
+    <string name="mihomo_plugin_not_installed_bulletin">Plugin Mihomo belum terpasang. Pasang dulu dari menu Plugin buat pakai Mihomo.</string>
     <string name="xhttp_host">Host XHTTP</string>
     <string name="xhttp_path">Path XHTTP</string>
     <string name="xhttp_mode">Mode XHTTP</string>

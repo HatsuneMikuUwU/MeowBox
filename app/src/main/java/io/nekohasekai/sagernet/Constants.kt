@@ -266,6 +266,11 @@ object Key {
     const val PROVIDER_HTTP = "providerHttp"
     const val PROVIDER_WIREGUARD = "providerWireguard"
     const val PROVIDER_MASQUE = "providerMasque"
+    const val PROVIDER_TUIC = "providerTuic"
+    const val PROVIDER_ANYTLS = "providerAnytls"
+    const val PROVIDER_SSH = "providerSsh"
+    const val PROVIDER_SNELL = "providerSnell"
+    const val PROVIDER_TRUSTTUNNEL = "providerTrusttunnel"
 
     // Xray-core Plugin settings (matching v2rayNG)
     const val UPLOAD_SPEED = "uploadSpeed"

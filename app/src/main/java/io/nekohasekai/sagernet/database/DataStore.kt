@@ -382,6 +382,11 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var providerHttp by configurationStore.stringToInt(Key.PROVIDER_HTTP) { 0 }
     var providerWireguard by configurationStore.stringToInt(Key.PROVIDER_WIREGUARD) { 0 }
     var providerMasque by configurationStore.stringToInt(Key.PROVIDER_MASQUE) { 0 }
+    var providerTuic by configurationStore.stringToInt(Key.PROVIDER_TUIC) { 0 }
+    var providerAnytls by configurationStore.stringToInt(Key.PROVIDER_ANYTLS) { 0 }
+    var providerSsh by configurationStore.stringToInt(Key.PROVIDER_SSH) { 0 }
+    var providerSnell by configurationStore.stringToInt(Key.PROVIDER_SNELL) { 0 }
+    var providerTrusttunnel by configurationStore.stringToInt(Key.PROVIDER_TRUSTTUNNEL) { 0 }
     var uploadSpeed by configurationStore.stringToInt(Key.UPLOAD_SPEED) { 0 }
     var downloadSpeed by configurationStore.stringToInt(Key.DOWNLOAD_SPEED) { 0 }
     var securityAdvisory by configurationStore.boolean(Key.SECURITY_ADVISORY) { true }

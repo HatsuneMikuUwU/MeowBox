@@ -761,11 +761,13 @@
         <item>sing-box (Core)</item>
         <item>Hysteria2 (Plugin)</item>
         <item>Xray-core (Plugin)</item>
+        <item>Mihomo (Plugin)</item>
     </string-array>
     <string-array name="hysteria2_provider_value" translatable="false">
         <item>0</item>
         <item>1</item>
         <item>2</item>
+        <item>3</item>
     </string-array>
     <string-array name="xhttp_mode_value" translatable="false">
         <item>auto</item>

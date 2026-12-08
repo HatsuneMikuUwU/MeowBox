@@ -51,6 +51,7 @@ import io.nekohasekai.sagernet.fmt.wireguard.AmneziaWGBean
 import io.nekohasekai.sagernet.fmt.wireguard.WireGuardBean
 import io.nekohasekai.sagernet.fmt.wireguard.buildSingBoxEndpointAwgBean
 import io.nekohasekai.sagernet.fmt.wireguard.buildSingBoxOutboundWireguardBean
+import io.nekohasekai.sagernet.mihomo.MihomoConfigBuilder
 import io.nekohasekai.sagernet.xray.XrayConfigBuilder
 import io.nekohasekai.sagernet.ktx.Logs
 import io.nekohasekai.sagernet.ktx.isIpAddress
@@ -694,7 +695,7 @@ fun buildConfig(
                 if (bean.canMapping() && proxyEntity.needExternal()) {
                     // With ss protect, don't use mapping
                     var needExternal = true
-                    if (index == profileList.lastIndex && !XrayConfigBuilder.shouldUseXrayPlugin(proxyEntity)) {
+                    if (index == profileList.lastIndex && !XrayConfigBuilder.shouldUseXrayPlugin(proxyEntity) && !MihomoConfigBuilder.shouldUseMihomoPlugin(proxyEntity)) {
                         val pluginId = when (bean) {
                             is HysteriaBean -> if (bean.protocolVersion == 1) "hysteria-plugin" else "hysteria2-plugin"
                             else -> ""
@@ -1119,10 +1120,12 @@ fun buildConfig(
             }
         }
 
-        // Prevent VPN routing loops for standalone Xray-core child processes (which share MeowBox's UID)
+        // Prevent VPN routing loops for standalone Xray-core / Mihomo child processes (which share MeowBox's UID)
         if (isVPN && !forTest && !forExport) {
-            val xrayProfiles = externalIndexMap.flatMap { it.chain.values }.filter { XrayConfigBuilder.shouldUseXrayPlugin(it) }
-            if (xrayProfiles.isNotEmpty()) {
+            val externalProfiles = externalIndexMap.flatMap { it.chain.values }
+            val xrayProfiles = externalProfiles.filter { XrayConfigBuilder.shouldUseXrayPlugin(it) }
+            val mihomoProfiles = externalProfiles.filter { MihomoConfigBuilder.shouldUseMihomoPlugin(it) }
+            if (xrayProfiles.isNotEmpty() || mihomoProfiles.isNotEmpty()) {
                 val selfPkg = listOf(SagerNet.application.packageName)
                 route.rules.add(
                     0,

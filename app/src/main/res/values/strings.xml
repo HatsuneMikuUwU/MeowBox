@@ -1793,6 +1793,12 @@
     <string name="provider_http">HTTP Provider</string>
     <string name="provider_wireguard">WireGuard Provider</string>
     <string name="provider_masque">MASQUE Provider</string>
+    <string name="provider_tuic">TUIC Provider</string>
+    <string name="provider_anytls">AnyTLS Provider</string>
+    <string name="provider_ssh">SSH Provider</string>
+    <string name="provider_snell">Snell Provider</string>
+    <string name="provider_trusttunnel">TrustTunnel Provider</string>
+    <string name="mihomo_plugin_not_installed_bulletin">Mihomo plugin is not installed yet. Install it from Plugins to use Mihomo.</string>
     <string name="xhttp_host">XHTTP Host</string>
     <string name="xhttp_path">XHTTP Path</string>
     <string name="xhttp_mode">XHTTP Mode</string>
