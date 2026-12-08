@@ -349,8 +349,8 @@ abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
                                                 runOnDefaultDispatcher {
                                                     try {
                                                         val json = when {
-                                                            XrayConfigBuilder.shouldUseXrayPlugin(ent) -> XrayConfigBuilder.exportV2rayNGConfig(ent)
                                                             MihomoConfigBuilder.shouldUseMihomoPlugin(ent) -> MihomoConfigBuilder.exportMihomoConfig(ent)
+                                                            XrayConfigBuilder.shouldUseXrayPlugin(ent) -> XrayConfigBuilder.exportV2rayNGConfig(ent)
                                                             else -> Libcore.migrateConfig(buildConfig(ent, forExport = true).config)
                                                         }
                                                         onMainDispatcher {
@@ -372,14 +372,16 @@ abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
                                             proxyEntity?.let { ent ->
                                                 runOnDefaultDispatcher {
                                                     try {
+                                                        val isMihomo = MihomoConfigBuilder.shouldUseMihomoPlugin(ent)
                                                         val json = when {
+                                                            isMihomo -> MihomoConfigBuilder.exportMihomoConfig(ent)
                                                             XrayConfigBuilder.shouldUseXrayPlugin(ent) -> XrayConfigBuilder.exportV2rayNGConfig(ent)
-                                                            MihomoConfigBuilder.shouldUseMihomoPlugin(ent) -> MihomoConfigBuilder.exportMihomoConfig(ent)
                                                             else -> Libcore.migrateConfig(buildConfig(ent, forExport = true).config)
                                                         }
                                                         onMainDispatcher {
                                                             pendingExportConfig = json
-                                                            exportConfigLauncher.launch("${ent.displayName()}.json")
+                                                            val ext = if (isMihomo) "yaml" else "json"
+                                                            exportConfigLauncher.launch("${ent.displayName()}.$ext")
                                                         }
                                                     } catch (e: Exception) {
                                                         onMainDispatcher { showComposeSnackbar(e.readableMessage) }

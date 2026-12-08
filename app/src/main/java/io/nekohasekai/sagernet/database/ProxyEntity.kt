@@ -412,6 +412,9 @@ data class ProxyEntity(
 
     fun exportConfig(): Pair<String, String> {
         var name = "${requireBean().displayName()}.json"
+        if (MihomoConfigBuilder.shouldUseMihomoPlugin(this)) {
+            return MihomoConfigBuilder.exportMihomoConfig(this) to "${requireBean().displayName()}.yaml"
+        }
         if (XrayConfigBuilder.shouldUseXrayPlugin(this)) {
             return XrayConfigBuilder.exportV2rayNGConfig(this) to name
         }
@@ -431,6 +434,11 @@ data class ProxyEntity(
                 for ((chain) in config.externalIndex) {
                     chain.entries.forEachIndexed { index, (port, profile) ->
                         val bean = profile.requireBean()
+                        if (MihomoConfigBuilder.shouldUseMihomoPlugin(profile)) {
+                            append("\n\n")
+                            append(MihomoConfigBuilder.buildConfig(bean, port))
+                            return@forEachIndexed
+                        }
                         if (XrayConfigBuilder.shouldUseXrayPlugin(profile)) {
                             append("\n\n")
                             append(XrayConfigBuilder.buildConfig(bean, port))

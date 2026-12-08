@@ -23,6 +23,7 @@ import io.nekohasekai.sagernet.fmt.wireguard.WireGuardBean
 import io.nekohasekai.sagernet.ktx.isIpAddress
 import io.nekohasekai.sagernet.ktx.wrapIPV6Host
 import java.net.IDN
+import io.nekohasekai.sagernet.mihomo.MihomoConfigBuilder
 import moe.matsuri.nb4a.plugin.Plugins
 
 /**
@@ -127,6 +128,7 @@ object XrayConfigBuilder {
     fun shouldUseXrayPlugin(entity: ProxyEntity): Boolean {
         if (!isProtocolSupported(entity)) return false
         if (usesRemovedTransport(entity)) return false
+        if (MihomoConfigBuilder.shouldUseMihomoPlugin(entity)) return false
         if (requiresXrayPlugin(entity)) return true
         return when (entity.type) {
             ProxyEntity.TYPE_VMESS -> if (entity.vmessBean?.isVLESS == true) {
