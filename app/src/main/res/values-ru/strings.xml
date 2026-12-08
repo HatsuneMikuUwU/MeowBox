@@ -1683,6 +1683,11 @@
     <string name="mihomo_mux_protocol">Протокол Mux</string>
     <string name="mihomo_mux_max_connections">Макс. соединений</string>
     <string name="mihomo_mux_padding">Дополнение (Padding)</string>
+    <string name="core_compat_plugin_required_title">Требуется плагин</string>
+    <string name="core_compat_plugin_not_installed_msg">Профиль «%1$s» настроен на использование %2$s, но плагин ещё не установлен. Установите плагин или смените ядро в разделе «Провайдеры протоколов».</string>
+    <string name="core_compat_unsupported_title">Ядро не поддерживает функцию</string>
+    <string name="core_compat_feature_unsupported_install_msg">Профиль «%1$s» использует %2$s, что не поддерживается в %3$s. Установите %4$s и выберите его в Настройки → Плагины → Провайдеры протоколов.</string>
+    <string name="core_compat_feature_unsupported_switch_msg">Профиль «%1$s» использует %2$s, что не поддерживается в %3$s. Переключитесь на %4$s в Настройки → Плагины → Провайдеры протоколов.</string>
     <string name="xhttp_host">Хост XHTTP</string>
     <string name="xhttp_path">Путь XHTTP</string>
     <string name="xhttp_mode">Режим XHTTP</string>

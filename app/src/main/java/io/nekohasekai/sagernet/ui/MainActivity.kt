@@ -112,12 +112,14 @@ import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.database.GroupManager
 import io.nekohasekai.sagernet.database.ProfileManager
 import io.nekohasekai.sagernet.database.ProxyGroup
+import io.nekohasekai.sagernet.database.SagerDatabase
 import io.nekohasekai.sagernet.database.SubscriptionBean
 import io.nekohasekai.sagernet.database.preference.OnPreferenceDataStoreChangeListener
 import io.nekohasekai.sagernet.database.preference.PreferenceDataStore
 import io.nekohasekai.sagernet.fmt.AbstractBean
 import io.nekohasekai.sagernet.fmt.KryoConverters
 import io.nekohasekai.sagernet.fmt.PluginEntry
+import io.nekohasekai.sagernet.utils.CoreCompatibilityChecker
 import io.nekohasekai.sagernet.group.GroupInterfaceAdapter
 import io.nekohasekai.sagernet.group.GroupUpdater
 import io.nekohasekai.sagernet.ktx.Logs
@@ -214,6 +216,7 @@ class MainActivity :
     private val pendingSubscriptionImport = MutableStateFlow<ProxyGroup?>(null)
     private val pendingProfileImport = MutableStateFlow<AbstractBean?>(null)
     private val missingPluginDialog = MutableStateFlow<Pair<String, PluginEntry>?>(null)
+    private val coreCompatibilityDialog = MutableStateFlow<CoreCompatibilityChecker.CoreIssue?>(null)
     private val showPreviewDialog = MutableStateFlow(false)
 
     private val connect = registerForActivityResult(VpnRequestActivity.StartService()) {
@@ -291,6 +294,7 @@ class MainActivity :
         val subImport by pendingSubscriptionImport.collectAsState()
         val profImport by pendingProfileImport.collectAsState()
         val pluginMissing by missingPluginDialog.collectAsState()
+        val coreIssue by coreCompatibilityDialog.collectAsState()
         val previewHint by showPreviewDialog.collectAsState()
 
         val isSettingsSubScreen = destination == MainDestination.TOOLS ||
@@ -492,7 +496,13 @@ class MainActivity :
                                 if (DataStore.serviceState.canStop) {
                                     SagerNet.stopService()
                                 } else {
-                                    connect.launch(null)
+                                    val selected = SagerDatabase.proxyDao.getById(DataStore.selectedProxy)
+                                    val issue = selected?.let { CoreCompatibilityChecker.check(this@MainActivity, it) }
+                                    if (issue != null) {
+                                        coreCompatibilityDialog.value = issue
+                                    } else {
+                                        connect.launch(null)
+                                    }
                                 }
                             },
                             onUrlTest = { urlTest() },
@@ -654,6 +664,40 @@ class MainActivity :
                         label = stringResource(android.R.string.cancel),
                         onClick = { pendingProfileImport.value = null },
                     )
+                },
+            )
+        }
+
+        coreIssue?.let { issue ->
+            AppDialog(
+                icon = Icons.Rounded.Extension,
+                title = issue.title,
+                onDismiss = { coreCompatibilityDialog.value = null },
+                text = { Text(issue.message) },
+                confirmButton = {
+                    DialogConfirmButton(
+                        label = stringResource(R.string.protocol_providers),
+                        onClick = {
+                            coreCompatibilityDialog.value = null
+                            startActivity(Intent(this@MainActivity, ProtocolProviderActivity::class.java))
+                        },
+                    )
+                },
+                dismissButton = {
+                    if (issue.needsPluginInstall) {
+                        DialogCancelButton(
+                            label = stringResource(R.string.plugin),
+                            onClick = {
+                                coreCompatibilityDialog.value = null
+                                startActivity(Intent(this@MainActivity, PluginManagerActivity::class.java))
+                            },
+                        )
+                    } else {
+                        DialogCancelButton(
+                            label = stringResource(android.R.string.cancel),
+                            onClick = { coreCompatibilityDialog.value = null },
+                        )
+                    }
                 },
             )
         }

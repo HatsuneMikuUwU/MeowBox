@@ -1738,6 +1738,11 @@
     <string name="mihomo_mux_protocol">Mux 协议</string>
     <string name="mihomo_mux_max_connections">最大连接数</string>
     <string name="mihomo_mux_padding">填充 (Padding)</string>
+    <string name="core_compat_plugin_required_title">需要安装插件</string>
+    <string name="core_compat_plugin_not_installed_msg">配置“%1$s”已指定使用 %2$s，但尚未安装该插件。请先安装插件或在协议内核提供者中切换内核。</string>
+    <string name="core_compat_unsupported_title">当前内核不支持此功能</string>
+    <string name="core_compat_feature_unsupported_install_msg">配置“%1$s”使用了 %2$s，但 %3$s 不支持。请先安装 %4$s 并在 设置 → 插件 → 协议内核提供者 中切换。</string>
+    <string name="core_compat_feature_unsupported_switch_msg">配置“%1$s”使用了 %2$s，但 %3$s 不支持。请在 设置 → 插件 → 协议内核提供者 中切换为 %4$s。</string>
     <string name="xhttp_host">XHTTP 主机</string>
     <string name="xhttp_path">XHTTP 路径</string>
     <string name="xhttp_mode">XHTTP 模式</string>

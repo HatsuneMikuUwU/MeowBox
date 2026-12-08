@@ -1826,6 +1826,11 @@
     <string name="mihomo_mux_protocol">Mux Protocol</string>
     <string name="mihomo_mux_max_connections">Max Connections</string>
     <string name="mihomo_mux_padding">Padding</string>
+    <string name="core_compat_plugin_required_title">Plugin Required</string>
+    <string name="core_compat_plugin_not_installed_msg">Profile "%1$s" is configured to use %2$s, which is not installed yet. Please install the plugin or switch the core in Protocol Core Providers.</string>
+    <string name="core_compat_unsupported_title">Core Does Not Support Feature</string>
+    <string name="core_compat_feature_unsupported_install_msg">Profile "%1$s" uses %2$s, which is not supported by %3$s. Please install %4$s and select it in Settings → Plugin → Protocol Core Providers.</string>
+    <string name="core_compat_feature_unsupported_switch_msg">Profile "%1$s" uses %2$s, which is not supported by %3$s. Please switch to %4$s in Settings → Plugin → Protocol Core Providers.</string>
     <string name="xhttp_host">XHTTP Host</string>
     <string name="xhttp_path">XHTTP Path</string>
     <string name="xhttp_mode">XHTTP Mode</string>

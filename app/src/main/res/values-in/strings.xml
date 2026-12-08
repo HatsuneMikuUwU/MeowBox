@@ -1680,6 +1680,11 @@
     <string name="mihomo_mux_protocol">Protokol Mux</string>
     <string name="mihomo_mux_max_connections">Maksimal Koneksi</string>
     <string name="mihomo_mux_padding">Padding</string>
+    <string name="core_compat_plugin_required_title">Plugin Diperlukan</string>
+    <string name="core_compat_plugin_not_installed_msg">Profil "%1$s" diatur memakai %2$s, tetapi plugin belum terpasang. Pasang plugin dulu atau ganti core di Protocol Core Providers.</string>
+    <string name="core_compat_unsupported_title">Core Tidak Mendukung Fitur</string>
+    <string name="core_compat_feature_unsupported_install_msg">Profil "%1$s" memakai %2$s yang tidak didukung oleh %3$s. Pasang %4$s lalu atur di Settings → Plugin → Protocol Core Providers.</string>
+    <string name="core_compat_feature_unsupported_switch_msg">Profil "%1$s" memakai %2$s yang tidak didukung oleh %3$s. Ganti ke %4$s di Settings → Plugin → Protocol Core Providers.</string>
     <string name="xhttp_host">Host XHTTP</string>
     <string name="xhttp_path">Path XHTTP</string>
     <string name="xhttp_mode">Mode XHTTP</string>

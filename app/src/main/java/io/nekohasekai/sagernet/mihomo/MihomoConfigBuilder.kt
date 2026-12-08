@@ -102,16 +102,6 @@ object MihomoConfigBuilder {
 
     fun shouldUseMihomoPlugin(entity: ProxyEntity): Boolean {
         if (!isProtocolSupported(entity)) return false
-        val bean = runCatching { entity.requireBean() }.getOrNull()
-        val isXrayOnly = when (bean) {
-            is StandardV2RayBean -> bean.type.equals("xdrive", ignoreCase = true) || !bean.finalMask.isNullOrBlank()
-            is ShadowsocksBean -> bean.type.equals("xdrive", ignoreCase = true) || !bean.finalMask.isNullOrBlank()
-            is WireGuardBean -> !bean.finalMask.isNullOrBlank()
-            is MASQUEBean -> !bean.finalMask.isNullOrBlank()
-            is HysteriaBean -> !bean.finalMask.isNullOrBlank()
-            else -> false
-        }
-        if (isXrayOnly) return false
         return when (entity.type) {
             ProxyEntity.TYPE_VMESS -> if (entity.vmessBean?.isVLESS == true) {
                 DataStore.providerVless == 2

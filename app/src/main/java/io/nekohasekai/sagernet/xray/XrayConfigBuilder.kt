@@ -23,7 +23,6 @@ import io.nekohasekai.sagernet.fmt.wireguard.WireGuardBean
 import io.nekohasekai.sagernet.ktx.isIpAddress
 import io.nekohasekai.sagernet.ktx.wrapIPV6Host
 import java.net.IDN
-import io.nekohasekai.sagernet.mihomo.MihomoConfigBuilder
 import moe.matsuri.nb4a.plugin.Plugins
 
 /**
@@ -81,55 +80,11 @@ object XrayConfigBuilder {
         else -> false
     }
 
-    private val removedTransports = setOf("h2", "h3", "http", "quic")
-
-    private fun transportTypeOf(bean: AbstractBean): String? = when (bean) {
-        is StandardV2RayBean -> bean.type
-        is ShadowsocksBean -> bean.type
-        else -> null
-    }?.trim()?.lowercase()
-
-    fun usesRemovedTransport(entity: ProxyEntity): Boolean {
-        val bean = runCatching { entity.requireBean() }.getOrNull() ?: return false
-        return transportTypeOf(bean)?.let { it in removedTransports } == true
-    }
-
-    /**
-     * Returns true when this profile requires Xray-core because of Xray-exclusive features
-     * (e.g. XHTTP/SplitHTTP, mKCP, VLESS ML-KEM encryption, or custom finalMask).
-     */
-    fun requiresXrayPlugin(entity: ProxyEntity): Boolean {
-        val bean = runCatching { entity.requireBean() }.getOrNull() ?: return false
-        return when (bean) {
-            is StandardV2RayBean -> {
-                val t = bean.type?.lowercase().orEmpty()
-                t == "xhttp" || t == "splithttp" || t == "kcp" || t == "xdrive" ||
-                    (bean.isVLESS && !bean.vlessEncryption.isNullOrBlank() && bean.vlessEncryption != "none") ||
-                    !bean.finalMask.isNullOrBlank()
-            }
-            is ShadowsocksBean -> {
-                val t = bean.type?.lowercase().orEmpty()
-                t == "xhttp" || t == "splithttp" || t == "kcp" || t == "xdrive" ||
-                    !bean.finalMask.isNullOrBlank()
-            }
-            is WireGuardBean -> !bean.finalMask.isNullOrBlank()
-            is MASQUEBean -> !bean.finalMask.isNullOrBlank()
-            is HysteriaBean -> bean.protocolVersion == 2 && (
-                !bean.finalMask.isNullOrBlank() ||
-                    bean.obfsType.equals("gecko", ignoreCase = true)
-            )
-            else -> false
-        }
-    }
-
     /**
      * Determines whether a ProxyEntity should be routed through the Xray plugin.
      */
     fun shouldUseXrayPlugin(entity: ProxyEntity): Boolean {
         if (!isProtocolSupported(entity)) return false
-        if (usesRemovedTransport(entity)) return false
-        if (MihomoConfigBuilder.shouldUseMihomoPlugin(entity)) return false
-        if (requiresXrayPlugin(entity)) return true
         return when (entity.type) {
             ProxyEntity.TYPE_VMESS -> if (entity.vmessBean?.isVLESS == true) {
                 DataStore.providerVless == 1
