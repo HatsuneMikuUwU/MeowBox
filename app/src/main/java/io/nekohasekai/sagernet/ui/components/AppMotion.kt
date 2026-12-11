@@ -128,22 +128,6 @@ object AppMotion {
         sizeTransform = SizeTransform(clip = false),
     )
 
-    fun navSlideEnter(forward: Boolean): EnterTransition =
-        slideInHorizontally(tween(SHARED_AXIS_MS, easing = EaseOutQuint)) { width ->
-            if (forward) width else -width / 4
-        }
-
-    fun navSlideExit(forward: Boolean): ExitTransition =
-        slideOutHorizontally(tween(SHARED_AXIS_MS, easing = EaseOutQuint)) { width ->
-            if (forward) -width / 4 else width
-        }
-
-    fun navSlide(forward: Boolean): ContentTransform = ContentTransform(
-        targetContentEnter = navSlideEnter(forward = forward),
-        initialContentExit = navSlideExit(forward = forward),
-        sizeTransform = SizeTransform(clip = false),
-    )
-
     @Composable
     fun fadeEnter(): EnterTransition = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec<Float>())
 

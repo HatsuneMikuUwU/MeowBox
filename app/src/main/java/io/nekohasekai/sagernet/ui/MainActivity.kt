@@ -374,12 +374,17 @@ class MainActivity :
                     }
                     val backToSettings: () -> Unit = { currentDestination.value = MainDestination.SETTINGS }
                     val saveableStateHolder = rememberSaveableStateHolder()
+                    val density = LocalDensity.current
+                    val slidePx = remember(density) {
+                        with(density) { AppMotion.SHARED_AXIS_SLIDE_DP.dp.roundToPx() }
+                    }
                     AnimatedContent(
                         targetState = destination,
                         transitionSpec = {
                             if (targetState.inBottomBar != initialState.inBottomBar) {
-                                AppMotion.navSlide(
+                                AppMotion.sharedAxisX(
                                     forward = !targetState.inBottomBar,
+                                    slidePx = slidePx,
                                 )
                             } else {
                                 AppMotion.fadeThrough()

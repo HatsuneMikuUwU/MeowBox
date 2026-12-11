@@ -157,7 +157,7 @@ import io.nekohasekai.sagernet.ui.components.rememberHapticAction
 import io.nekohasekai.sagernet.ui.liquid.liquidGlass
 import io.nekohasekai.sagernet.ui.background.AnimatedBackground
 import io.nekohasekai.sagernet.ui.background.LocalAnimatedBackgroundActive
-import io.nekohasekai.sagernet.ui.background.rememberActiveBackground
+import io.nekohasekai.sagernet.ui.background.presets.rememberActiveBackground
 import io.nekohasekai.sagernet.ui.theme.Appearance
 import io.nekohasekai.sagernet.ui.theme.BarEffect
 import io.nekohasekai.sagernet.ui.theme.Icon
