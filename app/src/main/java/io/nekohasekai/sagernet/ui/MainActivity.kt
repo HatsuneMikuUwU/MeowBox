@@ -154,6 +154,9 @@ import io.nekohasekai.sagernet.ui.components.navigation.barGlass
 import io.nekohasekai.sagernet.ui.components.navigation.blurBackdropSource
 import io.nekohasekai.sagernet.ui.components.navigation.blurEffect
 import io.nekohasekai.sagernet.ui.components.navigation.bottomScrim
+import io.nekohasekai.sagernet.ui.components.navigation.isProgressiveBlurActive
+import io.nekohasekai.sagernet.ui.components.navigation.progressiveBlurEffect
+import top.yukonga.miuix.kmp.blur.ProgressiveBlur
 import io.nekohasekai.sagernet.ui.components.navigation.floatingTabBarSpace
 import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
 import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
@@ -370,17 +373,12 @@ class MainActivity :
                     }
                     val backToSettings: () -> Unit = { currentDestination.value = MainDestination.SETTINGS }
                     val saveableStateHolder = rememberSaveableStateHolder()
-                    val density = LocalDensity.current
-                    val slidePx = remember(density) {
-                        with(density) { AppMotion.SHARED_AXIS_SLIDE_DP.dp.roundToPx() }
-                    }
                     AnimatedContent(
                         targetState = destination,
                         transitionSpec = {
                             if (targetState.inBottomBar != initialState.inBottomBar) {
-                                AppMotion.sharedAxisX(
+                                AppMotion.navSlide(
                                     forward = !targetState.inBottomBar,
-                                    slidePx = slidePx,
                                 )
                             } else {
                                 AppMotion.fadeThrough()
@@ -449,6 +447,7 @@ class MainActivity :
 
                 val bg = MaterialTheme.colorScheme.background
                 val fadeBrush = remember(bg) { bottomScrim(bg) }
+                val useProgressiveBlur = isProgressiveBlurActive(backdrop)
                 val scrimHeight = if (isMaterialNav) {
                     navBarInset + 80.dp + 104.dp
                 } else {
@@ -464,7 +463,13 @@ class MainActivity :
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(scrimHeight)
-                            .background(fadeBrush),
+                            .then(
+                                if (useProgressiveBlur) {
+                                    Modifier.progressiveBlurEffect(backdrop, ProgressiveBlur.Bottom)
+                                } else {
+                                    Modifier.background(fadeBrush)
+                                },
+                            ),
                     )
                 }
 

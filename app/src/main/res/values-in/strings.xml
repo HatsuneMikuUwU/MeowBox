@@ -598,6 +598,10 @@
     <string name="ui_palette_cmf">CMF</string>
     <string name="ui_bar_effect_blur">Blur</string>
     <string name="ui_bar_effect_liquid_glass">Liquid glass</string>
+    <string name="ui_progressive_blur_desc">Buramkan tepi bar atas dan bawah secara bertahap saat konten digulir di bawahnya</string>
+    <string name="ui_progressive_blur_radius">Radius progressive blur</string>
+    <string name="ui_progressive_blur_radius_desc">Atur intensitas blur pada kekuatan penuh (0–60 dp). Perubahan langsung terlihat saat digeser.</string>
+    <string name="ui_enable_progressive_blur_first">Aktifkan progressive blur dulu</string>
     <string name="ui_nav_bar_style">Gaya bilah navigasi</string>
     <string name="ui_nav_bar_floating">Mengambang</string>
     <string name="ui_nav_bar_material">Material</string>

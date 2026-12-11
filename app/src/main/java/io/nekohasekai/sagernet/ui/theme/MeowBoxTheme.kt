@@ -6,6 +6,8 @@ import android.content.res.Configuration
 import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.LocalOverscrollFactory
+import top.yukonga.miuix.kmp.utils.MiuixOverscrollFactory
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
@@ -290,6 +292,7 @@ fun MeowBoxTheme(
         }
         CompositionLocalProvider(
             LocalContentColor provides MaterialTheme.colorScheme.onBackground,
+            LocalOverscrollFactory provides MiuixOverscrollFactory,
             LocalIconStyle provides active.iconStyle,
             LocalIconBadgeShape provides active.iconShape,
             LocalArrowBadgeShape provides active.arrowShape,

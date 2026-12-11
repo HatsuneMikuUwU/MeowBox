@@ -168,11 +168,14 @@ import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.blur.BlendColorEntry
 import top.yukonga.miuix.kmp.blur.BlurColors
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
-import top.yukonga.miuix.kmp.blur.isRuntimeShaderSupported
+import top.yukonga.miuix.kmp.blur.ProgressiveBlur
+import top.yukonga.miuix.kmp.blur.drawBackdrop
 import top.yukonga.miuix.kmp.blur.layerBackdrop
+import top.yukonga.miuix.kmp.blur.progressiveBlur
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.blur.textureBlur
-import top.yukonga.miuix.kmp.shader.isRenderEffectSupported
+import top.yukonga.miuix.kmp.material.isRenderEffectSupported
+import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 
 val FloatingBarHeight = 56.dp
 val FloatingBarHorizontalPadding = 16.dp
@@ -326,13 +329,60 @@ fun rememberBlurBackdrop(
     ) {
         return null
     }
+    val currentBackground by rememberUpdatedState(background)
     return rememberLayerBackdrop {
-        drawRect(background)
+        drawRect(currentBackground)
         drawContent()
     }
 }
 
 fun Modifier.blurBackdropSource(backdrop: LayerBackdrop?): Modifier = if (backdrop != null) this.layerBackdrop(backdrop) else this
+
+@Composable
+fun isProgressiveBlurActive(backdrop: LayerBackdrop?): Boolean {
+    val settings by Appearance.settings.collectAsStateWithLifecycle()
+    return backdrop != null &&
+        settings.blur &&
+        settings.progressiveBlur &&
+        settings.progressiveBlurRadius > 0 &&
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+        isRuntimeShaderSupported()
+}
+
+@Composable
+fun Modifier.progressiveBlurEffect(
+    backdrop: LayerBackdrop?,
+    gradient: ProgressiveBlur,
+    enabled: Boolean = true,
+    blurRadiusDp: Float? = null,
+): Modifier {
+    val settings by Appearance.settings.collectAsStateWithLifecycle()
+    val radius = blurRadiusDp ?: settings.progressiveBlurRadius.toFloat()
+    if (
+        !enabled ||
+        !settings.blur ||
+        !settings.progressiveBlur ||
+        backdrop == null ||
+        radius <= 0f ||
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+        !isRuntimeShaderSupported()
+    ) {
+        return this
+    }
+    return this.then(
+        Modifier.drawBackdrop(
+            backdrop = backdrop,
+            shape = { RectangleShape },
+            progressiveGradient = gradient,
+            effects = {
+                progressiveBlur(
+                    radiusX = radius * density,
+                    gradient = gradient,
+                )
+            },
+        ),
+    )
+}
 
 @Composable
 fun Modifier.blurEffect(
@@ -521,13 +571,20 @@ fun FloatingTopBar(
     val brush = remember(cs.background) { topScrim(cs.background) }
     val fadeExtra = 24.dp
     val statusTop = stableStatusBarTopPadding()
+    val useProgressiveBlur = isProgressiveBlurActive(backdrop)
 
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .drawBehind {
-                drawRect(brush, size = Size(size.width, size.height + fadeExtra.toPx()))
-            }
+            .then(
+                if (useProgressiveBlur) {
+                    Modifier.progressiveBlurEffect(backdrop, ProgressiveBlur.Top)
+                } else {
+                    Modifier.drawBehind {
+                        drawRect(brush, size = Size(size.width, size.height + fadeExtra.toPx()))
+                    }
+                },
+            )
             .padding(top = statusTop + FloatingBarTopPadding)
             .padding(horizontal = FloatingBarHorizontalPadding),
     ) {
@@ -625,6 +682,7 @@ fun FloatingSearchBar(
     val focusRequester = remember { FocusRequester() }
     val fadeExtra = 24.dp
     val statusTop = stableStatusBarTopPadding()
+    val useProgressiveBlur = isProgressiveBlurActive(backdrop)
 
     LaunchedEffect(autoFocus) {
         if (autoFocus) focusRequester.requestFocus()
@@ -633,9 +691,15 @@ fun FloatingSearchBar(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .drawBehind {
-                drawRect(brush, size = Size(size.width, size.height + fadeExtra.toPx()))
-            }
+            .then(
+                if (useProgressiveBlur) {
+                    Modifier.progressiveBlurEffect(backdrop, ProgressiveBlur.Top)
+                } else {
+                    Modifier.drawBehind {
+                        drawRect(brush, size = Size(size.width, size.height + fadeExtra.toPx()))
+                    }
+                },
+            )
             .padding(top = statusTop + FloatingBarTopPadding)
             .padding(horizontal = FloatingBarHorizontalPadding),
     ) {
@@ -778,13 +842,20 @@ fun FloatingMorphTopBar(
             onBack?.invoke()
         }
     }
+    val useProgressiveBlur = isProgressiveBlurActive(backdrop)
 
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .drawBehind {
-                drawRect(brush, size = Size(size.width, size.height + fadeExtra.toPx()))
-            }
+            .then(
+                if (useProgressiveBlur) {
+                    Modifier.progressiveBlurEffect(backdrop, ProgressiveBlur.Top)
+                } else {
+                    Modifier.drawBehind {
+                        drawRect(brush, size = Size(size.width, size.height + fadeExtra.toPx()))
+                    }
+                },
+            )
             .padding(top = statusTop + FloatingBarTopPadding)
             .padding(horizontal = FloatingBarHorizontalPadding),
     ) {

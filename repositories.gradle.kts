@@ -1,5 +1,6 @@
 repositories {
     google()
+    maven(url = "https://maven-central.storage-download.googleapis.com/maven2/")
     mavenCentral()
     gradlePluginPortal()
     maven(url = "https://jitpack.io")

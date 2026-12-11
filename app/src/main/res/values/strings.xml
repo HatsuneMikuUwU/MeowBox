@@ -712,6 +712,11 @@
     <string name="ui_palette_cmf">CMF</string>
     <string name="ui_bar_effect_blur">Blur</string>
     <string name="ui_bar_effect_liquid_glass">Liquid glass</string>
+    <string name="ui_progressive_blur" translatable="false">Progressive blur</string>
+    <string name="ui_progressive_blur_desc">Gradually blur top and bottom bar edges as content scrolls underneath</string>
+    <string name="ui_progressive_blur_radius">Progressive blur radius</string>
+    <string name="ui_progressive_blur_radius_desc">Adjust blur intensity at full strength (0–60 dp). Changes preview live as you drag.</string>
+    <string name="ui_enable_progressive_blur_first">Enable progressive blur first</string>
     <string name="ui_nav_bar_style">Navigation bar style</string>
     <string name="ui_nav_bar_floating">Floating</string>
     <string name="ui_nav_bar_material">Material</string>

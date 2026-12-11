@@ -66,6 +66,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -94,6 +95,8 @@ import io.nekohasekai.sagernet.ui.components.preferences.rememberComposePreferen
 import io.nekohasekai.sagernet.ui.components.rememberStableHapticAction
 import io.nekohasekai.sagernet.ui.theme.AppFontFamily
 import io.nekohasekai.sagernet.ui.theme.Appearance
+import io.nekohasekai.sagernet.ui.theme.PROGRESSIVE_BLUR_RADIUS_MAX
+import io.nekohasekai.sagernet.ui.theme.PROGRESSIVE_BLUR_RADIUS_MIN
 import io.nekohasekai.sagernet.ui.theme.ArrowIconStyle
 import io.nekohasekai.sagernet.ui.theme.BarEffect
 import io.nekohasekai.sagernet.ui.theme.CustomFontStorage
@@ -568,9 +571,11 @@ internal fun LayoutDisplayGroup(initiallyExpanded: Boolean = false) {
     val profileTrafficStats = prefStore.getBoolean(Key.PROFILE_TRAFFIC_STATISTICS, true)
     var showBarEffectDialog by rememberSaveable { mutableStateOf(false) }
     var showNavBarStyleDialog by rememberSaveable { mutableStateOf(false) }
+    var showProgressiveRadiusDialog by rememberSaveable { mutableStateOf(false) }
     val barEffectEnabled = settings.blur && BlurSupported
+    val progressiveRadiusEnabled = barEffectEnabled && settings.progressiveBlur
     val trafficEnabled = speedInterval != "0"
-    val itemCount = 7
+    val itemCount = 9
 
     SettingGroup(
         icon = Icons.Filled.Dashboard,
@@ -623,10 +628,41 @@ internal fun LayoutDisplayGroup(initiallyExpanded: Boolean = false) {
             badgeTint = cs.onPrimary,
         )
         SwitchItem(
+            icon = Icons.Filled.BlurOn,
+            title = stringResource(R.string.ui_progressive_blur),
+            subtitle =
+                if (barEffectEnabled) {
+                    stringResource(R.string.ui_progressive_blur_desc)
+                } else {
+                    stringResource(R.string.ui_bar_effect_enable_blur)
+                },
+            shape = itemShape(3, itemCount),
+            checked = settings.progressiveBlur && barEffectEnabled,
+            enabled = barEffectEnabled,
+            onChange = Appearance::setProgressiveBlur,
+        )
+        PrefItem(
+            icon = Icons.Filled.Tune,
+            title = stringResource(R.string.ui_progressive_blur_radius),
+            subtitle =
+                if (progressiveRadiusEnabled) {
+                    "${settings.progressiveBlurRadius} dp"
+                } else {
+                    stringResource(R.string.ui_enable_progressive_blur_first)
+                },
+            shape = itemShape(4, itemCount),
+            container = itemContainer(),
+            content = cs.onSurface,
+            enabled = progressiveRadiusEnabled,
+            onClick = { showProgressiveRadiusDialog = true },
+            badge = cs.primary,
+            badgeTint = cs.onPrimary,
+        )
+        SwitchItem(
             icon = Icons.Filled.GridView,
             title = stringResource(R.string.ui_profile_dual_column),
             subtitle = stringResource(R.string.ui_profile_dual_column_desc),
-            shape = itemShape(3, itemCount),
+            shape = itemShape(5, itemCount),
             checked = settings.profileDualColumn,
             enabled = true,
             onChange = Appearance::setProfileDualColumn,
@@ -635,7 +671,7 @@ internal fun LayoutDisplayGroup(initiallyExpanded: Boolean = false) {
             icon = Icons.Filled.Visibility,
             title = stringResource(R.string.always_show_address),
             subtitle = stringResource(R.string.always_show_address_summary),
-            shape = itemShape(4, itemCount),
+            shape = itemShape(6, itemCount),
             checked = alwaysShowAddress,
             enabled = true,
             onChange = { prefStore.putBoolean(Key.ALWAYS_SHOW_ADDRESS, it) },
@@ -649,7 +685,7 @@ internal fun LayoutDisplayGroup(initiallyExpanded: Boolean = false) {
                 } else {
                     stringResource(R.string.ui_blurred_address_enable_first)
                 },
-            shape = itemShape(5, itemCount),
+            shape = itemShape(7, itemCount),
             checked = blurredAddress,
             enabled = alwaysShowAddress,
             onChange = { prefStore.putBoolean(Key.BLURRED_ADDRESS, it) },
@@ -663,7 +699,7 @@ internal fun LayoutDisplayGroup(initiallyExpanded: Boolean = false) {
                 } else {
                     stringResource(R.string.ui_profile_traffic_enable_speed_first)
                 },
-            shape = itemShape(6, itemCount),
+            shape = itemShape(8, itemCount),
             checked = profileTrafficStats,
             enabled = trafficEnabled,
             onChange = { prefStore.putBoolean(Key.PROFILE_TRAFFIC_STATISTICS, it) },
@@ -692,6 +728,94 @@ internal fun LayoutDisplayGroup(initiallyExpanded: Boolean = false) {
             onDismiss = { showNavBarStyleDialog = false },
         )
     }
+    if (showProgressiveRadiusDialog && progressiveRadiusEnabled) {
+        ProgressiveBlurRadiusDialog(
+            currentRadius = settings.progressiveBlurRadius,
+            onDismiss = { showProgressiveRadiusDialog = false },
+        )
+    }
+}
+
+@Composable
+private fun ProgressiveBlurRadiusDialog(
+    currentRadius: Int,
+    onDismiss: () -> Unit,
+) {
+    val original =
+        rememberSaveable {
+            currentRadius.coerceIn(PROGRESSIVE_BLUR_RADIUS_MIN, PROGRESSIVE_BLUR_RADIUS_MAX)
+        }
+    var selected by rememberSaveable { mutableIntStateOf(original) }
+    var confirmed by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) { if (confirmed) onDismiss() }
+    val cancel = {
+        if (!confirmed) Appearance.setProgressiveBlurRadius(original)
+        onDismiss()
+    }
+    val span = (PROGRESSIVE_BLUR_RADIUS_MAX - PROGRESSIVE_BLUR_RADIUS_MIN).toFloat()
+    val sliderTick = rememberStableHapticAction(HapticFeedbackType.SegmentTick)
+    val sliderState =
+        rememberSliderState(
+            value = (selected - PROGRESSIVE_BLUR_RADIUS_MIN) / span,
+        )
+
+    AppDialog(
+        icon = Icons.Filled.BlurOn,
+        title = stringResource(R.string.ui_progressive_blur_radius),
+        onDismiss = cancel,
+        confirmButton = {
+            DialogConfirmButton(stringResource(R.string.ui_save)) {
+                confirmed = true
+                onDismiss()
+            }
+        },
+        dismissButton = { DialogCancelButton(label = stringResource(R.string.ui_cancel), onClick = cancel) },
+        text = {
+            Column(
+                Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(
+                    "$selected dp",
+                    modifier = Modifier.fillMaxWidth(),
+                    textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.headlineMedium,
+                )
+                Slider(
+                    state = sliderState,
+                    onValueChange = {
+                        val snapped =
+                            (PROGRESSIVE_BLUR_RADIUS_MIN + Math.round(it * span))
+                                .coerceIn(PROGRESSIVE_BLUR_RADIUS_MIN, PROGRESSIVE_BLUR_RADIUS_MAX)
+                        if (snapped != selected) {
+                            sliderTick()
+                            Appearance.setProgressiveBlurRadius(snapped)
+                        }
+                        selected = snapped
+                        sliderState.value = (snapped - PROGRESSIVE_BLUR_RADIUS_MIN) / span
+                    },
+                )
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(
+                        "$PROGRESSIVE_BLUR_RADIUS_MIN dp",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        "$PROGRESSIVE_BLUR_RADIUS_MAX dp",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Text(
+                    stringResource(R.string.ui_progressive_blur_radius_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        },
+    )
 }
 
 @Composable

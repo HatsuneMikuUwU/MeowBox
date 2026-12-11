@@ -173,6 +173,10 @@ const val CONTRAST_MIN = -1f
 const val CONTRAST_MAX = 1f
 const val CONTRAST_STEP = 0.1f
 
+const val PROGRESSIVE_BLUR_RADIUS_MIN = 0
+const val PROGRESSIVE_BLUR_RADIUS_MAX = 60
+const val PROGRESSIVE_BLUR_RADIUS_DEFAULT = 25
+
 fun Float.coerceToContrast(): Float = (Math.round(coerceIn(CONTRAST_MIN, CONTRAST_MAX) / CONTRAST_STEP) * CONTRAST_STEP).let {
     if (abs(it) < 0.01f) 0f else it
 }
@@ -189,6 +193,8 @@ data class AppearanceSettings(
     val amoled: Boolean = false,
     val blur: Boolean = true,
     val barEffect: BarEffect = BarEffect.BLUR,
+    val progressiveBlur: Boolean = false,
+    val progressiveBlurRadius: Int = PROGRESSIVE_BLUR_RADIUS_DEFAULT,
     val navigationBarStyle: NavigationBarStyle = NavigationBarStyle.FLOATING,
     val fontFamily: AppFontFamily = AppFontFamily.SYSTEM,
     val customFontName: String = "",
@@ -227,6 +233,8 @@ private object AppearancePrefKeys {
     const val AMOLED = "ui_amoled"
     const val BLUR = "ui_blur"
     const val BAR_EFFECT = "ui_bar_effect"
+    const val PROGRESSIVE_BLUR = "ui_progressive_blur"
+    const val PROGRESSIVE_BLUR_RADIUS = "ui_progressive_blur_radius"
     const val NAV_BAR_STYLE = "ui_navigation_bar_style"
     const val FONT_FAMILY = "ui_font_family"
     const val CUSTOM_FONT_NAME = "ui_custom_font_name"
@@ -292,6 +300,10 @@ object Appearance {
                 barEffect =
                     runCatching { BarEffect.valueOf(store.getString(AppearancePrefKeys.BAR_EFFECT, null).orEmpty()) }
                         .getOrDefault(d.barEffect),
+                progressiveBlur = store.getBoolean(AppearancePrefKeys.PROGRESSIVE_BLUR, d.progressiveBlur),
+                progressiveBlurRadius =
+                    store.getInt(AppearancePrefKeys.PROGRESSIVE_BLUR_RADIUS, d.progressiveBlurRadius)
+                        .coerceIn(PROGRESSIVE_BLUR_RADIUS_MIN, PROGRESSIVE_BLUR_RADIUS_MAX),
                 navigationBarStyle =
                     runCatching {
                         NavigationBarStyle.valueOf(store.getString(AppearancePrefKeys.NAV_BAR_STYLE, null).orEmpty())
@@ -379,6 +391,11 @@ object Appearance {
 
     fun setBarEffect(effect: BarEffect) = update { it.copy(barEffect = effect) }
 
+    fun setProgressiveBlur(enabled: Boolean) = update { it.copy(progressiveBlur = enabled) }
+
+    fun setProgressiveBlurRadius(radius: Int) =
+        update { it.copy(progressiveBlurRadius = radius.coerceIn(PROGRESSIVE_BLUR_RADIUS_MIN, PROGRESSIVE_BLUR_RADIUS_MAX)) }
+
     fun setNavigationBarStyle(style: NavigationBarStyle) = update { it.copy(navigationBarStyle = style) }
 
     fun setFontFamily(family: AppFontFamily) = update { it.copy(fontFamily = family) }
@@ -456,6 +473,8 @@ object Appearance {
         if (prev.amoled != next.amoled) store.putBoolean(AppearancePrefKeys.AMOLED, next.amoled)
         if (prev.blur != next.blur) store.putBoolean(AppearancePrefKeys.BLUR, next.blur)
         if (prev.barEffect != next.barEffect) store.putString(AppearancePrefKeys.BAR_EFFECT, next.barEffect.name)
+        if (prev.progressiveBlur != next.progressiveBlur) store.putBoolean(AppearancePrefKeys.PROGRESSIVE_BLUR, next.progressiveBlur)
+        if (prev.progressiveBlurRadius != next.progressiveBlurRadius) store.putInt(AppearancePrefKeys.PROGRESSIVE_BLUR_RADIUS, next.progressiveBlurRadius)
         if (prev.navigationBarStyle != next.navigationBarStyle) store.putString(AppearancePrefKeys.NAV_BAR_STYLE, next.navigationBarStyle.name)
         if (prev.fontFamily != next.fontFamily) store.putString(AppearancePrefKeys.FONT_FAMILY, next.fontFamily.name)
         if (prev.customFontName != next.customFontName) store.putString(AppearancePrefKeys.CUSTOM_FONT_NAME, next.customFontName)
