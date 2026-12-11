@@ -70,7 +70,7 @@ import io.nekohasekai.sagernet.ui.components.dialogs.DialogConfirmButton
 import io.nekohasekai.sagernet.ui.components.hapticClick
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingBulletinHost
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingTopBar
-import io.nekohasekai.sagernet.ui.components.navigation.blurBackdropSource
+import io.nekohasekai.sagernet.ui.components.navigation.BlurBackdropContainer
 import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
 import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
 import io.nekohasekai.sagernet.ui.theme.Icon
@@ -317,11 +317,7 @@ class AssetsActivity : ThemedActivity() {
                     .fillMaxSize()
                     .background(screenContainerColor()),
             ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .blurBackdropSource(backdrop),
-                ) {
+                BlurBackdropContainer(backdrop = backdrop) {
                     if (files.isEmpty()) {
                         ExpressiveEmptyState(
                             icon = Icons.Rounded.FolderZip,

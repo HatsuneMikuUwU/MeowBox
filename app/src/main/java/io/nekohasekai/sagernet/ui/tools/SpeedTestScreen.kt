@@ -67,7 +67,7 @@ import io.nekohasekai.sagernet.ui.components.hapticClick
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingBulletinHost
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingTopBar
 import io.nekohasekai.sagernet.ui.components.navigation.RollingNumberText
-import io.nekohasekai.sagernet.ui.components.navigation.blurBackdropSource
+import io.nekohasekai.sagernet.ui.components.navigation.BlurBackdropContainer
 import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
 import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
 import io.nekohasekai.sagernet.ui.theme.Icon
@@ -96,179 +96,180 @@ internal fun SpeedTestScreen(
         snackbarHost = { FloatingBulletinHost(snackbarHostState, backdrop = backdrop) },
     ) { padding ->
         Box(modifier = Modifier.fillMaxSize()) {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .blurBackdropSource(backdrop),
-                contentPadding = PaddingValues(
-                    top = topSpace + 16.dp,
-                    bottom = padding.calculateBottomPadding() + 24.dp,
-                    start = 16.dp,
-                    end = 16.dp,
-                ),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                item(key = "status_card") {
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(24.dp),
-                        color = MaterialTheme.colorScheme.primaryContainer,
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(18.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp),
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Text(
-                                    text = speedTestPhaseLabel(status.phase),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                )
-                                if (status.phase != SpeedTestData.PHASE_IDLE) {
-                                    Text(
-                                        text = stringResource(
-                                            if (status.usingProxy) {
-                                                R.string.speed_test_route_proxy
-                                            } else {
-                                                R.string.speed_test_route_direct
-                                            },
-                                        ),
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f),
-                                    )
-                                }
-                            }
-
-                            if (status.isRunning) {
-                                if (status.phase == SpeedTestData.PHASE_FINDING_SERVER) {
-                                    LinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth())
-                                } else {
-                                    WavyLinearProgress(
-                                        progress = { (status.progress.coerceIn(0, 100)) / 100f },
-                                        modifier = Modifier.fillMaxWidth(),
-                                    )
-                                }
-                            }
-
-                            if (status.serverName.isNotBlank()) {
-                                val serverLine = if (status.serverCountry.isNotBlank()) {
-                                    "${status.serverName} (${status.serverCountry})"
-                                } else {
-                                    status.serverName
-                                }
-                                Text(
-                                    text = serverLine,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
-
-                            if (status.latencyMilliseconds > 0) {
-                                RollingNumberText(
-                                    text = stringResource(R.string.speed_test_latency_value, status.latencyMilliseconds),
-                                    style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.9f),
-                                )
-                            }
-                        }
-                    }
-                }
-
-                item(key = "metrics_row") {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        SpeedMetricCard(
-                            modifier = Modifier.weight(1f),
-                            icon = Icons.Rounded.ArrowDownward,
-                            label = stringResource(R.string.speed_test_download),
-                            speed = formatSpeedBits(status.downloadRate),
-                            transferred = if (status.downloadedBytes > 0) {
-                                Formatter.formatShortFileSize(context, status.downloadedBytes)
-                            } else {
-                                "—"
-                            },
-                        )
-                        SpeedMetricCard(
-                            modifier = Modifier.weight(1f),
-                            icon = Icons.Rounded.ArrowUpward,
-                            label = stringResource(R.string.speed_test_upload),
-                            speed = formatSpeedBits(status.uploadRate),
-                            transferred = if (status.uploadedBytes > 0) {
-                                Formatter.formatShortFileSize(context, status.uploadedBytes)
-                            } else {
-                                "—"
-                            },
-                        )
-                    }
-                }
-
-                if (status.phase == SpeedTestData.PHASE_ERROR) {
-                    item(key = "error_card") {
+            BlurBackdropContainer(backdrop = backdrop) {
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize(),
+                    contentPadding = PaddingValues(
+                        top = topSpace + 16.dp,
+                        bottom = padding.calculateBottomPadding() + 24.dp,
+                        start = 16.dp,
+                        end = 16.dp,
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    item(key = "status_card") {
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(20.dp),
-                            color = MaterialTheme.colorScheme.errorContainer,
+                            shape = RoundedCornerShape(24.dp),
+                            color = MaterialTheme.colorScheme.primaryContainer,
                         ) {
                             Column(
-                                modifier = Modifier.padding(16.dp),
-                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                                modifier = Modifier.padding(18.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp),
                             ) {
-                                Text(
-                                    text = speedTestErrorLabel(status.errorCode),
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.onErrorContainer,
-                                )
-                                if (status.errorMessage.isNotBlank()) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
                                     Text(
-                                        text = status.errorMessage,
-                                        fontFamily = FontFamily.Monospace,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onErrorContainer,
+                                        text = speedTestPhaseLabel(status.phase),
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    )
+                                    if (status.phase != SpeedTestData.PHASE_IDLE) {
+                                        Text(
+                                            text = stringResource(
+                                                if (status.usingProxy) {
+                                                    R.string.speed_test_route_proxy
+                                                } else {
+                                                    R.string.speed_test_route_direct
+                                                },
+                                            ),
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f),
+                                        )
+                                    }
+                                }
+    
+                                if (status.isRunning) {
+                                    if (status.phase == SpeedTestData.PHASE_FINDING_SERVER) {
+                                        LinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth())
+                                    } else {
+                                        WavyLinearProgress(
+                                            progress = { (status.progress.coerceIn(0, 100)) / 100f },
+                                            modifier = Modifier.fillMaxWidth(),
+                                        )
+                                    }
+                                }
+    
+                                if (status.serverName.isNotBlank()) {
+                                    val serverLine = if (status.serverCountry.isNotBlank()) {
+                                        "${status.serverName} (${status.serverCountry})"
+                                    } else {
+                                        status.serverName
+                                    }
+                                    Text(
+                                        text = serverLine,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+    
+                                if (status.latencyMilliseconds > 0) {
+                                    RollingNumberText(
+                                        text = stringResource(R.string.speed_test_latency_value, status.latencyMilliseconds),
+                                        style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.9f),
                                     )
                                 }
                             }
                         }
                     }
-                }
-
-                item(key = "action_btn") {
-                    Button(
-                        onClick = hapticClick { onAction() },
-                        enabled = actionEnabled,
-                        colors = if (status.isRunning) {
-                            ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.errorContainer,
-                                contentColor = MaterialTheme.colorScheme.onErrorContainer,
+    
+                    item(key = "metrics_row") {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            SpeedMetricCard(
+                                modifier = Modifier.weight(1f),
+                                icon = Icons.Rounded.ArrowDownward,
+                                label = stringResource(R.string.speed_test_download),
+                                speed = formatSpeedBits(status.downloadRate),
+                                transferred = if (status.downloadedBytes > 0) {
+                                    Formatter.formatShortFileSize(context, status.downloadedBytes)
+                                } else {
+                                    "—"
+                                },
                             )
-                        } else {
-                            ButtonDefaults.buttonColors()
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(52.dp),
-                        shapes = ButtonDefaults.shapes(),
-                    ) {
-                        Icon(
-                            imageVector = if (status.isRunning) Icons.Rounded.Close else Icons.Rounded.PlayArrow,
-                            contentDescription = null,
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            text = stringResource(
-                                if (status.isRunning) android.R.string.cancel else R.string.start,
-                            ),
-                            fontWeight = FontWeight.Bold,
-                        )
+                            SpeedMetricCard(
+                                modifier = Modifier.weight(1f),
+                                icon = Icons.Rounded.ArrowUpward,
+                                label = stringResource(R.string.speed_test_upload),
+                                speed = formatSpeedBits(status.uploadRate),
+                                transferred = if (status.uploadedBytes > 0) {
+                                    Formatter.formatShortFileSize(context, status.uploadedBytes)
+                                } else {
+                                    "—"
+                                },
+                            )
+                        }
+                    }
+    
+                    if (status.phase == SpeedTestData.PHASE_ERROR) {
+                        item(key = "error_card") {
+                            Surface(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(20.dp),
+                                color = MaterialTheme.colorScheme.errorContainer,
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(16.dp),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                                ) {
+                                    Text(
+                                        text = speedTestErrorLabel(status.errorCode),
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.onErrorContainer,
+                                    )
+                                    if (status.errorMessage.isNotBlank()) {
+                                        Text(
+                                            text = status.errorMessage,
+                                            fontFamily = FontFamily.Monospace,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onErrorContainer,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+    
+                    item(key = "action_btn") {
+                        Button(
+                            onClick = hapticClick { onAction() },
+                            enabled = actionEnabled,
+                            colors = if (status.isRunning) {
+                                ButtonDefaults.buttonColors(
+                                    containerColor = MaterialTheme.colorScheme.errorContainer,
+                                    contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                                )
+                            } else {
+                                ButtonDefaults.buttonColors()
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(52.dp),
+                            shapes = ButtonDefaults.shapes(),
+                        ) {
+                            Icon(
+                                imageVector = if (status.isRunning) Icons.Rounded.Close else Icons.Rounded.PlayArrow,
+                                contentDescription = null,
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                text = stringResource(
+                                    if (status.isRunning) android.R.string.cancel else R.string.start,
+                                ),
+                                fontWeight = FontWeight.Bold,
+                            )
+                        }
                     }
                 }
             }

@@ -28,7 +28,7 @@ import io.nekohasekai.sagernet.ui.background.screenContainerColor
 import io.nekohasekai.sagernet.ui.components.ExpressiveGroupPosition
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingBulletinHost
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingTopBar
-import io.nekohasekai.sagernet.ui.components.navigation.blurBackdropSource
+import io.nekohasekai.sagernet.ui.components.navigation.BlurBackdropContainer
 import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
 import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
 import io.nekohasekai.sagernet.ui.components.preferences.PrefActionRow
@@ -51,81 +51,82 @@ class WebDAVSettingsActivity : ThemedActivity() {
                 snackbarHost = { FloatingBulletinHost(composeSnackbarHostState, backdrop = backdrop) },
             ) { padding ->
                 Box(modifier = Modifier.fillMaxSize()) {
-                    LazyColumn(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .blurBackdropSource(backdrop),
-                        contentPadding = PaddingValues(
-                            top = topSpace + 6.dp,
-                            bottom = padding.calculateBottomPadding() + 8.dp,
-                        ),
-                    ) {
-                        item {
-                            PrefCategory(titleRes = R.string.webdav_settings) {
-                                StoreEditTextPref(
-                                    store = store,
-                                    key = Key.WEBDAV_SERVER,
-                                    titleRes = R.string.webdav_server,
-                                    icon = Icons.Rounded.CloudQueue,
-                                    position = ExpressiveGroupPosition.TOP,
-                                )
-                                StoreEditTextPref(
-                                    store = store,
-                                    key = Key.WEBDAV_USERNAME,
-                                    titleRes = R.string.webdav_username,
-                                    icon = Icons.Rounded.Person,
-                                )
-                                StoreEditTextPref(
-                                    store = store,
-                                    key = Key.WEBDAV_PASSWORD,
-                                    titleRes = R.string.webdav_password,
-                                    icon = Icons.Rounded.Password,
-                                    isPassword = true,
-                                )
-                                StoreEditTextPref(
-                                    store = store,
-                                    key = Key.WEBDAV_PATH,
-                                    titleRes = R.string.webdav_path,
-                                    defaultValue = "MeowBox",
-                                    icon = Icons.Rounded.FolderOpen,
-                                )
-                                PrefActionRow(
-                                    title = stringResource(R.string.webdav_test),
-                                    icon = Icons.Rounded.NetworkCheck,
-                                    position = ExpressiveGroupPosition.BOTTOM,
-                                    onClick = {
-                                        val server = store.getString(Key.WEBDAV_SERVER).trim()
-                                        val user = store.getString(Key.WEBDAV_USERNAME)
-                                        val pass = store.getString(Key.WEBDAV_PASSWORD)
-                                        if (server.isBlank()) {
-                                            showComposeSnackbar("WebDAV server URL is empty")
-                                            return@PrefActionRow
-                                        }
-                                        runOnDefaultDispatcher {
-                                            val client = BackupManager.newWebDavClient()
-                                            try {
-                                                val auth = BackupManager.webDavAuthHeader(user, pass)
-                                                val resp = client.newRequest().apply {
-                                                    if (DataStore.allowInsecureOnRequest) allowInsecure()
-                                                    setURL(server)
-                                                    setMethod("OPTIONS")
-                                                    setUserAgent("MeowBox")
-                                                    if (auth != null) setHeader("Authorization", auth)
-                                                }.executeRaw()
-                                                runCatching { resp.content }
-                                                onMainDispatcher {
-                                                    showComposeSnackbar("HTTP ${resp.status}")
-                                                }
-                                            } catch (e: Exception) {
-                                                onMainDispatcher {
-                                                    showComposeSnackbar(e.readableMessage)
-                                                }
-                                            } finally {
-                                                client.close()
+                    BlurBackdropContainer(backdrop = backdrop) {
+                        LazyColumn(
+                            modifier = Modifier
+                                .fillMaxSize(),
+                            contentPadding = PaddingValues(
+                                top = topSpace + 6.dp,
+                                bottom = padding.calculateBottomPadding() + 8.dp,
+                            ),
+                        ) {
+                            item {
+                                PrefCategory(titleRes = R.string.webdav_settings) {
+                                    StoreEditTextPref(
+                                        store = store,
+                                        key = Key.WEBDAV_SERVER,
+                                        titleRes = R.string.webdav_server,
+                                        icon = Icons.Rounded.CloudQueue,
+                                        position = ExpressiveGroupPosition.TOP,
+                                    )
+                                    StoreEditTextPref(
+                                        store = store,
+                                        key = Key.WEBDAV_USERNAME,
+                                        titleRes = R.string.webdav_username,
+                                        icon = Icons.Rounded.Person,
+                                    )
+                                    StoreEditTextPref(
+                                        store = store,
+                                        key = Key.WEBDAV_PASSWORD,
+                                        titleRes = R.string.webdav_password,
+                                        icon = Icons.Rounded.Password,
+                                        isPassword = true,
+                                    )
+                                    StoreEditTextPref(
+                                        store = store,
+                                        key = Key.WEBDAV_PATH,
+                                        titleRes = R.string.webdav_path,
+                                        defaultValue = "MeowBox",
+                                        icon = Icons.Rounded.FolderOpen,
+                                    )
+                                    PrefActionRow(
+                                        title = stringResource(R.string.webdav_test),
+                                        icon = Icons.Rounded.NetworkCheck,
+                                        position = ExpressiveGroupPosition.BOTTOM,
+                                        onClick = {
+                                            val server = store.getString(Key.WEBDAV_SERVER).trim()
+                                            val user = store.getString(Key.WEBDAV_USERNAME)
+                                            val pass = store.getString(Key.WEBDAV_PASSWORD)
+                                            if (server.isBlank()) {
+                                                showComposeSnackbar("WebDAV server URL is empty")
+                                                return@PrefActionRow
                                             }
-                                        }
-                                    },
-                                )
+                                            runOnDefaultDispatcher {
+                                                val client = BackupManager.newWebDavClient()
+                                                try {
+                                                    val auth = BackupManager.webDavAuthHeader(user, pass)
+                                                    val resp = client.newRequest().apply {
+                                                        if (DataStore.allowInsecureOnRequest) allowInsecure()
+                                                        setURL(server)
+                                                        setMethod("OPTIONS")
+                                                        setUserAgent("MeowBox")
+                                                        if (auth != null) setHeader("Authorization", auth)
+                                                    }.executeRaw()
+                                                    runCatching { resp.content }
+                                                    onMainDispatcher {
+                                                        showComposeSnackbar("HTTP ${resp.status}")
+                                                    }
+                                                } catch (e: Exception) {
+                                                    onMainDispatcher {
+                                                        showComposeSnackbar(e.readableMessage)
+                                                    }
+                                                } finally {
+                                                    client.close()
+                                                }
+                                            }
+                                        },
+                                    )
+                                }
                             }
                         }
                     }

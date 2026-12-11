@@ -49,7 +49,7 @@ import io.nekohasekai.sagernet.ui.components.dialogs.AppDialog
 import io.nekohasekai.sagernet.ui.components.dialogs.DialogConfirmButton
 import io.nekohasekai.sagernet.ui.components.hapticClick
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingTopBar
-import io.nekohasekai.sagernet.ui.components.navigation.blurBackdropSource
+import io.nekohasekai.sagernet.ui.components.navigation.BlurBackdropContainer
 import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
 import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
 import io.nekohasekai.sagernet.ui.theme.Icon
@@ -81,95 +81,96 @@ internal fun RuleSetMatchScreen(
         containerColor = screenContainerColor(),
     ) { padding ->
         Box(modifier = Modifier.fillMaxSize()) {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .blurBackdropSource(backdrop),
-                contentPadding = PaddingValues(
-                    top = topSpace + 16.dp,
-                    bottom = padding.calculateBottomPadding() + 24.dp,
-                    start = 16.dp,
-                    end = 16.dp,
-                ),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                item(key = "input") {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        OutlinedTextField(
-                            state = keywordState,
-                            enabled = !state.isRunning,
-                            label = { Text(stringResource(R.string.ruleset_match_hint)) },
-                            lineLimits = TextFieldLineLimits.SingleLine,
-                            shape = RoundedCornerShape(18.dp),
-                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                            onKeyboardAction = { submit() },
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                        Button(
-                            onClick = hapticClick { submit() },
-                            enabled = !state.isRunning && keywordState.text.isNotBlank(),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(52.dp),
-                            shapes = ButtonDefaults.shapes(),
-                        ) {
-                            if (state.isRunning) {
-                                LoadingIndicator(
-                                    modifier = Modifier.size(22.dp),
-                                    color = MaterialTheme.colorScheme.onPrimary,
-                                )
-                            } else {
-                                Icon(Icons.Rounded.Search, contentDescription = null)
-                                Spacer(Modifier.width(8.dp))
-                                Text(stringResource(R.string.start), fontWeight = FontWeight.Bold)
+            BlurBackdropContainer(backdrop = backdrop) {
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize(),
+                    contentPadding = PaddingValues(
+                        top = topSpace + 16.dp,
+                        bottom = padding.calculateBottomPadding() + 24.dp,
+                        start = 16.dp,
+                        end = 16.dp,
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    item(key = "input") {
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            OutlinedTextField(
+                                state = keywordState,
+                                enabled = !state.isRunning,
+                                label = { Text(stringResource(R.string.ruleset_match_hint)) },
+                                lineLimits = TextFieldLineLimits.SingleLine,
+                                shape = RoundedCornerShape(18.dp),
+                                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                                onKeyboardAction = { submit() },
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                            Button(
+                                onClick = hapticClick { submit() },
+                                enabled = !state.isRunning && keywordState.text.isNotBlank(),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(52.dp),
+                                shapes = ButtonDefaults.shapes(),
+                            ) {
+                                if (state.isRunning) {
+                                    LoadingIndicator(
+                                        modifier = Modifier.size(22.dp),
+                                        color = MaterialTheme.colorScheme.onPrimary,
+                                    )
+                                } else {
+                                    Icon(Icons.Rounded.Search, contentDescription = null)
+                                    Spacer(Modifier.width(8.dp))
+                                    Text(stringResource(R.string.start), fontWeight = FontWeight.Bold)
+                                }
                             }
                         }
                     }
-                }
-
-                if (state.results.isNotEmpty()) {
-                    item(key = "results_header") {
-                        Text(
-                            text = stringResource(R.string.ruleset_match_results_count, state.results.size),
-                            style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.padding(top = 4.dp),
-                        )
-                    }
-                    itemsIndexed(state.results, key = { idx, item -> "${idx}_$item" }) { index, entry ->
-                        val pos = when {
-                            state.results.size == 1 -> ExpressiveGroupPosition.SINGLE
-                            index == 0 -> ExpressiveGroupPosition.TOP
-                            index == state.results.lastIndex -> ExpressiveGroupPosition.BOTTOM
-                            else -> ExpressiveGroupPosition.MIDDLE
+    
+                    if (state.results.isNotEmpty()) {
+                        item(key = "results_header") {
+                            Text(
+                                text = stringResource(R.string.ruleset_match_results_count, state.results.size),
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.padding(top = 4.dp),
+                            )
                         }
-                        ExpressiveSurfaceItem(
-                            position = pos,
-                            onClick = { onCopy(entry) },
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween,
+                        itemsIndexed(state.results, key = { idx, item -> "${idx}_$item" }) { index, entry ->
+                            val pos = when {
+                                state.results.size == 1 -> ExpressiveGroupPosition.SINGLE
+                                index == 0 -> ExpressiveGroupPosition.TOP
+                                index == state.results.lastIndex -> ExpressiveGroupPosition.BOTTOM
+                                else -> ExpressiveGroupPosition.MIDDLE
+                            }
+                            ExpressiveSurfaceItem(
+                                position = pos,
+                                onClick = { onCopy(entry) },
                             ) {
-                                Text(
-                                    text = entry,
-                                    fontFamily = FontFamily.Monospace,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.weight(1f),
-                                )
-                                Spacer(Modifier.width(8.dp))
-                                Icon(
-                                    imageVector = Icons.Rounded.ContentCopy,
-                                    contentDescription = stringResource(android.R.string.copy),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(18.dp),
-                                )
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                ) {
+                                    Text(
+                                        text = entry,
+                                        fontFamily = FontFamily.Monospace,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                    Spacer(Modifier.width(8.dp))
+                                    Icon(
+                                        imageVector = Icons.Rounded.ContentCopy,
+                                        contentDescription = stringResource(android.R.string.copy),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                }
                             }
                         }
                     }

@@ -47,7 +47,7 @@ import io.nekohasekai.sagernet.ui.components.dialogs.CustomPluginPlaceholderRefe
 import io.nekohasekai.sagernet.ui.components.hapticClick
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingBulletinHost
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingTopBar
-import io.nekohasekai.sagernet.ui.components.navigation.blurBackdropSource
+import io.nekohasekai.sagernet.ui.components.navigation.BlurBackdropContainer
 import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
 import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
 import io.nekohasekai.sagernet.ui.theme.Icon
@@ -77,43 +77,44 @@ class ConfigEditActivity : ThemedActivity() {
                 snackbarHost = { FloatingBulletinHost(composeSnackbarHostState, backdrop = backdrop) },
             ) { padding ->
                 Box(modifier = Modifier.fillMaxSize()) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .blurBackdropSource(backdrop)
-                            .padding(top = topSpace + 16.dp, bottom = padding.calculateBottomPadding() + 16.dp)
-                            .imePadding(),
-                    ) {
-                        OutlinedTextField(
-                            value = content,
-                            onValueChange = { content = it },
+                    BlurBackdropContainer(backdrop = backdrop) {
+                        Column(
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .weight(1f)
-                                .padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
-                            textStyle = TextStyle(
-                                fontFamily = FontFamily.Monospace,
-                                fontSize = 13.sp,
-                                lineHeight = 19.sp,
-                            ),
-                            shape = RoundedCornerShape(20.dp),
-                            placeholder = { Text("{ }") },
-                        )
-                        LazyRow(
-                            contentPadding = PaddingValues(horizontal = 16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                .fillMaxSize()
+                                .padding(top = topSpace + 16.dp, bottom = padding.calculateBottomPadding() + 16.dp)
+                                .imePadding(),
                         ) {
-                            items(quickSymbols) { sym ->
-                                FilledTonalButton(
-                                    onClick = hapticClick { content += sym },
-                                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
-                                    shapes = ButtonDefaults.shapes(),
-                                ) {
-                                    Text(
-                                        text = if (sym == "  ") "TAB" else sym,
-                                        fontFamily = FontFamily.Monospace,
-                                        fontWeight = FontWeight.Bold,
-                                    )
+                            OutlinedTextField(
+                                value = content,
+                                onValueChange = { content = it },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .weight(1f)
+                                    .padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+                                textStyle = TextStyle(
+                                    fontFamily = FontFamily.Monospace,
+                                    fontSize = 13.sp,
+                                    lineHeight = 19.sp,
+                                ),
+                                shape = RoundedCornerShape(20.dp),
+                                placeholder = { Text("{ }") },
+                            )
+                            LazyRow(
+                                contentPadding = PaddingValues(horizontal = 16.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                items(quickSymbols) { sym ->
+                                    FilledTonalButton(
+                                        onClick = hapticClick { content += sym },
+                                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                                        shapes = ButtonDefaults.shapes(),
+                                    ) {
+                                        Text(
+                                            text = if (sym == "  ") "TAB" else sym,
+                                            fontFamily = FontFamily.Monospace,
+                                            fontWeight = FontWeight.Bold,
+                                        )
+                                    }
                                 }
                             }
                         }

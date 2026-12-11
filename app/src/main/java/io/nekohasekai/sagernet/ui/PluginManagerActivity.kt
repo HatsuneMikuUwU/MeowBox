@@ -59,7 +59,7 @@ import io.nekohasekai.sagernet.ui.components.navigation.FloatingBarHeight
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingBulletinHost
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingGlassButton
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingTopBar
-import io.nekohasekai.sagernet.ui.components.navigation.blurBackdropSource
+import io.nekohasekai.sagernet.ui.components.navigation.BlurBackdropContainer
 import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
 import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
 import io.nekohasekai.sagernet.ui.components.preferences.PrefActionRow
@@ -197,109 +197,110 @@ class PluginManagerActivity : ThemedActivity() {
                     .fillMaxSize()
                     .background(screenContainerColor()),
             ) {
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .blurBackdropSource(backdrop),
-                    contentPadding = PaddingValues(
-                        top = topSpace + 6.dp,
-                        bottom = navBottom + 8.dp,
-                    ),
-                ) {
-                    item(key = "sec_installed") {
-                        PrefCategory(titleRes = R.string.about_section_plugins) {
-                            if (installedPlugins.isEmpty()) {
-                                PrefActionRow(
-                                    title = stringResource(R.string.no_plugin_found),
-                                    icon = Icons.Rounded.Extension,
-                                    enabled = false,
-                                    showChevron = false,
-                                    position = ExpressiveGroupPosition.SINGLE,
-                                    onClick = {},
-                                )
-                            } else {
-                                installedPlugins.forEachIndexed { index, plugin ->
-                                    val entry = PluginEntry.find(plugin.pluginId)
+                BlurBackdropContainer(backdrop = backdrop) {
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxSize(),
+                        contentPadding = PaddingValues(
+                            top = topSpace + 6.dp,
+                            bottom = navBottom + 8.dp,
+                        ),
+                    ) {
+                        item(key = "sec_installed") {
+                            PrefCategory(titleRes = R.string.about_section_plugins) {
+                                if (installedPlugins.isEmpty()) {
                                     PrefActionRow(
-                                        title = "${plugin.pluginId} (${plugin.provider})",
-                                        summary = "v${plugin.version}",
+                                        title = stringResource(R.string.no_plugin_found),
                                         icon = Icons.Rounded.Extension,
-                                        position = pluginRowPosition(index, installedPlugins.size),
-                                        onClick = {
-                                            runCatching {
-                                                context.startActivity(
-                                                    Intent(
-                                                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                                                        Uri.fromParts("package", plugin.packageName, null),
-                                                    ),
-                                                )
-                                            }
-                                        },
-                                        onLongClick = entry?.let { e -> { openUrl(e.downloadSource.downloadLink) } },
+                                        enabled = false,
+                                        showChevron = false,
+                                        position = ExpressiveGroupPosition.SINGLE,
+                                        onClick = {},
                                     )
+                                } else {
+                                    installedPlugins.forEachIndexed { index, plugin ->
+                                        val entry = PluginEntry.find(plugin.pluginId)
+                                        PrefActionRow(
+                                            title = "${plugin.pluginId} (${plugin.provider})",
+                                            summary = "v${plugin.version}",
+                                            icon = Icons.Rounded.Extension,
+                                            position = pluginRowPosition(index, installedPlugins.size),
+                                            onClick = {
+                                                runCatching {
+                                                    context.startActivity(
+                                                        Intent(
+                                                            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                                            Uri.fromParts("package", plugin.packageName, null),
+                                                        ),
+                                                    )
+                                                }
+                                            },
+                                            onLongClick = entry?.let { e -> { openUrl(e.downloadSource.downloadLink) } },
+                                        )
+                                    }
                                 }
                             }
                         }
-                    }
-
-                    if (notInstalledPlugins.isNotEmpty()) {
-                        item(key = "sec_available") {
-                            PrefCategory(titleRes = R.string.plugin_not_installed) {
-                                notInstalledPlugins.forEachIndexed { index, entry ->
-                                    PrefActionRow(
-                                        title = entry.displayName,
-                                        summary = stringResource(R.string.plugin_not_installed_summary),
-                                        icon = Icons.Rounded.Download,
-                                        position = pluginRowPosition(index, notInstalledPlugins.size),
-                                        onClick = {
-                                            if (PluginUpdateManager.isSupported(entry.pluginId)) {
-                                                checkPluginUpdates(
-                                                    targetPluginId = entry.pluginId,
-                                                    fallbackUrl = entry.downloadSource.downloadLink,
-                                                )
-                                            } else {
-                                                openUrl(entry.downloadSource.downloadLink)
-                                            }
-                                        },
-                                    )
+    
+                        if (notInstalledPlugins.isNotEmpty()) {
+                            item(key = "sec_available") {
+                                PrefCategory(titleRes = R.string.plugin_not_installed) {
+                                    notInstalledPlugins.forEachIndexed { index, entry ->
+                                        PrefActionRow(
+                                            title = entry.displayName,
+                                            summary = stringResource(R.string.plugin_not_installed_summary),
+                                            icon = Icons.Rounded.Download,
+                                            position = pluginRowPosition(index, notInstalledPlugins.size),
+                                            onClick = {
+                                                if (PluginUpdateManager.isSupported(entry.pluginId)) {
+                                                    checkPluginUpdates(
+                                                        targetPluginId = entry.pluginId,
+                                                        fallbackUrl = entry.downloadSource.downloadLink,
+                                                    )
+                                                } else {
+                                                    openUrl(entry.downloadSource.downloadLink)
+                                                }
+                                            },
+                                        )
+                                    }
                                 }
                             }
                         }
-                    }
-
-                    item(key = "sec_settings") {
-                        PrefCategory(titleRes = R.string.settings) {
-                            PrefActionRow(
-                                title = stringResource(R.string.plugin_check_update),
-                                summary = if (checkingPluginUpdate) {
-                                    stringResource(R.string.plugin_checking_update)
-                                } else {
-                                    stringResource(R.string.plugin_check_update_summary)
-                                },
-                                icon = Icons.Rounded.SystemUpdate,
-                                enabled = !checkingPluginUpdate,
-                                position = ExpressiveGroupPosition.TOP,
-                                onClick = { checkPluginUpdates() },
-                            )
-                            PrefActionRow(
-                                title = stringResource(R.string.custom_plugin_approved_ids),
-                                summary = if (approvedIds.isEmpty()) {
-                                    stringResource(R.string.custom_plugin_approved_ids_summary)
-                                } else {
-                                    approvedIds.joinToString(", ")
-                                },
-                                icon = Icons.Rounded.Security,
-                                onClick = { showApprovedDialog = true },
-                            )
-                            PrefActionRow(
-                                title = stringResource(R.string.custom_plugin_prefix),
-                                summary = prefixText.trim().ifEmpty {
-                                    stringResource(R.string.custom_plugin_prefix_summary)
-                                },
-                                icon = Icons.Rounded.Code,
-                                position = ExpressiveGroupPosition.BOTTOM,
-                                onClick = { showPrefixDialog = true },
-                            )
+    
+                        item(key = "sec_settings") {
+                            PrefCategory(titleRes = R.string.settings) {
+                                PrefActionRow(
+                                    title = stringResource(R.string.plugin_check_update),
+                                    summary = if (checkingPluginUpdate) {
+                                        stringResource(R.string.plugin_checking_update)
+                                    } else {
+                                        stringResource(R.string.plugin_check_update_summary)
+                                    },
+                                    icon = Icons.Rounded.SystemUpdate,
+                                    enabled = !checkingPluginUpdate,
+                                    position = ExpressiveGroupPosition.TOP,
+                                    onClick = { checkPluginUpdates() },
+                                )
+                                PrefActionRow(
+                                    title = stringResource(R.string.custom_plugin_approved_ids),
+                                    summary = if (approvedIds.isEmpty()) {
+                                        stringResource(R.string.custom_plugin_approved_ids_summary)
+                                    } else {
+                                        approvedIds.joinToString(", ")
+                                    },
+                                    icon = Icons.Rounded.Security,
+                                    onClick = { showApprovedDialog = true },
+                                )
+                                PrefActionRow(
+                                    title = stringResource(R.string.custom_plugin_prefix),
+                                    summary = prefixText.trim().ifEmpty {
+                                        stringResource(R.string.custom_plugin_prefix_summary)
+                                    },
+                                    icon = Icons.Rounded.Code,
+                                    position = ExpressiveGroupPosition.BOTTOM,
+                                    onClick = { showPrefixDialog = true },
+                                )
+                            }
                         }
                     }
                 }

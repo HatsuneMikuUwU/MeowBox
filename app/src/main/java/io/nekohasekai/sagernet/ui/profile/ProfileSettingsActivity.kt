@@ -90,7 +90,7 @@ import io.nekohasekai.sagernet.ui.components.navigation.FloatingGlassMenuItem
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingTopBar
 import io.nekohasekai.sagernet.ui.components.navigation.LocalEditorContentPadding
 import io.nekohasekai.sagernet.ui.components.navigation.LocalEditorListState
-import io.nekohasekai.sagernet.ui.components.navigation.blurBackdropSource
+import io.nekohasekai.sagernet.ui.components.navigation.BlurBackdropContainer
 import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
 import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
 import io.nekohasekai.sagernet.ui.components.navigation.rememberFabExpanded
@@ -287,11 +287,7 @@ abstract class ProfileSettingsActivity<T : AbstractBean> : ThemedActivity() {
                     .fillMaxSize()
                     .background(screenContainerColor()),
             ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .blurBackdropSource(backdrop),
-                ) {
+                BlurBackdropContainer(backdrop = backdrop) {
                     CompositionLocalProvider(
                         LocalEditorListState provides listState,
                         LocalEditorContentPadding provides PaddingValues(

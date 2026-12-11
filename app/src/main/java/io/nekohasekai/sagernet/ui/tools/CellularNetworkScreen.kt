@@ -19,7 +19,7 @@ import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.ui.background.screenContainerColor
 import io.nekohasekai.sagernet.ui.components.ExpressiveGroupPosition
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingTopBar
-import io.nekohasekai.sagernet.ui.components.navigation.blurBackdropSource
+import io.nekohasekai.sagernet.ui.components.navigation.BlurBackdropContainer
 import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
 import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
 import io.nekohasekai.sagernet.ui.components.preferences.PrefActionRow
@@ -40,43 +40,44 @@ internal fun CellularNetworkScreen(
         containerColor = screenContainerColor(),
     ) { padding ->
         Box(modifier = Modifier.fillMaxSize()) {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .blurBackdropSource(backdrop),
-                contentPadding = PaddingValues(
-                    top = topSpace + 12.dp,
-                    bottom = padding.calculateBottomPadding() + 24.dp,
-                ),
-            ) {
-                item {
-                    PrefCategory(titleRes = R.string.cellular_network_title) {
-                        PrefActionRow(
-                            title = stringResource(R.string.cellular_network_radio_info_modern),
-                            summary = stringResource(R.string.cellular_network_radio_info_modern_summary),
-                            icon = Icons.Rounded.SignalCellularAlt,
-                            position = ExpressiveGroupPosition.TOP,
-                            onClick = onRadioInfoModern,
-                        )
-                        PrefActionRow(
-                            title = stringResource(R.string.cellular_network_radio_info_legacy),
-                            summary = stringResource(R.string.cellular_network_radio_info_legacy_summary),
-                            icon = Icons.Rounded.CellTower,
-                            onClick = onRadioInfoLegacy,
-                        )
-                        PrefActionRow(
-                            title = stringResource(R.string.cellular_network_testing_menu),
-                            summary = stringResource(R.string.cellular_network_testing_menu_summary),
-                            icon = Icons.Rounded.DeveloperMode,
-                            onClick = onTestingMenu,
-                        )
-                        PrefActionRow(
-                            title = stringResource(R.string.cellular_network_standard_settings),
-                            summary = stringResource(R.string.cellular_network_standard_settings_summary),
-                            icon = Icons.Rounded.SettingsCell,
-                            position = ExpressiveGroupPosition.BOTTOM,
-                            onClick = onStandardSettings,
-                        )
+            BlurBackdropContainer(backdrop = backdrop) {
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize(),
+                    contentPadding = PaddingValues(
+                        top = topSpace + 12.dp,
+                        bottom = padding.calculateBottomPadding() + 24.dp,
+                    ),
+                ) {
+                    item {
+                        PrefCategory(titleRes = R.string.cellular_network_title) {
+                            PrefActionRow(
+                                title = stringResource(R.string.cellular_network_radio_info_modern),
+                                summary = stringResource(R.string.cellular_network_radio_info_modern_summary),
+                                icon = Icons.Rounded.SignalCellularAlt,
+                                position = ExpressiveGroupPosition.TOP,
+                                onClick = onRadioInfoModern,
+                            )
+                            PrefActionRow(
+                                title = stringResource(R.string.cellular_network_radio_info_legacy),
+                                summary = stringResource(R.string.cellular_network_radio_info_legacy_summary),
+                                icon = Icons.Rounded.CellTower,
+                                onClick = onRadioInfoLegacy,
+                            )
+                            PrefActionRow(
+                                title = stringResource(R.string.cellular_network_testing_menu),
+                                summary = stringResource(R.string.cellular_network_testing_menu_summary),
+                                icon = Icons.Rounded.DeveloperMode,
+                                onClick = onTestingMenu,
+                            )
+                            PrefActionRow(
+                                title = stringResource(R.string.cellular_network_standard_settings),
+                                summary = stringResource(R.string.cellular_network_standard_settings_summary),
+                                icon = Icons.Rounded.SettingsCell,
+                                position = ExpressiveGroupPosition.BOTTOM,
+                                onClick = onStandardSettings,
+                            )
+                        }
                     }
                 }
             }

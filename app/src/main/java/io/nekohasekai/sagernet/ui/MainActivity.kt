@@ -361,8 +361,9 @@ class MainActivity :
                         .fillMaxSize()
                         .blurBackdropSource(backdrop),
                 ) {
+                    val screenHandlesBlurBg = backdrop != null && destination != MainDestination.TRAFFIC
                     AnimatedVisibility(
-                        visible = backgroundActive,
+                        visible = backgroundActive && !screenHandlesBlurBg,
                         enter = AppMotion.fadeEnter(),
                         exit = AppMotion.fadeExit(),
                     ) {

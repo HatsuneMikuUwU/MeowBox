@@ -64,7 +64,7 @@ import io.nekohasekai.sagernet.ui.components.hapticClick
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingGlassMenu
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingGlassMenuItem
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingTopBar
-import io.nekohasekai.sagernet.ui.components.navigation.blurBackdropSource
+import io.nekohasekai.sagernet.ui.components.navigation.BlurBackdropContainer
 import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
 import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
 import io.nekohasekai.sagernet.ui.components.rememberHeldPhase
@@ -126,117 +126,118 @@ class AppListActivity : ThemedActivity() {
                 containerColor = screenContainerColor(),
             ) { padding ->
                 Box(modifier = Modifier.fillMaxSize()) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .blurBackdropSource(backdrop)
-                            .padding(top = topSpace + 16.dp),
-                    ) {
-                        Row(
+                    BlurBackdropContainer(backdrop = backdrop) {
+                        Column(
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                .fillMaxSize()
+                                .padding(top = topSpace + 16.dp),
                         ) {
-                            ExpressiveSearchField(
-                                query = query,
-                                onQueryChange = { query = it },
-                                placeholder = stringResource(R.string.search),
-                                modifier = Modifier.weight(1f),
-                            )
-                            ExpressiveToggleChip(
-                                selected = showSystem,
-                                onClick = { showSystem = !showSystem },
-                                label = "System",
-                            )
-                        }
-
-                        val phase = rememberHeldPhase(
-                            target = when {
-                                loading -> 0
-                                filtered.isEmpty() -> 1
-                                else -> 2
-                            },
-                            loadingPhase = 0,
-                        )
-                        AnimatedContent(
-                            targetState = phase,
-                            transitionSpec = { AppMotion.fadeThrough() },
-                            label = "appListPhase",
-                            modifier = Modifier.weight(1f),
-                        ) { currentPhase ->
-                            when (currentPhase) {
-                                0 -> Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                    LoadingIndicator()
-                                }
-
-                                1 -> ExpressiveEmptyState(
-                                    icon = Icons.Rounded.SearchOff,
-                                    title = stringResource(R.string.search),
-                                    modifier = Modifier.fillMaxSize(),
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                ExpressiveSearchField(
+                                    query = query,
+                                    onQueryChange = { query = it },
+                                    placeholder = stringResource(R.string.search),
+                                    modifier = Modifier.weight(1f),
                                 )
-
-                                else -> LazyColumn(
-                                    contentPadding = PaddingValues(
-                                        start = 16.dp,
-                                        end = 16.dp,
-                                        top = 8.dp,
-                                        bottom = padding.calculateBottomPadding() + 16.dp,
-                                    ),
-                                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                                ) {
-                                    itemsIndexed(filtered, key = { _, item -> item.packageName }) { idx, item ->
-                                        val checked = item.packageName in selectedPackages
-                                        val pos = when {
-                                            filtered.size == 1 -> ExpressiveGroupPosition.SINGLE
-                                            idx == 0 -> ExpressiveGroupPosition.TOP
-                                            idx == filtered.lastIndex -> ExpressiveGroupPosition.BOTTOM
-                                            else -> ExpressiveGroupPosition.MIDDLE
-                                        }
-                                        ExpressiveSurfaceItem(
-                                            position = pos,
-                                            selected = checked,
-                                            modifier = animateItemExpressive(),
-                                            onClick = {
-                                                selectedPackages = if (checked) {
-                                                    selectedPackages - item.packageName
-                                                } else {
-                                                    selectedPackages + item.packageName
-                                                }
-                                                DataStore.routePackages = selectedPackages.joinToString("\n")
-                                            },
-                                        ) {
-                                            Row(
-                                                modifier = Modifier
-                                                    .fillMaxWidth()
-                                                    .padding(horizontal = 14.dp, vertical = 10.dp),
-                                                verticalAlignment = Alignment.CenterVertically,
+                                ExpressiveToggleChip(
+                                    selected = showSystem,
+                                    onClick = { showSystem = !showSystem },
+                                    label = "System",
+                                )
+                            }
+    
+                            val phase = rememberHeldPhase(
+                                target = when {
+                                    loading -> 0
+                                    filtered.isEmpty() -> 1
+                                    else -> 2
+                                },
+                                loadingPhase = 0,
+                            )
+                            AnimatedContent(
+                                targetState = phase,
+                                transitionSpec = { AppMotion.fadeThrough() },
+                                label = "appListPhase",
+                                modifier = Modifier.weight(1f),
+                            ) { currentPhase ->
+                                when (currentPhase) {
+                                    0 -> Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                        LoadingIndicator()
+                                    }
+    
+                                    1 -> ExpressiveEmptyState(
+                                        icon = Icons.Rounded.SearchOff,
+                                        title = stringResource(R.string.search),
+                                        modifier = Modifier.fillMaxSize(),
+                                    )
+    
+                                    else -> LazyColumn(
+                                        contentPadding = PaddingValues(
+                                            start = 16.dp,
+                                            end = 16.dp,
+                                            top = 8.dp,
+                                            bottom = padding.calculateBottomPadding() + 16.dp,
+                                        ),
+                                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                                    ) {
+                                        itemsIndexed(filtered, key = { _, item -> item.packageName }) { idx, item ->
+                                            val checked = item.packageName in selectedPackages
+                                            val pos = when {
+                                                filtered.size == 1 -> ExpressiveGroupPosition.SINGLE
+                                                idx == 0 -> ExpressiveGroupPosition.TOP
+                                                idx == filtered.lastIndex -> ExpressiveGroupPosition.BOTTOM
+                                                else -> ExpressiveGroupPosition.MIDDLE
+                                            }
+                                            ExpressiveSurfaceItem(
+                                                position = pos,
+                                                selected = checked,
+                                                modifier = animateItemExpressive(),
+                                                onClick = {
+                                                    selectedPackages = if (checked) {
+                                                        selectedPackages - item.packageName
+                                                    } else {
+                                                        selectedPackages + item.packageName
+                                                    }
+                                                    DataStore.routePackages = selectedPackages.joinToString("\n")
+                                                },
                                             ) {
-                                                if (item.iconBitmap != null) {
-                                                    Image(
-                                                        bitmap = item.iconBitmap.asImageBitmap(),
-                                                        contentDescription = null,
-                                                        modifier = Modifier.size(38.dp),
-                                                    )
-                                                    Spacer(Modifier.width(12.dp))
+                                                Row(
+                                                    modifier = Modifier
+                                                        .fillMaxWidth()
+                                                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                ) {
+                                                    if (item.iconBitmap != null) {
+                                                        Image(
+                                                            bitmap = item.iconBitmap.asImageBitmap(),
+                                                            contentDescription = null,
+                                                            modifier = Modifier.size(38.dp),
+                                                        )
+                                                        Spacer(Modifier.width(12.dp))
+                                                    }
+                                                    Column(modifier = Modifier.weight(1f)) {
+                                                        Text(
+                                                            text = item.label,
+                                                            style = MaterialTheme.typography.titleSmall,
+                                                            maxLines = 1,
+                                                            overflow = TextOverflow.Ellipsis,
+                                                        )
+                                                        Text(
+                                                            text = item.packageName,
+                                                            style = MaterialTheme.typography.bodySmall,
+                                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                            maxLines = 1,
+                                                            overflow = TextOverflow.Ellipsis,
+                                                        )
+                                                    }
+                                                    Checkbox(checked = checked, onCheckedChange = null)
                                                 }
-                                                Column(modifier = Modifier.weight(1f)) {
-                                                    Text(
-                                                        text = item.label,
-                                                        style = MaterialTheme.typography.titleSmall,
-                                                        maxLines = 1,
-                                                        overflow = TextOverflow.Ellipsis,
-                                                    )
-                                                    Text(
-                                                        text = item.packageName,
-                                                        style = MaterialTheme.typography.bodySmall,
-                                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                        maxLines = 1,
-                                                        overflow = TextOverflow.Ellipsis,
-                                                    )
-                                                }
-                                                Checkbox(checked = checked, onCheckedChange = null)
                                             }
                                         }
                                     }

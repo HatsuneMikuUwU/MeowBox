@@ -45,7 +45,7 @@ import io.nekohasekai.sagernet.ui.components.ExpressiveSwitch
 import io.nekohasekai.sagernet.ui.components.hapticClick
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingBulletinHost
 import io.nekohasekai.sagernet.ui.components.navigation.FloatingTopBar
-import io.nekohasekai.sagernet.ui.components.navigation.blurBackdropSource
+import io.nekohasekai.sagernet.ui.components.navigation.BlurBackdropContainer
 import io.nekohasekai.sagernet.ui.components.navigation.floatingTopBarSpace
 import io.nekohasekai.sagernet.ui.components.navigation.rememberBlurBackdrop
 import io.nekohasekai.sagernet.ui.theme.Icon
@@ -83,198 +83,199 @@ internal fun NetworkInterfacesScreen(
         snackbarHost = { FloatingBulletinHost(snackbar, backdrop = backdrop) },
     ) { padding ->
         Box(modifier = Modifier.fillMaxSize()) {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .blurBackdropSource(backdrop),
-                contentPadding = PaddingValues(
-                    top = topSpace + 16.dp,
-                    bottom = padding.calculateBottomPadding() + 24.dp,
-                    start = 16.dp,
-                    end = 16.dp,
-                ),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                if (loading || sharingBusy) {
-                    item(key = "progress") {
-                        LinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth())
+            BlurBackdropContainer(backdrop = backdrop) {
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize(),
+                    contentPadding = PaddingValues(
+                        top = topSpace + 16.dp,
+                        bottom = padding.calculateBottomPadding() + 24.dp,
+                        start = 16.dp,
+                        end = 16.dp,
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    if (loading || sharingBusy) {
+                        item(key = "progress") {
+                            LinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth())
+                        }
                     }
-                }
-
-                item(key = "sharing_card") {
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(24.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainer,
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
+    
+                    item(key = "sharing_card") {
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(24.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainer,
                         ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween,
+                            Column(
+                                modifier = Modifier.padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 Row(
+                                    modifier = Modifier.fillMaxWidth(),
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                    modifier = Modifier.weight(1f),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
                                 ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Share,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary,
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                        modifier = Modifier.weight(1f),
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Share,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.primary,
+                                        )
+                                        Column {
+                                            Text(
+                                                text = stringResource(R.string.network_interfaces_sharing_title),
+                                                style = MaterialTheme.typography.titleMedium,
+                                                fontWeight = FontWeight.SemiBold,
+                                            )
+                                            Text(
+                                                text = stringResource(R.string.network_interfaces_sharing_summary),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                        }
+                                    }
+                                    Spacer(Modifier.width(8.dp))
+                                    ExpressiveSwitch(
+                                        checked = sharingChecked,
+                                        onCheckedChange = onSharingChanged,
+                                        enabled = sharingEnabled,
                                     )
-                                    Column {
+                                }
+    
+                                if (status != null) {
+                                    Text(
+                                        text = stringResource(status),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.primary,
+                                    )
+                                }
+    
+                                warnings.forEach { warning ->
+                                    Text(
+                                        text = warningText(warning),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.error,
+                                    )
+                                }
+                            }
+                        }
+                    }
+    
+                    if (snapshot.partial) {
+                        item(key = "partial_banner") {
+                            Surface(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(18.dp),
+                                color = MaterialTheme.colorScheme.secondaryContainer,
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.network_interfaces_partial),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                    modifier = Modifier.padding(14.dp),
+                                )
+                            }
+                        }
+                    }
+    
+                    if (connected && listeners.isNotEmpty()) {
+                        item(key = "listeners_header") {
+                            Text(
+                                text = stringResource(R.string.network_interfaces_listeners),
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.padding(top = 4.dp),
+                            )
+                        }
+                        itemsIndexed(listeners, key = { idx, l -> "listener_${idx}_${l.listen}_${l.port}" }) { index, listener ->
+                            val endpoint = NetworkInterfacesPolicy.endpoint(listener.listen, listener.port)
+                            val pos = when {
+                                listeners.size == 1 -> ExpressiveGroupPosition.SINGLE
+                                index == 0 -> ExpressiveGroupPosition.TOP
+                                index == listeners.lastIndex -> ExpressiveGroupPosition.BOTTOM
+                                else -> ExpressiveGroupPosition.MIDDLE
+                            }
+                            ExpressiveSurfaceItem(
+                                position = pos,
+                                onClick = { onCopy(endpoint) },
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = stringResource(R.string.network_interfaces_sharing_title),
-                                            style = MaterialTheme.typography.titleMedium,
+                                            text = endpoint,
+                                            fontFamily = FontFamily.Monospace,
+                                            style = MaterialTheme.typography.bodyMedium,
                                             fontWeight = FontWeight.SemiBold,
                                         )
+                                        val meta = buildList {
+                                            add(listener.type.uppercase())
+                                            if (listener.tag.isNotBlank()) add(listener.tag)
+                                            if (listener.authentication) add("Auth")
+                                            if (listener.tls) add("TLS")
+                                        }.joinToString(" • ")
                                         Text(
-                                            text = stringResource(R.string.network_interfaces_sharing_summary),
+                                            text = meta,
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
                                     }
+                                    Icon(
+                                        imageVector = Icons.Rounded.ContentCopy,
+                                        contentDescription = stringResource(android.R.string.copy),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.size(18.dp),
+                                    )
                                 }
-                                Spacer(Modifier.width(8.dp))
-                                ExpressiveSwitch(
-                                    checked = sharingChecked,
-                                    onCheckedChange = onSharingChanged,
-                                    enabled = sharingEnabled,
-                                )
-                            }
-
-                            if (status != null) {
-                                Text(
-                                    text = stringResource(status),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.primary,
-                                )
-                            }
-
-                            warnings.forEach { warning ->
-                                Text(
-                                    text = warningText(warning),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.error,
-                                )
                             }
                         }
                     }
-                }
-
-                if (snapshot.partial) {
-                    item(key = "partial_banner") {
-                        Surface(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(18.dp),
-                            color = MaterialTheme.colorScheme.secondaryContainer,
-                        ) {
-                            Text(
-                                text = stringResource(R.string.network_interfaces_partial),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                modifier = Modifier.padding(14.dp),
-                            )
-                        }
-                    }
-                }
-
-                if (connected && listeners.isNotEmpty()) {
-                    item(key = "listeners_header") {
+    
+                    item(key = "interfaces_header") {
                         Text(
-                            text = stringResource(R.string.network_interfaces_listeners),
+                            text = stringResource(R.string.network_interfaces_title),
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.padding(top = 4.dp),
                         )
                     }
-                    itemsIndexed(listeners, key = { idx, l -> "listener_${idx}_${l.listen}_${l.port}" }) { index, listener ->
-                        val endpoint = NetworkInterfacesPolicy.endpoint(listener.listen, listener.port)
-                        val pos = when {
-                            listeners.size == 1 -> ExpressiveGroupPosition.SINGLE
-                            index == 0 -> ExpressiveGroupPosition.TOP
-                            index == listeners.lastIndex -> ExpressiveGroupPosition.BOTTOM
-                            else -> ExpressiveGroupPosition.MIDDLE
+    
+                    if (!loading && snapshot.interfaces.isEmpty()) {
+                        item(key = "empty_interfaces") {
+                            Text(
+                                text = stringResource(R.string.network_interfaces_empty),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                         }
-                        ExpressiveSurfaceItem(
-                            position = pos,
-                            onClick = { onCopy(endpoint) },
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = endpoint,
-                                        fontFamily = FontFamily.Monospace,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        fontWeight = FontWeight.SemiBold,
-                                    )
-                                    val meta = buildList {
-                                        add(listener.type.uppercase())
-                                        if (listener.tag.isNotBlank()) add(listener.tag)
-                                        if (listener.authentication) add("Auth")
-                                        if (listener.tls) add("TLS")
-                                    }.joinToString(" • ")
-                                    Text(
-                                        text = meta,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                                Icon(
-                                    imageVector = Icons.Rounded.ContentCopy,
-                                    contentDescription = stringResource(android.R.string.copy),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(18.dp),
-                                )
+                    } else {
+                        itemsIndexed(snapshot.interfaces, key = { _, info -> info.name }) { index, info ->
+                            val pos = when {
+                                snapshot.interfaces.size == 1 -> ExpressiveGroupPosition.SINGLE
+                                index == 0 -> ExpressiveGroupPosition.TOP
+                                index == snapshot.interfaces.lastIndex -> ExpressiveGroupPosition.BOTTOM
+                                else -> ExpressiveGroupPosition.MIDDLE
                             }
+                            InterfaceCard(
+                                info = info,
+                                listeners = listeners,
+                                localNetworkAllowed = localNetworkAllowed,
+                                position = pos,
+                                onCopy = onCopy,
+                            )
                         }
-                    }
-                }
-
-                item(key = "interfaces_header") {
-                    Text(
-                        text = stringResource(R.string.network_interfaces_title),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.padding(top = 4.dp),
-                    )
-                }
-
-                if (!loading && snapshot.interfaces.isEmpty()) {
-                    item(key = "empty_interfaces") {
-                        Text(
-                            text = stringResource(R.string.network_interfaces_empty),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                } else {
-                    itemsIndexed(snapshot.interfaces, key = { _, info -> info.name }) { index, info ->
-                        val pos = when {
-                            snapshot.interfaces.size == 1 -> ExpressiveGroupPosition.SINGLE
-                            index == 0 -> ExpressiveGroupPosition.TOP
-                            index == snapshot.interfaces.lastIndex -> ExpressiveGroupPosition.BOTTOM
-                            else -> ExpressiveGroupPosition.MIDDLE
-                        }
-                        InterfaceCard(
-                            info = info,
-                            listeners = listeners,
-                            localNetworkAllowed = localNetworkAllowed,
-                            position = pos,
-                            onCopy = onCopy,
-                        )
                     }
                 }
             }

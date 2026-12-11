@@ -155,6 +155,9 @@ import io.nekohasekai.sagernet.ui.components.AppMotion
 import io.nekohasekai.sagernet.ui.components.hapticClick
 import io.nekohasekai.sagernet.ui.components.rememberHapticAction
 import io.nekohasekai.sagernet.ui.liquid.liquidGlass
+import io.nekohasekai.sagernet.ui.background.AnimatedBackground
+import io.nekohasekai.sagernet.ui.background.LocalAnimatedBackgroundActive
+import io.nekohasekai.sagernet.ui.background.rememberActiveBackground
 import io.nekohasekai.sagernet.ui.theme.Appearance
 import io.nekohasekai.sagernet.ui.theme.BarEffect
 import io.nekohasekai.sagernet.ui.theme.Icon
@@ -192,6 +195,33 @@ val LocalBottomInset = compositionLocalOf { 0.dp }
  * `pad.calculateTopPadding()` is always exact on Frame 1 — preventing any blink behind the floating bar.
  */
 @Composable
+fun BlurBackdropContainer(
+    backdrop: LayerBackdrop?,
+    modifier: Modifier = Modifier,
+    contentAlignment: Alignment = Alignment.TopStart,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    val animatedBgActive = LocalAnimatedBackgroundActive.current
+    val renderBackdropBg = backdrop != null && animatedBgActive
+    val appearance by Appearance.settings.collectAsStateWithLifecycle()
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .then(if (renderBackdropBg) Modifier.background(MaterialTheme.colorScheme.background) else Modifier)
+            .blurBackdropSource(backdrop),
+        contentAlignment = contentAlignment,
+    ) {
+        if (renderBackdropBg) {
+            AnimatedBackground(
+                type = rememberActiveBackground(),
+                enableParallax = appearance.backgroundParallax,
+            )
+        }
+        content()
+    }
+}
+
+@Composable
 fun BlurContentBox(
     pad: PaddingValues,
     backdrop: LayerBackdrop?,
@@ -201,10 +231,9 @@ fun BlurContentBox(
     content: @Composable BoxScope.() -> Unit,
 ) {
     val bottomInset = overrideBottomInset ?: pad.calculateBottomPadding()
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .blurBackdropSource(backdrop),
+    BlurBackdropContainer(
+        backdrop = backdrop,
+        modifier = modifier,
         contentAlignment = contentAlignment,
     ) {
         CompositionLocalProvider(

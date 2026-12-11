@@ -34,6 +34,7 @@ import io.nekohasekai.sagernet.ui.background.presets.rememberActiveBackground
 import io.nekohasekai.sagernet.ui.components.AppMotion
 import io.nekohasekai.sagernet.ui.theme.Appearance
 import io.nekohasekai.sagernet.ui.theme.MeowBoxTheme
+import top.yukonga.miuix.kmp.material.isRenderEffectSupported
 import io.nekohasekai.sagernet.ui.theme.ThemeMode
 import io.nekohasekai.sagernet.ui.theme.UiScaled
 import io.nekohasekai.sagernet.utils.Theme
@@ -151,6 +152,10 @@ abstract class ThemedActivity : AppCompatActivity() {
         setContent {
             val appearance by Appearance.settings.collectAsStateWithLifecycle()
             val backgroundActive = renderBackground && appearance.backgroundType != BackgroundType.NONE
+            val screenHandlesBlurBg =
+                appearance.blur &&
+                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                    isRenderEffectSupported()
             CompositionLocalProvider(
                 LocalSnackbarHostState provides composeSnackbarHostState,
                 LocalAnimatedBackgroundActive provides backgroundActive,
@@ -164,7 +169,7 @@ abstract class ThemedActivity : AppCompatActivity() {
                                     .background(MaterialTheme.colorScheme.background),
                             ) {
                                 AnimatedVisibility(
-                                    visible = backgroundActive,
+                                    visible = backgroundActive && !screenHandlesBlurBg,
                                     enter = AppMotion.fadeEnter(),
                                     exit = AppMotion.fadeExit(),
                                 ) {
