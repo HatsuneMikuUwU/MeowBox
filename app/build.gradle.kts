@@ -71,7 +71,7 @@ dependencies {
     // Backdrop Blur & Miuix Overscroll (exact same miuix 0.9.5-rc01 stack as AnimeX)
     implementation("top.yukonga.miuix.kmp:miuix-material:0.9.5-rc01")
     implementation("top.yukonga.miuix.kmp:miuix-blur-android:0.9.5-rc01")
-    implementation("top.yukonga.miuix.kmp:miuix-ui:0.9.5-rc01")
+    implementation("top.yukonga.miuix.kmp:miuix-ui:0.9.5-rc06")
     // MaterialKolor (exact same theme customization stack as AnimeX)
     implementation("com.materialkolor:material-kolor-material3:6.1.0")
     implementation("com.materialkolor:material-kolor-palette:6.1.0")
