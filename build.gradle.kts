@@ -1,5 +1,5 @@
 plugins {
-    id("com.google.devtools.ksp") version "2.3.14" apply false
+    id("com.google.devtools.ksp") version "2.3.16" apply false
 }
 
 allprojects {
